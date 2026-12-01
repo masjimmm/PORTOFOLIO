@@ -1,0 +1,230 @@
+Kumpulan Prompt Desain & UI/UX — Green Building Lab & Portofolio Arsitektur
+
+Pilih dan salin salah satu prompt di bawah ini—atau langsung salin Master Prompt All-in-One (Nomor 0) jika ingin menerapkan seluruh penyempurnaan dalam satu kali perintah di AI Studio.
+
+0. MASTER PROMPT ALL-IN-ONE (Gabungan Semua Penyempurnaan Sekaligus)
+
+Cocok untuk: Langsung ditempelkan sekali di chat AI Studio untuk menyempurnakan seluruh tampilan, tata letak, peta UHI, galeri portofolio, dan fitur cetak laporan PDF secara menyeluruh.
+
+Lakukan penyempurnaan desain UI/UX menyeluruh pada aplikasi "Jimmy Juan — Green Building Lab & Portofolio Arsitektur" dengan gaya Editorial Tropical Minimalism (bersih, mewah seperti majalah arsitektur, namun tetap teknis dan presisi):
+
+1. SISTEM WARNA, TIPOGRAFI & RUANG NEGATIF:
+- Gunakan palet warm limestone (#F7F5F0) sebagai latar utama, kartu putih hangat (#FFFFFF) dengan border tipis (#E4DFD5), aksen hijau hutan arsitektural (#1E5643), dan tembaga hangat (#B85D38) untuk indikator panas/kritis (serta dukungan Dark Mode yang harmonis).
+- Gunakan serif editorial (Cormorant Garamond / Playfair Display) untuk judul utama, Inter untuk paragraf dengan line-height 1.7, dan JetBrains Mono untuk seluruh metrik teknis, koordinat, dan nilai OTTV/RTTV/IKE.
+- Berikan padding lega, sudut membulat konsisten (rounded-2xl), bayangan halus (shadow-sm), dan transisi hover yang halus di seluruh komponen.
+
+2. HALAMAN BERANDA & HERO ARSITEKTURAL:
+- Percantik banner panorama atas dengan sudut rounded-3xl, gradasi gelap lembut di sisi bawah agar teks "Arsitektur Tropis Berkelanjutan • Green Building Lab" dan "Jimmy Juan, S.Tr.T., IAI" sangat kontras, serta badge lokasi di pojok kanan bawah.
+- Sejajarkan blok profil kiri dengan kartu foto potret kanan, dan tampilkan 3 badge kredensial ringkas di bawah bio (HKI Kalkulator OTTV SNI 6389:2020 • Sertifikasi BNSP K3 Konstruksi & Pelaksana Gedung • Spesialis Utilitas & Manajemen Fasilitas).
+- Ubah 4 indikator telemetri iklim di bawah Simulator Pasif (Pencahayaan Lux, Reduksi SHGC, Estimasi Suhu Ruang, Aliran Ventilasi Silang) menjadi 4 kartu metrik mini berbingkai dengan bar indikator kenyamanan termal tropis.
+
+3. VISUALISASI PETA SIMULATOR HEAT ISLAND (UHI):
+- Haluskan overlay suhu pada "Peta Simulator Heat Island (UHI)" menggunakan radial gradient dan Gaussian blur lembut (soft feathered edges) agar transisi dari zona sejuk/vegetasi (biru-hijau) menuju kantong panas perkotaan (oranye-merah) menyatu alami di atas peta tanpa tepi kotak kaku.
+- Percantik popup pin "Tapak Proyek Terpilih" dengan efek glassmorphism bersih (backdrop-blur-md) yang menampilkan nama kota, koordinat, suhu rata-rata bulan aktif, dan tombol cepat "Terapkan ke OTTV & RTTV".
+- Tambahkan penanda jarum indikator aktif pada bilah legenda spektrum suhu (23.8°C – 28.2°C) yang bergeser mulus saat bulan Jan–Des dipilih atau tombol "Putar 12 Bln" dijalankan.
+
+4. GALERI PORTOFOLIO KARYA & MODAL DETAIL:
+- Seragamkan kartu proyek dengan rasio gambar 16:10, efek zoom halus (scale-105 duration-500) saat hover, dan pill status realisasi semi-transparan di pojok kiri atas gambar.
+- Rapikan tab filter kategori (Semua, Pendidikan, Publik, Komersial, Residensial, Interior, Masterplan) dengan penghitung jumlah proyek di tiap kategori.
+- Saat proyek diklik, tampilkan modal detail 2 kolom: sisi kiri berisi carousel galeri foto interaktif dengan thumbnail klik-ganti, sisi kanan berisi konsep desain, perangkat lunak/metode, dan parameter kinerja bangunan hijau.
+
+5. KALKULATOR OTTV / RTTV / IKE & CETAK LAPORAN PDF (@media print):
+- Rapikan layout input & grafik pada tab OTTV, RTTV, dan IKE agar sejajar dan mudah dibaca di desktop maupun ponsel.
+- Tambahkan fitur & gaya cetak (@media print) profesional pada tombol "Cetak Laporan IKE" (serta OTTV & RTTV): sembunyikan navigasi dan tombol kontrol saat mencetak, tampilkan kop resmi "GREEN BUILDING LAB — JIMMY JUAN, S.Tr.T., IAI" beserta tanggal cetak dan acuan standar (SNI 6389:2020 & Permen ESDM No. 13/2012), lalu susun ringkasan KPI, tabel beban, grafik benchmark, dan status kepatuhan dalam format satu halaman A4 yang rapi untuk disimpan sebagai PDF.
+
+
+1. Prompt Penyempurnaan Estetika Editorial & Ruang Negatif (Whole App Polish)
+
+Cocok untuk: Membuat tampilan keseluruhan terasa lebih mahal, bersih, dan seperti majalah arsitektur (Architectural Digest / Kinfolk aesthetic) tanpa mengubah fungsi kalkulator.
+
+Tingkatkan kualitas visual dan tata letak UI aplikasi "Jimmy Juan — Green Building Lab & Portofolio Arsitektur" dengan pendekatan desain Editorial Tropical Minimalism:
+1. Palet Warna & Permukaan: Gunakan latar utama warm limestone (#F7F5F0), permukaan kartu putih hangat (#FFFFFF) dengan border tipis 1px (#E4DFD5), aksen hijau hutan arsitektural (#1E5643), dan aksen tembaga hangat (#B85D38) khusus untuk indikator kritis/panas.
+2. Tipografi & Hierarki: Gunakan font serif editorial (Cormorant Garamond / Playfair Display) untuk judul besar dengan letter-spacing rapat, Inter untuk teks paragraf dengan line-height 1.7, dan JetBrains Mono untuk seluruh angka metrik, koordinat, nilai OTTV/RTTV/IKE, dan label teknis.
+3. Konsistensi Kartu & Spasi: Berikan padding yang lega (p-6 hingga p-8), sudut membulat konsisten (rounded-2xl), bayangan halus (shadow-sm), dan transisi hover elegan pada setiap kartu proyek dan widget telemetri.
+4. Pastikan seluruh tombol dan input memiliki kontras tinggi, fokus ring hijau lembut, serta tetap responsif di layar desktop maupun ponsel.
+
+
+2. Prompt Penyempurnaan Halaman Beranda & Hero Arsitektural
+
+Cocok untuk: Mempercantik banner atas, tata letak profil Jimmy Juan, serta membuat transisi ke Peta Simulator Heat Island (UHI) terlihat lebih menyatu.
+
+Sempurnakan tata letak halaman Beranda agar lebih proporsional, modern, dan berwibawa sebagai arsitek & spesialis bangunan hijau:
+1. Banner Hero Atas: Buat banner panorama dengan sudut rounded-3xl, overlay gradasi gelap lembut di sisi bawah agar teks "Arsitektur Tropis Berkelanjutan • Green Building Lab" dan "Jimmy Juan, S.Tr.T., IAI" terbaca sangat tajam, serta badge lokasi interaktif di pojok kanan bawah.
+2. Grid Profil 2 Kolom: Sejajarkan tinggi blok teks profil di sebelah kiri dengan kartu foto potret di sebelah kanan. Tambahkan bar kredensial ringkas 3 kolom di bawah bio (HKI Kalkulator OTTV SNI 6389:2020 • Sertifikasi BNSP K3 & Pelaksana Gedung • Spesialis Utilitas & Manajemen Fasilitas) dengan ikon garis tipis.
+3. Kartu Telemetri Iklim: Ubah 4 angka indikator di bawah Peta Simulator Heat Island (Lux, Reduksi SHGC, Estimasi Suhu Ruang, Aliran Ventilasi Silang) menjadi 4 kartu metrik mini berbingkai dengan mini-bar status kenyamanan termal tropis.
+
+
+3. Prompt Perbaikan Visual Peta Simulator Heat Island (UHI)
+
+Cocok untuk: Memperhalus gradasi overlay peta UHI agar tidak terlihat kotak kaku, melainkan menyatu organik dengan kontur kota.
+
+Perbaiki tampilan visual overlay "Peta Simulator Heat Island (UHI)" pada halaman Beranda:
+1. Ubah overlay gradasi suhu agar menggunakan radial gradient dan Gaussian blur lembut (soft feathered edges) sehingga transisi dari zona sejuk/vegetasi (biru-hijau) menuju kantong panas perkotaan/UHI (oranye-merah) menyatu alami di atas peta tanpa tepi kotak yang kaku.
+2. Percantik popup info pin "Tapak Proyek Terpilih" dengan desain glassmorphism bersih (backdrop-blur-md), menampilkan nama kota, koordinat, suhu rata-rata bulan aktif, dan tombol aksi cepat "Terapkan ke OTTV & RTTV".
+3. Tambahkan penanda jarum indikator aktif di sepanjang bilah legenda spektrum suhu (23.8°C – 28.2°C) yang bergeser mulus saat pengguna mengklik bulan Jan–Des atau menekan tombol "Putar 12 Bln".
+
+
+4. Prompt Penyempurnaan Galeri Portofolio Karya & Modal Detail
+
+Cocok untuk: Mempercantik kartu proyek dan tampilan galeri foto proyek.
+
+Tingkatkan desain halaman "Portofolio Karya":
+1. Kartu Proyek: Gunakan rasio gambar 16:10 yang seragam dengan efek zoom halus (scale-105 duration-500) saat kursor diarahkan. Letakkan badge status realisasi ("Sudah Terbangun", "Terbangun Sebagian", "Konsep / Skripsi") sebagai pill semi-transparan di pojok kiri atas foto.
+2. Filter & Pencarian: Buat tab filter kategori (Semua, Pendidikan, Publik, Komersial, Residensial, Interior, Masterplan) dalam bentuk pill bar yang rapi dengan indikator jumlah proyek di tiap kategori.
+3. Modal Detail Proyek: Saat kartu diklik, tampilkan modal besar 2 kolom yang elegan: sisi kiri berisi carousel galeri foto interaktif lengkap dengan thumbnail klik-ganti dan keterangan sudut pandang, sedangkan sisi kanan berisi narasi konsep desain, software/metode yang digunakan, serta parameter kinerja bangunan hijau.
+
+
+5. Prompt Desain Laporan Cetak PDF & Tampilan Kalkulator (OTTV / RTTV / IKE)
+
+Cocok untuk: Menyelesaikan fitur "Cetak Laporan IKE" agar hasil cetaknya rapi layaknya dokumen teknis konsultan.
+
+Buatkan fitur dan gaya cetak (@media print) profesional untuk tombol "Cetak Laporan IKE" (serta OTTV & RTTV):
+1. Saat tombol Cetak Laporan diklik, sembunyikan navigasi atas, tombol kontrol, dan elemen interaktif lainnya, lalu tampilkan kop laporan resmi "GREEN BUILDING LAB — JIMMY JUAN, S.Tr.T., IAI" lengkap dengan tanggal cetak, nama proyek, dan acuan regulasi (SNI 6389:2020 & Permen ESDM No. 13/2012).
+2. Susun hasil perhitungan KPI, tabel rincian beban energi/selubung, grafik benchmark, dan status kepatuhan dalam layout satu halaman A4 yang bersih, kontras tinggi, dan siap disimpan sebagai PDF profesional untuk klien maupun sidang teknis.
+
+
+6. Prompt Desain Mode HP (Mobile-First Simpel, Elegan & Muat 100% di Layar Ponsel)
+
+Cocok untuk: Membuat tampilan di HP (lebar 360px–430px) sangat ringkas, modern seperti aplikasi mobile premium, tanpa ada teks/tabel/grafik yang terpotong atau geser ke samping.
+
+Optimalkan seluruh tampilan mode HP (layar mobile < 768px) agar simpel, keren, dan 100% muat di layar tanpa horizontal overflow (overflow-x-hidden):
+
+1. HEADER RINGKAS & BOTTOM NAVIGATION BAR KHUSUS HP:
+- Pada layar HP, sederhanakan header atas agar hanya menampilkan nama "Jimmy Juan, S.Tr.T., IAI" di kiri dan tombol "Masuk" / ikon tema ringkas di kanan (tanpa tombol menumpuk).
+- Tambahkan Bottom Navigation Bar tetap (fixed bottom-0) bergaya aplikasi mobile modern (backdrop-blur-md bg-white/95 border-t) dengan 5 ikon + label pendek: Beranda, Karya, OTTV, RTTV, IKE agar jempol pengguna mudah berpindah halaman.
+
+2. BERANDA & HERO COMPACT DI HP:
+- Ubah urutan hero di HP: tampilkan kartu foto potret ringkas di atas (aspect-[16/10] atau kartu profil horizontal dengan foto bulat/rounded-2xl di kiri + nama & gelar di kanan), diikuti judul utama ukuran text-2xl sm:text-4xl, ringkasan bio yang rapi (dengan tombol "Baca selengkapnya" agar tidak terlalu panjang di layar HP), dan 2 tombol utama sejajar (grid-cols-2).
+- Susun kartu kredensial & 4 metrik telemetri iklim menjadi grid 2x2 yang pas di layar HP dengan angka font-mono yang tajam dan padding ringkas (p-3).
+
+3. SIMULATOR PASIF & PETA HEAT ISLAND (UHI) RESPONSIF:
+- Pastikan SVG Potongan Iklim Tropis dan Peta Simulator Heat Island menyesuaikan lebar layar HP (w-full h-auto) tanpa perlu geser kanan-kiri, dengan tinggi peta proporsional (h-[260px] di HP) dan tombol kontrol layer/bulan yang rapi (flex-wrap / horizontal scroll pill halus).
+
+4. PORTOFOLIO & KALKULATOR (OTTV, RTTV, IKE) MUAT DI LAYAR HP:
+- Pada Portofolio, buat filter kategori sebagai bar geser horizontal halus (overflow-x-auto no-scrollbar whitespace-nowrap) dan kartu proyek 1 kolom yang elegan.
+- Pada Kalkulator OTTV, RTTV, dan IKE: susun seluruh form input, slider WWR, dan dropdown spesifikasi kaca dalam 1 kolom penuh (w-full text-sm) dengan target sentuh nyaman (min-h-[42px]).
+- Untuk tabel 8 arah mata angin (OTTV) dan tabel kriteria IKE di layar HP: pastikan terbungkus container responsif atau tampil sebagai kartu ringkas 2 kolom per arah mata angin di layar kecil agar seluruh angka langsung terbaca tanpa terpotong.
+- Pastikan semua modal (Login, Detail Proyek, Panel Pemilik) tampil sebagai bottom-sheet / modal penuh yang nyaman di layar HP (w-[94vw] max-h-[88vh] overflow-y-auto).
+
+
+7. Prompt Sinkronisasi Tab Navigasi Atas & Sub-Tab Green Building Lab
+
+Cocok untuk: Menyelaraskan menu navigasi di bar atas (dan bilah bawah HP) dengan 6 sub-tab modul kalkulator (OTTV, RTTV, IKE, POTENSI PLTS, KARBON, DAYLIGHT) agar indikator aktif selalu sinkron.
+
+Sinkronkan navigasi header atas (dan bottom navigation bar di mode HP) dengan seluruh sub-tab modul di dalam Green Building Lab (`OTTV`, `RTTV`, `IKE`, `POTENSI PLTS`, `KARBON`, `DAYLIGHT`):
+
+1. SINKRONISASI STATE AKTIF DUA ARAH (TWO-WAY SYNC):
+- Buat satu state tunggal `activeTab` yang mengendalikan menu header atas maupun bar sub-tab Green Building Lab secara bersamaan.
+- Jika pengguna mengklik sub-tab apa pun di bawah (misalnya `POTENSI PLTS`, `KARBON`, atau `DAYLIGHT`), item navigasi yang sesuai di header atas juga ikut menyala aktif (garis bawah / pill aktif) — tidak boleh ada kondisi di mana tab bawah aktif tetapi tab atas kosong.
+- Sebaliknya, jika pengguna mengklik menu di header atas, bar sub-tab modul di bawah langsung berpindah ke modul tersebut dan judul halaman otomatis berubah.
+
+2. STRUKTUR MENU HEADER ATAS YANG RAPI & KONSISTEN:
+- Susun menu navigasi atas agar mencakup seluruh halaman & modul utama secara seragam: `Beranda`, `Portofolio`, serta `Green Building Lab` (atau tampilkan langsung seluruh modulnya: `OTTV`, `RTTV`, `IKE`, `PLTS`, `Karbon`, `Daylight` dengan jarak rapat `gap-4` dan font ukuran bersih agar muat satu baris di desktop).
+- Jika menggunakan item induk `Green Building Lab` di header atas, nyalakan status aktif pada `Green Building Lab` setiap kali salah satu dari 6 sub-tab (`OTTV`, `RTTV`, `IKE`, `POTENSI PLTS`, `KARBON`, `DAYLIGHT`) sedang dibuka, dan sediakan dropdown hover/klik cepat ke ke-6 modul tersebut.
+
+3. SINKRONISASI DI MODE HP:
+- Pastikan bar sub-tab (`OTTV`, `RTTV`, `IKE`, `POTENSI PLTS`, `KARBON`, `DAYLIGHT`) di HP bisa digeser horizontal dengan mulus (`overflow-x-auto no-scrollbar`) dan otomatis scroll-into-view ke tab yang sedang aktif saat berpindah dari menu navigasi.
+
+
+8. Prompt Upgrade Riset Arsitektur Berbasis Performa (Inspirasi ARCH:ID — Carbon Payback, Simulasi Bukaan & Human-Centric)
+
+Cocok untuk: Mengangkat portofolio & Green Building Lab menjadi setara presentasi arsitektur berbasis riset (performance-based design) seperti pada forum ARCH:ID.
+
+Tingkatkan narasi desain, studi kasus portofolio, dan fitur simulasi pada aplikasi "Jimmy Juan — Green Building Lab & Portofolio Arsitektur" dengan pendekatan Performance-Based Architectural Design berbasis riset (Whole-Life Carbon & Konfigurasi Bukaan Ventilasi):
+
+1. KUTIPAN FILOSOFI DESAIN HUMAN-CENTRIC DI BERANDA:
+- Tambahkan blok manifesto/kutipan editorial elegan di halaman Beranda setelah bagian Latar Belakang:
+  "Pada akhirnya, desain adalah tentang manusia."
+  Disertai sub-narasi singkat bahwa setiap optimasi selubung termal (OTTV), kalkulasi karbon, dan simulasi aliran udara bertujuan menghadirkan kenyamanan termal, kesehatan ruang, dan kualitas hidup pengguna bangunan.
+
+2. MODUL KARBON: WHOLE-LIFE CARBON & GRAFIK CARBON PAYBACK (EMBODIED VS OPERATIONAL):
+- Pada sub-tab KARBON di Green Building Lab, tampilkan diagram alur siklus hidup bangunan (A1–A3 Material & Manufaktur, A4–A5 Transportasi & Konstruksi sebagai "Embodied Carbon / Utang Karbon Awal", serta B6 Energi Operasional sebagai "Operational Carbon").
+- Tambahkan grafik interaktif "Carbon Payback" (Tahun ke-0 hingga Tahun ke-25) yang membandingkan selubung kaca/material standar vs spesifikasi kaca/material performa tinggi (Low-E / Green Building Certified): perlihatkan titik impas (Carbon Payback Year) ketika penghematan Operational Carbon melampaui selisih Embodied Carbon awal.
+
+3. STUDI KASUS & SIMULATOR KONFIGURASI BUKAAN BERBASIS KINERJA (VENTILATION & THERMAL COMFORT):
+- Pada Simulator Desain Pasif di Beranda (dan detail proyek Portofolio seperti FISIP UNSOED & Gedung A SV UNDIP), tambahkan perbandingan tipe konfigurasi bukaan:
+  a) Jendela/pintu louver dengan rotasi bukaan hingga 135°
+  b) Pintu interior dengan panel ventilasi atas/bawah agar aliran udara tetap menerus saat pintu tertutup
+  c) Pintu geser dengan kisi ventilasi terintegrasi
+- Tampilkan grafik batang perbandingan antara desain "Basic (Konvensional)" vs "Performance Design (Louver & Panel Ventilasi)" untuk 2 metrik utama:
+  - Percentage Indoor Airspeed pada ketinggian aktivitas manusia (0 – 3.000 mm, menyorot zona 600–1.800 mm)
+  - Thermal Comfort Period (%) sepanjang hari, dengan keterangan "Mengarahkan angin ke level ketinggian manusia beraktivitas untuk meningkatkan kenyamanan termal".
+
+4. BADGE METRIK PERFORMA DI KARTU PORTOFOLIO:
+- Pada modal detail proyek di halaman Portofolio, tambahkan panel "Evaluasi Kinerja Pasca-Desain (Performance Metrics)" yang menampilkan 3 indikator terukur untuk tiap karya: Penurunan OTTV (W/m²), Efektivitas Ventilasi Silang / Daylight (%), serta Strategi Pemilihan Material Rendah Emisi.
+
+
+9. Prompt Tampak OTTV Dinamis (Default 4 Tampak + Tambah/Hapus per Arah) & Visualisasi Fasad 3D Interaktif di Beranda
+
+Cocok untuk: Mengubah OTTV agar default hanya menampilkan 4 tampak utama (Utara, Timur, Selatan, Barat), arah lainnya 0/kosong kecuali ditambahkan manual per tampak, serta menghadirkan visualisasi fasad 3D interaktif lengkap dengan peneduh horizontal/vertikal, sudut derajat, dan radiasi matahari di halaman Beranda.
+
+Lakukan pembaruan pada modul Kalkulator OTTV dan Visualisasi Fasad di halaman Beranda dengan ketentuan berikut:
+
+1. PENGELOLAAN TAMPAK OTTV DINAMIS (DEFAULT 4 TAMPAK & TAMBAH/HAPUS PER ARAH):
+- Ubah perilaku daftar tampak/orientasi pada Kalkulator OTTV agar TIDAK menampilkan atau mengisi seluruh 8 arah secara otomatis.
+- Secara default saat dibuka, tampilkan hanya 4 tampak utama: Utara (U), Timur (T), Selatan (S), dan Barat (B), sedangkan 4 orientasi diagonal lainnya (Timur Laut, Tenggara, Barat Daya, Barat Laut) dianggap tidak aktif / bernilai luas A_oi = 0 m² sehingga tidak ditampilkan di tabel maupun grafik dan tidak ikut memengaruhi pembagi OTTV Total.
+- Tambahkan kontrol "+ Tambah Tampak / Orientasi" (dropdown pilih dari orientasi yang belum ditambahkan atau preset +4 Arah Diagonal) serta tombol hapus (×) pada setiap baris tampak.
+- Setiap tampak yang tidak ditambahkan otomatis bernilai luas = 0 (tidak dihitung), dan pengguna dapat bebas mengatur apakah bangunan hanya memiliki 1, 2, 3, 4, hingga maksimal 8 tampak sesuai bentuk massa bangunan sebenarnya.
+
+2. VISUALISASI TAMPAK FASAD 3D INTERAKTIF DI HALAMAN BERANDA (THREE.JS / WEBGL ATAU ISOMETRIK 3D PRESISI):
+- Pada halaman Beranda, tambahkan panel interaktif "Visualisasi Fasad 3D & Simulasi Peneduh Surya" (bisa menggunakan Three.js 3D interaktif dengan OrbitControls agar dapat diputar 360° dan di-zoom, lengkap dengan kompas arah mata angin U–T–S–B di dasar tapak).
+- Sediakan kontrol langsung di sisi visualisasi 3D untuk:
+  a) Memilih arah orientasi tampak fasad (Utara, Timur, Selatan, Barat, serta diagonal) dan memutar arah datang sinar matahari beserta sudut elevasi & azimutnya (°) berdasarkan jam (06:00–18:00).
+  b) Mengatur jenis & geometri peneduh secara real-time:
+     - Peneduh Horizontal (Overhang / Sirip Horizontal): slider kedalaman/proyeksi dan sudut kemiringan derajat (0° hingga 60°), menampilkan proyeksi bayangan nyata di atas kaca fasad.
+     - Peneduh Vertikal (Sirip Vertikal / Louver): slider lebar sirip, jarak antar-sirip, dan sudut rotasi vertikal (-45° hingga +45°).
+     - Kombinasi Egg-Crate (Horizontal + Vertikal sekaligus).
+- Tampilkan vektor berkas radiasi matahari (panah berkas sinar dengan nilai intensitas SF dalam W/m² sesuai kota aktif), garis sudut jatuh bayangan (°), persentase area kaca yang ternaungi bayangan (Shaded Area %), nilai SC_eff hasil simulasi sudut peneduh, serta tombol "Terapkan ke Kalkulator OTTV" yang langsung menyinkronkan arah tampak dan sudut peneduh tersebut ke tab OTTV.
+
+
+10. Prompt Pengelompokan 13 Divisi Pekerjaan RAB, Pemisahan Per Lantai, Kurva S & Laporan Harian Lapangan
+
+Cocok untuk: Mengembangkan aplikasi RAB / SIM-AHSP (seperti pada tampilan Tambah Pekerjaan Cepat & Daftar Pekerjaan RAB) agar mendukung pengelompokan 13 jenis pekerjaan lengkap, pemisahan per lantai, grafik Kurva S (Rencana vs Realisasi), serta modul Laporan Harian & Manajemen Konstruksi.
+
+Kembangkan aplikasi Kalkulator RAB & SIM-AHSP Konstruksi ini menjadi sistem Manajemen Biaya, Jadwal (Kurva S), dan Pelaporan Lapangan terintegrasi dengan ketentuan lengkap berikut:
+
+1. PENGELOMPOKAN 13 JENIS / DIVISI PEKERJAAN (WBS TERSTRUKTUR):
+Kelompokkan seluruh katalog item AHSP dan tampilan tabel "Daftar Pekerjaan RAB" ke dalam 13 kategori utama yang rapi (dengan header grup yang dapat di-collapse/expand dan subtotal biaya serta bobot % di tiap divisi):
+- Divisi I: Pekerjaan Persiapan (Bouwplank, pembersihan lahan, direksi keet, K3 konstruksi)
+- Divisi II: Pekerjaan Tanah (Galian tanah pondasi, urugan pasir bawah pondasi, urugan tanah kembali & pemadatan)
+- Divisi III: Pekerjaan Pondasi (Pondasi batu belah, footplat / bore pile / tiang pancang, sloof)
+- Divisi IV: Pekerjaan Beton Struktur — dengan sub-kelompok terpisah:
+  • IV.A. Beton Pelat Lantai & Dak (Plat)
+  • IV.B. Beton Lantai Kerja & Rabat (Lantai)
+  • IV.C. Beton Kolom Struktur & Kolom Praktis (Kolom)
+  • IV.D. Beton Balok Induk, Balok Anak & Ring Balk (Balok)
+  • IV.E. Beton Tangga & Bordes (Tangga)
+- Divisi V: Pekerjaan Dinding (Pasangan bata ringan AAC / bata merah, plesteran, acian, tali air)
+- Divisi VI: Pekerjaan Atap (Rangka atap baja ringan C75 / baja WF, penutup atap, lisplang, talang)
+- Divisi VII: Pekerjaan Plafond (Rangka hollow galvalum, penutup gypsum / PVC / akustik, list plafond)
+- Divisi VIII: Pekerjaan Plumbing & Sanitasi (Instalasi pipa PVC AW air bersih, pipa air kotor/bekas, floor drain, kloset, wastafel, septictank/STP)
+- Divisi IX: Pekerjaan Elektrikal & Tata Udara (Titik lampu LED, stop kontak, panel MCB/SDP, kabel feeder, pengadaan & instalasi AC)
+- Divisi X: Pekerjaan Pengecatan (Cat dinding interior, cat dinding eksterior weatherproof, cat plafond, cat kayu/besi)
+- Divisi XI: Pekerjaan Fasad & Bukaan (Kaca Stopray Low-E / curtain wall, kusen aluminium, kisi-kisi/shading louver, ACP/cladding)
+- Divisi XII: Pekerjaan Halaman & Infrastruktur Luar (Paving block, saluran drainase keliling, pagar, lanskap/taman)
+- Divisi XIII: Pekerjaan Finishing & Arsitektural Akhir (Lantai homogeneous tile / keramik, railing tangga, pintu & jendela lengkap aksesoris, pembersihan akhir)
+
+2. PEMISAHAN & FILTERISASI PER LANTAI (MULTI-FLOOR BREAKDOWN):
+- Pada form "Tambah Pekerjaan Cepat" dan "Item Manual", tambahkan dropdown wajib "Zona / Lantai" dengan pilihan default: `Sub-struktur / Pondasi`, `Lantai 1`, `Lantai 2`, `Lantai 3`, `Lantai Atap / Dak`, dan `Area Halaman / Eksterior`, disertai tombol `+ Tambah Lantai` agar pengguna dapat menambah lantai baru secara dinamis (Lantai 4, Rooftop, Basement, dll.).
+- Pada "Daftar Pekerjaan RAB", sediakan:
+  a) Pill Filter Lantai di bagian atas tabel (`Semua Lantai`, `Pondasi`, `Lantai 1`, `Lantai 2`, `Lantai Atap`, `Halaman`).
+  b) Toggle Mode Tampilan: `Kelompokkan per Lantai → Jenis Pekerjaan` atau `Kelompokkan per Jenis Pekerjaan → Lantai`.
+  c) Kartu Rekapitulasi Biaya per Lantai yang menampilkan total rupiah dan persentase porsi biaya tiap lantai secara real-time.
+- Perbarui fitur Unduh Excel (`.xlsx`) agar menyertakan sheet Rekap per Lantai dan Rincian 13 Divisi Pekerjaan yang saling terhubung rumus otomatis (`SUMIFS`).
+
+3. MODUL JADWAL PELAKSANAAN & KURVA S (RENCANA VS REALISASI):
+- Tambahkan tab baru **"Jadwal & Kurva S"** di navigasi utama.
+- Hitung otomatis bobot biaya (%) setiap item & kelompok pekerjaan berdasarkan proporsi harganya terhadap total RAB netto (`Bobot % = Harga Item / Total RAB × 100%`).
+- Sediakan pengaturan durasi proyek (dalam satuan Minggu, default 16 Minggu) dan tabel jadwal bobot mingguan per divisi/lantai (dengan tombol cepat "Distribusi Kurva S Normal Otomatis" atau edit manual per minggu).
+- Render **Grafik Kurva S Interaktif** (SVG/Canvas responsif dengan tooltip hover per minggu) yang membandingkan:
+  • Kurva Rencana Kumulatif (0% hingga 100%)
+  • Kurva Realisasi Aktual Kumulatif (%) yang otomatis tersinkron dari input Laporan Harian/Mingguan
+  • Kartu KPI Status Progres: Rencana Minggu Berjalan (%), Realisasi Aktual (%), serta Deviasi Progres (+/- %) dengan indikator status (`Ahead / Lebih Cepat`, `On-Track / Sesuai Jadwal`, atau `Delay / Kritis` jika deviasi < -5%).
+
+4. MODUL LAPORAN HARIAN, MINGGUAN & ADMINISTRASI LAPANGAN:
+- Tambahkan tab **"Laporan Harian & Progres"** dengan fitur lengkap untuk pengawasan proyek:
+  a) Data Umum Harian: Tanggal laporan, Hari ke-N & Minggu ke-N, kondisi cuaca (Pagi, Siang, Sore: Cerah / Mendung / Hujan), dan jam kerja efektif.
+  b) Input Progres Pekerjaan Harian (Terhubung ke RAB & Kurva S): Pilih Lantai dan Item Pekerjaan dari RAB, masukkan volume dikerjakan hari ini, dan tampilkan otomatis Volume Sebelumnya, Volume Hari Ini, Volume Kumulatif, Sisa Volume, serta Bobot Progres (%) yang langsung memperbarui Kurva S Aktual.
+  c) Log Tenaga Kerja & Peralatan: Tabel jumlah personil lapangan (Mandor, Kepala Tukang, Tukang Batu/Besi/Kayu/MEP, Pekerja, Petugas K3) dan alat berat/kerja yang beroperasi hari itu.
+  d) Log Material Masuk & Kontrol Mutu (QC): Daftar material datang (nama material, volume, satuan, status pemeriksaan QC: Diterima / Ditolak).
+  e) Catatan K3 Konstruksi, Hambatan Lapangan & Foto Dokumentasi: Checklist inspeksi K3 harian (APD, rambu keselamatan, kerapian area kerja), kolom kendala/instruksi direksi pengawas, unggah foto dokumentasi progres harian, riwayat arsip laporan per tanggal, serta tombol **Cetak / Ekspor Laporan Harian & Kurva S (PDF & Excel)**.

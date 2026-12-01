@@ -1,0 +1,6 @@
+{
+  "name": "Jimmy Juan — Green Building Lab & Portofolio Arsitektur",
+  "description": "Portofolio arsitektur berkelanjutan Jimmy Juan, S.Tr.T., IAI dan Green Building Lab dengan simulator iklim tropis serta kalkulator OTTV, RTTV (SNI 6389:2020), dan IKE (Permen ESDM 13/2012).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

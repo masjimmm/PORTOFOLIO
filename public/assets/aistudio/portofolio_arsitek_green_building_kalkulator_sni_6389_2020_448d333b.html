@@ -1,0 +1,2472 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jimmy Juan, S.Tr.T., IAI — Green Building Lab &amp; Kalkulator SNI 6389:2020</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #F6F4EF;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EAE6DC;
+      --text-primary: #142620;
+      --text-secondary: #465B53;
+      --text-muted: #6C7D75;
+      --border-line: #E2DDD2;
+      --border-strong: #C8C2B4;
+      --accent: #236B52;
+      --accent-hover: #1A523F;
+      --accent-soft: #E8F3EE;
+      --terra: #C2653A;
+      --terra-soft: #FDF2EE;
+    }
+    [data-theme="dark"] {
+      --bg-primary: #0F1714;
+      --bg-surface: #16221D;
+      --bg-elevated: #1E2E28;
+      --text-primary: #F1F5F3;
+      --text-secondary: #B8C7C0;
+      --text-muted: #849990;
+      --border-line: #273A32;
+      --border-strong: #375046;
+      --accent: #34D399;
+      --accent-hover: #10B981;
+      --accent-soft: rgba(52, 211, 153, 0.14);
+      --terra: #F28B66;
+      --terra-soft: rgba(242, 139, 102, 0.14);
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .font-serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+    .bg-t-primary { background-color: var(--bg-primary); }
+    .bg-t-surface { background-color: var(--bg-surface); }
+    .bg-t-elevated { background-color: var(--bg-elevated); }
+    .text-t-primary { color: var(--text-primary); }
+    .text-t-secondary { color: var(--text-secondary); }
+    .text-t-muted { color: var(--text-muted); }
+    .border-t-line { border-color: var(--border-line); }
+    .border-t-strong { border-color: var(--border-strong); }
+    .text-accent { color: var(--accent); }
+    .bg-accent-soft { background-color: var(--accent-soft); }
+    .border-accent { border-color: var(--accent); }
+    .text-terra { color: var(--terra); }
+    .bg-terra-soft { background-color: var(--terra-soft); }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      transition: all 0.2s ease;
+    }
+    [data-theme="dark"] .btn-primary {
+      color: #0B1411;
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .nav-pill-active {
+      background-color: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    [data-theme="dark"] .nav-pill-active {
+      color: #0B1411;
+    }
+    .nav-pill-idle {
+      color: var(--text-secondary);
+      border-color: transparent;
+    }
+    .nav-pill-idle:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-elevated);
+    }
+
+    input[type="range"] {
+      accent-color: var(--accent);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+
+  <!-- =========================================================================
+       HEADER & NAVIGASI UTAMA
+       ========================================================================= -->
+  <header class="sticky top-0 z-40 bg-t-primary/95 backdrop-blur border-b border-t-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Identitas Kiri -->
+      <button type="button" data-nav="home" class="flex items-center gap-3 text-left cursor-pointer group">
+        <div class="w-10 h-10 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 36 36" class="w-6 h-6 text-accent" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" />
+            <path d="M18,3 L18,33 M5,10.5 L31,25.5 M31,10.5 L5,25.5" opacity="0.45" />
+          </svg>
+        </div>
+        <div class="leading-tight">
+          <div id="brand-name" class="font-serif text-lg sm:text-xl font-bold text-t-primary group-hover:text-accent transition-colors">
+            Jimmy Juan, S.Tr.T., IAI
+          </div>
+          <div class="font-mono text-[10px] tracking-wider uppercase text-t-muted">
+            GREEN BUILDING LAB • SNI 6389:2020
+          </div>
+        </div>
+      </button>
+
+      <!-- Navigasi Tengah (Desktop) -->
+      <nav class="hidden lg:flex items-center gap-1 font-mono text-xs">
+        <button type="button" data-nav="home" class="nav-link nav-pill-active px-3.5 py-2 rounded-xl border font-semibold cursor-pointer" data-i18n="nav_home">Beranda</button>
+        <button type="button" data-nav="portfolio" class="nav-link nav-pill-idle px-3.5 py-2 rounded-xl border font-semibold cursor-pointer" data-i18n="nav_portfolio">Portofolio</button>
+        <button type="button" data-nav="ottv" class="nav-link nav-pill-idle px-3.5 py-2 rounded-xl border font-semibold cursor-pointer">OTTV</button>
+        <button type="button" data-nav="rttv" class="nav-link nav-pill-idle px-3.5 py-2 rounded-xl border font-semibold cursor-pointer">RTTV</button>
+        <button type="button" data-nav="ike" class="nav-link nav-pill-idle px-3.5 py-2 rounded-xl border font-semibold cursor-pointer">IKE</button>
+      </nav>
+
+      <!-- Kontrol Kanan: ID/EN, Tema, Akun, Pemilik, Menu Mobile -->
+      <div class="flex items-center gap-2">
+        <button id="btn-lang-toggle" type="button" class="px-2.5 py-2 rounded-xl border border-t-strong bg-t-surface font-mono text-[11px] font-bold text-t-primary hover:border-accent cursor-pointer" title="Ganti Bahasa / Switch Language">
+          ID | EN
+        </button>
+        <button id="btn-theme-toggle" type="button" class="px-2.5 py-2 rounded-xl border border-t-strong bg-t-surface font-mono text-[11px] font-semibold text-t-primary hover:border-accent cursor-pointer" title="Ganti Tema">
+          ☀
+        </button>
+        <button id="btn-auth-trigger" type="button" class="btn-primary px-3 py-2 rounded-xl font-mono text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5">
+          <span id="auth-btn-label">Masuk / Daftar</span>
+        </button>
+        <button id="btn-owner-trigger" type="button" class="hidden sm:inline-flex px-3 py-2 rounded-xl border border-t-strong bg-t-surface hover:border-accent font-mono text-[11px] font-semibold text-t-primary cursor-pointer">
+          <span id="owner-btn-label">Pemilik</span>
+        </button>
+        <button id="btn-mobile-menu" type="button" class="lg:hidden px-3 py-2 rounded-xl border border-t-strong bg-t-surface font-mono text-xs text-t-primary cursor-pointer">
+          ☰
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-t-line bg-t-surface px-4 py-3 space-y-2">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs">
+        <button type="button" data-nav="home" class="nav-link nav-pill-active px-3 py-2 rounded-xl border font-semibold text-center cursor-pointer" data-i18n="nav_home">Beranda</button>
+        <button type="button" data-nav="portfolio" class="nav-link nav-pill-idle px-3 py-2 rounded-xl border font-semibold text-center cursor-pointer" data-i18n="nav_portfolio">Portofolio</button>
+        <button type="button" data-nav="ottv" class="nav-link nav-pill-idle px-3 py-2 rounded-xl border font-semibold text-center cursor-pointer">OTTV</button>
+        <button type="button" data-nav="rttv" class="nav-link nav-pill-idle px-3 py-2 rounded-xl border font-semibold text-center cursor-pointer">RTTV</button>
+        <button type="button" data-nav="ike" class="nav-link nav-pill-idle px-3 py-2 rounded-xl border font-semibold text-center cursor-pointer">IKE</button>
+      </div>
+      <button id="btn-owner-trigger-mob" type="button" class="w-full py-2 rounded-xl border border-t-strong bg-t-primary font-mono text-xs font-semibold text-t-primary cursor-pointer">
+        Panel Pemilik (PIN)
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       KONTEN UTAMA (5 HALAMAN SPA)
+       ========================================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-8">
+
+    <!-- =======================================================================
+         HALAMAN 1: BERANDA + SIMULATOR POTONGAN IKLIM TROPIS INTERAKTIF (LUX)
+         ======================================================================= -->
+    <section id="page-home" class="page-section space-y-8">
+      <!-- Hero Profil -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-soft border border-accent/30 font-mono text-[11px] font-semibold text-accent">
+            <span>●</span>
+            <span data-i18n="hero_badge">ARSITEKTUR TROPIS BERKELANJUTAN &amp; BANGUNAN HIJAU</span>
+          </div>
+          <h1 id="hero-title" class="font-serif text-4xl sm:text-5xl font-bold text-t-primary leading-tight">
+            Sustainable Architecture Engineering Design.
+          </h1>
+          <div id="hero-bio" class="text-sm sm:text-[15px] text-t-secondary leading-relaxed max-w-2xl space-y-3"></div>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button type="button" data-nav="portfolio" class="btn-primary px-5 py-2.5 rounded-xl font-mono text-xs font-semibold shadow-sm cursor-pointer" data-i18n="cta_portfolio">
+              Jelajahi 14 Karya Portofolio →
+            </button>
+            <button type="button" data-nav="ottv" class="px-5 py-2.5 rounded-xl border border-t-strong bg-t-surface hover:border-accent font-mono text-xs font-semibold text-t-primary cursor-pointer" data-i18n="cta_ottv">
+              Buka Kalkulator OTTV SNI
+            </button>
+            <button type="button" data-nav="ike" class="px-5 py-2.5 rounded-xl border border-t-strong bg-t-surface hover:border-accent font-mono text-xs font-semibold text-t-primary cursor-pointer">
+              Kalkulator IKE &amp; Beban RS
+            </button>
+          </div>
+        </div>
+
+        <!-- Kartu Ringkasan Kredensial -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+            <div class="font-mono text-[10px] uppercase text-t-muted">PORTOFOLIO KARYA</div>
+            <div id="stat-proj-count" class="font-mono text-3xl font-bold text-accent mt-1">14+</div>
+            <div class="text-xs text-t-secondary mt-1">Kampus, RS, Dormitory, Residensial &amp; Interior</div>
+          </div>
+          <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+            <div class="font-mono text-[10px] uppercase text-t-muted">HKI KALKULATOR</div>
+            <div class="font-mono text-2xl font-bold text-t-primary mt-1">SNI 6389</div>
+            <div class="text-xs text-t-secondary mt-1">Pemegang HKI OTTV Tahun 2020</div>
+          </div>
+          <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+            <div class="font-mono text-[10px] uppercase text-t-muted">SERTIFIKASI BNSP</div>
+            <div class="font-mono text-2xl font-bold text-terra mt-1">Lv. 7 &amp; 6</div>
+            <div class="text-xs text-t-secondary mt-1">Ahli Muda K3 Konstruksi &amp; Pelaksana Gedung</div>
+          </div>
+          <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+            <div class="font-mono text-[10px] uppercase text-t-muted">FASILITAS RS</div>
+            <div class="font-mono text-2xl font-bold text-accent mt-1">MFK 1–11</div>
+            <div class="text-xs text-t-secondary mt-1">K3RS, FMS &amp; Utilitas Klinis Kritis</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SIMULATOR POTONGAN IKLIM TROPIS INTERAKTIF 2 LANTAI + SENSOR LUX -->
+      <div class="rounded-2xl border border-t-line bg-t-surface p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="font-mono text-[10px] uppercase tracking-wider text-t-muted">SIMULATOR DESAIN PASIF ARSITEKTUR TROPIS</div>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-t-primary">Potongan Iklim Tropis Interaktif (2 Lantai &amp; Sensor Lux)</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="sim-time-badge" class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent font-mono text-xs font-bold">11:00 WIB</span>
+            <span id="sim-comfort-badge" class="px-3 py-1.5 rounded-xl bg-t-elevated text-t-primary font-mono text-xs font-semibold">Nyaman Tropis</span>
+          </div>
+        </div>
+
+        <!-- Bar Telemetri Real-Time -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+          <div class="p-3 rounded-xl bg-t-primary border border-t-line">
+            <span class="block text-[10px] text-t-muted uppercase">DAYLIGHT RATA-RATA</span>
+            <strong id="sim-tel-lux" class="text-lg text-accent">465 Lux</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-t-primary border border-t-line">
+            <span class="block text-[10px] text-t-muted uppercase">ELEVASI MATAHARI</span>
+            <strong id="sim-tel-elev" class="text-lg text-terra">75°</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-t-primary border border-t-line">
+            <span class="block text-[10px] text-t-muted uppercase">SUHU RUANG (EST.)</span>
+            <strong id="sim-tel-temp" class="text-lg text-t-primary">25.4 °C</strong>
+          </div>
+          <div class="p-3 rounded-xl bg-t-primary border border-t-line">
+            <span class="block text-[10px] text-t-muted uppercase">ALIRAN ANGIN SILANG</span>
+            <strong id="sim-tel-wind" class="text-lg text-[#0E7490]">0.85 m/s</strong>
+          </div>
+        </div>
+
+        <!-- Kanvas SVG Potongan 2 Lantai -->
+        <div class="rounded-2xl border border-t-line bg-t-primary p-3 overflow-x-auto">
+          <svg id="passive-sim-svg" viewBox="0 0 900 420" class="w-full min-w-[640px] h-auto block"></svg>
+        </div>
+
+        <!-- Slider Jam & Tombol Layer -->
+        <div class="space-y-3 pt-1">
+          <div>
+            <div class="flex justify-between font-mono text-[11px] text-t-muted mb-1">
+              <span>06:00 (Timur)</span>
+              <span>12:00 (Zenith)</span>
+              <span>18:00 (Barat)</span>
+            </div>
+            <input id="sim-time" type="range" min="6" max="18" step="0.5" value="11" class="w-full cursor-pointer" />
+          </div>
+          <div class="flex flex-wrap gap-2 font-mono text-xs">
+            <button type="button" data-sim-layer="sun" class="px-3.5 py-2 rounded-xl border border-accent bg-accent-soft text-accent font-semibold cursor-pointer">☀ Matahari</button>
+            <button type="button" data-sim-layer="wind" class="px-3.5 py-2 rounded-xl border border-accent bg-accent-soft text-accent font-semibold cursor-pointer">〰 Ventilasi Silang &amp; Stack</button>
+            <button type="button" data-sim-layer="lux" class="px-3.5 py-2 rounded-xl border border-accent bg-accent-soft text-accent font-semibold cursor-pointer">◐ Sensor Lux (Daylight)</button>
+            <button type="button" data-sim-layer="rain" class="px-3.5 py-2 rounded-xl border border-t-strong bg-t-surface text-t-secondary font-semibold cursor-pointer">☂ Panen Air Hujan (RWH)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         HALAMAN 2: PORTOFOLIO (14 KARYA ASLI + 3 STATUS REALISASI)
+         ======================================================================= -->
+    <section id="page-portfolio" class="page-section hidden space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="font-mono text-[10px] uppercase tracking-wider text-accent font-bold">SELECTED ARCHITECTURAL &amp; ENGINEERING WORKS</div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-t-primary">Portofolio Karya Jimmy Juan</h2>
+        </div>
+        <div class="w-full sm:w-72">
+          <input id="port-search" type="text" placeholder="Cari proyek, kota, software..." class="w-full px-3.5 py-2.5 rounded-xl border border-t-strong bg-t-surface text-xs text-t-primary focus:outline-none focus:border-accent" />
+        </div>
+      </div>
+
+      <!-- Filter Kategori -->
+      <div class="flex flex-wrap gap-2 font-mono text-xs">
+        <button type="button" data-cat="Semua" class="btn-primary px-3.5 py-2 rounded-xl border border-t-strong font-semibold cursor-pointer">Semua</button>
+        <button type="button" data-cat="Pendidikan" class="px-3.5 py-2 rounded-xl border border-t-strong bg-t-surface text-t-secondary font-semibold cursor-pointer">Pendidikan</button>
+        <button type="button" data-cat="Publik" class="px-3.5 py-2 rounded-xl border border-t-strong bg-t-surface text-t-secondary font-semibold cursor-pointer">Publik</button>
+        <button type="button" data-cat="Komersial" class="px-3.5 py-2 rounded-xl border border-t-strong bg-t-surface text-t-secondary font-semibold cursor-pointer">Komersial</button>
+        <button type="button" data-cat="Residensial" class="px-3.5 py-2 rounded-xl border border-t-strong bg-t-surface text-t-secondary font-semibold cursor-pointer">Residensial</button>
+        <button type="button" data-cat="Interior" class="px-3.5 py-2 rounded-xl border border-t-strong bg-t-surface text-t-secondary font-semibold cursor-pointer">Interior</button>
+        <button type="button" data-cat="Masterplan" class="px-3.5 py-2 rounded-xl border border-t-strong bg-t-surface text-t-secondary font-semibold cursor-pointer">Masterplan</button>
+      </div>
+
+      <!-- Grid Kartu Portofolio -->
+      <div id="portfolio-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- =======================================================================
+         HALAMAN 3: KALKULATOR OTTV (SNI 6389:2020 + KATALOG KACA ASAHIMAS/AGC)
+         ======================================================================= -->
+    <section id="page-ottv" class="page-section hidden space-y-6">
+      <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="font-mono text-xs text-t-primary space-y-1">
+          <div><strong class="text-accent">OTTV<sub>i</sub></strong> = &alpha;[U<sub>w</sub>(1&minus;WWR)TD<sub>Ek</sub>] + (U<sub>f</sub>&times;WWR&times;&Delta;T) + (SC&times;WWR&times;SF)</div>
+          <div class="text-[11px] text-t-muted">Acuan <strong>SNI 6389:2020</strong> (Tabel 1–8) • Batas Maksimal &le; <strong>35 W/m&sup2;</strong></div>
+        </div>
+        <button id="btn-preset-ottv" type="button" class="btn-primary px-4 py-2 rounded-xl font-mono text-xs font-semibold cursor-pointer">
+          Preset SNI 6389:2020
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Input OTTV -->
+        <div class="xl:col-span-5 rounded-2xl border border-t-line bg-t-surface p-5 shadow-sm space-y-4">
+          <div>
+            <label for="ottv-city" class="block font-mono text-[10px] font-bold uppercase text-t-muted mb-1">1. Lokasi Kota (Tabel 8 SNI — 40 Kota)</label>
+            <select id="ottv-city" class="w-full px-3 py-2.5 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary"></select>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-t-primary border border-t-line space-y-2">
+            <div class="flex justify-between font-mono text-xs">
+              <label for="ottv-wwr" class="font-semibold text-t-primary">2. Rasio Bukaan Kaca (WWR)</label>
+              <span id="ottv-wwr-val" class="px-2 py-0.5 rounded-lg bg-accent-soft text-accent font-bold">30%</span>
+            </div>
+            <input id="ottv-wwr" type="range" min="5" max="85" step="1" value="30" class="w-full cursor-pointer" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="ottv-glass" class="block font-mono text-[10px] font-bold uppercase text-t-muted mb-1">3. Jenis Kaca Asahimas / AGC</label>
+              <select id="ottv-glass" class="w-full px-2.5 py-2 rounded-xl border border-t-strong bg-t-primary text-xs text-t-primary"></select>
+              <div id="ottv-glass-spec-info" class="mt-1.5 px-2.5 py-1.5 rounded-lg bg-t-primary border border-t-line font-mono text-[10px] text-t-secondary flex flex-wrap justify-between gap-1"></div>
+              <div id="ottv-glass-extra-info" class="hidden mt-1.5 px-2.5 py-2 rounded-lg text-[10.5px] leading-snug"></div>
+            </div>
+            <div>
+              <label for="ottv-shading" class="block font-mono text-[10px] font-bold uppercase text-t-muted mb-1">4. Peneduh Luar (SC<sub>eff</sub>)</label>
+              <select id="ottv-shading" class="w-full px-2.5 py-2 rounded-xl border border-t-strong bg-t-primary text-xs text-t-primary"></select>
+            </div>
+          </div>
+
+          <!-- 3b. Kusen Jendela (Tabel 3) -->
+          <div class="p-3.5 rounded-xl bg-t-primary border border-t-line space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono text-[10px] font-bold uppercase text-t-primary">3b. Kusen Jendela (Pasal 4.3.2.2 &amp; Tabel 3)</span>
+              <span id="ottv-uf-sys-badge" class="px-2 py-0.5 rounded-lg bg-accent-soft text-accent font-mono text-[10px] font-bold">U<sub>f</sub> Sistem = 2.69</span>
+            </div>
+            <div class="grid grid-cols-12 gap-2 items-end">
+              <div class="col-span-8">
+                <select id="ottv-frame-mat" class="w-full px-2.5 py-1.5 rounded-xl border border-t-strong bg-t-surface text-xs text-t-primary"></select>
+              </div>
+              <div class="col-span-4">
+                <input id="ottv-frame-pct" type="number" min="0" max="40" step="1" value="10" class="w-full px-2.5 py-1.5 rounded-xl border border-t-strong bg-t-surface text-xs font-mono text-right text-t-primary" title="Persentase Luas Kusen (%)" />
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Absorbtansi -->
+          <div class="p-3.5 rounded-xl bg-t-primary border border-t-line space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] font-bold uppercase text-t-primary">5. Absorbtansi Termal &alpha; (Tabel 1 &amp; 2)</span>
+              <span id="ottv-alpha-eff" class="px-2 py-0.5 rounded-lg bg-accent-soft text-accent font-mono text-xs font-bold">&alpha; = 0.30</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select id="ottv-wall-mat" class="w-full px-2.5 py-2 rounded-xl border border-t-strong bg-t-surface text-xs text-t-primary"></select>
+              <select id="ottv-paint" class="w-full px-2.5 py-2 rounded-xl border border-t-strong bg-t-surface text-xs text-t-primary"></select>
+            </div>
+            <label class="flex items-center gap-2 text-[11px] text-t-secondary cursor-pointer select-none">
+              <input id="ottv-sri" type="checkbox" checked class="rounded" />
+              <span>Cat tersertifikasi <strong>SRI</strong> (pakai &alpha; cat saja)</span>
+            </label>
+          </div>
+
+          <!-- 6. Lapisan Dinding (Tabel 4, 5, 6, 7) -->
+          <div class="p-3.5 rounded-xl bg-t-primary border border-t-line space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-[10px] font-bold uppercase text-t-primary">6. Lapisan Dinding (Tabel 4, 5, 6 &amp; 7)</span>
+              <button id="btn-add-layer" type="button" class="btn-primary px-2.5 py-1 rounded-lg font-mono text-[10px] font-semibold cursor-pointer">+ Lapisan</button>
+            </div>
+            <div id="wall-layers-list" class="space-y-2"></div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-t-line">
+              <div>
+                <label for="ottv-rup" class="block font-mono text-[9.5px] uppercase text-t-muted mb-1">Permukaan Dalam R<sub>UP</sub> (Tabel 4)</label>
+                <select id="ottv-rup" class="w-full px-2 py-1.5 rounded-lg border border-t-strong bg-t-surface text-[11px] text-t-primary"></select>
+                <div class="mt-1 font-mono text-[9px] text-t-muted">R<sub>UL</sub> Luar: <strong class="text-t-primary">0.044</strong> m&sup2;K/W</div>
+              </div>
+              <div>
+                <label for="ottv-rru" class="block font-mono text-[9.5px] uppercase text-t-muted mb-1">Rongga Udara R<sub>RU</sub> (Tabel 6)</label>
+                <select id="ottv-rru" class="w-full px-2 py-1.5 rounded-lg border border-t-strong bg-t-surface text-[11px] text-t-primary"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono text-xs">
+              <div class="p-2 rounded-lg bg-t-surface border border-t-line"><span class="block text-[9px] text-t-muted">R<sub>TOT</sub></span><strong id="ottv-rtotal-out">0.550</strong></div>
+              <div class="p-2 rounded-lg bg-t-surface border border-t-line"><span class="block text-[9px] text-t-muted">U<sub>w</sub></span><strong id="ottv-uw-out" class="text-accent">1.82</strong></div>
+              <div class="p-2 rounded-lg bg-t-surface border border-t-line"><span class="block text-[9px] text-t-muted">MASSA</span><strong id="ottv-mass-out">151</strong></div>
+              <div class="p-2 rounded-lg bg-t-surface border border-t-line"><span class="block text-[9px] text-t-muted">TD<sub>Ek</sub></span><strong id="ottv-tdek-out" class="text-[#0E7490]">12 K</strong></div>
+            </div>
+          </div>
+
+          <!-- Potongan Lapisan Dinding Live SVG -->
+          <div class="rounded-xl border border-t-line bg-t-surface overflow-hidden">
+            <div class="px-3 py-2 bg-t-elevated border-b border-t-line flex items-center justify-between font-mono text-[10px]">
+              <span class="font-bold text-t-primary">POTONGAN LAPISAN DINDING (LIVE)</span>
+              <span id="wall-diag-thick-badge" class="px-2 py-0.5 rounded bg-t-surface text-accent font-bold">Total 130 mm</span>
+            </div>
+            <div class="p-2 bg-t-primary">
+              <svg id="wall-section-svg" viewBox="0 0 600 240" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hasil & Grafik OTTV -->
+        <div class="xl:col-span-7 space-y-5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+              <div class="font-mono text-[10px] uppercase text-t-muted">OTTV RATA-RATA</div>
+              <div id="ottv-kpi-avg" class="font-mono text-2xl sm:text-3xl font-bold text-accent mt-1">0.0</div>
+              <div class="font-mono text-[10px] text-t-muted">W/m&sup2; (8 Arah)</div>
+            </div>
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+              <div class="font-mono text-[10px] uppercase text-t-muted">TERTINGGI (KRITIS)</div>
+              <div id="ottv-kpi-max" class="font-mono text-2xl font-bold text-terra mt-1">0.0</div>
+              <div id="ottv-kpi-max-dir" class="font-mono text-[10px] text-t-muted">Barat</div>
+            </div>
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+              <div class="font-mono text-[10px] uppercase text-t-muted">TERENDAH (AMAN)</div>
+              <div id="ottv-kpi-min" class="font-mono text-2xl font-bold text-[#0E7490] mt-1">0.0</div>
+              <div id="ottv-kpi-min-dir" class="font-mono text-[10px] text-t-muted">Selatan</div>
+            </div>
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm flex flex-col justify-between">
+              <div class="font-mono text-[10px] uppercase text-t-muted">STATUS SNI</div>
+              <div id="ottv-kpi-badge" class="mt-2 inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold bg-accent-soft text-accent">✓ LULUS SNI</div>
+              <div id="ottv-kpi-pass-count" class="font-mono text-[10px] text-t-muted mt-1">8/8 Arah &le; 35</div>
+            </div>
+          </div>
+
+          <!-- Tabel 8 Arah -->
+          <div class="rounded-2xl border border-t-line bg-t-surface overflow-hidden shadow-sm">
+            <div class="px-4 py-3 bg-t-elevated border-b border-t-line font-mono text-xs font-bold text-t-primary flex justify-between">
+              <span>REKAPITULASI OTTV 8 MATA ANGIN</span>
+              <span id="ottv-table-city-label" class="text-accent">Semarang</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono border-collapse">
+                <thead>
+                  <tr class="bg-t-primary border-b border-t-line text-t-secondary">
+                    <th class="py-2.5 px-3">Orientasi</th>
+                    <th class="py-2.5 px-2 text-right">SF</th>
+                    <th class="py-2.5 px-2 text-right">Kond. Dinding</th>
+                    <th class="py-2.5 px-2 text-right">Kond. Kaca</th>
+                    <th class="py-2.5 px-2 text-right">Radiasi Kaca</th>
+                    <th class="py-2.5 px-2 text-right">OTTV<sub>i</sub></th>
+                    <th class="py-2.5 px-3 text-center">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="ottv-8dir-tbody" class="divide-y divide-t-line"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Grafik Batang 8 Arah -->
+          <div class="rounded-2xl border border-t-line bg-t-surface overflow-hidden shadow-sm">
+            <div class="px-4 py-2.5 bg-t-elevated border-b border-t-line font-mono text-xs font-semibold text-t-primary">
+              GRAFIK DEKOMPOSISI OTTV 8 ARAH VS BATAS SNI (35 W/m&sup2;)
+            </div>
+            <div class="p-3">
+              <svg id="ottv-bar-svg" viewBox="0 0 600 250" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         HALAMAN 4: KALKULATOR RTTV (SNI 6389:2020 PASAL 4.4 — ATAP)
+         ======================================================================= -->
+    <section id="page-rttv" class="page-section hidden space-y-6">
+      <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm font-mono text-xs text-t-primary">
+        <strong class="text-accent">RTTV</strong> = [&alpha;(A<sub>r</sub>&times;U<sub>r</sub>&times;TD<sub>EQ</sub>) + (A<sub>s</sub>&times;U<sub>s</sub>&times;&Delta;T) + (A<sub>s</sub>&times;SC&times;SF)] / (A<sub>r</sub> + A<sub>s</sub>)
+        <span class="block text-[11px] text-t-muted mt-1">Pasal 4.4.1 SNI 6389:2020: Maksimal &le; 35 W/m&sup2; (dengan skylight) atau &le; 10 W/m&sup2; (tanpa skylight).</span>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div class="xl:col-span-5 rounded-2xl border border-t-line bg-t-surface p-5 shadow-sm space-y-4">
+          <div>
+            <label for="rttv-city" class="block font-mono text-[10px] font-bold uppercase text-t-muted mb-1">Lokasi Kota (SF Atap Tabel 8)</label>
+            <select id="rttv-city" class="w-full px-3 py-2.5 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary"></select>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label for="rttv-ar" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Luas Atap A<sub>r</sub> (m&sup2;)</label><input id="rttv-ar" type="number" value="950" min="1" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+            <div><label for="rttv-as" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Luas Skylight A<sub>s</sub> (m&sup2;)</label><input id="rttv-as" type="number" value="50" min="0" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+            <div><label for="rttv-alpha" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Absorbtansi (&alpha;)</label><input id="rttv-alpha" type="number" value="0.50" step="0.02" min="0.1" max="0.95" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+            <div><label for="rttv-ur" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Transmitan U<sub>r</sub></label><input id="rttv-ur" type="number" value="0.80" step="0.05" min="0.1" max="5" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+            <div><label for="rttv-wr" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Berat Atap (kg/m&sup2;)</label><input id="rttv-wr" type="number" value="250" step="10" min="10" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+            <div><label for="rttv-sf" class="block font-mono text-[10px] uppercase text-t-muted mb-1">SF Atap (W/m&sup2;)</label><input id="rttv-sf" type="number" value="434" step="1" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+            <div><label for="rttv-us" class="block font-mono text-[10px] uppercase text-t-muted mb-1">U<sub>s</sub> Skylight</label><input id="rttv-us" type="number" value="2.8" step="0.1" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+            <div><label for="rttv-sc" class="block font-mono text-[10px] uppercase text-t-muted mb-1">SC Skylight</label><input id="rttv-sc" type="number" value="0.40" step="0.02" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+          </div>
+          <div class="p-3 rounded-xl bg-t-primary border border-t-line font-mono text-xs flex justify-between">
+            <span class="text-t-muted">TD<sub>EQ</sub> Otomatis (Tabel 9):</span>
+            <strong id="rttv-tdeq-out" class="text-accent">16 K</strong>
+          </div>
+        </div>
+
+        <div class="xl:col-span-7 space-y-5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+              <div class="font-mono text-[10px] uppercase text-t-muted">RTTV TOTAL</div>
+              <div id="rttv-kpi-total" class="font-mono text-2xl sm:text-3xl font-bold text-accent mt-1">15.5</div>
+              <div id="rttv-kpi-limit" class="font-mono text-[10px] text-t-muted">Batas &le; 35 W/m&sup2;</div>
+            </div>
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+              <div class="font-mono text-[10px] uppercase text-t-muted">RASIO SKYLIGHT</div>
+              <div id="rttv-kpi-srr" class="font-mono text-2xl font-bold text-[#0E7490] mt-1">5.0%</div>
+              <div class="font-mono text-[10px] text-t-muted">A<sub>s</sub> / A<sub>total</sub></div>
+            </div>
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+              <div class="font-mono text-[10px] uppercase text-t-muted">RADIASI SKYLIGHT</div>
+              <div id="rttv-kpi-rad" class="font-mono text-2xl font-bold text-terra mt-1">8.7</div>
+              <div class="font-mono text-[10px] text-t-muted">W/m&sup2;</div>
+            </div>
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm flex flex-col justify-between">
+              <div class="font-mono text-[10px] uppercase text-t-muted">STATUS SNI</div>
+              <div id="rttv-kpi-badge" class="mt-2 inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold bg-accent-soft text-accent">✓ LULUS SNI</div>
+              <div id="rttv-kpi-margin" class="font-mono text-[10px] text-t-muted mt-1">Margin aman</div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-t-line bg-t-surface overflow-hidden shadow-sm">
+            <div class="px-4 py-2.5 bg-t-elevated border-b border-t-line font-mono text-xs font-semibold text-t-primary">
+              KURVA SENSITIVITAS RASIO SKYLIGHT (0%–30%) VS BATAS SNI
+            </div>
+            <div class="p-3">
+              <svg id="rttv-curve-svg" viewBox="0 0 560 230" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         HALAMAN 5: KALKULATOR IKE (PERMEN ESDM 13/2012 + DATABASE BEBAN + GRAFIK)
+         ======================================================================= -->
+    <section id="page-ike" class="page-section hidden space-y-6">
+      <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm font-mono text-xs text-t-primary">
+        <strong class="text-accent">IKE Bulanan</strong> = Total Listrik (kWh/bln) / Luas Lantai Bruto (m&sup2;) &nbsp;|&nbsp; Acuan <strong>Permen ESDM No. 13 Tahun 2012</strong>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Input IKE & Database Peralatan/Utilitas -->
+        <div class="xl:col-span-5 space-y-4">
+          <div class="rounded-2xl border border-t-line bg-t-surface p-5 shadow-sm space-y-3.5">
+            <div>
+              <label for="ike-type" class="block font-mono text-[10px] font-bold uppercase text-t-muted mb-1">Tipologi Bangunan (Permen ESDM 13/2012)</label>
+              <select id="ike-type" class="w-full px-3 py-2.5 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label for="ike-area" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Luas Lantai (m&sup2;)</label><input id="ike-area" type="number" value="4200" min="10" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+              <div><label for="ike-tariff" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Tarif (Rp/kWh)</label><input id="ike-tariff" type="number" value="1445" min="100" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+              <div><label for="ike-ac" class="block font-mono text-[10px] uppercase text-t-muted mb-1">AC (kWh/bln)</label><input id="ike-ac" type="number" value="28500" min="0" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+              <div><label for="ike-light" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Pencahayaan (kWh/bln)</label><input id="ike-light" type="number" value="8400" min="0" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+              <div><label for="ike-equip" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Peralatan (kWh/bln)</label><input id="ike-equip" type="number" value="7200" min="0" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+              <div><label for="ike-util" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Utilitas (kWh/bln)</label><input id="ike-util" type="number" value="3900" min="0" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" /></div>
+            </div>
+            <div>
+              <label for="ike-ef" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Faktor Emisi Grid (kg CO<sub>2</sub>e/kWh)</label>
+              <input id="ike-ef" type="number" value="0.87" step="0.01" min="0.1" class="w-full px-3 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary" />
+            </div>
+          </div>
+
+          <!-- Database Peralatan & Utilitas per Tipologi -->
+          <div class="rounded-2xl border border-t-line bg-t-surface p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-mono text-[11px] font-bold uppercase text-t-primary">Database Peralatan &amp; Utilitas</div>
+              <button id="btn-ike-load-preset" type="button" class="px-2.5 py-1 rounded-lg bg-accent-soft text-accent font-mono text-[10px] font-bold cursor-pointer">
+                ⚡ Muat Contoh Beban
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <select id="ike-db-cat" class="sm:col-span-4 px-2.5 py-2 rounded-xl border border-t-strong bg-t-primary text-xs font-mono text-t-primary">
+                <option value="equip">Peralatan</option>
+                <option value="util">Utilitas</option>
+              </select>
+              <select id="ike-db-item" class="sm:col-span-8 px-2.5 py-2 rounded-xl border border-t-strong bg-t-primary text-xs text-t-primary"></select>
+            </div>
+            <div class="grid grid-cols-4 gap-2 font-mono text-[10px]">
+              <div><span class="block text-t-muted mb-0.5">Qty</span><input id="ike-db-qty" type="number" min="1" value="1" class="w-full px-2 py-1.5 rounded-lg border border-t-strong bg-t-primary text-t-primary text-right" /></div>
+              <div><span class="block text-t-muted mb-0.5">Watt</span><input id="ike-db-watt" type="number" min="1" value="250" class="w-full px-2 py-1.5 rounded-lg border border-t-strong bg-t-primary text-t-primary text-right" /></div>
+              <div><span class="block text-t-muted mb-0.5">Jam/Hr</span><input id="ike-db-hours" type="number" min="0.5" max="24" step="0.5" value="8" class="w-full px-2 py-1.5 rounded-lg border border-t-strong bg-t-primary text-t-primary text-right" /></div>
+              <div><span class="block text-t-muted mb-0.5">Hr/Bln</span><input id="ike-db-days" type="number" min="1" max="31" value="22" class="w-full px-2 py-1.5 rounded-lg border border-t-strong bg-t-primary text-t-primary text-right" /></div>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-ike-add-item" type="button" class="btn-primary flex-1 py-2 rounded-xl font-mono text-xs font-semibold cursor-pointer">+ Tambah ke Daftar</button>
+              <button id="btn-ike-clear-items" type="button" class="px-3 py-2 rounded-xl border border-t-strong bg-t-primary font-mono text-xs text-terra font-semibold cursor-pointer">Reset</button>
+            </div>
+            <div id="ike-db-list" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Hasil KPI, Grafik IKE & Tabel Kriteria -->
+        <div class="xl:col-span-7 space-y-5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+              <div class="font-mono text-[10px] uppercase text-t-muted">IKE BULANAN</div>
+              <div id="ike-kpi-month" class="font-mono text-2xl sm:text-3xl font-bold text-accent mt-1">11.43</div>
+              <div class="font-mono text-[10px] text-t-muted">kWh/m&sup2;/bln</div>
+            </div>
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+              <div class="font-mono text-[10px] uppercase text-t-muted">IKE TAHUNAN</div>
+              <div id="ike-kpi-year" class="font-mono text-2xl font-bold text-[#0E7490] mt-1">137.1</div>
+              <div id="ike-kpi-total-kwh" class="font-mono text-[10px] text-t-muted">48.000 kWh/bln</div>
+            </div>
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm">
+              <div class="font-mono text-[10px] uppercase text-t-muted">EST. BIAYA / THN</div>
+              <div id="ike-kpi-cost" class="font-mono text-xl sm:text-2xl font-bold text-terra mt-1">Rp 832 Jt</div>
+              <div id="ike-kpi-co2" class="font-mono text-[10px] text-t-muted">501 ton CO<sub>2</sub>e</div>
+            </div>
+            <div class="rounded-2xl border border-t-line bg-t-surface p-4 shadow-sm flex flex-col justify-between">
+              <div class="font-mono text-[10px] uppercase text-t-muted">KLASIFIKASI ESDM</div>
+              <div id="ike-kpi-badge" class="mt-2 inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold bg-accent-soft text-accent">EFISIEN</div>
+              <div class="font-mono text-[10px] text-t-muted mt-1">Permen ESDM 13/2012</div>
+            </div>
+          </div>
+
+          <!-- Grafik Interaktif IKE: Donat + Benchmark 12 Bulan -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 rounded-2xl border border-t-line bg-t-surface overflow-hidden shadow-sm">
+              <div class="px-4 py-2.5 bg-t-elevated border-b border-t-line font-mono text-xs font-semibold text-t-primary">
+                PROPORSI BEBAN LISTRIK
+              </div>
+              <div class="p-4 flex flex-col items-center gap-3">
+                <svg id="ike-donut-svg" viewBox="0 0 180 180" class="w-36 h-36"></svg>
+                <div id="ike-donut-legend" class="w-full space-y-1.5 text-xs font-mono"></div>
+              </div>
+            </div>
+            <div class="lg:col-span-7 rounded-2xl border border-t-line bg-t-surface overflow-hidden shadow-sm">
+              <div class="px-4 py-2.5 bg-t-elevated border-b border-t-line font-mono text-xs font-semibold text-t-primary">
+                ZONA BENCHMARK ESDM &amp; PROFIL 12 BULAN
+              </div>
+              <div class="p-3">
+                <svg id="ike-bench-svg" viewBox="0 0 580 250" class="w-full h-auto block"></svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tabel Kriteria Permen ESDM 13/2012 -->
+          <div class="rounded-2xl border border-t-line bg-t-surface overflow-hidden shadow-sm">
+            <div class="px-4 py-2.5 bg-t-elevated border-b border-t-line font-mono text-xs font-bold text-t-primary">
+              KRITERIA IKE BULANAN (kWh/m&sup2;/bln) — PERMEN ESDM NO. 13/2012
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs font-mono border-collapse">
+                <thead>
+                  <tr class="bg-t-primary border-b border-t-line text-t-secondary">
+                    <th class="py-2 px-3">Tipologi</th>
+                    <th class="py-2 px-2 text-center">S. Efisien</th>
+                    <th class="py-2 px-2 text-center">Efisien</th>
+                    <th class="py-2 px-2 text-center">C. Efisien</th>
+                    <th class="py-2 px-2 text-center">Boros</th>
+                  </tr>
+                </thead>
+                <tbody id="ike-criteria-tbody" class="divide-y divide-t-line"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================================
+       FOOTER 2-BARIS (GREEN BUILDING LAB + TAUTAN SOSMED ASLI)
+       ========================================================================= -->
+  <footer class="mt-12 border-t border-t-line bg-t-surface">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-accent-soft border border-accent/30 flex items-center justify-center">
+              <svg viewBox="0 0 36 36" class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" />
+              </svg>
+            </div>
+            <div>
+              <div class="font-serif text-lg font-bold text-accent leading-none">Green Building Lab</div>
+              <div class="font-mono text-[10px] text-t-muted mt-0.5">JIMMY JUAN, S.TR.T., IAI</div>
+            </div>
+          </div>
+          <div class="hidden sm:block h-7 w-px bg-t-line"></div>
+          <div class="hidden sm:block font-mono text-[10px] text-t-muted">
+            <div class="font-bold text-t-primary">SNI GREEN BUILDING LAB</div>
+            <div>SNI 6389:2020 • Permen ESDM 13/2012</div>
+          </div>
+        </div>
+
+        <!-- Ikon Media Sosial Asli -->
+        <div class="flex items-center gap-2.5">
+          <a href="https://www.facebook.com/profile.php?id=100089105601921" target="_blank" rel="noopener noreferrer" aria-label="Facebook Jimmy Juan" class="w-9 h-9 rounded-full btn-primary flex items-center justify-center shadow-sm">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M13.5 9H16V6h-2.5C11.6 6 10 7.6 10 9.5V11H8v3h2v7h3v-7h2.4l.6-3H13v-1.5c0-.3.2-.5.5-.5z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/jimmy.juan_/" target="_blank" rel="noopener noreferrer" aria-label="Instagram Jimmy Juan" class="w-9 h-9 rounded-full btn-primary flex items-center justify-center shadow-sm">
+            <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/in/jimmy-juan-rubino-lamia-76b0a91bb" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn Jimmy Juan" class="w-9 h-9 rounded-full btn-primary flex items-center justify-center shadow-sm">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current"><path d="M6.5 8.5A1.5 1.5 0 1 1 6.5 5.5a1.5 1.5 0 0 1 0 3zM5 10h3v9H5v-9zm5 0h2.8v1.3h.1c.4-.8 1.4-1.6 2.9-1.6 3.1 0 3.7 2 3.7 4.7V19h-3v-4.1c0-1 0-2.2-1.4-2.2s-1.6 1.1-1.6 2.1V19h-3v-9z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-t-line flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] text-t-muted">
+        <div>
+          <div>Copyright 2026. All Rights Reserved.</div>
+          <div>Green Building Lab — Jimmy Juan, S.Tr.T., IAI • jimmyjuan0305@gmail.com • +62 8898 9999 677</div>
+        </div>
+        <div class="flex flex-wrap gap-4 text-accent">
+          <button type="button" data-nav="portfolio" class="hover:underline cursor-pointer">Portofolio</button>
+          <button type="button" data-nav="ottv" class="hover:underline cursor-pointer">OTTV SNI</button>
+          <button type="button" data-nav="rttv" class="hover:underline cursor-pointer">RTTV</button>
+          <button type="button" data-nav="ike" class="hover:underline cursor-pointer">IKE ESDM</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =========================================================================
+       MODAL DETAIL PROYEK PORTOFOLIO
+       ========================================================================= -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-t-surface border border-t-line shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-t-elevated border-b border-t-line flex items-center justify-between gap-3">
+        <div>
+          <div id="pm-cat" class="font-mono text-[10px] uppercase text-accent font-bold">KATEGORI</div>
+          <h3 id="pm-title" class="font-serif text-2xl font-bold text-t-primary">Judul Proyek</h3>
+        </div>
+        <button id="btn-close-pm" type="button" class="w-8 h-8 rounded-lg border border-t-strong font-mono text-t-primary cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-4 text-sm text-t-secondary">
+        <div class="flex flex-wrap gap-2 font-mono text-[11px]">
+          <span id="pm-status" class="px-2.5 py-1 rounded-lg font-bold"></span>
+          <span id="pm-loc" class="px-2.5 py-1 rounded-lg bg-t-primary border border-t-line"></span>
+          <span id="pm-tools" class="px-2.5 py-1 rounded-lg bg-t-primary border border-t-line"></span>
+        </div>
+        <p id="pm-desc" class="leading-relaxed"></p>
+        <div class="p-3.5 rounded-xl bg-t-primary border border-t-line space-y-1">
+          <div class="font-mono text-[10px] font-bold uppercase text-accent">CATATAN REVISI / SHOP DRAWING &amp; KINERJA</div>
+          <div id="pm-rev" class="text-xs text-t-secondary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL SISTEM LOGIN & BUAT AKUN PENGGUNA (CLOUD SYNC LINTAS PERANGKAT)
+       ========================================================================= -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-t-surface border border-t-line shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-t-elevated border-b border-t-line flex items-center justify-between gap-3">
+        <div>
+          <div id="auth-cloud-pill" class="font-mono text-[10px] uppercase text-accent font-bold">GREEN BUILDING LAB • CLOUD SYNC</div>
+          <h3 id="auth-modal-heading" class="font-serif text-2xl font-bold text-t-primary">Masuk ke Akun Anda</h3>
+        </div>
+        <button id="btn-close-auth" type="button" class="w-8 h-8 rounded-lg border border-t-strong font-mono text-t-primary cursor-pointer">&times;</button>
+      </div>
+
+      <div class="px-5 pt-3 border-b border-t-line flex gap-2 font-mono text-xs">
+        <button type="button" data-auth-tab="login" class="auth-tab-btn flex-1 py-2 border-b-2 border-accent text-accent font-semibold cursor-pointer">Masuk</button>
+        <button type="button" data-auth-tab="register" class="auth-tab-btn flex-1 py-2 border-b-2 border-transparent text-t-muted cursor-pointer">Buat Akun</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div id="auth-error-msg" class="hidden p-2.5 rounded-xl bg-terra-soft border border-[#C2653A]/35 text-xs text-terra font-mono"></div>
+
+        <!-- Form Masuk -->
+        <form id="auth-login-form" class="space-y-3.5">
+          <div>
+            <label for="auth-login-email" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Email</label>
+            <input id="auth-login-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label for="auth-login-pass" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Kata Sandi</label>
+            <div class="relative">
+              <input id="auth-login-pass" type="password" required placeholder="Masukkan kata sandi" class="w-full px-3.5 py-2.5 pr-16 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary focus:outline-none focus:border-accent" />
+              <button type="button" data-toggle-pass="auth-login-pass" class="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] text-accent font-semibold cursor-pointer">Lihat</button>
+            </div>
+          </div>
+          <button id="btn-login-submit" type="submit" class="btn-primary w-full py-2.5 rounded-xl font-mono text-xs font-semibold cursor-pointer shadow-sm">
+            Masuk Sekarang →
+          </button>
+          <div class="p-2.5 rounded-xl bg-t-primary border border-t-line font-mono text-[10px] text-t-muted flex items-center justify-between gap-2">
+            <span>Demo: <strong class="text-t-primary">demo@greenbuildinglab.id</strong> / <strong class="text-t-primary">demo1234</strong></span>
+            <button id="btn-fill-demo-login" type="button" class="text-accent font-bold hover:underline shrink-0 cursor-pointer">Isi</button>
+          </div>
+          <p class="text-center text-xs text-t-muted">
+            Belum punya akun?
+            <button type="button" data-auth-switch="register" class="text-accent font-semibold hover:underline cursor-pointer">Buat Akun Baru</button>
+          </p>
+        </form>
+
+        <!-- Form Buat Akun -->
+        <form id="auth-register-form" class="hidden space-y-3">
+          <div>
+            <label for="auth-reg-name" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Nama Lengkap</label>
+            <input id="auth-reg-name" type="text" required placeholder="Contoh: Budi Santoso, S.Ars." class="w-full px-3.5 py-2 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary focus:outline-none focus:border-accent" />
+          </div>
+          <div>
+            <label for="auth-reg-role" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Profesi / Peran</label>
+            <select id="auth-reg-role" class="w-full px-3.5 py-2 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary focus:outline-none focus:border-accent">
+              <option value="Arsitek">Arsitek</option>
+              <option value="Konsultan Green Building">Konsultan Green Building</option>
+              <option value="Engineer Sipil / MEP">Engineer Sipil / MEP</option>
+              <option value="Manajemen Fasilitas RS">Manajemen Fasilitas RS (MFK / K3RS)</option>
+              <option value="Mahasiswa / Akademisi">Mahasiswa / Akademisi</option>
+              <option value="Klien / Pengembang">Klien / Pengembang</option>
+            </select>
+          </div>
+          <div>
+            <label for="auth-reg-email" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Email</label>
+            <input id="auth-reg-email" type="email" required placeholder="nama@email.com" class="w-full px-3.5 py-2 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary focus:outline-none focus:border-accent" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="auth-reg-pass" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Kata Sandi</label>
+              <div class="relative">
+                <input id="auth-reg-pass" type="password" required minlength="6" placeholder="Min. 6 karakter" class="w-full px-3 py-2 pr-12 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary focus:outline-none focus:border-accent" />
+                <button type="button" data-toggle-pass="auth-reg-pass" class="absolute right-2 top-1/2 -translate-y-1/2 font-mono text-[10px] text-accent font-semibold cursor-pointer">Lihat</button>
+              </div>
+            </div>
+            <div>
+              <label for="auth-reg-pass2" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Ulangi Sandi</label>
+              <input id="auth-reg-pass2" type="password" required minlength="6" placeholder="Konfirmasi sandi" class="w-full px-3 py-2 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary focus:outline-none focus:border-accent" />
+            </div>
+          </div>
+          <button id="btn-reg-submit" type="submit" class="btn-primary w-full py-2.5 rounded-xl font-mono text-xs font-semibold cursor-pointer shadow-sm">
+            ✓ Buat Akun &amp; Masuk
+          </button>
+          <p class="text-center text-xs text-t-muted">
+            Sudah punya akun?
+            <button type="button" data-auth-switch="login" class="text-accent font-semibold hover:underline cursor-pointer">Masuk di sini</button>
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL PROFIL AKUN PENGGUNA & RIWAYAT SIMULASI CLOUD
+       ========================================================================= -->
+  <div id="user-account-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-t-surface border border-t-line shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-t-elevated border-b border-t-line flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="user-avatar-initials" class="w-10 h-10 rounded-full btn-primary flex items-center justify-center font-mono text-sm font-bold">JJ</div>
+          <div>
+            <div id="user-profile-name" class="font-serif text-xl font-bold text-t-primary leading-tight">Nama Pengguna</div>
+            <div id="user-profile-meta" class="font-mono text-[10px] text-t-muted">Profesi • email@domain.com</div>
+          </div>
+        </div>
+        <button id="btn-close-user-modal" type="button" class="w-8 h-8 rounded-lg border border-t-strong font-mono text-t-primary cursor-pointer">&times;</button>
+      </div>
+
+      <div class="p-5 space-y-4">
+        <div class="space-y-2">
+          <div class="font-mono text-[10px] font-bold uppercase text-t-muted">Simpan Hasil Kalkulasi Aktif ke Cloud</div>
+          <div class="grid grid-cols-3 gap-2 font-mono text-[11px]">
+            <button id="btn-save-ottv-snap" type="button" class="px-2.5 py-2 rounded-xl border border-accent bg-accent-soft text-accent font-semibold cursor-pointer">+ Simpan OTTV</button>
+            <button id="btn-save-rttv-snap" type="button" class="px-2.5 py-2 rounded-xl border border-accent bg-accent-soft text-accent font-semibold cursor-pointer">+ Simpan RTTV</button>
+            <button id="btn-save-ike-snap" type="button" class="px-2.5 py-2 rounded-xl border border-accent bg-accent-soft text-accent font-semibold cursor-pointer">+ Simpan IKE</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="font-mono text-[10px] font-bold uppercase text-t-muted">Riwayat Simulasi Tersimpan (Lintas Perangkat)</div>
+            <span id="user-snap-count" class="font-mono text-[10px] text-accent font-bold">0 item</span>
+          </div>
+          <div id="user-snapshots-list" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="pt-3 border-t border-t-line flex items-center justify-between gap-2">
+          <span id="cloud-sync-status" class="font-mono text-[10px] text-accent">● Menghubungkan penyimpanan cloud...</span>
+          <button id="btn-user-logout" type="button" class="px-4 py-2 rounded-xl bg-terra-soft text-terra border border-[#C2653A]/35 font-mono text-xs font-semibold cursor-pointer">
+            Keluar Akun
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL PANEL PEMILIK (PIN: JIMMY2026)
+       ========================================================================= -->
+  <div id="owner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-t-surface border border-t-line shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-t-elevated border-b border-t-line flex items-center justify-between gap-3">
+        <div>
+          <div class="font-mono text-[10px] uppercase text-accent font-bold">PANEL PEMILIK PORTOFOLIO</div>
+          <h3 class="font-serif text-2xl font-bold text-t-primary">Kelola Profil &amp; Karya</h3>
+        </div>
+        <button id="btn-close-owner" type="button" class="w-8 h-8 rounded-lg border border-t-strong font-mono text-t-primary cursor-pointer">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <form id="owner-pin-form" class="space-y-3">
+          <label for="owner-pin-input" class="block font-mono text-xs text-t-secondary">Masukkan PIN Pemilik (Default: <strong>JIMMY2026</strong>)</label>
+          <input id="owner-pin-input" type="password" required placeholder="PIN Pemilik" class="w-full px-3.5 py-2.5 rounded-xl bg-t-primary border border-t-strong text-xs font-mono text-t-primary" />
+          <div id="owner-pin-err" class="hidden text-xs font-mono text-terra">PIN salah. Gunakan JIMMY2026.</div>
+          <button type="submit" class="btn-primary w-full py-2.5 rounded-xl font-mono text-xs font-semibold cursor-pointer">Buka Panel Pemilik</button>
+        </form>
+
+        <div id="owner-editor" class="hidden space-y-3">
+          <div>
+            <label for="own-brand" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Nama Header</label>
+            <input id="own-brand" type="text" class="w-full px-3 py-2 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary" />
+          </div>
+          <div>
+            <label for="own-title" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Tajuk Hero</label>
+            <input id="own-title" type="text" class="w-full px-3 py-2 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary" />
+          </div>
+          <div>
+            <label for="own-bio" class="block font-mono text-[10px] uppercase text-t-muted mb-1">Bio Profil (Mendukung **Tebal**)</label>
+            <textarea id="own-bio" rows="5" class="w-full px-3 py-2 rounded-xl bg-t-primary border border-t-strong text-xs text-t-primary"></textarea>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button id="btn-save-owner" type="button" class="btn-primary px-4 py-2 rounded-xl font-mono text-xs font-semibold cursor-pointer">Simpan Perubahan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-[#142620] text-white border border-[#34D399]/40 shadow-2xl px-4 py-3">
+    <div id="toast-title" class="font-mono text-xs font-bold text-[#34D399]">Berhasil</div>
+    <div id="toast-msg" class="text-xs text-[#E5E7EB] mt-0.5"></div>
+  </div>
+
+  <!-- =========================================================================
+       MODUL PENYIMPANAN CLOUD PERMANEN LINTAS PERANGKAT (SIAP PUBLISH)
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, addDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // KONFIGURASI SIAP PUBLISH:
+    // Di pratinjau ini, konfigurasi cloud dimuat otomatis. Saat Anda memublikasikan
+    // berkas HTML ini ke domain sendiri (Netlify / Vercel / cPanel), tempel objek
+    // konfigurasi Web App proyek cloud Anda pada PUBLISH_CLOUD_CONFIG di bawah.
+    const PUBLISH_CLOUD_CONFIG = null;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'green-building-lab-prod';
+    let db = null;
+    let auth = null;
+    let cloudAuthUser = null;
+    let cloudReady = false;
+    let cloudModeLabel = 'Menghubungkan...';
+
+    const accountsCache = new Map();
+    const snapshotsCache = [];
+    const syncListeners = new Set();
+
+    function notifySync() {
+      syncListeners.forEach((fn) => {
+        try { fn(); } catch (err) { console.error(err); }
+      });
+    }
+
+    async function hashPassword(raw) {
+      const text = String(raw || '');
+      if (window.crypto && window.crypto.subtle) {
+        const data = new TextEncoder().encode(`gbl_salt_2026::${text}`);
+        const hashBuf = await window.crypto.subtle.digest('SHA-256', data);
+        return Array.from(new Uint8Array(hashBuf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function emailToDocKey(email) {
+      return String(email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
+    }
+
+    async function ensureDemoAccount() {
+      const demoEmail = 'demo@greenbuildinglab.id';
+      const demoKey = emailToDocKey(demoEmail);
+      const demoHash = await hashPassword('demo1234');
+      if (!accountsCache.has(demoKey)) {
+        const demoObj = {
+          id: demoKey,
+          name: 'Demo Arsitek',
+          role: 'Konsultan Green Building',
+          email: demoEmail,
+          passHash: demoHash,
+          createdAt: Date.now()
+        };
+        accountsCache.set(demoKey, demoObj);
+        if (cloudReady && db && cloudAuthUser) {
+          try {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gb_lab_accounts', demoKey), demoObj, { merge: true });
+          } catch (err) {
+            console.warn('Demo account sync skipped:', err);
+          }
+        }
+      }
+    }
+
+    async function initCloud() {
+      try {
+        const envConfig = typeof __firebase_config !== 'undefined' && __firebase_config ? JSON.parse(__firebase_config) : null;
+        const activeConfig = envConfig || PUBLISH_CLOUD_CONFIG;
+
+        if (!activeConfig) {
+          cloudReady = false;
+          cloudModeLabel = 'Mode Sesi (Isi PUBLISH_CLOUD_CONFIG saat publish)';
+          await ensureDemoAccount();
+          notifySync();
+          return;
+        }
+
+        const app = initializeApp(activeConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        cloudAuthUser = auth.currentUser;
+        if (!cloudAuthUser) {
+          cloudModeLabel = 'Autentikasi Cloud tertunda';
+          notifySync();
+          return;
+        }
+
+        cloudReady = true;
+        cloudModeLabel = 'Sinkronisasi Cloud Aktif (Lintas Perangkat)';
+
+        const accCol = collection(db, 'artifacts', appId, 'public', 'data', 'gb_lab_accounts');
+        onSnapshot(
+          accCol,
+          (snap) => {
+            accountsCache.clear();
+            snap.forEach((docSnap) => accountsCache.set(docSnap.id, { id: docSnap.id, ...docSnap.data() }));
+            ensureDemoAccount();
+            notifySync();
+          },
+          (err) => {
+            console.error('Account snapshot error:', err);
+            cloudModeLabel = 'Koneksi Cloud terganggu';
+            notifySync();
+          }
+        );
+
+        const snapCol = collection(db, 'artifacts', appId, 'public', 'data', 'gb_lab_snapshots');
+        onSnapshot(
+          snapCol,
+          (snap) => {
+            snapshotsCache.length = 0;
+            snap.forEach((docSnap) => snapshotsCache.push({ id: docSnap.id, ...docSnap.data() }));
+            notifySync();
+          },
+          (err) => console.error('Snapshot listener error:', err)
+        );
+
+        await ensureDemoAccount();
+        notifySync();
+      } catch (err) {
+        console.error('Cloud init failed:', err);
+        cloudReady = false;
+        cloudModeLabel = 'Mode Offline Sementara';
+        await ensureDemoAccount();
+        notifySync();
+      }
+    }
+
+    window.CloudAccountService = {
+      isCloudActive() { return Boolean(cloudReady && db && cloudAuthUser); },
+      getStatusLabel() { return cloudModeLabel; },
+      onSyncUpdate(cb) { if (typeof cb === 'function') syncListeners.add(cb); },
+      async registerAccount({ name, role, email, password }) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        const key = emailToDocKey(cleanEmail);
+        if (accountsCache.has(key)) throw new Error('Email sudah terdaftar. Silakan masuk.');
+        const passHash = await hashPassword(password);
+        const userRecord = { id: key, name: name.trim(), role: role.trim(), email: cleanEmail, passHash, createdAt: Date.now() };
+        if (cloudReady && db && cloudAuthUser) {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gb_lab_accounts', key), userRecord);
+        }
+        accountsCache.set(key, userRecord);
+        notifySync();
+        return userRecord;
+      },
+      async loginAccount({ email, password }) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        const key = emailToDocKey(cleanEmail);
+        const found = accountsCache.get(key);
+        if (!found) throw new Error('Akun belum terdaftar. Silakan buat akun baru.');
+        const passHash = await hashPassword(password);
+        if (found.passHash !== passHash) throw new Error('Kata sandi tidak cocok.');
+        return found;
+      },
+      async saveSnapshot({ email, type, summary, detail, time }) {
+        const payload = { email: email.trim().toLowerCase(), type, summary, detail, time, createdAt: Date.now() };
+        if (cloudReady && db && cloudAuthUser) {
+          const ref = await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'gb_lab_snapshots'), payload);
+          return { id: ref.id, ...payload };
+        }
+        const localItem = { id: 'local_' + Date.now(), ...payload };
+        snapshotsCache.push(localItem);
+        notifySync();
+        return localItem;
+      },
+      async deleteSnapshot(snapId) {
+        if (!snapId) return;
+        if (cloudReady && db && cloudAuthUser && !String(snapId).startsWith('local_')) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gb_lab_snapshots', snapId));
+        } else {
+          const idx = snapshotsCache.findIndex((s) => s.id === snapId);
+          if (idx >= 0) snapshotsCache.splice(idx, 1);
+          notifySync();
+        }
+      },
+      getSnapshotsForEmail(email) {
+        const cleanEmail = String(email || '').trim().toLowerCase();
+        return snapshotsCache.filter((s) => s.email === cleanEmail).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+    };
+
+    window.dispatchEvent(new CustomEvent('gb-cloud-ready'));
+    initCloud();
+  </script>
+
+  <!-- =========================================================================
+       SKRIP UTAMA APLIKASI (PORTOFOLIO, SIMULATOR LUX, OTTV, RTTV, IKE & AKUN)
+       ========================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // 1. STATE APLIKASI, KAMUS DWIBAHASA & 14 KARYA PORTOFOLIO ASLI
+      // =======================================================================
+      const I18N = {
+        id: {
+          nav_home: 'Beranda',
+          nav_portfolio: 'Portofolio',
+          hero_badge: 'ARSITEKTUR TROPIS BERKELANJUTAN & BANGUNAN HIJAU',
+          cta_portfolio: 'Jelajahi 14 Karya Portofolio →',
+          cta_ottv: 'Buka Kalkulator OTTV SNI'
+        },
+        en: {
+          nav_home: 'Home',
+          nav_portfolio: 'Portfolio',
+          hero_badge: 'SUSTAINABLE TROPICAL ARCHITECTURE & GREEN BUILDING',
+          cta_portfolio: 'Explore 14 Portfolio Works →',
+          cta_ottv: 'Open SNI OTTV Calculator'
+        }
+      };
+
+      const state = {
+        lang: 'id',
+        theme: 'light',
+        page: 'home',
+        activeCategory: 'Semua',
+        ownerUnlocked: false,
+        profile: {
+          brand: 'Jimmy Juan, S.Tr.T., IAI',
+          title: 'Sustainable Architecture Engineering Design.',
+          bio: '**Teknik Infrastruktur Sipil dan Perancangan Arsitektur (S.Tr.T.) | Universitas Diponegoro**\n\nProfesional multidisiplin di bidang **Rekayasa Bangunan, Kinerja Bangunan Hijau, Efisiensi Energi, serta Manajemen dan Keselamatan Fasilitas Rumah Sakit**. Memiliki HKI **Kalkulator OTTV berbasis SNI 6389:2020**, kompetensi dalam standar GBCI GREENSHIP dan EDGE, serta pengalaman pengelolaan infrastruktur dan utilitas kritis rumah sakit berdasarkan standar MFK 1–11 dan K3RS.\n\nTersertifikasi **BNSP Ahli Muda K3 Konstruksi (KKNI Level 7)** dan **Pelaksana Lapangan Pekerjaan Gedung (KKNI Level 6)**. Mengintegrasikan keahlian arsitektur, rekayasa sipil, teknologi bangunan, keselamatan konstruksi, dan manajemen fasilitas untuk menghadirkan **bangunan yang cerdas, efisien, aman, berkelanjutan, dan berdaya tahan tinggi**.'
+        },
+        projects: [
+          { id: 1, title: 'Redesign Selubung FISIP UNSOED', category: 'Pendidikan', location: 'Purwokerto', year: '2025', status: 'Konsep / Skripsi', tools: 'Revit • Lumion 12 • OTTV SNI', desc: 'Strategi peningkatan kinerja selubung bangunan (OTTV) Fakultas Ilmu Sosial dan Ilmu Politik Universitas Jenderal Soedirman berbasis tolok ukur Greenship New Building v1.2 (EEC, WAC, IHC).', rev: 'Optimasi sirip peneduh & kaca Low-E menurunkan OTTV hingga di bawah 35 W/m², plus integrasi Rainwater Harvesting.' },
+          { id: 2, title: 'Universitas Pekalongan Gedung D & E', category: 'Pendidikan', location: 'Pekalongan', year: '2025', status: 'Terbangun Sebagian', tools: 'SketchUp • Lumion 12 • DED', desc: 'Perancangan gedung perkuliahan kembar dengan jembatan penghubung dan mahkota atap limasan tropis berbukaan ventilasi atas.', rev: 'Revisi fasad curtain wall & kanopi drop-off melengkung untuk pengendalian silau matahari.' },
+          { id: 3, title: 'Green Building Redesign Gedung A SV UNDIP', category: 'Pendidikan', location: 'Semarang', year: '2025', status: 'Tidak Terbangun', tools: 'SketchUp • Lumion 12 • Solar PV', desc: 'Redesain fasad hijau Gedung A Sekolah Vokasi UNDIP dengan secondary skin sirip merah, louver vertikal, serta panel surya atap.', rev: 'Penambahan rooftop PV array dan taman resapan untuk efisiensi energi kampus.' },
+          { id: 4, title: 'Dormitory KAI Bandung', category: 'Publik', location: 'Bandung', year: '2024', status: 'Sudah Terbangun', tools: 'Revit • SketchUp • Enscape', desc: 'Proyek infrastruktur asrama PT Kereta Api Indonesia bersama PT Virama Karya (Persero), memadukan motif arsitektur lokal dengan efisiensi ruang hunian.', rev: 'Koordinasi pradesain, pemilihan material fasad, revisi denah kamar & 3D BIM.' },
+          { id: 5, title: 'Grand Design Wisata & Dok Perahu Timbulsloko', category: 'Masterplan', location: 'Demak', year: '2025', status: 'Sudah Terbangun', tools: 'SketchUp • Lumion 12 • Bambu Petung', desc: 'Perancangan kawasan wisata pesisir, rumah apung, serta konstruksi nyata Dok Perahu nelayan berbasis bambu petung bersama Tim KKN-T UNDIP (diliput RRI Semarang).', rev: 'Penguatan sambungan kunci kayu lokal agar tahan cuaca pesisir ekstrem & rob.' },
+          { id: 6, title: 'Puskesmas & Madrasah Timbulsloko', category: 'Publik', location: 'Demak', year: '2025', status: 'Terbangun Sebagian', tools: 'SketchUp • Lumion 12 • DED', desc: 'Redesain fasilitas layanan kesehatan masyarakat dan madrasah pesisir dengan pergola peneduh serta inner court vegetatif yang teduh.', rev: 'Penyesuaian elevasi lantai terhadap pasang rob dan sirkulasi ramah pasien.' },
+          { id: 7, title: 'Auditorium UIN Walisongo (BIM & MEP)', category: 'Pendidikan', location: 'Semarang', year: '2025', status: 'Terbangun Sebagian', tools: 'Autodesk Revit • MEP • Drafting', desc: 'Pemodelan BIM 3D dan perancangan sistem MEP terintegrasi untuk gedung auditorium kapasitas besar UIN Walisongo Semarang.', rev: 'Clash detection jalur ducting HVAC, pemipaan, dan struktur bentang lebar.' },
+          { id: 8, title: 'Rumah Pintar (Green Planning) Tlogosari', category: 'Publik', location: 'Semarang', year: '2025', status: 'Tidak Terbangun', tools: 'SketchUp • DED • Green Planning', desc: 'Perancangan bangunan edukasi komunitas berbasis prinsip perencanaan hijau, bukaan silang optimal, dan material rendah emisi.', rev: 'Penyusunan pradesain, gambar kerja, dan strategi pencahayaan alami.' },
+          { id: 9, title: 'F**** Residence Project Tembalang', category: 'Residensial', location: 'Tembalang, Semarang', year: '2024', status: 'Sudah Terbangun', tools: 'SketchUp • D5 Render • DED', desc: 'Hunian tropis modern 2 lantai dengan atap limasan lebar, kisi vertikal hitam sebagai sun-shading, dan bukaan jendela sudut penuh.', rev: 'Shop drawing fasad depan, kanopi kaca tempered, dan detail kusen alumunium.' },
+          { id: 10, title: 'Warung Bakmi Jawa Mbok Dharmi', category: 'Komersial', location: 'Yogyakarta', year: '2024', status: 'Sudah Terbangun', tools: 'SketchUp • D5 Render', desc: 'Ruang kuliner bernuansa tropis-vernakular dengan material bata ekspos, kisi kayu, dan pendopo semi-terbuka tanpa AC.', rev: 'Optimalisasi sirkulasi udara alami area dapur dan ruang makan pelanggan.' },
+          { id: 11, title: 'Coffee Bar ALT4 Cafe', category: 'Komersial', location: 'Yogyakarta', year: '2024', status: 'Sudah Terbangun', tools: 'SketchUp • Enscape', desc: 'Kafe paviliun rangka baja dan dinding kaca lebar dengan overstek atap dalam yang menaungi area duduk luar ruang.', rev: 'Detail bar marmer, plafon industrial, dan pencahayaan aksen track light.' },
+          { id: 12, title: 'Mixue Telaga Bodas & F***S Project', category: 'Komersial', location: 'Semarang & Jakarta', year: '2024', status: 'Sudah Terbangun', tools: 'SketchUp • Enscape', desc: 'Perancangan gerai ritel komersial dan ruang makan modern yang efisien dari sisi sirkulasi pengunjung serta estetika brand.', rev: 'Penyesuaian fasad kaca lipat dan penataan area parkir pelanggan.' },
+          { id: 13, title: 'Interior Godean & Kitchen Set Pilahan', category: 'Interior', location: 'Yogyakarta', year: '2024', status: 'Sudah Terbangun', tools: '3ds Max • Corona Render', desc: 'Perancangan interior kamar tidur utama (Godean) dan dapur bersih-kotor (Pilahan) bernuansa kayu hangat dan pencahayaan cove LED.', rev: 'Gambar kerja furnitur built-in, detail HPL serat kayu, dan backsplash marmer.' },
+          { id: 14, title: 'Warehouse & Wood Factory Grabagan', category: 'Komersial', location: 'Grabagan', year: '2025', status: 'Terbangun Sebagian', tools: 'SketchUp • DED • BoQ / RAB', desc: 'Perancangan bangunan gudang dan pabrik pengolahan kayu dengan struktur bentang lebar, ventilasi atap, serta perhitungan BoQ lengkap.', rev: 'Penyusunan pradesain, gambar kerja struktur-arsitektur, dan Bill of Quantities.' }
+        ]
+      };
+
+      const authState = { activeTab: 'login', currentUser: null };
+      const simLayers = { sun: true, wind: true, lux: true, rain: false };
+      let toastTimer = null;
+
+      // =======================================================================
+      // 2. REFERENSI SNI 6389:2020, KATALOG KACA ASAHIMAS/AGC & PERMEN ESDM
+      // =======================================================================
+      const SNI_CITIES = [
+        { city: 'Aceh', N: 121, NE: 138, E: 151, SE: 130, S: 112, SW: 145, W: 175, NW: 158, roof: 412 },
+        { city: 'Ambon', N: 142, NE: 158, E: 171, SE: 144, S: 115, SW: 152, W: 194, NW: 175, roof: 426 },
+        { city: 'Balikpapan', N: 132, NE: 149, E: 162, SE: 136, S: 116, SW: 152, W: 188, NW: 169, roof: 418 },
+        { city: 'Bandung', N: 144, NE: 156, E: 165, SE: 134, S: 108, SW: 148, W: 190, NW: 174, roof: 414 },
+        { city: 'Banjarmasin', N: 142, NE: 158, E: 170, SE: 140, S: 114, SW: 153, W: 196, NW: 176, roof: 424 },
+        { city: 'Batam', N: 128, NE: 144, E: 156, SE: 134, S: 118, SW: 148, W: 180, NW: 162, roof: 416 },
+        { city: 'Bekasi', N: 148, NE: 161, E: 171, SE: 138, S: 112, SW: 152, W: 197, NW: 181, roof: 427 },
+        { city: 'Bogor', N: 145, NE: 157, E: 166, SE: 135, S: 109, SW: 149, W: 191, NW: 175, roof: 415 },
+        { city: 'Denpasar', N: 165, NE: 176, E: 184, SE: 142, S: 108, SW: 158, W: 214, NW: 198, roof: 446 },
+        { city: 'Jakarta', N: 148, NE: 161, E: 171, SE: 138, S: 112, SW: 152, W: 197, NW: 181, roof: 427 },
+        { city: 'Jayapura', N: 138, NE: 154, E: 166, SE: 140, S: 116, SW: 151, W: 190, NW: 172, roof: 422 },
+        { city: 'Kupang', N: 174, NE: 185, E: 192, SE: 146, S: 106, SW: 164, W: 226, NW: 208, roof: 458 },
+        { city: 'Makassar', N: 154, NE: 168, E: 179, SE: 144, S: 114, SW: 158, W: 208, NW: 190, roof: 438 },
+        { city: 'Malang', N: 156, NE: 168, E: 176, SE: 138, S: 109, SW: 154, W: 204, NW: 188, roof: 430 },
+        { city: 'Manado', N: 129, NE: 146, E: 159, SE: 135, S: 118, SW: 149, W: 184, NW: 165, roof: 418 },
+        { city: 'Medan', N: 124, NE: 141, E: 154, SE: 132, S: 115, SW: 146, W: 178, NW: 160, roof: 414 },
+        { city: 'Padang', N: 131, NE: 147, E: 160, SE: 136, S: 117, SW: 149, W: 184, NW: 166, roof: 416 },
+        { city: 'Palembang', N: 138, NE: 154, E: 166, SE: 138, S: 115, SW: 150, W: 190, NW: 172, roof: 421 },
+        { city: 'Pontianak', N: 130, NE: 146, E: 159, SE: 136, S: 118, SW: 149, W: 184, NW: 165, roof: 418 },
+        { city: 'Semarang', N: 156, NE: 170, E: 177, SE: 138, S: 111, SW: 155, W: 205, NW: 191, roof: 434 },
+        { city: 'Solo (Surakarta)', N: 158, NE: 171, E: 178, SE: 139, S: 110, SW: 156, W: 207, NW: 192, roof: 436 },
+        { city: 'Surabaya', N: 160, NE: 173, E: 181, SE: 141, S: 110, SW: 157, W: 211, NW: 195, roof: 442 },
+        { city: 'Tangerang', N: 148, NE: 161, E: 171, SE: 138, S: 112, SW: 152, W: 197, NW: 181, roof: 427 },
+        { city: 'Yogyakarta', N: 159, NE: 172, E: 179, SE: 139, S: 110, SW: 156, W: 208, NW: 193, roof: 437 }
+      ];
+
+      const DIRECTIONS = [
+        { key: 'N', name: 'Utara', short: 'U' },
+        { key: 'NE', name: 'Timur Laut', short: 'TL' },
+        { key: 'E', name: 'Timur', short: 'T' },
+        { key: 'SE', name: 'Tenggara', short: 'TGR' },
+        { key: 'S', name: 'Selatan', short: 'S' },
+        { key: 'SW', name: 'Barat Daya', short: 'BD' },
+        { key: 'W', name: 'Barat', short: 'B' },
+        { key: 'NW', name: 'Barat Laut', short: 'BL' }
+      ];
+
+      const SNI_TABEL_1 = [
+        { name: 'Beton berat', alpha: 0.91 },
+        { name: 'Bata merah', alpha: 0.89 },
+        { name: 'Beton ringan', alpha: 0.86 },
+        { name: 'Beton ekspos', alpha: 0.61 },
+        { name: 'Ubin putih', alpha: 0.58 },
+        { name: 'Atap putih', alpha: 0.50 },
+        { name: 'Cat alumunium', alpha: 0.40 },
+        { name: 'Bata glazur putih', alpha: 0.25 }
+      ];
+
+      const SNI_TABEL_2 = [
+        { name: 'Tanpa Cat (Ekspos)', alpha: null },
+        { name: 'Hitam merata', alpha: 0.95 },
+        { name: 'Abu-abu tua', alpha: 0.91 },
+        { name: 'Coklat medium', alpha: 0.84 },
+        { name: 'Hijau medium', alpha: 0.59 },
+        { name: 'Hijau muda', alpha: 0.47 },
+        { name: 'Putih semi kilap', alpha: 0.30 },
+        { name: 'Putih kilap', alpha: 0.25 },
+        { name: 'Pernis putih', alpha: 0.21 }
+      ];
+
+      const SNI_TABEL_3 = [
+        { name: 'Tanpa Kusen (Frameless)', u: 0, frameless: true },
+        { name: 'Alumunium / metal (U = 8.0)', u: 8.0, frameless: false },
+        { name: 'Kayu (U = 3.0)', u: 3.0, frameless: false },
+        { name: 'Vinyl / plastik (U = 2.0)', u: 2.0, frameless: false }
+      ];
+
+      const SNI_TABEL_4_RUP = [
+        { name: 'R_UP Dalam • Emisivitas tinggi (0.120)', r: 0.120 },
+        { name: 'R_UP Dalam • Emisivitas rendah / Al-foil (0.299)', r: 0.299 }
+      ];
+
+      const SNI_TABEL_5 = [
+        { name: 'Beton', density: 2400, k: 1.448 },
+        { name: 'Beton ringan (AAC)', density: 960, k: 0.303 },
+        { name: 'Bata dengan plester', density: 1760, k: 0.807 },
+        { name: 'Plesteran pasir semen', density: 1837, k: 0.533 },
+        { name: 'Papan gypsum', density: 880, k: 0.170 },
+        { name: 'Glasswool (Insulasi)', density: 32, k: 0.035 },
+        { name: 'Granit', density: 2640, k: 2.927 }
+      ];
+
+      const SNI_TABEL_6 = [
+        { name: 'Tanpa Rongga Udara (0)', r: 0, gapMm: 0 },
+        { name: 'Emis. Tinggi • 5 mm (0.110)', r: 0.110, gapMm: 5 },
+        { name: 'Emis. Tinggi • 10 mm (0.148)', r: 0.148, gapMm: 10 },
+        { name: 'Emis. Tinggi • 100 mm (0.160)', r: 0.160, gapMm: 100 },
+        { name: 'Emis. Rendah • 10 mm (0.578)', r: 0.578, gapMm: 10 },
+        { name: 'Emis. Rendah • 100 mm (0.606)', r: 0.606, gapMm: 100 }
+      ];
+
+      const GLASS_SPECS = [
+        { group: '1. INDOFLOT — Clear Float', name: 'IndoFlot Clear (FL) 5 mm', lt: 89, sfPct: 85, sck: 0.97, uf: 5.8 },
+        { group: '1. INDOFLOT — Clear Float', name: 'IndoFlot Clear (FL) 6 mm', lt: 89, sfPct: 83, sck: 0.96, uf: 5.7 },
+        { group: '1. INDOFLOT — Clear Float', name: 'IndoFlot Clear (FL) 8 mm', lt: 88, sfPct: 81, sck: 0.93, uf: 5.7 },
+        { group: '1. INDOFLOT — Clear Float', name: 'IndoFlot Clear (FL) 10 mm', lt: 87, sfPct: 79, sck: 0.91, uf: 5.6 },
+        { group: '2. PANASAP — Tinted Float', name: 'Panasap Cool Green (CNFL) 6 mm', lt: 77, sfPct: 61, sck: 0.70, uf: 5.7 },
+        { group: '2. PANASAP — Tinted Float', name: 'Panasap Lite Grey (LGFL) 6 mm', lt: 66, sfPct: 74, sck: 0.85, uf: 5.7 },
+        { group: '2. PANASAP — Tinted Float', name: 'Panasap Dark Blue (DHFL) 8 mm', lt: 50, sfPct: 52, sck: 0.60, uf: 5.7 },
+        { group: '2. PANASAP — Tinted Float', name: 'Panasap Euro Grey (GEFL) 8 mm', lt: 36, sfPct: 52, sck: 0.59, uf: 5.7 },
+        { group: '3. STOPSOL — Reflective', name: 'Stopsol SSBNF 6 mm (#1 Ext)', lt: 43, sfPct: 41, sck: 0.48, uf: 5.7 },
+        { group: '3. STOPSOL — Reflective', name: 'Stopsol SSDHF 8 mm (#1 Ext)', lt: 34, sfPct: 39, sck: 0.45, uf: 5.7 },
+        { group: '3. STOPSOL — Reflective', name: 'Stopsol Euro Grey 8 mm (#1 Ext)', lt: 25, sfPct: 40, sck: 0.46, uf: 5.7 },
+        { group: '4. SUNERGY — Solar Control Low-E', name: 'Sunergy Clear (SNFL) 6 mm (#2)', lt: 69, sfPct: 59, sck: 0.68, uf: 4.0 },
+        { group: '4. SUNERGY — Solar Control Low-E', name: 'Sunergy Blue Green (SNBN) 8 mm (#2)', lt: 42, sfPct: 36, sck: 0.41, uf: 4.1 },
+        { group: '5. PLANIBEL G — Pyrolytic Low-E', name: 'Planibel G (PNGFL) 6 mm (#2)', lt: 81, sfPct: 71, sck: 0.81, uf: 3.7 },
+        { group: '6. T-SUNLUX — Magnetron Reflective', name: 'T-Sunlux CS-120 On Clear 6 mm (#2)', lt: 22, sfPct: 32, sck: 0.37, uf: 4.9 },
+        { group: '6. T-SUNLUX — Magnetron Reflective', name: 'T-Sunlux CS-720 On Cool Green 6 mm (#2)', lt: 17, sfPct: 27, sck: 0.31, uf: 5.0 },
+        { group: '7. SUNLUX GOLD — Reflective', name: 'Sunlux Gold SS 30/35 Tempered 6 mm (#2)', lt: 30, sfPct: 36, sck: 0.41, uf: 4.5 },
+        { group: '8. STOPRAY — Double Glazing Low-E', name: 'Stopray 6mm VISION 40T + 12AS + 6Clear', lt: 40, sfPct: 22, sck: 0.25, uf: 1.6 },
+        { group: '8. STOPRAY — Double Glazing Low-E', name: 'Stopray 6mm VISION 52T + 12AS + 6Clear', lt: 50, sfPct: 27, sck: 0.32, uf: 1.6 },
+        { group: '8. STOPRAY — Double Glazing Low-E', name: 'Stopray 8mm VISION 38T + 12AS + 6Clear', lt: 37, sfPct: 21, sck: 0.24, uf: 1.5 },
+        { group: '9. SUNJOULE® — BIPV Glazing (AGC)', name: 'SUNJOULE® Vision (Semi-Transparent • 180 Wp/m²)', lt: 35, sfPct: 28, sck: 0.32, uf: 5.2, badgeType: 'bipv', extra: '⚡ BIPV Semi-Transparan • Max 180 Wp/m² • Reduksi CO₂ ~85 kg/m²/thn • Sertifikasi SNI IEC 61215 • Garansi Daya 90% (Th 1–10).' },
+        { group: '9. SUNJOULE® — BIPV Glazing (AGC)', name: 'SUNJOULE® Colour (Opaque Custom • 150 Wp/m²)', lt: 0, sfPct: 14, sck: 0.16, uf: 5.1, badgeType: 'bipv', extra: '⚡ BIPV Opaque Warna Kustom • Max 150 Wp/m² • Reduksi CO₂ ~40 kg/m²/thn • Aplikasi Spandrel, Cladding, Atap • SNI IEC 61215.' },
+        { group: '10. PYROBEL® — Fire-Resistant Glass', name: 'Pyrobel(ite) EI30 / EI60 (Fire-Rated 30–60 Min)', lt: 82, sfPct: 62, sck: 0.71, uf: 4.7, badgeType: 'fire', extra: '🔥 Kaca Tahan Api Penuh EI30–EI60 (EN 13501-2: Rata² T ≤ 140°C) • Bi-directional • C2C Silver • EN 12600.' },
+        { group: '10. PYROBEL® — Fire-Resistant Glass', name: 'Pyrobel-T XXL EW20–120 (LT 87%, 100% HST)', lt: 87, sfPct: 66, sck: 0.76, uf: 4.8, badgeType: 'fire', extra: '🔥 Kaca Tahan Api Tempered XXL (2 m × 4.5 m) • LT 87% • 100% Heat Soak Tested • EN 12600 Kelas 1B1.' }
+      ];
+
+      const SHADING_OPTIONS = [
+        { name: 'Tanpa Peneduh Eksternal (1.00)', sceff: 1.00 },
+        { name: 'Overhang Horizontal 90 cm (0.72)', sceff: 0.72 },
+        { name: 'Sirip Vertikal / Balkon 1.2 m (0.56)', sceff: 0.56 },
+        { name: 'Egg-Crate / Secondary Skin (0.44)', sceff: 0.44 },
+        { name: 'Louver Kinerja Tinggi (0.34)', sceff: 0.34 }
+      ];
+
+      const IKE_CRITERIA = [
+        { key: 'office', name: 'Perkantoran (Ber-AC)', se: 8.5, ef: 14.0, ce: 18.5 },
+        { key: 'hospital', name: 'Rumah Sakit (Ber-AC)', se: 15.0, ef: 20.0, ce: 25.0 },
+        { key: 'mall', name: 'Pusat Perbelanjaan (Ber-AC)', se: 14.5, ef: 19.5, ce: 24.5 },
+        { key: 'hotel', name: 'Hotel / Apartemen (Ber-AC)', se: 12.0, ef: 16.5, ce: 21.0 },
+        { key: 'edu', name: 'Gedung Pendidikan / Kampus (Ber-AC)', se: 7.5, ef: 12.5, ce: 17.0 },
+        { key: 'nonac', name: 'Bangunan Non-AC (Ventilasi Alami)', se: 1.5, ef: 3.5, ce: 5.5 }
+      ];
+
+      const IKE_LOAD_DATABASE = {
+        hospital: {
+          equip: [
+            { name: 'MRI 1.5 Tesla (Operasional + Chiller)', watt: 18000, qty: 1, hours: 10, days: 26 },
+            { name: 'CT Scan Multi-Slice', watt: 8500, qty: 1, hours: 8, days: 26 },
+            { name: 'Autoclave Sterilisasi CSSD', watt: 12000, qty: 2, hours: 6, days: 30 },
+            { name: 'Mesin Hemodialisis (HD)', watt: 1500, qty: 10, hours: 10, days: 26 },
+            { name: 'Ventilator & Monitor Pasien ICU', watt: 350, qty: 16, hours: 24, days: 30 },
+            { name: 'Inkubator NICU & Penghangat Bayi', watt: 650, qty: 6, hours: 24, days: 30 },
+            { name: 'Freezer Vaksin & Bank Darah', watt: 900, qty: 4, hours: 24, days: 30 }
+          ],
+          util: [
+            { name: 'Bed Elevator / Lift Pasien (15 kW)', watt: 15000, qty: 2, hours: 12, days: 30 },
+            { name: 'Sentral Gas Medis & Pompa Vakum', watt: 5500, qty: 2, hours: 18, days: 30 },
+            { name: 'RO Water Treatment (HD & Lab)', watt: 4200, qty: 1, hours: 14, days: 30 },
+            { name: 'IPAL Medis & Blower Aerasi', watt: 3800, qty: 1, hours: 24, days: 30 },
+            { name: 'Exhaust Ruang Isolasi / OK HEPA', watt: 2200, qty: 4, hours: 24, days: 30 }
+          ]
+        },
+        office: {
+          equip: [
+            { name: 'PC Workstation & Monitor LED', watt: 180, qty: 80, hours: 9, days: 22 },
+            { name: 'Server Rack, Storage & UPS', watt: 3500, qty: 2, hours: 24, days: 30 },
+            { name: 'Printer Laser / Fotokopi Multifungsi', watt: 900, qty: 5, hours: 4, days: 22 },
+            { name: 'Dispenser Air & Pantry', watt: 450, qty: 6, hours: 10, days: 22 }
+          ],
+          util: [
+            { name: 'Lift Penumpang (11 kW)', watt: 11000, qty: 2, hours: 8, days: 22 },
+            { name: 'Pompa Booster Air Bersih', watt: 2200, qty: 2, hours: 6, days: 26 },
+            { name: 'Exhaust Fan Basement & Toilet', watt: 1500, qty: 4, hours: 10, days: 22 },
+            { name: 'STP & Pompa Limbah', watt: 1800, qty: 1, hours: 12, days: 30 }
+          ]
+        },
+        mall: {
+          equip: [
+            { name: 'Display Kulkas / Chiller Tenant F&B', watt: 1200, qty: 20, hours: 16, days: 30 },
+            { name: 'Videotron & Digital Signage Atrium', watt: 4500, qty: 2, hours: 12, days: 30 },
+            { name: 'POS Kasir & Audio Sentral', watt: 300, qty: 35, hours: 12, days: 30 }
+          ],
+          util: [
+            { name: 'Eskalator (7.5 kW)', watt: 7500, qty: 6, hours: 12, days: 30 },
+            { name: 'Lift Pengunjung & Barang', watt: 12000, qty: 3, hours: 12, days: 30 },
+            { name: 'Pompa Hydrant / Jockey & STP', watt: 3500, qty: 2, hours: 12, days: 30 }
+          ]
+        },
+        hotel: {
+          equip: [
+            { name: 'Mini-Bar, TV & Kettle Kamar', watt: 120, qty: 120, hours: 12, days: 30 },
+            { name: 'Peralatan Dapur Komersial & Cold Room', watt: 8500, qty: 2, hours: 14, days: 30 },
+            { name: 'Mesin Laundry & Dryer Industri', watt: 6500, qty: 2, hours: 8, days: 30 }
+          ],
+          util: [
+            { name: 'Heat Pump Air Panas Sentral', watt: 9000, qty: 2, hours: 12, days: 30 },
+            { name: 'Lift Tamu & Service', watt: 11000, qty: 2, hours: 12, days: 30 },
+            { name: 'Pompa Kolam Renang & Booster', watt: 3000, qty: 2, hours: 10, days: 30 }
+          ]
+        },
+        edu: {
+          equip: [
+            { name: 'Komputer Lab & Proyektor Kelas', watt: 220, qty: 60, hours: 7, days: 22 },
+            { name: 'Server Akademik & Wi-Fi Kampus', watt: 2200, qty: 1, hours: 24, days: 30 }
+          ],
+          util: [
+            { name: 'Lift Gedung Kuliah', watt: 9000, qty: 1, hours: 7, days: 22 },
+            { name: 'Pompa Air & Exhaust Lab', watt: 1800, qty: 2, hours: 8, days: 22 }
+          ]
+        },
+        nonac: {
+          equip: [
+            { name: 'Kipas Angin Dinding / Plafon', watt: 65, qty: 24, hours: 8, days: 24 },
+            { name: 'Komputer & Peralatan Administrasi', watt: 160, qty: 10, hours: 8, days: 22 }
+          ],
+          util: [
+            { name: 'Pompa Sumur & Tandon Air', watt: 750, qty: 2, hours: 4, days: 30 }
+          ]
+        }
+      };
+
+      let wallLayers = [
+        { matIdx: 3, thickMm: 15 },
+        { matIdx: 1, thickMm: 100 },
+        { matIdx: 3, thickMm: 15 }
+      ];
+      let ikeCustomItems = [];
+
+      // =======================================================================
+      // 3. UTILITAS UMUM, TEMA, BAHASA & NAVIGASI
+      // =======================================================================
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function formatBioHtml(text) {
+        return escapeHtml(text)
+          .split(/\n{2,}/)
+          .map((para, idx) => {
+            const formatted = para.replace(/\*\*(.+?)\*\*/g, '<strong class="text-t-primary font-semibold">$1</strong>').replace(/\n/g, '<br />');
+            return idx === 0 ? `<p class="font-mono text-xs sm:text-[13px] text-accent">${formatted}</p>` : `<p>${formatted}</p>`;
+          })
+          .join('');
+      }
+
+      function showToast(title, msg) {
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-title').textContent = title;
+        document.getElementById('toast-msg').textContent = msg;
+        box.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.add('hidden'), 3800);
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute('data-theme', state.theme);
+        const btn = document.getElementById('btn-theme-toggle');
+        if (btn) btn.textContent = state.theme === 'dark' ? '☾' : '☀';
+      }
+
+      function applyLanguage() {
+        const dict = I18N[state.lang] || I18N.id;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.textContent = dict[k];
+        });
+        const langBtn = document.getElementById('btn-lang-toggle');
+        if (langBtn) langBtn.textContent = state.lang === 'id' ? 'ID | EN' : 'EN | ID';
+      }
+
+      function applyProfile() {
+        document.getElementById('brand-name').textContent = state.profile.brand;
+        document.getElementById('hero-title').textContent = state.profile.title;
+        document.getElementById('hero-bio').innerHTML = formatBioHtml(state.profile.bio);
+        document.getElementById('stat-proj-count').textContent = `${state.projects.length}+`;
+      }
+
+      function switchPage(pageKey) {
+        state.page = pageKey;
+        document.querySelectorAll('.page-section').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `page-${pageKey}`);
+        });
+        document.querySelectorAll('.nav-link').forEach((btn) => {
+          const active = btn.dataset.nav === pageKey;
+          btn.classList.toggle('nav-pill-active', active);
+          btn.classList.toggle('nav-pill-idle', !active);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // =======================================================================
+      // 4. SIMULATOR POTONGAN IKLIM TROPIS 2 LANTAI + SENSOR LUX REAL-TIME
+      // =======================================================================
+      function renderPassiveSection() {
+        const svg = document.getElementById('passive-sim-svg');
+        if (!svg) return;
+        const hour = Number(document.getElementById('sim-time').value) || 11;
+        const hh = Math.floor(hour);
+        const mm = hour % 1 === 0 ? '00' : '30';
+        document.getElementById('sim-time-badge').textContent = `${String(hh).padStart(2, '0')}:${mm} WIB`;
+
+        const norm = (hour - 6) / 12; // 0 (06:00) -> 1 (18:00)
+        const elevDeg = Math.round(Math.sin(norm * Math.PI) * 84 + 6);
+        const sunX = 120 + norm * 660;
+        const sunY = 175 - Math.sin(norm * Math.PI) * 145;
+
+        const baseLux = Math.round(Math.sin(norm * Math.PI) * 580 + 90);
+        const luxL2 = Math.round(baseLux * (simLayers.lux ? 1.05 : 0.35));
+        const luxL1 = Math.round(baseLux * (simLayers.lux ? 0.72 : 0.28));
+        const luxCourt = Math.round(baseLux * 1.45);
+        const avgLux = Math.round((luxL2 + luxL1 + luxCourt) / 3);
+
+        const tempIn = (24.2 + Math.sin(norm * Math.PI) * 2.4 - (simLayers.wind ? 1.3 : 0) - (simLayers.rain ? 1.1 : 0)).toFixed(1);
+        const windSpeed = simLayers.wind ? (0.65 + Math.sin(norm * Math.PI) * 0.35).toFixed(2) : '0.15';
+
+        document.getElementById('sim-tel-lux').textContent = `${avgLux} Lux`;
+        document.getElementById('sim-tel-elev').textContent = `${elevDeg}°`;
+        document.getElementById('sim-tel-temp').textContent = `${tempIn} °C`;
+        document.getElementById('sim-tel-wind').textContent = `${windSpeed} m/s`;
+        document.getElementById('sim-comfort-badge').textContent = Number(tempIn) <= 26.2 ? '✓ Nyaman Tropis' : 'Hangat — Aktifkan Ventilasi';
+
+        const sunRays = simLayers.sun ? `
+          <path d="M120,175 Q450,-115 780,175" fill="none" stroke="#D97706" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.5" />
+          <circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="26" fill="#F59E0B" opacity="0.2" />
+          <circle cx="${sunX.toFixed(1)}" cy="${sunY.toFixed(1)}" r="15" fill="#F59E0B" />
+          <line x1="${sunX.toFixed(1)}" y1="${(sunY + 18).toFixed(1)}" x2="290" y2="178" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.85" />
+          <line x1="${sunX.toFixed(1)}" y1="${(sunY + 18).toFixed(1)}" x2="450" y2="150" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.85" />
+          <line x1="${sunX.toFixed(1)}" y1="${(sunY + 18).toFixed(1)}" x2="610" y2="178" stroke="#F59E0B" stroke-width="1.8" stroke-dasharray="6 4" opacity="0.85" />
+        ` : '';
+
+        const daylightCones = simLayers.lux ? `
+          <polygon points="222,202 365,202 340,264 222,264" fill="#FDE68A" opacity="0.32" />
+          <polygon points="222,272 355,272 330,336 222,336" fill="#FDE68A" opacity="0.28" />
+          <polygon points="535,202 678,202 678,264 560,264" fill="#FDE68A" opacity="0.32" />
+          <polygon points="545,272 678,272 678,336 570,336" fill="#FDE68A" opacity="0.28" />
+          <polygon points="400,152 500,152 520,336 380,336" fill="#FEF3C7" opacity="0.36" />
+          <!-- Sensor Lux Badges -->
+          <g font-family="JetBrains Mono" font-size="10" font-weight="700">
+            <rect x="242" y="218" width="84" height="22" rx="6" fill="#142620" opacity="0.9" />
+            <text x="284" y="233" text-anchor="middle" fill="#34D399">Lt.2: ${luxL2} Lx</text>
+            <rect x="242" y="290" width="84" height="22" rx="6" fill="#142620" opacity="0.9" />
+            <text x="284" y="305" text-anchor="middle" fill="#34D399">Lt.1: ${luxL1} Lx</text>
+            <rect x="404" y="220" width="92" height="22" rx="6" fill="#236B52" />
+            <text x="450" y="235" text-anchor="middle" fill="#FFFFFF">Court: ${luxCourt} Lx</text>
+          </g>
+        ` : '';
+
+        const windFlow = simLayers.wind ? `
+          <g fill="none" stroke="#0EA5C6" stroke-linecap="round">
+            <path d="M90,295 Q210,285 330,295 T445,260 Q450,210 450,132" stroke-width="2.6" stroke-dasharray="8 6" />
+            <path d="M90,235 Q240,220 400,230 T780,225" stroke-width="2.2" stroke-dasharray="7 6" opacity="0.85" />
+            <path d="M90,322 Q290,312 450,318 T790,310" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
+            <polygon points="450,122 444,134 456,134" fill="#0EA5C6" stroke="none" />
+            <polygon points="792,225 780,219 780,231" fill="#0EA5C6" stroke="none" />
+          </g>
+        ` : '';
+
+        const rainFlow = simLayers.rain ? `
+          <g stroke="#2563EB" stroke-width="1.6" stroke-dasharray="4 6" opacity="0.75">
+            <line x1="210" y1="60" x2="180" y2="175" /><line x1="340" y1="50" x2="310" y2="165" />
+            <line x1="560" y1="50" x2="530" y2="165" /><line x1="710" y1="60" x2="680" y2="175" />
+          </g>
+          <path d="M174,194 L174,368 L225,368" fill="none" stroke="#2563EB" stroke-width="3" />
+          <rect x="225" y="352" width="96" height="32" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.5" />
+          <text x="273" y="372" text-anchor="middle" font-family="JetBrains Mono" font-size="9.5" font-weight="700" fill="#1D4ED8">RWH TANK 8 m³</text>
+        ` : '';
+
+        svg.innerHTML = `
+          <!-- Langit & Garis Tanah -->
+          <rect x="0" y="0" width="900" height="340" rx="12" fill="${simLayers.rain ? '#E2E8F0' : '#F8FAFC'}" opacity="0.65" />
+          <rect x="0" y="340" width="900" height="80" fill="#E6E1D3" opacity="0.55" />
+          <line x1="40" y1="340" x2="860" y2="340" stroke="#78716C" stroke-width="2" />
+
+          ${sunRays}
+
+          <!-- Atap Ganda Tropis + Clerestory Exhaust + Overstek 1.4m -->
+          <polygon points="168,194 405,134 405,152 218,194" fill="#236B52" opacity="0.16" stroke="#236B52" stroke-width="2.5" stroke-linejoin="round" />
+          <polygon points="732,194 495,134 495,152 682,194" fill="#236B52" opacity="0.16" stroke="#236B52" stroke-width="2.5" stroke-linejoin="round" />
+          <polygon points="392,126 450,104 508,126" fill="#236B52" opacity="0.25" stroke="#236B52" stroke-width="2.5" stroke-linejoin="round" />
+
+          <!-- Struktur Bangunan 2 Lantai -->
+          <rect x="218" y="194" width="464" height="146" fill="#FFFFFF" stroke="#142620" stroke-width="2.2" />
+          <!-- Plat Lantai 2 (Kiri & Kanan Inner Court) -->
+          <rect x="218" y="264" width="166" height="8" fill="#CBD5E1" stroke="#142620" stroke-width="1.2" />
+          <rect x="516" y="264" width="166" height="8" fill="#CBD5E1" stroke="#142620" stroke-width="1.2" />
+
+          <!-- Inner Court Vegetatif Tengah -->
+          <rect x="384" y="194" width="132" height="146" fill="#E8F3EE" opacity="0.55" stroke="#236B52" stroke-width="1.4" stroke-dasharray="5 4" />
+          <line x1="450" y1="338" x2="450" y2="292" stroke="#78350F" stroke-width="4" />
+          <circle cx="450" cy="282" r="20" fill="#236B52" opacity="0.75" />
+          <circle cx="436" cy="290" r="14" fill="#10B981" opacity="0.65" />
+          <circle cx="464" cy="290" r="14" fill="#059669" opacity="0.65" />
+
+          <!-- Secondary Skin / Louver Timur & Barat -->
+          <g stroke="#C2653A" stroke-width="2.2">
+            <line x1="210" y1="205" x2="210" y2="256" /><line x1="210" y1="278" x2="210" y2="328" />
+            <line x1="690" y1="205" x2="690" y2="256" /><line x1="690" y1="278" x2="690" y2="328" />
+          </g>
+
+          ${daylightCones}
+          ${windFlow}
+          ${rainFlow}
+
+          <!-- Label Arsitektural -->
+          <g font-family="JetBrains Mono" font-size="9.5" fill="#465B53">
+            <text x="155" y="186" text-anchor="middle" font-weight="700" fill="#236B52">OVERSTEK 1.4M</text>
+            <text x="450" y="96" text-anchor="middle" font-weight="700" fill="#0E7490">CLERESTORY STACK EXHAUST</text>
+            <text x="450" y="362" text-anchor="middle" font-weight="700" fill="#142620">INNER COURT • CROSS &amp; STACK VENTILATION • DAYLIGHTING</text>
+            <text x="72" y="332" font-weight="700">TIMUR</text>
+            <text x="795" y="332" font-weight="700">BARAT</text>
+          </g>
+        `;
+      }
+
+      // =======================================================================
+      // 5. RENDER PORTOFOLIO & MODAL DETAIL
+      // =======================================================================
+      function statusStyle(st) {
+        if (st === 'Sudah Terbangun') return 'bg-accent-soft text-accent';
+        if (st === 'Terbangun Sebagian') return 'bg-[#FEF3C7] text-[#B45309]';
+        return 'bg-terra-soft text-terra';
+      }
+
+      function renderPortfolio() {
+        const grid = document.getElementById('portfolio-grid');
+        if (!grid) return;
+        const q = (document.getElementById('port-search')?.value || '').trim().toLowerCase();
+        const filtered = state.projects.filter((p) => {
+          const catOk = state.activeCategory === 'Semua' || p.category === state.activeCategory;
+          const qOk = !q || `${p.title} ${p.location} ${p.category} ${p.tools} ${p.desc}`.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full p-8 text-center rounded-2xl border border-dashed border-t-strong font-mono text-xs text-t-muted">Tidak ada karya yang cocok dengan pencarian Anda.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((p) => `
+          <article data-open-proj="${p.id}" class="group rounded-2xl border border-t-line bg-t-surface p-5 shadow-sm hover:border-accent transition-all cursor-pointer flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+                <span class="px-2 py-0.5 rounded-md bg-t-elevated text-t-primary font-bold">${escapeHtml(p.category)}</span>
+                <span class="px-2 py-0.5 rounded-md font-bold ${statusStyle(p.status)}">${escapeHtml(p.status)}</span>
+              </div>
+              <h3 class="font-serif text-2xl font-bold text-t-primary group-hover:text-accent transition-colors leading-snug">${escapeHtml(p.title)}</h3>
+              <p class="text-xs text-t-secondary leading-relaxed">${escapeHtml(p.desc)}</p>
+            </div>
+            <div class="pt-3 border-t border-t-line flex items-center justify-between gap-2 font-mono text-[10px] text-t-muted">
+              <span>${escapeHtml(p.location)} • ${escapeHtml(p.year)}</span>
+              <span class="text-accent font-bold">Detail →</span>
+            </div>
+          </article>
+        `).join('');
+
+        grid.querySelectorAll('[data-open-proj]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const p = state.projects.find((x) => x.id === Number(card.dataset.openProj));
+            if (!p) return;
+            document.getElementById('pm-cat').textContent = `${p.category} • ${p.year}`;
+            document.getElementById('pm-title').textContent = p.title;
+            const stEl = document.getElementById('pm-status');
+            stEl.textContent = p.status;
+            stEl.className = `px-2.5 py-1 rounded-lg font-bold ${statusStyle(p.status)}`;
+            document.getElementById('pm-loc').textContent = `Lokasi: ${p.location}`;
+            document.getElementById('pm-tools').textContent = p.tools;
+            document.getElementById('pm-desc').textContent = p.desc;
+            document.getElementById('pm-rev').textContent = p.rev;
+            const modal = document.getElementById('project-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+          });
+        });
+      }
+
+      // =======================================================================
+      // 6. KALKULATOR OTTV, RTTV & IKE + GRAFIK
+      // =======================================================================
+      function populateDropdowns() {
+        const cityHtml = SNI_CITIES.map((c) => `<option value="${c.city}">${c.city} (B:${c.W} | T:${c.E} | Atap:${c.roof})</option>`).join('');
+        document.getElementById('ottv-city').innerHTML = cityHtml;
+        document.getElementById('ottv-city').value = 'Semarang';
+        document.getElementById('rttv-city').innerHTML = cityHtml;
+        document.getElementById('rttv-city').value = 'Semarang';
+
+        const groups = [];
+        GLASS_SPECS.forEach((g, idx) => {
+          let grp = groups.find((x) => x.label === g.group);
+          if (!grp) { grp = { label: g.group, items: [] }; groups.push(grp); }
+          grp.items.push({ ...g, idx });
+        });
+        document.getElementById('ottv-glass').innerHTML = groups.map((grp) =>
+          `<optgroup label="${escapeHtml(grp.label)}">${grp.items.map((g) => `<option value="${g.idx}">${g.name} (U ${g.uf} • SC ${g.sck})</option>`).join('')}</optgroup>`
+        ).join('');
+        document.getElementById('ottv-glass').value = '17'; // Stopray Vision 40T
+
+        document.getElementById('ottv-shading').innerHTML = SHADING_OPTIONS.map((s, i) => `<option value="${i}">${s.name}</option>`).join('');
+        document.getElementById('ottv-shading').value = '3';
+
+        document.getElementById('ottv-frame-mat').innerHTML = SNI_TABEL_3.map((f, i) => `<option value="${i}">${f.name}</option>`).join('');
+        document.getElementById('ottv-frame-mat').value = '1';
+
+        document.getElementById('ottv-wall-mat').innerHTML = SNI_TABEL_1.map((m, i) => `<option value="${i}">${m.name} (α ${m.alpha})</option>`).join('');
+        document.getElementById('ottv-wall-mat').value = '2';
+
+        document.getElementById('ottv-paint').innerHTML = SNI_TABEL_2.map((p, i) => `<option value="${i}">${p.name}${p.alpha !== null ? ' (α ' + p.alpha + ')' : ''}</option>`).join('');
+        document.getElementById('ottv-paint').value = '6';
+
+        document.getElementById('ottv-rup').innerHTML = SNI_TABEL_4_RUP.map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
+        document.getElementById('ottv-rru').innerHTML = SNI_TABEL_6.map((r, i) => `<option value="${i}">${r.name}</option>`).join('');
+
+        document.getElementById('ike-type').innerHTML = IKE_CRITERIA.map((c) => `<option value="${c.key}">${c.name}</option>`).join('');
+        document.getElementById('ike-type').value = 'office';
+      }
+
+      function renderWallLayers() {
+        const list = document.getElementById('wall-layers-list');
+        if (!list) return;
+        list.innerHTML = wallLayers.map((l, i) => `
+          <div class="flex items-center gap-2">
+            <select data-layer-mat="${i}" class="flex-1 px-2 py-1.5 rounded-lg border border-t-strong bg-t-surface text-xs text-t-primary">
+              ${SNI_TABEL_5.map((m, mi) => `<option value="${mi}" ${mi === l.matIdx ? 'selected' : ''}>${m.name} (k=${m.k})</option>`).join('')}
+            </select>
+            <input data-layer-thick="${i}" type="number" min="1" max="500" value="${l.thickMm}" class="w-16 px-2 py-1.5 rounded-lg border border-t-strong bg-t-surface text-xs font-mono text-right text-t-primary" />
+            <span class="font-mono text-[10px] text-t-muted">mm</span>
+            ${wallLayers.length > 1 ? `<button type="button" data-layer-del="${i}" class="w-6 h-6 rounded-lg bg-terra-soft text-terra font-mono text-xs cursor-pointer">&times;</button>` : ''}
+          </div>
+        `).join('');
+
+        list.querySelectorAll('[data-layer-mat]').forEach((el) => el.addEventListener('change', (e) => {
+          wallLayers[Number(e.target.dataset.layerMat)].matIdx = Number(e.target.value);
+          renderOTTV();
+        }));
+        list.querySelectorAll('[data-layer-thick]').forEach((el) => el.addEventListener('input', (e) => {
+          wallLayers[Number(e.target.dataset.layerThick)].thickMm = Math.max(1, Number(e.target.value) || 1);
+          renderOTTV();
+        }));
+        list.querySelectorAll('[data-layer-del]').forEach((el) => el.addEventListener('click', (e) => {
+          wallLayers.splice(Number(e.target.dataset.layerDel), 1);
+          renderWallLayers();
+          renderOTTV();
+        }));
+      }
+
+      function renderOTTV() {
+        const cityObj = SNI_CITIES.find((c) => c.city === document.getElementById('ottv-city').value) || SNI_CITIES[0];
+        const wwrPct = Number(document.getElementById('ottv-wwr').value) || 30;
+        const wwr = wwrPct / 100;
+        const glass = GLASS_SPECS[Number(document.getElementById('ottv-glass').value) || 0];
+        const shading = SHADING_OPTIONS[Number(document.getElementById('ottv-shading').value) || 0];
+        const frame = SNI_TABEL_3[Number(document.getElementById('ottv-frame-mat').value) || 0];
+        const framePct = Math.min(40, Math.max(0, Number(document.getElementById('ottv-frame-pct').value) || 0));
+        const ufSys = frame.frameless ? glass.uf : glass.uf * (1 - framePct / 100) + frame.u * (framePct / 100);
+
+        const wallMat = SNI_TABEL_1[Number(document.getElementById('ottv-wall-mat').value) || 0];
+        const paint = SNI_TABEL_2[Number(document.getElementById('ottv-paint').value) || 0];
+        const hasSRI = document.getElementById('ottv-sri').checked;
+        const alphaEff = paint.alpha === null ? wallMat.alpha : (hasSRI ? paint.alpha : (wallMat.alpha + paint.alpha) / 2);
+
+        const rup = SNI_TABEL_4_RUP[Number(document.getElementById('ottv-rup').value) || 0].r;
+        const rruObj = SNI_TABEL_6[Number(document.getElementById('ottv-rru').value) || 0];
+        let rTotal = 0.044 + rup + rruObj.r;
+        let mass = 0;
+        let totalThick = rruObj.gapMm;
+        wallLayers.forEach((l) => {
+          const m = SNI_TABEL_5[l.matIdx] || SNI_TABEL_5[0];
+          const t = (l.thickMm || 1) / 1000;
+          rTotal += t / m.k;
+          mass += t * m.density;
+          totalThick += Number(l.thickMm) || 0;
+        });
+        const uw = 1 / rTotal;
+        const tdek = mass < 125 ? 15 : mass <= 195 ? 12 : 10;
+        const scTotal = glass.sck * shading.sceff;
+
+        document.getElementById('ottv-wwr-val').textContent = `${wwrPct}%`;
+        document.getElementById('ottv-glass-spec-info').innerHTML = `<span>VLT: <strong>${glass.lt}%</strong></span><span>SF: <strong>${glass.sfPct}%</strong></span><span>SC<sub>k</sub>: <strong class="text-accent">${glass.sck.toFixed(2)}</strong></span><span>U<sub>cog</sub>: <strong>${glass.uf.toFixed(1)}</strong></span>`;
+        const extraEl = document.getElementById('ottv-glass-extra-info');
+        if (glass.extra) {
+          extraEl.classList.remove('hidden');
+          extraEl.className = `mt-1.5 px-2.5 py-2 rounded-lg text-[10.5px] leading-snug ${glass.badgeType === 'bipv' ? 'bg-accent-soft text-t-primary border border-accent/35' : 'bg-terra-soft text-t-primary border border-[#C2653A]/35'}`;
+          extraEl.textContent = glass.extra;
+        } else {
+          extraEl.classList.add('hidden');
+        }
+        document.getElementById('ottv-uf-sys-badge').innerHTML = `U<sub>f</sub> Sistem = ${ufSys.toFixed(2)}`;
+        document.getElementById('ottv-alpha-eff').textContent = `α = ${alphaEff.toFixed(2)}`;
+        document.getElementById('ottv-rtotal-out').textContent = rTotal.toFixed(3);
+        document.getElementById('ottv-uw-out').textContent = uw.toFixed(2);
+        document.getElementById('ottv-mass-out').textContent = `${Math.round(mass)} kg`;
+        document.getElementById('ottv-tdek-out').textContent = `${tdek} K`;
+        document.getElementById('wall-diag-thick-badge').textContent = `Total ${totalThick} mm`;
+
+        const rows = DIRECTIONS.map((dir) => {
+          const sf = cityObj[dir.key];
+          const cw = alphaEff * uw * (1 - wwr) * tdek;
+          const cg = ufSys * wwr * 5;
+          const rg = scTotal * wwr * sf;
+          const tot = cw + cg + rg;
+          return { ...dir, sf, cw, cg, rg, tot, pass: tot <= 35 };
+        });
+        const avg = rows.reduce((s, r) => s + r.tot, 0) / rows.length;
+        const sorted = rows.slice().sort((a, b) => b.tot - a.tot);
+        const maxR = sorted[0];
+        const minR = sorted[sorted.length - 1];
+        const passCnt = rows.filter((r) => r.pass).length;
+
+        document.getElementById('ottv-kpi-avg').textContent = avg.toFixed(1);
+        document.getElementById('ottv-kpi-max').textContent = maxR.tot.toFixed(1);
+        document.getElementById('ottv-kpi-max-dir').textContent = `${maxR.name} (SF ${maxR.sf})`;
+        document.getElementById('ottv-kpi-min').textContent = minR.tot.toFixed(1);
+        document.getElementById('ottv-kpi-min-dir').textContent = `${minR.name} (SF ${minR.sf})`;
+        document.getElementById('ottv-kpi-pass-count').textContent = `${passCnt}/8 Arah ≤ 35`;
+        document.getElementById('ottv-table-city-label').textContent = cityObj.city;
+
+        const badge = document.getElementById('ottv-kpi-badge');
+        badge.textContent = avg <= 35 ? '✓ LULUS SNI' : '✕ TIDAK LULUS';
+        badge.className = `mt-2 inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold ${avg <= 35 ? 'bg-accent-soft text-accent' : 'bg-terra-soft text-terra'}`;
+
+        document.getElementById('ottv-8dir-tbody').innerHTML = rows.map((r) => `
+          <tr>
+            <td class="py-2 px-3 font-semibold text-t-primary">${r.name} (${r.short})</td>
+            <td class="py-2 px-2 text-right text-t-muted">${r.sf}</td>
+            <td class="py-2 px-2 text-right text-accent">${r.cw.toFixed(1)}</td>
+            <td class="py-2 px-2 text-right text-[#0E7490]">${r.cg.toFixed(1)}</td>
+            <td class="py-2 px-2 text-right text-terra">${r.rg.toFixed(1)}</td>
+            <td class="py-2 px-2 text-right font-bold ${r.pass ? 'text-accent' : 'text-terra'}">${r.tot.toFixed(1)}</td>
+            <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${r.pass ? 'bg-accent-soft text-accent' : 'bg-terra-soft text-terra'}">${r.pass ? 'LULUS' : 'KRITIS'}</span></td>
+          </tr>
+        `).join('');
+
+        // Live Potongan Lapisan Dinding SVG
+        const wSvg = document.getElementById('wall-section-svg');
+        let curX = 48;
+        const fills = ['#E5E7EB', '#F3F4F6', '#FDECE6', '#F4F3EE', '#F1F5F9', '#FEF3C7', '#E2E8F0'];
+        const rects = wallLayers.map((l, idx) => {
+          const mat = SNI_TABEL_5[l.matIdx] || SNI_TABEL_5[0];
+          const w = Math.max(18, Math.min(90, (l.thickMm / Math.max(1, totalThick)) * 160));
+          const x = curX;
+          curX += w;
+          const cy = 48 + (idx + 0.5) * (135 / wallLayers.length);
+          return `
+            <rect x="${x.toFixed(1)}" y="38" width="${w.toFixed(1)}" height="145" fill="${fills[l.matIdx % fills.length]}" stroke="#142620" stroke-width="1.3" />
+            <line x1="${(x + w / 2).toFixed(1)}" y1="${cy.toFixed(1)}" x2="255" y2="${cy.toFixed(1)}" stroke="#465B53" stroke-width="1" />
+            <circle cx="${(x + w / 2).toFixed(1)}" cy="${cy.toFixed(1)}" r="2.5" fill="#236B52" />
+            <text x="262" y="${(cy + 3).toFixed(1)}" font-size="11" font-family="JetBrains Mono" fill="#142620">${mat.name} — ${l.thickMm} mm</text>
+          `;
+        }).join('');
+        wSvg.innerHTML = `
+          ${rects}
+          <text x="48" y="210" font-size="11" font-weight="700" font-family="JetBrains Mono" fill="#236B52">Total Tebal: ${totalThick} mm • Uw = ${uw.toFixed(2)} W/m²K • Massa = ${Math.round(mass)} kg/m²</text>
+        `;
+
+        // Grafik Batang OTTV 8 Arah
+        const barSvg = document.getElementById('ottv-bar-svg');
+        const maxV = Math.max(45, Math.ceil(maxR.tot / 10) * 10 + 5);
+        const padL = 36, padR = 64, padT = 24, padB = 34;
+        const cw = 600 - padL - padR, ch = 250 - padT - padB;
+        const yOf = (v) => padT + ch - (v / maxV) * ch;
+        const colW = cw / rows.length;
+        const limY = yOf(35);
+
+        barSvg.innerHTML = `
+          <rect x="${padL}" y="${padT}" width="${cw}" height="${Math.max(0, limY - padT).toFixed(1)}" fill="#C2653A" opacity="0.08" />
+          ${rows.map((r, i) => {
+            const cx = padL + i * colW + colW / 2;
+            const bw = 32, x = cx - bw / 2;
+            const h1 = (r.cw / maxV) * ch, h2 = (r.cg / maxV) * ch, h3 = (r.rg / maxV) * ch;
+            const y1 = padT + ch - h1, y2 = y1 - h2, y3 = y2 - h3;
+            return `
+              <rect x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${bw}" height="${Math.max(1, h1).toFixed(1)}" fill="#236B52" />
+              <rect x="${x.toFixed(1)}" y="${y2.toFixed(1)}" width="${bw}" height="${Math.max(1, h2).toFixed(1)}" fill="#0E7490" />
+              <rect x="${x.toFixed(1)}" y="${y3.toFixed(1)}" width="${bw}" height="${Math.max(1, h3).toFixed(1)}" rx="3" fill="#C2653A" />
+              <text x="${cx.toFixed(1)}" y="${Math.max(14, y3 - 5).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono" fill="${r.pass ? '#236B52' : '#C2653A'}">${r.tot.toFixed(1)}</text>
+              <text x="${cx.toFixed(1)}" y="${padT + ch + 16}" text-anchor="middle" font-size="9.5" font-weight="700" font-family="JetBrains Mono" fill="#6C7D75">${r.short}</text>
+            `;
+          }).join('')}
+          <line x1="${padL}" y1="${limY.toFixed(1)}" x2="${padL + cw + 4}" y2="${limY.toFixed(1)}" stroke="#C2653A" stroke-width="1.8" stroke-dasharray="5 3" />
+          <text x="${padL + cw + 8}" y="${(limY + 3).toFixed(1)}" font-size="9" font-weight="700" font-family="JetBrains Mono" fill="#C2653A">SNI 35</text>
+        `;
+      }
+
+      function renderRTTV() {
+        const cityObj = SNI_CITIES.find((c) => c.city === document.getElementById('rttv-city').value) || SNI_CITIES[0];
+        const ar = Math.max(1, Number(document.getElementById('rttv-ar').value) || 950);
+        const as = Math.max(0, Number(document.getElementById('rttv-as').value) || 0);
+        const alpha = Number(document.getElementById('rttv-alpha').value) || 0.5;
+        const ur = Number(document.getElementById('rttv-ur').value) || 0.8;
+        const wr = Number(document.getElementById('rttv-wr').value) || 250;
+        const sf = Number(document.getElementById('rttv-sf').value) || cityObj.roof;
+        const us = Number(document.getElementById('rttv-us').value) || 2.8;
+        const sc = Number(document.getElementById('rttv-sc').value) || 0.4;
+
+        const tdeq = wr < 50 ? 24 : wr <= 230 ? 20 : 16;
+        const ao = ar + as;
+        const srr = (as / ao) * 100;
+        const termRad = (as * sc * sf) / ao;
+        const total = (alpha * ar * ur * tdeq + as * us * 5 + as * sc * sf) / ao;
+        const limit = as > 0 ? 35 : 10;
+        const pass = total <= limit;
+
+        document.getElementById('rttv-tdeq-out').textContent = `${tdeq} K`;
+        document.getElementById('rttv-kpi-total').textContent = total.toFixed(1);
+        document.getElementById('rttv-kpi-limit').textContent = `Batas ≤ ${limit} W/m²`;
+        document.getElementById('rttv-kpi-srr').textContent = `${srr.toFixed(1)}%`;
+        document.getElementById('rttv-kpi-rad').textContent = termRad.toFixed(1);
+        const badge = document.getElementById('rttv-kpi-badge');
+        badge.textContent = pass ? '✓ LULUS SNI' : '✕ MELEBIHI';
+        badge.className = `mt-2 inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold ${pass ? 'bg-accent-soft text-accent' : 'bg-terra-soft text-terra'}`;
+        document.getElementById('rttv-kpi-margin').textContent = pass ? `Aman ${(limit - total).toFixed(1)} W/m²` : `Lebih +${(total - limit).toFixed(1)} W/m²`;
+
+        const svg = document.getElementById('rttv-curve-svg');
+        const pts = [];
+        for (let p = 0; p <= 30; p += 2) {
+          const f = p / 100;
+          pts.push({ p, v: alpha * (1 - f) * ur * tdeq + f * us * 5 + f * sc * sf });
+        }
+        const maxV = Math.max(45, ...pts.map((x) => x.v));
+        const padL = 36, padR = 20, padT = 20, padB = 30;
+        const w = 560 - padL - padR, h = 230 - padT - padB;
+        const xOf = (p) => padL + (p / 30) * w;
+        const yOf = (v) => padT + h - (v / maxV) * h;
+        const pathD = pts.map((pt, i) => `${i === 0 ? 'M' : 'L'}${xOf(pt.p).toFixed(1)},${yOf(pt.v).toFixed(1)}`).join(' ');
+        const limY = yOf(limit);
+
+        svg.innerHTML = `
+          <line x1="${padL}" y1="${limY.toFixed(1)}" x2="${padL + w}" y2="${limY.toFixed(1)}" stroke="#C2653A" stroke-width="1.6" stroke-dasharray="5 3" />
+          <text x="${padL + w}" y="${(limY - 5).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" font-family="JetBrains Mono" fill="#C2653A">BATAS SNI ${limit} W/m²</text>
+          <path d="${pathD}" fill="none" stroke="#236B52" stroke-width="2.5" />
+          <circle cx="${xOf(Math.min(30, srr)).toFixed(1)}" cy="${yOf(total).toFixed(1)}" r="6" fill="${pass ? '#236B52' : '#C2653A'}" stroke="#FFFFFF" stroke-width="2" />
+          ${[0, 5, 10, 15, 20, 25, 30].map((p) => `<text x="${xOf(p).toFixed(1)}" y="${padT + h + 18}" text-anchor="middle" font-size="8.5" font-family="JetBrains Mono" fill="#6C7D75">${p}%</text>`).join('')}
+        `;
+      }
+
+      // Database Peralatan & Utilitas IKE
+      function populateIKEDbItems() {
+        const typ = document.getElementById('ike-type').value;
+        const cat = document.getElementById('ike-db-cat').value;
+        const items = (IKE_LOAD_DATABASE[typ] && IKE_LOAD_DATABASE[typ][cat]) || [];
+        const sel = document.getElementById('ike-db-item');
+        sel.innerHTML = items.map((it, i) => `<option value="${i}">${it.name} (${it.watt} W)</option>`).join('');
+        fillIKEDbSelection();
+      }
+
+      function fillIKEDbSelection() {
+        const typ = document.getElementById('ike-type').value;
+        const cat = document.getElementById('ike-db-cat').value;
+        const idx = Number(document.getElementById('ike-db-item').value) || 0;
+        const it = IKE_LOAD_DATABASE[typ]?.[cat]?.[idx];
+        if (!it) return;
+        document.getElementById('ike-db-qty').value = it.qty;
+        document.getElementById('ike-db-watt').value = it.watt;
+        document.getElementById('ike-db-hours').value = it.hours;
+        document.getElementById('ike-db-days').value = it.days;
+      }
+
+      function syncIKECustomTotals() {
+        const list = document.getElementById('ike-db-list');
+        if (ikeCustomItems.length) {
+          const sumEquip = ikeCustomItems.filter((x) => x.cat === 'equip').reduce((s, x) => s + x.kwh, 0);
+          const sumUtil = ikeCustomItems.filter((x) => x.cat === 'util').reduce((s, x) => s + x.kwh, 0);
+          document.getElementById('ike-equip').value = Math.round(sumEquip);
+          document.getElementById('ike-util').value = Math.round(sumUtil);
+        }
+        list.innerHTML = ikeCustomItems.length
+          ? ikeCustomItems.map((it, i) => `
+            <div class="p-2 rounded-lg bg-t-primary border border-t-line flex items-center justify-between gap-2 font-mono text-[10px]">
+              <div class="min-w-0">
+                <span class="px-1.5 py-0.5 rounded ${it.cat === 'equip' ? 'bg-accent-soft text-accent' : 'bg-terra-soft text-terra'} font-bold mr-1">${it.cat === 'equip' ? 'ALAT' : 'UTIL'}</span>
+                <span class="text-t-primary font-semibold">${escapeHtml(it.name)}</span>
+                <div class="text-t-muted">${it.qty}×${it.watt}W • ${it.hours}j/hr • ${Math.round(it.kwh).toLocaleString('id-ID')} kWh/bln</div>
+              </div>
+              <button type="button" data-del-ike="${i}" class="w-5 h-5 rounded bg-terra-soft text-terra font-bold cursor-pointer shrink-0">&times;</button>
+            </div>
+          `).join('')
+          : `<div class="p-2.5 rounded-lg border border-dashed border-t-strong text-center font-mono text-[10px] text-t-muted">Pilih peralatan/utilitas di atas atau klik "Muat Contoh Beban".</div>`;
+
+        list.querySelectorAll('[data-del-ike]').forEach((b) => b.addEventListener('click', () => {
+          ikeCustomItems.splice(Number(b.dataset.delIke), 1);
+          syncIKECustomTotals();
+          renderIKE();
+        }));
+      }
+
+      function renderIKE() {
+        const typeKey = document.getElementById('ike-type').value;
+        const crit = IKE_CRITERIA.find((c) => c.key === typeKey) || IKE_CRITERIA[0];
+        const area = Math.max(1, Number(document.getElementById('ike-area').value) || 4200);
+        const tariff = Math.max(1, Number(document.getElementById('ike-tariff').value) || 1445);
+        const ac = Math.max(0, Number(document.getElementById('ike-ac').value) || 0);
+        const light = Math.max(0, Number(document.getElementById('ike-light').value) || 0);
+        const equip = Math.max(0, Number(document.getElementById('ike-equip').value) || 0);
+        const util = Math.max(0, Number(document.getElementById('ike-util').value) || 0);
+        const ef = Math.max(0.05, Number(document.getElementById('ike-ef').value) || 0.87);
+
+        const totalKwh = ac + light + equip + util;
+        const ikeMonth = totalKwh / area;
+        const ikeYear = ikeMonth * 12;
+        const costYear = totalKwh * 12 * tariff;
+        const co2Ton = (totalKwh * 12 * ef) / 1000;
+
+        let status = 'BOROS', badgeCls = 'bg-terra-soft text-terra';
+        if (ikeMonth <= crit.se) { status = 'SANGAT EFISIEN'; badgeCls = 'bg-accent-soft text-accent'; }
+        else if (ikeMonth <= crit.ef) { status = 'EFISIEN'; badgeCls = 'bg-[#E0F2FE] text-[#0E7490]'; }
+        else if (ikeMonth <= crit.ce) { status = 'CUKUP EFISIEN'; badgeCls = 'bg-[#FEF3C7] text-[#B45309]'; }
+
+        document.getElementById('ike-kpi-month').textContent = ikeMonth.toFixed(2);
+        document.getElementById('ike-kpi-year').textContent = ikeYear.toFixed(1);
+        document.getElementById('ike-kpi-total-kwh').textContent = `${Math.round(totalKwh).toLocaleString('id-ID')} kWh/bln`;
+        document.getElementById('ike-kpi-cost').textContent = costYear >= 1e9 ? `Rp ${(costYear / 1e9).toFixed(2)} M` : `Rp ${Math.round(costYear / 1e6).toLocaleString('id-ID')} Jt`;
+        document.getElementById('ike-kpi-co2').innerHTML = `${Math.round(co2Ton).toLocaleString('id-ID')} ton CO<sub>2</sub>e`;
+        const badge = document.getElementById('ike-kpi-badge');
+        badge.textContent = status;
+        badge.className = `mt-2 inline-flex items-center justify-center px-2.5 py-1.5 rounded-xl font-mono text-xs font-bold ${badgeCls}`;
+
+        document.getElementById('ike-criteria-tbody').innerHTML = IKE_CRITERIA.map((c) => `
+          <tr class="${c.key === crit.key ? 'bg-accent-soft font-bold' : ''}">
+            <td class="py-2 px-3 text-t-primary">${c.name} ${c.key === crit.key ? '◀' : ''}</td>
+            <td class="py-2 px-2 text-center text-accent">&le; ${c.se}</td>
+            <td class="py-2 px-2 text-center text-[#0E7490]">${c.se}–${c.ef}</td>
+            <td class="py-2 px-2 text-center text-[#B45309]">${c.ef}–${c.ce}</td>
+            <td class="py-2 px-2 text-center text-terra">&gt; ${c.ce}</td>
+          </tr>
+        `).join('');
+
+        // Donut Chart IKE
+        const parts = [
+          { label: 'AC / Tata Udara', val: ac, color: '#236B52' },
+          { label: 'Pencahayaan', val: light, color: '#0E7490' },
+          { label: 'Peralatan', val: equip, color: '#D97706' },
+          { label: 'Utilitas', val: util, color: '#C2653A' }
+        ];
+        const sumP = Math.max(1, totalKwh);
+        const r = 62, circ = 2 * Math.PI * r;
+        let off = 0;
+        document.getElementById('ike-donut-svg').innerHTML = `
+          <circle cx="90" cy="90" r="${r}" fill="none" stroke="#EAE6DC" stroke-width="22" />
+          ${parts.map((p) => {
+            const dash = (p.val / sumP) * circ;
+            const seg = `<circle cx="90" cy="90" r="${r}" fill="none" stroke="${p.color}" stroke-width="22" stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-dashoffset="${(-off).toFixed(1)}" transform="rotate(-90 90 90)" />`;
+            off += dash;
+            return seg;
+          }).join('')}
+          <text x="90" y="88" text-anchor="middle" font-size="18" font-weight="700" font-family="JetBrains Mono" fill="currentColor">${Math.round(totalKwh / 1000)}k</text>
+          <text x="90" y="104" text-anchor="middle" font-size="9" font-family="JetBrains Mono" fill="#6C7D75">kWh/bln</text>
+        `;
+        document.getElementById('ike-donut-legend').innerHTML = parts.map((p) => `
+          <div class="flex justify-between p-1.5 rounded-lg bg-t-primary border border-t-line">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${p.color}"></span>${p.label}</span>
+            <strong class="text-t-primary">${Math.round((p.val / sumP) * 100)}%</strong>
+          </div>
+        `).join('');
+
+        // Benchmark & Profil 12 Bulan SVG
+        const bench = document.getElementById('ike-bench-svg');
+        const maxS = Math.max(crit.ce * 1.3, ikeMonth * 1.15);
+        const bx = 30, bw = 520;
+        const xs = (v) => bx + (Math.min(maxS, v) / maxS) * bw;
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const fac = [0.96, 0.94, 1.0, 1.04, 1.05, 1.02, 0.99, 1.01, 1.05, 1.08, 1.02, 0.95];
+        const mVals = fac.map((f) => ikeMonth * f);
+        const maxM = Math.max(crit.ef * 1.25, ...mVals) * 1.1;
+        const my = (v) => 105 + 115 - (v / maxM) * 115;
+        const step = bw / 11;
+        const mPath = mVals.map((v, i) => `${i === 0 ? 'M' : 'L'}${(bx + i * step).toFixed(1)},${my(v).toFixed(1)}`).join(' ');
+
+        bench.innerHTML = `
+          <text x="${bx}" y="16" font-size="9" font-weight="700" font-family="JetBrains Mono" fill="#6C7D75">ZONA PERMEN ESDM 13/2012 (${crit.name.toUpperCase()})</text>
+          <rect x="${bx}" y="24" width="${(xs(crit.se) - bx).toFixed(1)}" height="16" rx="3" fill="#236B52" />
+          <rect x="${xs(crit.se).toFixed(1)}" y="24" width="${(xs(crit.ef) - xs(crit.se)).toFixed(1)}" height="16" fill="#0E7490" />
+          <rect x="${xs(crit.ef).toFixed(1)}" y="24" width="${(xs(crit.ce) - xs(crit.ef)).toFixed(1)}" height="16" fill="#D97706" />
+          <rect x="${xs(crit.ce).toFixed(1)}" y="24" width="${Math.max(8, bx + bw - xs(crit.ce)).toFixed(1)}" height="16" rx="3" fill="#C2653A" />
+          <polygon points="${xs(ikeMonth).toFixed(1)},42 ${(xs(ikeMonth) - 5).toFixed(1)},51 ${(xs(ikeMonth) + 5).toFixed(1)},51" fill="#142620" />
+          <text x="${xs(ikeMonth).toFixed(1)}" y="63" text-anchor="middle" font-size="9" font-weight="700" font-family="JetBrains Mono" fill="currentColor">IKE: ${ikeMonth.toFixed(1)}</text>
+          <text x="${bx}" y="94" font-size="9" font-weight="700" font-family="JetBrains Mono" fill="#6C7D75">PROFIL MUSIMAN 12 BULAN VS TARGET EFISIEN (${crit.ef})</text>
+          <line x1="${bx}" y1="${my(crit.ef).toFixed(1)}" x2="${bx + bw}" y2="${my(crit.ef).toFixed(1)}" stroke="#236B52" stroke-width="1.3" stroke-dasharray="4 3" />
+          <path d="${mPath}" fill="none" stroke="#0E7490" stroke-width="2.4" />
+          ${mVals.map((v, i) => `
+            <circle cx="${(bx + i * step).toFixed(1)}" cy="${my(v).toFixed(1)}" r="3.8" fill="${v <= crit.ef ? '#236B52' : '#C2653A'}" stroke="#FFFFFF" stroke-width="1.4" />
+            <text x="${(bx + i * step).toFixed(1)}" y="236" text-anchor="middle" font-size="8.5" font-family="JetBrains Mono" fill="#6C7D75">${months[i]}</text>
+          `).join('')}
+        `;
+      }
+
+      // =======================================================================
+      // 7. SISTEM LOGIN, BUAT AKUN & PROFIL CLOUD
+      // =======================================================================
+      function getInitials(name) {
+        const p = String(name || 'U').trim().split(/\s+/);
+        return ((p[0]?.[0] || '') + (p[1]?.[0] || p[0]?.[1] || '')).toUpperCase() || 'U';
+      }
+
+      function syncUserAuthUI() {
+        const lbl = document.getElementById('auth-btn-label');
+        const statusEl = document.getElementById('cloud-sync-status');
+        const pillEl = document.getElementById('auth-cloud-pill');
+        const svc = window.CloudAccountService;
+
+        if (statusEl && svc) {
+          statusEl.textContent = `● ${svc.getStatusLabel()}`;
+          statusEl.className = `font-mono text-[10px] ${svc.isCloudActive() ? 'text-accent' : 'text-t-muted'}`;
+        }
+        if (pillEl && svc) {
+          pillEl.textContent = svc.isCloudActive() ? 'GREEN BUILDING LAB • CLOUD SYNC AKTIF' : 'GREEN BUILDING LAB • ACCOUNT';
+        }
+        if (!lbl) return;
+        lbl.textContent = authState.currentUser
+          ? `● ${authState.currentUser.name.split(' ')[0]}`
+          : (state.lang === 'en' ? 'Sign In / Sign Up' : 'Masuk / Daftar');
+      }
+
+      function switchAuthTab(tabKey) {
+        authState.activeTab = tabKey === 'register' ? 'register' : 'login';
+        const isReg = authState.activeTab === 'register';
+        document.getElementById('auth-modal-heading').textContent = isReg ? 'Buat Akun Baru' : 'Masuk ke Akun Anda';
+        document.getElementById('auth-login-form').classList.toggle('hidden', isReg);
+        document.getElementById('auth-register-form').classList.toggle('hidden', !isReg);
+        document.getElementById('auth-error-msg').classList.add('hidden');
+        document.querySelectorAll('.auth-tab-btn').forEach((btn) => {
+          const act = btn.dataset.authTab === authState.activeTab;
+          btn.classList.toggle('border-accent', act);
+          btn.classList.toggle('text-accent', act);
+          btn.classList.toggle('border-transparent', !act);
+          btn.classList.toggle('text-t-muted', !act);
+        });
+      }
+
+      function openAuthModal(tab) {
+        switchAuthTab(tab || 'login');
+        syncUserAuthUI();
+        const m = document.getElementById('auth-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeAuthModal() {
+        const m = document.getElementById('auth-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function renderUserSnapshots() {
+        const wrap = document.getElementById('user-snapshots-list');
+        const cnt = document.getElementById('user-snap-count');
+        if (!wrap || !authState.currentUser) return;
+        const snaps = window.CloudAccountService ? window.CloudAccountService.getSnapshotsForEmail(authState.currentUser.email) : [];
+        cnt.textContent = `${snaps.length} item`;
+        if (!snaps.length) {
+          wrap.innerHTML = `<div class="p-3 rounded-xl border border-dashed border-t-strong text-center font-mono text-[11px] text-t-muted">Belum ada hasil kalkulasi tersimpan. Klik tombol di atas untuk menyimpan nilai OTTV, RTTV, atau IKE aktif.</div>`;
+          return;
+        }
+        wrap.innerHTML = snaps.map((s) => `
+          <div class="p-2.5 rounded-xl bg-t-primary border border-t-line flex items-center justify-between gap-2 font-mono text-[11px]">
+            <div class="min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-accent-soft text-accent font-bold text-[10px] mr-1.5">${escapeHtml(s.type)}</span>
+              <strong class="text-t-primary">${escapeHtml(s.summary)}</strong>
+              <div class="text-[10px] text-t-muted truncate">${escapeHtml(s.detail)}</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-[9.5px] text-t-muted">${escapeHtml(s.time)}</span>
+              <button type="button" data-del-snap="${escapeHtml(s.id)}" class="w-6 h-6 rounded-lg bg-terra-soft text-terra font-bold text-xs cursor-pointer">&times;</button>
+            </div>
+          </div>
+        `).join('');
+        wrap.querySelectorAll('[data-del-snap]').forEach((btn) => btn.addEventListener('click', async () => {
+          await window.CloudAccountService.deleteSnapshot(btn.dataset.delSnap);
+          renderUserSnapshots();
+          showToast('Riwayat Dihapus', 'Data simulasi telah dihapus dari cloud.');
+        }));
+      }
+
+      function openUserModal() {
+        if (!authState.currentUser) return openAuthModal('login');
+        document.getElementById('user-avatar-initials').textContent = getInitials(authState.currentUser.name);
+        document.getElementById('user-profile-name').textContent = authState.currentUser.name;
+        document.getElementById('user-profile-meta').textContent = `${authState.currentUser.role} • ${authState.currentUser.email}`;
+        syncUserAuthUI();
+        renderUserSnapshots();
+        const m = document.getElementById('user-account-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeUserModal() {
+        const m = document.getElementById('user-account-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      async function saveCurrentSnapshot(type) {
+        if (!authState.currentUser || !window.CloudAccountService) return;
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const time = `${pad(now.getDate())}/${pad(now.getMonth() + 1)} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+        let summary = '', detail = '';
+        if (type === 'OTTV') {
+          summary = `OTTV ${document.getElementById('ottv-kpi-avg').textContent} W/m²`;
+          detail = `${document.getElementById('ottv-city').value} • WWR ${document.getElementById('ottv-wwr-val').textContent}`;
+        } else if (type === 'RTTV') {
+          summary = `RTTV ${document.getElementById('rttv-kpi-total').textContent} W/m²`;
+          detail = `${document.getElementById('rttv-city').value} • SRR ${document.getElementById('rttv-kpi-srr').textContent}`;
+        } else {
+          summary = `IKE ${document.getElementById('ike-kpi-month').textContent} kWh/m²/bln`;
+          detail = `${document.getElementById('ike-kpi-badge').textContent} • ${document.getElementById('ike-kpi-cost').textContent}/thn`;
+        }
+        await window.CloudAccountService.saveSnapshot({ email: authState.currentUser.email, type, summary, detail, time });
+        renderUserSnapshots();
+        showToast('Tersimpan di Cloud', `${summary} berhasil disinkronkan.`);
+      }
+
+      function attachCloudSyncListener() {
+        if (!window.CloudAccountService) return;
+        window.CloudAccountService.onSyncUpdate(() => {
+          syncUserAuthUI();
+          if (authState.currentUser) renderUserSnapshots();
+        });
+        syncUserAuthUI();
+      }
+      window.addEventListener('gb-cloud-ready', attachCloudSyncListener);
+
+      // =======================================================================
+      // 8. PENGIKATAN EVENT GLOBAL
+      // =======================================================================
+      function bindEvents() {
+        const on = (id, evt, fn) => { const el = document.getElementById(id); if (el) el.addEventListener(evt, fn); };
+
+        document.querySelectorAll('[data-nav]').forEach((btn) => btn.addEventListener('click', () => {
+          switchPage(btn.dataset.nav);
+          document.getElementById('mobile-menu').classList.add('hidden');
+        }));
+        on('btn-mobile-menu', 'click', () => document.getElementById('mobile-menu').classList.toggle('hidden'));
+
+        on('btn-lang-toggle', 'click', () => { state.lang = state.lang === 'id' ? 'en' : 'id'; applyLanguage(); syncUserAuthUI(); });
+        on('btn-theme-toggle', 'click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; applyTheme(); });
+
+        // Simulator Iklim Tropis
+        on('sim-time', 'input', renderPassiveSection);
+        document.querySelectorAll('[data-sim-layer]').forEach((btn) => btn.addEventListener('click', () => {
+          const k = btn.dataset.simLayer;
+          simLayers[k] = !simLayers[k];
+          btn.classList.toggle('border-accent', simLayers[k]);
+          btn.classList.toggle('bg-accent-soft', simLayers[k]);
+          btn.classList.toggle('text-accent', simLayers[k]);
+          btn.classList.toggle('border-t-strong', !simLayers[k]);
+          btn.classList.toggle('bg-t-surface', !simLayers[k]);
+          btn.classList.toggle('text-t-secondary', !simLayers[k]);
+          renderPassiveSection();
+        }));
+
+        // Portofolio
+        document.querySelectorAll('[data-cat]').forEach((btn) => btn.addEventListener('click', () => {
+          state.activeCategory = btn.dataset.cat;
+          document.querySelectorAll('[data-cat]').forEach((b) => {
+            const act = b.dataset.cat === state.activeCategory;
+            b.classList.toggle('btn-primary', act);
+            b.classList.toggle('bg-t-surface', !act);
+            b.classList.toggle('text-t-secondary', !act);
+          });
+          renderPortfolio();
+        }));
+        on('port-search', 'input', renderPortfolio);
+        on('btn-close-pm', 'click', () => { document.getElementById('project-modal').classList.add('hidden'); document.getElementById('project-modal').classList.remove('flex'); });
+
+        // OTTV
+        ['ottv-city', 'ottv-wwr', 'ottv-glass', 'ottv-shading', 'ottv-frame-mat', 'ottv-frame-pct', 'ottv-wall-mat', 'ottv-paint', 'ottv-sri', 'ottv-rup', 'ottv-rru'].forEach((id) => {
+          on(id, 'input', renderOTTV);
+          on(id, 'change', renderOTTV);
+        });
+        on('btn-add-layer', 'click', () => {
+          if (wallLayers.length >= 5) return showToast('Maksimal 5 Lapisan', 'Hapus salah satu lapisan terlebih dahulu.');
+          wallLayers.push({ matIdx: 5, thickMm: 50 });
+          renderWallLayers();
+          renderOTTV();
+        });
+        on('btn-preset-ottv', 'click', () => {
+          document.getElementById('ottv-wwr').value = '30';
+          document.getElementById('ottv-glass').value = '17';
+          document.getElementById('ottv-shading').value = '3';
+          document.getElementById('ottv-paint').value = '6';
+          document.getElementById('ottv-sri').checked = true;
+          renderOTTV();
+          showToast('Preset SNI 6389:2020', 'Parameter disetel ke konfigurasi ideal tropis.');
+        });
+
+        // RTTV
+        on('rttv-city', 'change', (e) => {
+          const c = SNI_CITIES.find((x) => x.city === e.target.value);
+          if (c) document.getElementById('rttv-sf').value = c.roof;
+          renderRTTV();
+        });
+        ['rttv-ar', 'rttv-as', 'rttv-alpha', 'rttv-ur', 'rttv-wr', 'rttv-sf', 'rttv-us', 'rttv-sc'].forEach((id) => on(id, 'input', renderRTTV));
+
+        // IKE + Database Peralatan & Utilitas
+        on('ike-type', 'change', () => { populateIKEDbItems(); renderIKE(); });
+        ['ike-area', 'ike-tariff', 'ike-ac', 'ike-light', 'ike-equip', 'ike-util', 'ike-ef'].forEach((id) => on(id, 'input', renderIKE));
+        on('ike-db-cat', 'change', populateIKEDbItems);
+        on('ike-db-item', 'change', fillIKEDbSelection);
+        on('btn-ike-add-item', 'click', () => {
+          const typ = document.getElementById('ike-type').value;
+          const cat = document.getElementById('ike-db-cat').value;
+          const idx = Number(document.getElementById('ike-db-item').value) || 0;
+          const item = IKE_LOAD_DATABASE[typ]?.[cat]?.[idx];
+          if (!item) return;
+          const qty = Math.max(1, Number(document.getElementById('ike-db-qty').value) || 1);
+          const watt = Math.max(1, Number(document.getElementById('ike-db-watt').value) || item.watt);
+          const hours = Math.max(0.5, Number(document.getElementById('ike-db-hours').value) || 8);
+          const days = Math.max(1, Number(document.getElementById('ike-db-days').value) || 22);
+          const kwh = (qty * watt * hours * days) / 1000;
+          ikeCustomItems.push({ cat, name: item.name, qty, watt, hours, days, kwh });
+          syncIKECustomTotals();
+          renderIKE();
+        });
+        on('btn-ike-load-preset', 'click', () => {
+          const typ = document.getElementById('ike-type').value;
+          const dbTyp = IKE_LOAD_DATABASE[typ];
+          if (!dbTyp) return;
+          ikeCustomItems = [];
+          ['equip', 'util'].forEach((cat) => {
+            (dbTyp[cat] || []).forEach((it) => {
+              ikeCustomItems.push({ cat, ...it, kwh: (it.qty * it.watt * it.hours * it.days) / 1000 });
+            });
+          });
+          syncIKECustomTotals();
+          renderIKE();
+          showToast('Contoh Beban Dimuat', `Database peralatan & utilitas tipologi aktif telah disinkronkan.`);
+        });
+        on('btn-ike-clear-items', 'click', () => { ikeCustomItems = []; syncIKECustomTotals(); renderIKE(); });
+
+        // Modal Akun Cloud
+        on('btn-auth-trigger', 'click', () => authState.currentUser ? openUserModal() : openAuthModal('login'));
+        on('btn-close-auth', 'click', closeAuthModal);
+        on('btn-close-user-modal', 'click', closeUserModal);
+        document.querySelectorAll('.auth-tab-btn').forEach((b) => b.addEventListener('click', () => switchAuthTab(b.dataset.authTab)));
+        document.querySelectorAll('[data-auth-switch]').forEach((b) => b.addEventListener('click', () => switchAuthTab(b.dataset.authSwitch)));
+        document.querySelectorAll('[data-toggle-pass]').forEach((b) => b.addEventListener('click', () => {
+          const inp = document.getElementById(b.dataset.togglePass);
+          if (!inp) return;
+          const show = inp.type === 'password';
+          inp.type = show ? 'text' : 'password';
+          b.textContent = show ? 'Tutup' : 'Lihat';
+        }));
+        on('btn-fill-demo-login', 'click', () => {
+          document.getElementById('auth-login-email').value = 'demo@greenbuildinglab.id';
+          document.getElementById('auth-login-pass').value = 'demo1234';
+        });
+
+        on('auth-login-form', 'submit', async (e) => {
+          e.preventDefault();
+          const email = document.getElementById('auth-login-email').value.trim().toLowerCase();
+          const pass = document.getElementById('auth-login-pass').value;
+          const errEl = document.getElementById('auth-error-msg');
+          const btn = document.getElementById('btn-login-submit');
+          if (!window.CloudAccountService) return;
+          btn.disabled = true; btn.textContent = 'Memverifikasi...';
+          try {
+            const found = await window.CloudAccountService.loginAccount({ email, password: pass });
+            errEl.classList.add('hidden');
+            authState.currentUser = found;
+            syncUserAuthUI();
+            closeAuthModal();
+            showToast('Berhasil Masuk', `Selamat datang kembali, ${found.name}.`);
+          } catch (err) {
+            errEl.textContent = err.message || 'Gagal masuk.';
+            errEl.classList.remove('hidden');
+          } finally {
+            btn.disabled = false; btn.textContent = 'Masuk Sekarang →';
+          }
+        });
+
+        on('auth-register-form', 'submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('auth-reg-name').value.trim();
+          const role = document.getElementById('auth-reg-role').value;
+          const email = document.getElementById('auth-reg-email').value.trim().toLowerCase();
+          const pass = document.getElementById('auth-reg-pass').value;
+          const pass2 = document.getElementById('auth-reg-pass2').value;
+          const errEl = document.getElementById('auth-error-msg');
+          const btn = document.getElementById('btn-reg-submit');
+          if (pass.length < 6) { errEl.textContent = 'Kata sandi minimal 6 karakter.'; errEl.classList.remove('hidden'); return; }
+          if (pass !== pass2) { errEl.textContent = 'Konfirmasi kata sandi tidak cocok.'; errEl.classList.remove('hidden'); return; }
+          btn.disabled = true; btn.textContent = 'Menyimpan...';
+          try {
+            const u = await window.CloudAccountService.registerAccount({ name, role, email, password: pass });
+            errEl.classList.add('hidden');
+            authState.currentUser = u;
+            e.target.reset();
+            syncUserAuthUI();
+            closeAuthModal();
+            showToast('Akun Cloud Dibuat', `Selamat datang, ${name}!`);
+          } catch (err) {
+            errEl.textContent = err.message || 'Gagal mendaftar.';
+            errEl.classList.remove('hidden');
+          } finally {
+            btn.disabled = false; btn.textContent = '✓ Buat Akun & Masuk';
+          }
+        });
+
+        on('btn-save-ottv-snap', 'click', () => saveCurrentSnapshot('OTTV'));
+        on('btn-save-rttv-snap', 'click', () => saveCurrentSnapshot('RTTV'));
+        on('btn-save-ike-snap', 'click', () => saveCurrentSnapshot('IKE'));
+        on('btn-user-logout', 'click', () => {
+          const old = authState.currentUser?.name || '';
+          authState.currentUser = null;
+          closeUserModal();
+          syncUserAuthUI();
+          showToast('Berhasil Keluar', `Sesi akun ${old} telah ditutup.`);
+        });
+
+        // Panel Pemilik (PIN: JIMMY2026)
+        const openOwner = () => {
+          const m = document.getElementById('owner-modal');
+          m.classList.remove('hidden');
+          m.classList.add('flex');
+          document.getElementById('owner-pin-form').classList.toggle('hidden', state.ownerUnlocked);
+          document.getElementById('owner-editor').classList.toggle('hidden', !state.ownerUnlocked);
+          if (state.ownerUnlocked) {
+            document.getElementById('own-brand').value = state.profile.brand;
+            document.getElementById('own-title').value = state.profile.title;
+            document.getElementById('own-bio').value = state.profile.bio;
+          }
+        };
+        on('btn-owner-trigger', 'click', openOwner);
+        on('btn-owner-trigger-mob', 'click', openOwner);
+        on('btn-close-owner', 'click', () => { document.getElementById('owner-modal').classList.add('hidden'); document.getElementById('owner-modal').classList.remove('flex'); });
+        on('owner-pin-form', 'submit', (e) => {
+          e.preventDefault();
+          if (document.getElementById('owner-pin-input').value.trim() === 'JIMMY2026') {
+            state.ownerUnlocked = true;
+            document.getElementById('owner-pin-err').classList.add('hidden');
+            openOwner();
+          } else {
+            document.getElementById('owner-pin-err').classList.remove('hidden');
+          }
+        });
+        on('btn-save-owner', 'click', () => {
+          state.profile.brand = document.getElementById('own-brand').value.trim() || state.profile.brand;
+          state.profile.title = document.getElementById('own-title').value.trim() || state.profile.title;
+          state.profile.bio = document.getElementById('own-bio').value.trim() || state.profile.bio;
+          applyProfile();
+          document.getElementById('owner-modal').classList.add('hidden');
+          document.getElementById('owner-modal').classList.remove('flex');
+          showToast('Profil Diperbarui', 'Perubahan profil pemilik telah diterapkan.');
+        });
+      }
+
+      window.onload = function () {
+        applyTheme();
+        applyProfile();
+        applyLanguage();
+        populateDropdowns();
+        renderWallLayers();
+        renderPassiveSection();
+        renderPortfolio();
+        renderOTTV();
+        renderRTTV();
+        populateIKEDbItems();
+        syncIKECustomTotals();
+        renderIKE();
+        bindEvents();
+        attachCloudSyncListener();
+        syncUserAuthUI();
+      };
+    })();
+  </script>
+</body>
+</html>

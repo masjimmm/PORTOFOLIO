@@ -1,0 +1,562 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-serif: "Cormorant Garamond", Georgia, serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --bg-limestone: #F7F5F0;
+    --surface-card: #FFFFFF;
+    --border-hairline: #E4DFD5;
+    --accent-forest: #1E5643;
+    --accent-copper: #B85D38;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    @apply bg-[#f1f5f9] text-[#0f172a] dark:bg-[#090f1d] dark:text-[#EEF1EF] antialiased transition-colors duration-200;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible {
+    outline: 2px solid rgba(30, 86, 67, 0.45);
+    outline-offset: 2px;
+  }
+
+  .dark input:focus-visible,
+  .dark select:focus-visible,
+  .dark textarea:focus-visible,
+  .dark button:focus-visible {
+    outline-color: rgba(52, 211, 153, 0.55);
+  }
+}
+
+.font-serif-display {
+  font-family: var(--font-serif);
+  letter-spacing: -0.025em;
+}
+
+.font-mono-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* =========================================================================
+   IOS FROSTED GLASSMORPHISM THEME — UNIFIED SOFT MESH & GLASS ARCHITECTURE
+   ========================================================================= */
+.ios-glass-shell {
+  background:
+    radial-gradient(circle at 15% 20%, #dbeafe 0%, transparent 45%),
+    radial-gradient(circle at 85% 30%, #e0e7ff 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, #cffafe 0%, transparent 50%),
+    #f1f5f9;
+  background-attachment: fixed;
+}
+
+.dark .ios-glass-shell {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(99, 102, 241, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(34, 211, 238, 0.14) 0%, transparent 50%),
+    #090f1d;
+  background-attachment: fixed;
+}
+
+.ios-glass-header {
+  background: rgba(255, 255, 255, 0.64) !important;
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 6px 24px rgba(31, 38, 135, 0.06);
+}
+
+.dark .ios-glass-header {
+  background: rgba(12, 19, 36, 0.72) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 6px 28px rgba(2, 6, 23, 0.45);
+}
+
+.ios-glass-dock {
+  background: rgba(255, 255, 255, 0.72) !important;
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border-top: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow: 0 -8px 28px rgba(31, 38, 135, 0.08);
+}
+
+.dark .ios-glass-dock {
+  background: rgba(12, 19, 36, 0.8) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 -8px 32px rgba(2, 6, 23, 0.55);
+}
+
+.ios-glass-modal {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 24px 64px rgba(31, 38, 135, 0.16);
+}
+
+.dark .ios-glass-modal {
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.62);
+}
+
+/* Automatic cohesive iOS frosted glass elevation on structural surface cards */
+.ios-glass-shell :is(div, article, section, footer, aside).bg-white:not(.no-glass) {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.08);
+}
+
+.dark .ios-glass-shell :is(div, article, section, footer, aside).bg-white:not(.no-glass) {
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 32px rgba(2, 6, 23, 0.42);
+}
+
+/* Soft frosted hover polish on interactive cards */
+.ios-glass-shell article.bg-white:hover {
+  background: rgba(255, 255, 255, 0.74);
+  border-color: rgba(96, 165, 250, 0.7);
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.16);
+}
+
+.dark .ios-glass-shell article.bg-white:hover {
+  background: rgba(22, 33, 58, 0.74);
+  border-color: rgba(96, 165, 250, 0.55);
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.24);
+}
+
+/* =========================================================================
+   RESPONSIVE FULL-BLEED FLUID CONTAINER (ZERO LEFT/RIGHT WASTED VOIDS)
+   ========================================================================= */
+.app-fluid-container {
+  width: 100%;
+  max-width: 1920px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* =========================================================================
+   UNIFIED iOS FROSTED GLASSMORPHISM — PORTFOLIO, LAB & RAB
+   ========================================================================= */
+.rab-ios-mesh-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, #dbeafe 0%, transparent 45%),
+    radial-gradient(circle at 85% 30%, #e0e7ff 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, #cffafe 0%, transparent 50%),
+    #f1f5f9;
+}
+
+.dark .rab-ios-mesh-stage {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 85% 30%, rgba(99, 102, 241, 0.2) 0%, transparent 45%),
+    radial-gradient(circle at 50% 85%, rgba(34, 211, 238, 0.14) 0%, transparent 50%),
+    #0b1120;
+}
+
+.rab-glass-panel,
+.ios-glass-card {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.08);
+}
+
+.dark .rab-glass-panel,
+.dark .ios-glass-card {
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(20px) saturate(175%);
+  -webkit-backdrop-filter: blur(20px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 32px rgba(2, 6, 23, 0.45);
+}
+
+.rab-glass-interactive,
+.glass-touch-card {
+  transition:
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease,
+    box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s ease;
+}
+
+.rab-glass-interactive:hover,
+.glass-touch-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(96, 165, 250, 0.7) !important;
+  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.16);
+}
+
+.rab-glass-interactive:active,
+.glass-touch-card:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+.dark .rab-glass-interactive:hover,
+.dark .glass-touch-card:hover {
+  border-color: rgba(96, 165, 250, 0.65) !important;
+  box-shadow: 0 14px 36px rgba(59, 130, 246, 0.28);
+}
+
+/* Authentic iOS Frosted Image Hover Overlay (Strict Dark-Transparent Scrim + Frosted Pill) */
+.ios-img-hover-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(15, 23, 42, 0.55) 0%,
+    rgba(15, 23, 42, 0.1) 60%,
+    transparent 100%
+  );
+}
+
+.ios-frosted-pill {
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* Subtle Diagonal Glass Light Sweep (STRICTLY for inner overlay child div, NEVER on container) */
+.rab-sheen-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.12) 40%,
+    rgba(255, 255, 255, 0.42) 50%,
+    rgba(255, 255, 255, 0.12) 60%,
+    transparent 76%
+  );
+  transform: translateX(-140%) skewX(-18deg);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 10;
+}
+
+.group:hover .rab-sheen-layer {
+  transform: translateX(140%) skewX(-18deg);
+}
+
+@keyframes rabOrbFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+  }
+}
+
+.rab-ambient-orb {
+  animation: rabOrbFloat 11s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.rab-ambient-orb-delayed {
+  animation: rabOrbFloat 14s ease-in-out infinite reverse;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rab-ambient-orb,
+  .rab-ambient-orb-delayed {
+    animation: none;
+  }
+  .rab-sheen-layer {
+    transition: none;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+input[type="range"] {
+  accent-color: #1E5643;
+}
+
+.dark input[type="range"] {
+  accent-color: #34D399;
+}
+
+/* Mobile-comfortable touch targets for form inputs without altering desktop density */
+@media (max-width: 767px) {
+  input[type="number"],
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="url"],
+  select {
+    min-height: 42px;
+  }
+}
+
+/* Custom Google Maps InfoWindow Glassmorphism Shell */
+.gm-style .gm-style-iw-c {
+  border-radius: 16px !important;
+  padding: 0 !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(228, 223, 213, 0.92) !important;
+  box-shadow: 0 12px 28px -8px rgba(23, 27, 24, 0.18) !important;
+}
+
+.gm-style .gm-style-iw-d {
+  overflow: visible !important;
+  padding: 0 !important;
+}
+
+.gm-style .gm-style-iw-tc::after {
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Dedicated A4 Lab Print Report Sheet (OTTV / RTTV / IKE — Hidden on Screen, Visible on Print) */
+.lab-print-sheet,
+.ike-print-sheet {
+  display: none;
+}
+
+/* ============================================================================
+   PRINT STYLESHEET — TECHNICAL REPORT OUTPUT (OTTV / RTTV / IKE)
+   ============================================================================ */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 11mm;
+  }
+
+  /* When printing a dedicated single-page A4 lab report, hide the interactive shell */
+  body.printing-lab-report #app-interactive-shell,
+  body.printing-ike-report #app-interactive-shell {
+    display: none !important;
+  }
+
+  body.printing-lab-report .lab-print-sheet,
+  body.printing-ike-report .ike-print-sheet {
+    display: block !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #171B18 !important;
+  }
+
+  /* Preserve semantic chart/status colors while keeping clean white paper */
+  html,
+  body {
+    background: #ffffff !important;
+    color: #171B18 !important;
+    font-size: 9.5pt;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Normalize dark-mode & iOS glass containers to ink-friendly light paper */
+  .ios-glass-shell,
+  .dark .ios-glass-shell,
+  .dark,
+  .dark body,
+  .dark main,
+  .dark section,
+  .dark article,
+  .dark aside {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #171B18 !important;
+  }
+
+  .dark [class*="bg-[#0D110F]"],
+  .dark [class*="bg-[#141A17]"],
+  .dark [class*="bg-[#171E1B]"],
+  .dark [class*="bg-[#152821]"],
+  .dark [class*="bg-[#101C17]"] {
+    background-color: #ffffff !important;
+    border-color: #d8d5cd !important;
+  }
+
+  .dark [class*="text-[#EEF1EF]"],
+  .dark [class*="text-[#C5D0C9]"],
+  .dark [class*="text-[#D5DDD8]"] {
+    color: #171B18 !important;
+  }
+
+  .dark [class*="text-[#A4B0A9]"],
+  .dark [class*="text-[#8E9B93]"],
+  .dark [class*="text-[#96A39B]"] {
+    color: #4b554f !important;
+  }
+
+  /* Hide navigation chrome, modals, overlays, toasts, and interactive buttons */
+  header,
+  nav,
+  footer,
+  button,
+  [role="dialog"],
+  [aria-modal="true"],
+  [role="status"],
+  [data-tour="lab-toolbar"],
+  input[type="range"],
+  input[type="file"],
+  .no-print {
+    display: none !important;
+  }
+
+  /* Expand main report container to full printable width */
+  main {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Strip shadows, blur filters, and animations for crisp print rendering */
+  *,
+  *::before,
+  *::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Stack wide 12-column split layouts so results and charts get full page width */
+  [class*="xl:grid-cols-12"],
+  [class*="lg:grid-cols-12"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
+  }
+
+  /* Remove scroll clipping so complete tables and layer lists print cleanly */
+  .overflow-x-auto,
+  .overflow-y-auto,
+  .overflow-hidden,
+  [class*="max-h-"] {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  /* Format form inputs & selects as clean specification fields */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    border: 1px solid #d8d5cd !important;
+    background: #ffffff !important;
+    color: #171B18 !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    padding: 3px 6px !important;
+  }
+
+  /* Typography & page-break hygiene */
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+    color: #171B18 !important;
+  }
+
+  h1 {
+    font-size: 22pt !important;
+    line-height: 1.15 !important;
+  }
+
+  /* Keep cards, charts, and tables intact across page boundaries */
+  article,
+  table,
+  figure,
+  .recharts-responsive-container,
+  .recharts-wrapper,
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* Optimize tables for print */
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9pt !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  th,
+  td {
+    border-color: #d8d5cd !important;
+    padding: 5px 6px !important;
+  }
+
+  /* Ensure Recharts and custom SVG visualizations scale cleanly */
+  .recharts-responsive-container {
+    width: 100% !important;
+    min-height: 220px !important;
+    overflow: visible !important;
+  }
+
+  .recharts-wrapper,
+  .recharts-surface {
+    max-width: 100% !important;
+    overflow: visible !important;
+  }
+
+  .recharts-tooltip-wrapper {
+    display: none !important;
+  }
+
+  svg {
+    max-width: 100% !important;
+  }
+
+  .recharts-cartesian-axis-tick-value,
+  .recharts-legend-item-text {
+    fill: #39433d !important;
+    color: #39433d !important;
+  }
+}

@@ -1,0 +1,774 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user profile document containing personal identity and profession.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Authentication UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full display name of the user."
+        },
+        "profession": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "User profession or role in building design and operations."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified email address of the user."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "profession", "email", "createdAt", "updatedAt"]
+    },
+    "CalculationSnapshot": {
+      "title": "CalculationSnapshot",
+      "description": "Saved OTTV, RTTV, or IKE calculation snapshot owned by a user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Authentication UID."
+        },
+        "calcType": {
+          "type": "string",
+          "enum": ["OTTV", "RTTV", "IKE"],
+          "maxLength": 10,
+          "description": "Calculator module type."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Concise calculation result summary."
+        },
+        "detail": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320,
+          "description": "Key calculation inputs and status summary."
+        },
+        "displayTime": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Formatted timestamp string for UI display."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the snapshot was saved."
+        }
+      },
+      "required": ["userId", "calcType", "summary", "detail", "displayTime", "createdAt"]
+    },
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Publicly readable portfolio biography and visual configuration editable only by verified site admin.",
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Brand title displayed in the header and footer."
+        },
+        "heroTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Primary hero headline on the homepage."
+        },
+        "educationLine": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Academic degree and university credential line."
+        },
+        "bioText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000,
+          "description": "Clean biographical prose separated by blank lines."
+        },
+        "portraitUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional custom portrait image URL."
+        },
+        "heroBgUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional custom hero background image URL."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile settings were updated."
+        }
+      },
+      "required": ["brand", "heroTitle", "educationLine", "bioText", "portraitUrl", "heroBgUrl", "updatedAt"]
+    },
+    "PortfolioMedia": {
+      "title": "PortfolioMedia",
+      "description": "Custom project photo metadata and associated database image URL managed exclusively by verified admin.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin Firebase Authentication UID."
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Target portfolio project identifier."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "^(https://|local://portfolio-media/|/src/assets/)",
+          "description": "Validated external HTTPS image URL or canonical local preview reference."
+        },
+        "phase": {
+          "type": "string",
+          "enum": ["render", "construction"],
+          "maxLength": 16,
+          "description": "Architectural photo phase classification."
+        },
+        "stageLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Short stage or view title for the project image."
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Descriptive caption for the uploaded project photo."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Original filename or media source identifier."
+        },
+        "takenDate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Formatted capture/upload label for gallery metadata."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the media entry was created."
+        }
+      },
+      "required": [
+        "userId",
+        "projectId",
+        "imageUrl",
+        "phase",
+        "stageLabel",
+        "caption",
+        "fileName",
+        "takenDate",
+        "createdAt"
+      ]
+    },
+    "ActiveSession": {
+      "title": "ActiveSession",
+      "description": "Real-time presence, device telemetry, and remote kick state for signed-in users.",
+      "type": "object",
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique client session identifier matching document ID."
+        },
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Signed-in Firebase Authentication UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "User email address (visible only to owning user and verified admin)."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display name of the signed-in user."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["Mobile", "Tablet", "Desktop"],
+          "maxLength": 16,
+          "description": "Detected hardware device category."
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Detected operating system."
+        },
+        "browser": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Detected web browser."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Human-readable combined device summary."
+        },
+        "activePage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Currently open route or calculator tab."
+        },
+        "online": {
+          "type": "boolean",
+          "description": "Whether the session is currently active."
+        },
+        "forceLogout": {
+          "type": "boolean",
+          "description": "Admin-controlled kick flag forcing immediate sign-out on the target client."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the session started."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest heartbeat."
+        }
+      },
+      "required": [
+        "sessionId",
+        "uid",
+        "email",
+        "displayName",
+        "deviceType",
+        "os",
+        "browser",
+        "deviceLabel",
+        "activePage",
+        "online",
+        "forceLogout",
+        "createdAt",
+        "lastSeenAt"
+      ]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Admin-managed user blocklist entry enforcing immediate logout and write denial.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Blocked user's Firebase Authentication UID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Blocked user's email address."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Blocked user's display name."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Administrative note for blocking access."
+        },
+        "blockedBy": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Admin email who created the block."
+        },
+        "blockedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the block was applied."
+        }
+      },
+      "required": ["uid", "email", "displayName", "reason", "blockedBy", "blockedAt"]
+    },
+    "VisitorLog": {
+      "title": "VisitorLog",
+      "description": "Unique browser visitor beacon for cumulative visitor count and device analytics (readable strictly by admin).",
+      "type": "object",
+      "properties": {
+        "visitorId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^vis_[a-zA-Z0-9_\\-]+$",
+          "description": "Pseudonymous browser visitor identifier."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["Mobile", "Tablet", "Desktop"],
+          "maxLength": 16,
+          "description": "Detected hardware category."
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Detected operating system."
+        },
+        "browser": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Detected web browser."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Human-readable device label."
+        },
+        "firstSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the first recorded visit."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the most recent heartbeat."
+        }
+      },
+      "required": ["visitorId", "deviceType", "os", "browser", "deviceLabel", "firstSeenAt", "lastSeenAt"]
+    },
+    "OttvDatabaseRecord": {
+      "title": "OttvDatabaseRecord",
+      "description": "Structured OTTV SNI 6389:2020 calculation database record owned by a verified user, exportable to Excel (.xlsx) and syncable with Google Apps Script.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Authentication UID."
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Project or building name."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "SNI 6389:2020 reference city."
+        },
+        "typologyKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Building typology key."
+        },
+        "typologyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Human-readable building typology."
+        },
+        "activeDirectionsCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8,
+          "description": "Number of active facade orientations."
+        },
+        "ottvTotal": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Area-weighted OTTV total in W/m2."
+        },
+        "ottvTarget": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 200,
+          "description": "Target SNI OTTV limit in W/m2."
+        },
+        "pass": {
+          "type": "boolean",
+          "description": "Whether OTTV meets the target threshold."
+        },
+        "totalAreaM2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000000,
+          "description": "Total active facade area in m2."
+        },
+        "avgWwrPct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Average window-to-wall ratio percentage."
+        },
+        "cw": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Average opaque wall conduction component in W/m2."
+        },
+        "cg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Average fenestration conduction component in W/m2."
+        },
+        "rg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500,
+          "description": "Average solar radiation component in W/m2."
+        },
+        "criticalDir": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Highest-OTTV critical facade orientation."
+        },
+        "facadesPayload": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16000,
+          "description": "Serialized JSON snapshot of active facade configurations for reload."
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "description": "ISO timestamp string for spreadsheet export."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the OTTV record was saved."
+        }
+      },
+      "required": [
+        "userId",
+        "projectName",
+        "city",
+        "typologyKey",
+        "typologyName",
+        "activeDirectionsCount",
+        "ottvTotal",
+        "ottvTarget",
+        "pass",
+        "totalAreaM2",
+        "avgWwrPct",
+        "cw",
+        "cg",
+        "rg",
+        "criticalDir",
+        "facadesPayload",
+        "createdAtIso",
+        "createdAt"
+      ]
+    },
+    "CalculatorSubmission": {
+      "title": "CalculatorSubmission",
+      "description": "Central admin-auditable log of calculator designs saved by authenticated users, including user identity, device telemetry, and calculation metrics.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Submitting user's Firebase Authentication UID."
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Submitting user's verified email address (readable strictly by admin)."
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Submitting user's display name."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Detected device summary (Desktop/Mobile, OS, Browser)."
+        },
+        "calcType": {
+          "type": "string",
+          "enum": ["OTTV", "RTTV", "IKE", "COMFORT", "RAB"],
+          "maxLength": 16,
+          "description": "Calculator module identifier."
+        },
+        "projectName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Saved project or facade alternative title."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Reference city or site location."
+        },
+        "typologyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Building typology name."
+        },
+        "primaryMetric": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 1000000000000,
+          "description": "Primary result metric (OTTV W/m2, RTTV W/m2, IKE kWh/m2/mo, PMV, or RAB total IDR)."
+        },
+        "targetMetric": {
+          "type": "number",
+          "minimum": -10,
+          "maximum": 1000000000000,
+          "description": "Target SNI, ASHRAE 55, Permen ESDM, or HSBGN threshold."
+        },
+        "pass": {
+          "type": "boolean",
+          "description": "Whether the saved calculation passes the active standard."
+        },
+        "activeFacadesCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8,
+          "description": "Number of active facades with area > 0 (for OTTV)."
+        },
+        "totalAreaM2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000000,
+          "description": "Total evaluated facade, roof, or floor area in m2."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Concise human-readable calculation summary."
+        },
+        "facadesPayload": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 16000,
+          "description": "Serialized JSON payload of saved parameters."
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "description": "ISO timestamp string for Excel and Google Sheets sync."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the submission was recorded."
+        }
+      },
+      "required": [
+        "userId",
+        "userEmail",
+        "userName",
+        "deviceLabel",
+        "calcType",
+        "projectName",
+        "city",
+        "typologyName",
+        "primaryMetric",
+        "targetMetric",
+        "pass",
+        "activeFacadesCount",
+        "totalAreaM2",
+        "summary",
+        "facadesPayload",
+        "createdAtIso",
+        "createdAt"
+      ]
+    },
+    "AdminSyncConfig": {
+      "title": "AdminSyncConfig",
+      "description": "Admin-managed Google Apps Script Web App bridge configuration for automatic spreadsheet mirroring.",
+      "type": "object",
+      "properties": {
+        "appsScriptUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^($|https://script\\.google\\.com/macros/s/.+)",
+          "description": "Admin Google Apps Script Web App /exec endpoint URL."
+        },
+        "autoMirrorEnabled": {
+          "type": "boolean",
+          "description": "Whether saved user designs automatically mirror to the admin spreadsheet."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest sync configuration update."
+        }
+      },
+      "required": ["appsScriptUrl", "autoMirrorEnabled", "updatedAt"]
+    },
+    "CustomImageOverride": {
+      "title": "CustomImageOverride",
+      "description": "Admin-managed custom imported image override for any site, portfolio, or RAB visual slot, publicly readable by visitors and writable strictly by verified admin.",
+      "type": "object",
+      "properties": {
+        "slotId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stable image slot identifier matching the document ID."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 350000,
+          "pattern": "^(https://|data:image/(jpeg|jpg|png|webp);base64,)",
+          "description": "Validated HTTPS URL or compressed WebP/JPEG/PNG data URI imported by verified admin."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Human-readable label describing the replaced image slot."
+        },
+        "updatedBy": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified admin email who uploaded the custom image."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest image update."
+        }
+      },
+      "required": ["slotId", "imageUrl", "label", "updatedBy", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted server-managed admin membership marker.",
+      "type": "object",
+      "properties": {
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when admin role was provisioned."
+        }
+      },
+      "required": ["grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profiles isolated strictly to the owning verified user and admin."
+    },
+    "/users/{userId}/snapshots/{snapshotId}": {
+      "schema": { "$ref": "#/entities/CalculationSnapshot" },
+      "description": "User-owned OTTV, RTTV, and IKE calculation snapshots."
+    },
+    "/users/{userId}/ottvRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/OttvDatabaseRecord" },
+      "description": "User-owned structured OTTV database records for reload, Excel export, and Google Apps Script sync."
+    },
+    "/users/{userId}/portfolioMedia/{mediaId}": {
+      "schema": { "$ref": "#/entities/PortfolioMedia" },
+      "description": "Legacy user-scoped portfolio media path, restricted to admin writes."
+    },
+    "/portfolioMedia/{mediaId}": {
+      "schema": { "$ref": "#/entities/PortfolioMedia" },
+      "description": "Publicly readable portfolio gallery photos managed exclusively by verified admin."
+    },
+    "/activeSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/ActiveSession" },
+      "description": "Real-time authenticated user sessions with device detection and admin kick control."
+    },
+    "/blockedUsers/{uid}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Admin-managed blocked users collection preventing login and Firestore writes."
+    },
+    "/visitorLogs/{visitorId}": {
+      "schema": { "$ref": "#/entities/VisitorLog" },
+      "description": "Cumulative visitor counter & device breakdown readable strictly by verified admin."
+    },
+    "/calculatorSubmissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/CalculatorSubmission" },
+      "description": "Centralized calculator design audit database readable and manageable strictly by verified admin."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Site configuration documents ('profile' public read, 'syncConfig' verified user read), writable exclusively by verified admin."
+    },
+    "/customImages/{slotId}": {
+      "schema": { "$ref": "#/entities/CustomImageOverride" },
+      "description": "Publicly readable custom images imported by verified admin for hero, portrait, portfolio, and RAB cards."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Trusted admin lookup table, non-writable from client SDK."
+    }
+  }
+}

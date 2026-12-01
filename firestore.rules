@@ -1,0 +1,552 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // =========================================================================
+    // GLOBAL HARDENED PRIMITIVES
+    // =========================================================================
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidVisitorId(id) {
+      return id is string && id.size() >= 10 && id.size() <= 64 && id.matches('^vis_[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Admin check: verified email matching bootstrapped site owner OR trusted /admins/{uid} doc
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'jimmyjuan0305@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Blocklist guard: blocked users cannot perform client writes or maintain sessions
+    function isNotBlocked() {
+      return isSignedIn() && !exists(/databases/$(database)/documents/blockedUsers/$(request.auth.uid));
+    }
+
+    // =========================================================================
+    // VALIDATION BLUEPRINTS (ANTI-UPDATE-GAP & STRICT SCHEMA)
+    // =========================================================================
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'profession', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'profession', 'email', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.profession is string && data.profession.size() >= 1 && data.profession.size() <= 80
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCalculationSnapshot(data, userId) {
+      return data.keys().hasAll(['userId', 'calcType', 'summary', 'detail', 'displayTime', 'createdAt'])
+        && data.keys().hasOnly(['userId', 'calcType', 'summary', 'detail', 'displayTime', 'createdAt'])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.calcType is string && data.calcType.size() >= 3 && data.calcType.size() <= 10
+        && data.calcType in ['OTTV', 'RTTV', 'IKE']
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 160
+        && data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 320
+        && data.displayTime is string && data.displayTime.size() >= 1 && data.displayTime.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidOttvRecord(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'projectName', 'city', 'typologyKey', 'typologyName',
+          'activeDirectionsCount', 'ottvTotal', 'ottvTarget', 'pass',
+          'totalAreaM2', 'avgWwrPct', 'cw', 'cg', 'rg',
+          'criticalDir', 'facadesPayload', 'createdAtIso', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'projectName', 'city', 'typologyKey', 'typologyName',
+          'activeDirectionsCount', 'ottvTotal', 'ottvTarget', 'pass',
+          'totalAreaM2', 'avgWwrPct', 'cw', 'cg', 'rg',
+          'criticalDir', 'facadesPayload', 'createdAtIso', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == userId
+        && data.userId == request.auth.uid
+        && data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 160
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
+        && data.typologyKey is string && data.typologyKey.size() >= 1 && data.typologyKey.size() <= 48
+        && data.typologyName is string && data.typologyName.size() >= 1 && data.typologyName.size() <= 120
+        && data.activeDirectionsCount is int && data.activeDirectionsCount >= 1 && data.activeDirectionsCount <= 8
+        && data.ottvTotal is number && data.ottvTotal >= 0 && data.ottvTotal <= 500
+        && data.ottvTarget is number && data.ottvTarget >= 1 && data.ottvTarget <= 200
+        && data.pass is bool
+        && data.totalAreaM2 is number && data.totalAreaM2 >= 0 && data.totalAreaM2 <= 10000000
+        && data.avgWwrPct is number && data.avgWwrPct >= 0 && data.avgWwrPct <= 100
+        && data.cw is number && data.cw >= 0 && data.cw <= 500
+        && data.cg is number && data.cg >= 0 && data.cg <= 500
+        && data.rg is number && data.rg >= 0 && data.rg <= 500
+        && data.criticalDir is string && data.criticalDir.size() >= 1 && data.criticalDir.size() <= 32
+        && data.facadesPayload is string && data.facadesPayload.size() >= 2 && data.facadesPayload.size() <= 16000
+        && data.createdAtIso is string && data.createdAtIso.size() >= 8 && data.createdAtIso.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidPortfolioMedia(data) {
+      return data.keys().hasAll([
+          'userId', 'projectId', 'imageUrl', 'phase', 'stageLabel',
+          'caption', 'fileName', 'takenDate', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'projectId', 'imageUrl', 'phase', 'stageLabel',
+          'caption', 'fileName', 'takenDate', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 80
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 1000
+        && data.imageUrl.matches('^(https://|local://portfolio-media/|/src/assets/).+')
+        && data.phase is string && data.phase.size() >= 4 && data.phase.size() <= 16
+        && data.phase in ['render', 'construction']
+        && data.stageLabel is string && data.stageLabel.size() >= 1 && data.stageLabel.size() <= 120
+        && data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 400
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 180
+        && data.takenDate is string && data.takenDate.size() >= 1 && data.takenDate.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSiteProfile(data) {
+      return data.keys().hasAll([
+          'brand', 'heroTitle', 'educationLine', 'bioText',
+          'portraitUrl', 'heroBgUrl', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brand', 'heroTitle', 'educationLine', 'bioText',
+          'portraitUrl', 'heroBgUrl', 'updatedAt'
+        ])
+        && data.brand is string && data.brand.size() >= 1 && data.brand.size() <= 120
+        && data.heroTitle is string && data.heroTitle.size() >= 1 && data.heroTitle.size() <= 160
+        && data.educationLine is string && data.educationLine.size() >= 1 && data.educationLine.size() <= 200
+        && data.bioText is string && data.bioText.size() >= 1 && data.bioText.size() <= 3000
+        && data.portraitUrl is string && data.portraitUrl.size() <= 500
+        && data.heroBgUrl is string && data.heroBgUrl.size() <= 500
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActiveSession(data, sessionId) {
+      return data.keys().hasAll([
+          'sessionId', 'uid', 'email', 'displayName', 'deviceType',
+          'os', 'browser', 'deviceLabel', 'activePage', 'online',
+          'forceLogout', 'createdAt', 'lastSeenAt'
+        ])
+        && data.keys().hasOnly([
+          'sessionId', 'uid', 'email', 'displayName', 'deviceType',
+          'os', 'browser', 'deviceLabel', 'activePage', 'online',
+          'forceLogout', 'createdAt', 'lastSeenAt'
+        ])
+        && isValidId(data.sessionId)
+        && data.sessionId == sessionId
+        && isValidId(data.uid)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.deviceType is string && data.deviceType.size() >= 4 && data.deviceType.size() <= 16
+        && data.deviceType in ['Mobile', 'Tablet', 'Desktop']
+        && data.os is string && data.os.size() >= 1 && data.os.size() <= 40
+        && data.browser is string && data.browser.size() >= 1 && data.browser.size() <= 40
+        && data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 120
+        && data.activePage is string && data.activePage.size() >= 1 && data.activePage.size() <= 40
+        && data.online is bool
+        && data.forceLogout is bool
+        && data.createdAt is timestamp
+        && data.lastSeenAt is timestamp;
+    }
+
+    function isValidBlockedUser(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'reason', 'blockedBy', 'blockedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'reason', 'blockedBy', 'blockedAt'])
+        && isValidId(data.uid)
+        && data.uid == uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.reason is string && data.reason.size() >= 1 && data.reason.size() <= 240
+        && data.blockedBy is string && data.blockedBy.size() >= 3 && data.blockedBy.size() <= 160
+        && data.blockedAt is timestamp;
+    }
+
+    function isValidVisitorLog(data, visitorId) {
+      return data.keys().hasAll([
+          'visitorId', 'deviceType', 'os', 'browser', 'deviceLabel', 'firstSeenAt', 'lastSeenAt'
+        ])
+        && data.keys().hasOnly([
+          'visitorId', 'deviceType', 'os', 'browser', 'deviceLabel', 'firstSeenAt', 'lastSeenAt'
+        ])
+        && isValidVisitorId(data.visitorId)
+        && data.visitorId == visitorId
+        && data.deviceType is string && data.deviceType.size() >= 4 && data.deviceType.size() <= 16
+        && data.deviceType in ['Mobile', 'Tablet', 'Desktop']
+        && data.os is string && data.os.size() >= 1 && data.os.size() <= 40
+        && data.browser is string && data.browser.size() >= 1 && data.browser.size() <= 40
+        && data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 120
+        && data.firstSeenAt is timestamp
+        && data.lastSeenAt is timestamp;
+    }
+
+    function isValidCalculatorSubmission(data) {
+      return data.keys().hasAll([
+          'userId', 'userEmail', 'userName', 'deviceLabel', 'calcType',
+          'projectName', 'city', 'typologyName', 'primaryMetric',
+          'targetMetric', 'pass', 'activeFacadesCount', 'totalAreaM2',
+          'summary', 'facadesPayload', 'createdAtIso', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'userEmail', 'userName', 'deviceLabel', 'calcType',
+          'projectName', 'city', 'typologyName', 'primaryMetric',
+          'targetMetric', 'pass', 'activeFacadesCount', 'totalAreaM2',
+          'summary', 'facadesPayload', 'createdAtIso', 'createdAt'
+        ])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 160
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 120
+        && data.deviceLabel is string && data.deviceLabel.size() >= 1 && data.deviceLabel.size() <= 120
+        && data.calcType is string && data.calcType.size() >= 3 && data.calcType.size() <= 16
+        && data.calcType in ['OTTV', 'RTTV', 'IKE', 'COMFORT', 'RAB']
+        && data.projectName is string && data.projectName.size() >= 1 && data.projectName.size() <= 160
+        && data.city is string && data.city.size() >= 1 && data.city.size() <= 80
+        && data.typologyName is string && data.typologyName.size() >= 1 && data.typologyName.size() <= 120
+        && data.primaryMetric is number && data.primaryMetric >= -10 && data.primaryMetric <= 1000000000000
+        && data.targetMetric is number && data.targetMetric >= -10 && data.targetMetric <= 1000000000000
+        && data.pass is bool
+        && data.activeFacadesCount is int && data.activeFacadesCount >= 0 && data.activeFacadesCount <= 8
+        && data.totalAreaM2 is number && data.totalAreaM2 >= 0 && data.totalAreaM2 <= 10000000
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 240
+        && data.facadesPayload is string && data.facadesPayload.size() >= 2 && data.facadesPayload.size() <= 16000
+        && data.createdAtIso is string && data.createdAtIso.size() >= 8 && data.createdAtIso.size() <= 40
+        && data.createdAt is timestamp;
+    }
+
+    function isValidSyncConfig(data) {
+      return data.keys().hasAll(['appsScriptUrl', 'autoMirrorEnabled', 'updatedAt'])
+        && data.keys().hasOnly(['appsScriptUrl', 'autoMirrorEnabled', 'updatedAt'])
+        && data.appsScriptUrl is string
+        && data.appsScriptUrl.size() <= 500
+        && data.appsScriptUrl.matches('^($|https://script\\.google\\.com/macros/s/.+)')
+        && data.autoMirrorEnabled is bool
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomImageOverride(data, slotId) {
+      return data.keys().hasAll(['slotId', 'imageUrl', 'label', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['slotId', 'imageUrl', 'label', 'updatedBy', 'updatedAt'])
+        && isValidId(data.slotId)
+        && data.slotId.size() <= 80
+        && data.slotId == slotId
+        && data.imageUrl is string
+        && data.imageUrl.size() >= 10
+        && data.imageUrl.size() <= 350000
+        && data.imageUrl.matches('^(https://|data:image/(jpeg|jpg|png|webp);base64,).+')
+        && data.label is string
+        && data.label.size() >= 1
+        && data.label.size() <= 160
+        && data.updatedBy is string
+        && data.updatedBy.size() >= 3
+        && data.updatedBy.size() <= 160
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // /users/{userId} — STRICT PII ISOLATION
+    // =========================================================================
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isNotBlocked();
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'profession', 'email', 'updatedAt'])
+        && isNotBlocked();
+      allow delete: if isAdmin() && isValidId(userId);
+
+      // /users/{userId}/snapshots/{snapshotId}
+      match /snapshots/{snapshotId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(snapshotId)
+          && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && (
+            (isOwner(userId) && resource.data.userId == request.auth.uid) ||
+            isAdmin()
+          );
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(snapshotId)
+          && isOwner(userId)
+          && isValidCalculationSnapshot(incoming(), userId)
+          && incoming().createdAt == request.time
+          && isNotBlocked()
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(snapshotId)
+          && ((isOwner(userId) && isNotBlocked()) || isAdmin());
+      }
+
+      // /users/{userId}/ottvRecords/{recordId} — User-owned structured OTTV database records
+      match /ottvRecords/{recordId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(recordId)
+          && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && (
+            (isOwner(userId) && resource.data.userId == request.auth.uid) ||
+            isAdmin()
+          );
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(recordId)
+          && isOwner(userId)
+          && isValidOttvRecord(incoming(), userId)
+          && incoming().createdAt == request.time
+          && isNotBlocked()
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(recordId)
+          && ((isOwner(userId) && isNotBlocked()) || isAdmin());
+      }
+
+      // /users/{userId}/portfolioMedia/{mediaId} — Legacy path restricted strictly to Admin writes
+      match /portfolioMedia/{mediaId} {
+        allow get: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(mediaId)
+          && (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn()
+          && isValidId(userId)
+          && (
+            (isOwner(userId) && resource.data.userId == request.auth.uid) ||
+            isAdmin()
+          );
+        allow create: if isAdmin()
+          && isValidId(userId)
+          && isValidId(mediaId)
+          && isValidPortfolioMedia(incoming())
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isAdmin()
+          && isValidId(userId)
+          && isValidId(mediaId);
+      }
+    }
+
+    // =========================================================================
+    // /portfolioMedia/{mediaId} — PUBLIC PORTFOLIO GALLERY, ADMIN-ONLY WRITES
+    // =========================================================================
+    match /portfolioMedia/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(mediaId)
+        && isValidPortfolioMedia(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    // =========================================================================
+    // /activeSessions/{sessionId} — REAL-TIME PRESENCE, DEVICE & ADMIN KICK
+    // =========================================================================
+    match /activeSessions/{sessionId} {
+      allow get: if isSignedIn()
+        && isValidId(sessionId)
+        && (resource == null || existing().uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(sessionId)
+        && isValidActiveSession(incoming(), sessionId)
+        && incoming().uid == request.auth.uid
+        && incoming().forceLogout == false
+        && incoming().createdAt == request.time
+        && incoming().lastSeenAt == request.time
+        && isNotBlocked();
+      allow update: if isSignedIn()
+        && isValidId(sessionId)
+        && isValidActiveSession(incoming(), sessionId)
+        && incoming().uid == existing().uid
+        && incoming().sessionId == existing().sessionId
+        && incoming().createdAt == existing().createdAt
+        && incoming().lastSeenAt == request.time
+        && (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['forceLogout', 'online', 'lastSeenAt'])
+          ) ||
+          (
+            existing().uid == request.auth.uid &&
+            existing().forceLogout == false &&
+            incoming().forceLogout == false &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'activePage', 'online', 'lastSeenAt', 'displayName', 'deviceLabel', 'deviceType', 'os', 'browser'
+            ]) &&
+            isNotBlocked()
+          )
+        );
+      allow delete: if isSignedIn()
+        && isValidId(sessionId)
+        && (existing().uid == request.auth.uid || isAdmin());
+    }
+
+    // =========================================================================
+    // /blockedUsers/{uid} — ADMIN BLOCKLIST ENFORCEMENT
+    // =========================================================================
+    match /blockedUsers/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(uid)
+        && isValidBlockedUser(incoming(), uid)
+        && incoming().blockedAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // =========================================================================
+    // /visitorLogs/{visitorId} — CUMULATIVE VISITOR COUNTER (ADMIN-ONLY READ)
+    // =========================================================================
+    match /visitorLogs/{visitorId} {
+      allow get: if isAdmin() && isValidVisitorId(visitorId);
+      allow list: if isAdmin();
+      allow create: if isValidVisitorId(visitorId)
+        && isValidVisitorLog(incoming(), visitorId)
+        && incoming().firstSeenAt == request.time
+        && incoming().lastSeenAt == request.time;
+      allow update: if isValidVisitorId(visitorId)
+        && isValidVisitorLog(incoming(), visitorId)
+        && incoming().visitorId == existing().visitorId
+        && incoming().firstSeenAt == existing().firstSeenAt
+        && incoming().lastSeenAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastSeenAt', 'deviceType', 'os', 'browser', 'deviceLabel']);
+      allow delete: if isAdmin() && isValidVisitorId(visitorId);
+    }
+
+    // =========================================================================
+    // /calculatorSubmissions/{submissionId} — ADMIN-ONLY AUDIT DB OF USER DESIGNS
+    // =========================================================================
+    match /calculatorSubmissions/{submissionId} {
+      allow get: if isAdmin() && isValidId(submissionId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidCalculatorSubmission(incoming())
+        && incoming().createdAt == request.time
+        && isNotBlocked();
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(submissionId);
+    }
+
+    // =========================================================================
+    // /siteSettings/{settingId} — PROFILE & ADMIN SYNC CONFIG (ADMIN-ONLY WRITES)
+    // =========================================================================
+    match /siteSettings/{settingId} {
+      allow get: if settingId == 'profile'
+        || (settingId == 'syncConfig' && isVerifiedUser() && isNotBlocked());
+      allow list: if false;
+      allow create: if isAdmin()
+        && (
+          (settingId == 'profile' && isValidSiteProfile(incoming()) && incoming().updatedAt == request.time) ||
+          (settingId == 'syncConfig' && isValidSyncConfig(incoming()) && incoming().updatedAt == request.time)
+        );
+      allow update: if isAdmin()
+        && (
+          (
+            settingId == 'profile'
+            && isValidSiteProfile(incoming())
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'brand', 'heroTitle', 'educationLine', 'bioText', 'portraitUrl', 'heroBgUrl', 'updatedAt'
+            ])
+          ) ||
+          (
+            settingId == 'syncConfig'
+            && isValidSyncConfig(incoming())
+            && incoming().updatedAt == request.time
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'appsScriptUrl', 'autoMirrorEnabled', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if false;
+    }
+
+    // =========================================================================
+    // /customImages/{slotId} — ADMIN-IMPORTED CUSTOM IMAGES (PUBLIC READ)
+    // =========================================================================
+    match /customImages/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(slotId)
+        && isValidCustomImageOverride(incoming(), slotId)
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(slotId)
+        && isValidCustomImageOverride(incoming(), slotId)
+        && incoming().slotId == existing().slotId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'imageUrl', 'label', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(slotId);
+    }
+
+    // =========================================================================
+    // /admins/{adminId} — TRUSTED ADMIN LOOKUP (NEVER WRITABLE FROM CLIENT)
+    // =========================================================================
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}

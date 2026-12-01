@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rencana Anggaran Biaya — 13 Divisi, Kurva S &amp; Laporan Harian</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg-mesh: radial-gradient(circle at 12% 18%, rgba(56,189,248,.34), transparent 36%), radial-gradient(circle at 86% 12%, rgba(99,102,241,.30), transparent 38%), radial-gradient(circle at 52% 92%, rgba(6,182,212,.28), transparent 44%), linear-gradient(135deg,#eff6ff 0%,#eef2ff 50%,#ecfeff 100%);
+      --glass-bg: rgba(255,255,255,.72); --glass-strong: rgba(255,255,255,.88); --glass-border: rgba(255,255,255,.82);
+      --text-main: #0f172a; --text-muted: #475569; --input-bg: rgba(255,255,255,.86); --input-border: rgba(148,163,184,.45);
+      --row-hover: rgba(239,246,255,.7); --shadow-glass: 0 12px 32px -12px rgba(15,23,42,.14), inset 0 1px 0 rgba(255,255,255,.85);
+    }
+    body.dark-glass {
+      --bg-mesh: radial-gradient(circle at 14% 16%, rgba(14,165,233,.25), transparent 38%), radial-gradient(circle at 85% 18%, rgba(99,102,241,.28), transparent 40%), radial-gradient(circle at 50% 90%, rgba(20,184,166,.20), transparent 44%), linear-gradient(135deg,#020617 0%,#0f172a 55%,#082f49 100%);
+      --glass-bg: rgba(15,23,42,.68); --glass-strong: rgba(15,23,42,.86); --glass-border: rgba(148,163,184,.22);
+      --text-main: #f8fafc; --text-muted: #94a3b8; --input-bg: rgba(30,41,59,.84); --input-border: rgba(148,163,184,.28);
+      --row-hover: rgba(30,41,59,.65); --shadow-glass: 0 14px 36px -12px rgba(2,6,23,.65), inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    body { background: var(--bg-mesh); background-attachment: fixed; color: var(--text-main); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif; min-height: 100vh; }
+    .glass-card { background: var(--glass-bg); backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%); border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass); border-radius: 1.2rem; }
+    .glass-strong { background: var(--glass-strong); backdrop-filter: blur(24px) saturate(175%); -webkit-backdrop-filter: blur(24px) saturate(175%); border: 1px solid var(--glass-border); box-shadow: var(--shadow-glass); }
+    .glass-input { background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-main); border-radius: .7rem; padding: .48rem .7rem; font-size: .85rem; width: 100%; }
+    .glass-input:focus { outline: none; border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,.18); }
+    .muted-text { color: var(--text-muted); }
+    .tab-btn { padding: .52rem .9rem; border-radius: .8rem; font-size: .8rem; font-weight: 600; white-space: nowrap; color: var(--text-muted); transition: all .15s; }
+    .tab-btn.active { background: linear-gradient(135deg,#2563eb,#0284c7); color: #fff; box-shadow: 0 6px 18px -6px rgba(37,99,235,.65); }
+    .tab-btn:not(.active):hover { background: rgba(148,163,184,.16); color: var(--text-main); }
+    .btn-primary { background: linear-gradient(135deg,#2563eb,#0284c7); color: #fff; font-weight: 600; border-radius: .75rem; padding: .5rem .95rem; font-size: .82rem; box-shadow: 0 6px 18px -6px rgba(37,99,235,.55); }
+    .btn-soft { background: var(--input-bg); border: 1px solid var(--input-border); color: var(--text-main); font-weight: 600; border-radius: .75rem; padding: .48rem .85rem; font-size: .8rem; }
+    .tbl-row:hover { background: var(--row-hover); }
+    .num { font-variant-numeric: tabular-nums; }
+    .toast-box { position: fixed; bottom: 1rem; right: 1rem; z-index: 9999; display: flex; flex-direction: column; gap: .45rem; pointer-events: none; }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="toastContainer" class="toast-box"></div>
+
+  <header class="sticky top-0 z-40 px-3 pt-3 md:px-6">
+    <div class="glass-strong max-w-7xl mx-auto rounded-2xl px-4 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+            Penyusunan RAB AHSP <span id="hdrCityName">Kota Jakarta Pusat</span>
+          </div>
+          <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">Rencana Anggaran Biaya</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5">
+            <label for="citySelect" class="text-xs font-semibold muted-text">Kota AHSP:</label>
+            <select id="citySelect" class="glass-input !w-auto !py-1.5 !text-xs font-semibold" onchange="onCityChange(this.value)"></select>
+          </div>
+          <button type="button" onclick="toggleDarkGlass()" class="btn-soft !text-xs" id="btnThemeToggle">Dark Glass</button>
+          <button type="button" onclick="saveToGoogleSheets()" class="btn-primary !text-xs" id="btnSaveSheets">Simpan ke Sheets</button>
+        </div>
+      </div>
+      <nav class="mt-3 pt-2.5 border-t border-slate-300/30 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <button type="button" class="tab-btn active" data-tab="rab" onclick="switchTab('rab')">1. Rencana Anggaran Biaya</button>
+        <button type="button" class="tab-btn" data-tab="kurvas" onclick="switchTab('kurvas')">2. Kurva S</button>
+        <button type="button" class="tab-btn" data-tab="daily" onclick="switchTab('daily')">3. Laporan Harian</button>
+        <button type="button" class="tab-btn" data-tab="green" onclick="switchTab('green')">4. RAB Green Building (OTTV/RTTV)</button>
+        <button type="button" class="tab-btn" data-tab="catalog" onclick="switchTab('catalog')">5. Katalog AHSP 13 Divisi</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 py-5 md:px-6 space-y-5 pb-16">
+    <!-- TAB 1: RENCANA ANGGARAN BIAYA -->
+    <section id="tab-rab" class="space-y-5">
+      <div class="glass-card p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold">Identitas Proyek &amp; Parameter RAB</h2>
+            <p class="text-xs muted-text" id="cityIndexBadge"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="loadSample13Divisions()" class="btn-soft !text-xs">Muat Contoh 13 Divisi</button>
+            <button type="button" onclick="clearBlankRab()" class="btn-soft !text-xs text-rose-600">Reset RAB</button>
+            <div class="relative" id="exportProjectDropdownWrap">
+              <button type="button" onclick="toggleExportMenu('rabExportMenu')" class="btn-primary !text-xs flex items-center gap-1.5"><span>Ekspor Proyek</span><span>▾</span></button>
+              <div id="rabExportMenu" class="hidden absolute right-0 mt-2 w-72 glass-strong rounded-xl p-1.5 z-50 space-y-1">
+                <button type="button" onclick="closeAllExportMenus(); exportRabExcel('blank');" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold hover:bg-sky-500/15">Laporan 13 Divisi per Lantai (.xlsx)</button>
+                <button type="button" onclick="closeAllExportMenus(); exportRabPdf('blank');" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold hover:bg-sky-500/15">Laporan 13 Divisi per Lantai (.pdf)</button>
+                <button type="button" onclick="closeAllExportMenus(); saveToGoogleSheets();" class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold hover:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">Generate Sheet Google Spreadsheet</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="sm:col-span-2"><label class="block text-[11px] font-semibold muted-text mb-1">Nama Proyek</label><input id="projName" type="text" class="glass-input" oninput="updateProjectField('name', this.value)" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Luas Bangunan (m²)</label><input id="projArea" type="number" min="1" class="glass-input num" oninput="updateProjectField('area', Number(this.value))" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Overhead &amp; Profit</label><select id="projOverhead" class="glass-input" onchange="updateProjectField('overhead', Number(this.value))"><option value="0">0% (Murni AHSP)</option><option value="10">10% (Standar PUPR)</option><option value="15">15% (Komersial)</option></select></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Tahun Anggaran</label><input id="projYear" type="number" class="glass-input num" oninput="updateProjectField('year', this.value)" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">PPK / Pemilik Proyek</label><input id="projPpk" type="text" class="glass-input" oninput="updateProjectField('ppk', this.value)" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Pelaksana / Kontraktor</label><input id="projContractor" type="text" class="glass-input" oninput="updateProjectField('contractor', this.value)" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Konsultan Pengawas</label><input id="projSupervisor" type="text" class="glass-input" oninput="updateProjectField('supervisor', this.value)" /></div>
+        </div>
+      </div>
+
+      <!-- TAMBAH PEKERJAAN -->
+      <div class="glass-card p-4 md:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h2 class="text-base font-extrabold tracking-wide uppercase">TAMBAH PEKERJAAN</h2>
+          <div class="inline-flex rounded-xl p-1 bg-slate-500/10 gap-1">
+            <button type="button" id="modeCatalogBtn" onclick="setAddMode('catalog')" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">Katalog AHSP</button>
+            <button type="button" id="modeManualBtn" onclick="setAddMode('manual')" class="px-3 py-1 rounded-lg text-xs font-bold muted-text">Input Manual</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-4"><label class="block text-[11px] font-semibold muted-text mb-1">Divisi Pekerjaan (13 Divisi)</label><select id="addDivision" class="glass-input" onchange="onAddDivisionChange()"></select></div>
+          <div class="md:col-span-3 hidden" id="addConcreteSubGroupWrap"><label class="block text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 mb-1">Sub-Grup Beton (Divisi IV)</label><select id="addConcreteSubGroup" class="glass-input" onchange="populateCatalogSelect()"></select></div>
+          <div class="md:col-span-4"><label class="block text-[11px] font-semibold muted-text mb-1">Lantai / Zona</label><div class="flex gap-1.5"><select id="addFloor" class="glass-input flex-1"></select><button type="button" onclick="promptAddCustomFloor()" class="btn-soft !px-2.5 !text-xs whitespace-nowrap">+ Lantai</button></div></div>
+          <div class="md:col-span-6" id="catalogItemWrap"><label class="block text-[11px] font-semibold muted-text mb-1">Item Pekerjaan AHSP</label><select id="addCatalogItem" class="glass-input" onchange="updateAddPreview()"></select></div>
+          <div class="md:col-span-4 hidden" id="manualNameWrap"><label class="block text-[11px] font-semibold muted-text mb-1">Uraian Pekerjaan Manual</label><input id="manualName" type="text" class="glass-input" placeholder="Nama item pekerjaan..." /></div>
+          <div class="md:col-span-2 hidden" id="manualUnitWrap"><label class="block text-[11px] font-semibold muted-text mb-1">Satuan</label><input id="manualUnit" type="text" class="glass-input" value="m2" /></div>
+          <div class="md:col-span-3 hidden" id="manualPriceWrap"><label class="block text-[11px] font-semibold muted-text mb-1">Harga Satuan (Rp)</label><input id="manualPrice" type="number" min="0" step="100" class="glass-input num" value="0" oninput="updateAddPreview()" /></div>
+          <div class="md:col-span-2"><label class="block text-[11px] font-semibold muted-text mb-1">Volume</label><input id="addVolume" type="number" min="0.01" step="0.01" value="1" class="glass-input num" oninput="updateAddPreview()" /></div>
+          <div class="md:col-span-4 flex flex-col justify-end"><div class="flex items-center justify-between gap-2"><div><div class="text-[10px] muted-text">Estimasi Subtotal</div><div id="addPreviewTotal" class="text-sm font-extrabold text-blue-600 dark:text-sky-400 num">Rp 0</div></div><button type="button" onclick="addRabItem()" class="btn-primary whitespace-nowrap">+ Tambah Item</button></div></div>
+        </div>
+      </div>
+
+      <!-- PER-FLOOR SUMMARY -->
+      <div class="glass-card p-4 md:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h3 class="text-sm font-bold">Ringkasan Biaya &amp; Filter Per Lantai</h3>
+          <div id="floorFilterButtons" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <div id="floorSummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- 13-DIVISION SUMMARY -->
+      <div class="glass-card p-4 md:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold">Rekapitulasi 13 Divisi Pekerjaan (Subtotal &amp; Bobot Otomatis)</h3>
+          <span class="text-xs font-semibold muted-text" id="divSummaryFilterLabel"></span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead><tr class="border-b border-slate-400/25 text-left muted-text"><th class="py-2 px-2">Divisi</th><th class="py-2 px-2">Uraian Divisi</th><th class="py-2 px-2 text-center">Item</th><th class="py-2 px-2 text-right">Subtotal (Rp)</th><th class="py-2 px-2 text-right w-40">Bobot (%)</th></tr></thead>
+            <tbody id="divisionSummaryBody" class="divide-y divide-slate-400/15"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BOQ -->
+      <div class="glass-card p-4 md:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h3 class="text-base font-bold">Daftar Pekerjaan RAB — 13 Divisi</h3>
+          <div class="inline-flex rounded-xl p-1 bg-slate-500/10 gap-1">
+            <button type="button" id="groupByDivBtn" onclick="setBoqGrouping('division')" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">Kelompok 13 Divisi</button>
+            <button type="button" id="groupByFloorBtn" onclick="setBoqGrouping('floor')" class="px-3 py-1 rounded-lg text-xs font-bold muted-text">Kelompok Per Lantai</button>
+          </div>
+        </div>
+        <div id="boqContainer" class="space-y-3"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 border-t border-slate-400/20">
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">Total Biaya Netto</div><div id="totNetto" class="text-lg font-extrabold num mt-1">Rp 0</div></div>
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">PPN 11%</div><div id="totPpn" class="text-lg font-extrabold num mt-1">Rp 0</div></div>
+          <div class="glass-strong rounded-xl p-3.5 border-blue-500/40"><div class="text-[11px] font-semibold text-blue-600 dark:text-sky-400">Total Dibulatkan (Bruto)</div><div id="totRounded" class="text-lg font-extrabold text-blue-700 dark:text-sky-300 num mt-1">Rp 0</div></div>
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">Estimasi Biaya per m²</div><div id="totPerM2" class="text-lg font-extrabold num mt-1">Rp 0 / m²</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KURVA S -->
+    <section id="tab-kurvas" class="hidden space-y-5">
+      <div class="glass-card p-4 md:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div><h2 class="text-base font-bold">Kurva S — Rencana vs Realisasi Kumulatif Mingguan</h2><p class="text-xs muted-text">Bobot (%) otomatis dari total RAB. Realisasi tersinkron langsung dari Laporan Harian.</p></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="autoDistributeSchedule()" class="btn-soft !text-xs">Distribusi Normal</button>
+            <button type="button" onclick="exportKurvaSExcel()" class="btn-soft !text-xs">Ekspor Excel (.xlsx)</button>
+            <button type="button" onclick="exportKurvaSPdf()" class="btn-primary !text-xs">Ekspor PDF (.pdf)</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Sumber Data RAB</label><select id="ksSource" class="glass-input" onchange="onKurvaSSettingChange()"><option value="blank">RAB Utama (13 Divisi)</option><option value="green">RAB Green Building</option></select></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Durasi Proyek (4–52 Minggu)</label><input id="ksDuration" type="number" min="4" max="52" value="16" class="glass-input num" onchange="onKurvaSDurationChange(Number(this.value))" /></div>
+          <div class="sm:col-span-2"><div class="flex justify-between text-[11px] font-semibold muted-text mb-1"><span>Minggu Evaluasi Progres</span><span id="ksEvalWeekLabel" class="font-bold text-blue-600 dark:text-sky-400">Minggu ke-4</span></div><input id="ksEvalWeek" type="range" min="1" max="16" value="4" class="w-full accent-blue-600" oninput="onKurvaSEvalWeekChange(Number(this.value))" /></div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">Rencana Kumulatif</div><div id="ksKpiPlan" class="text-xl font-extrabold text-blue-600 dark:text-sky-400 num mt-1">0.00%</div></div>
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">Realisasi Aktual</div><div id="ksKpiActual" class="text-xl font-extrabold text-emerald-600 dark:text-emerald-400 num mt-1">0.00%</div></div>
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">Deviasi (+/- %)</div><div id="ksKpiDev" class="text-xl font-extrabold num mt-1">0.00%</div></div>
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">Status Jadwal</div><div id="ksKpiStatus" class="text-xs font-extrabold mt-2 inline-block px-2.5 py-1 rounded-lg">On-Track</div></div>
+        </div>
+        <div id="ksBaselineNotice" class="hidden text-xs px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300">Mode Pratinjau Baseline 13 Divisi: RAB masih kosong. Tambahkan item di Tab 1 untuk bobot aktual.</div>
+        <div class="glass-strong rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold">Grafik Interaktif Kurva S &amp; Deviasi</div>
+            <div class="inline-flex rounded-xl p-1 bg-slate-500/10 gap-1">
+              <button type="button" id="ksChartCumBtn" onclick="setKurvaSChartMode('cumulative')" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">Kurva S Kumulatif</button>
+              <button type="button" id="ksChartDevBtn" onclick="setKurvaSChartMode('deviation')" class="px-3 py-1 rounded-lg text-xs font-bold muted-text">Deviasi (+/- %)</button>
+            </div>
+          </div>
+          <div class="relative h-72 md:h-80 w-full"><canvas id="kurvaSChartCanvas"></canvas></div>
+          <div class="pt-2 border-t border-slate-400/20"><div class="text-[11px] font-semibold muted-text mb-1.5">Pilih Minggu Evaluasi Cepat:</div><div id="ksWeeklyStrip" class="flex flex-wrap gap-1.5"></div></div>
+        </div>
+        <div class="space-y-3">
+          <div class="inline-flex rounded-xl p-1 bg-slate-500/10 gap-1">
+            <button type="button" id="ksTblDivBtn" onclick="setKurvaSTableMode('divisions')" class="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white">Jadwal 13 Divisi</button>
+            <button type="button" id="ksTblItemBtn" onclick="setKurvaSTableMode('items')" class="px-3 py-1 rounded-lg text-xs font-bold muted-text">Bobot Per Pekerjaan</button>
+          </div>
+          <div id="ksTableContainer" class="overflow-x-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAPORAN HARIAN -->
+    <section id="tab-daily" class="hidden space-y-5">
+      <div class="glass-card p-4 md:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div><h2 class="text-base font-bold">Laporan Harian Pelaksanaan Lapangan</h2><p class="text-xs muted-text">Volume harian per lantai tersinkron otomatis ke realisasi Kurva S.</p></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="dailyReportSelect" class="glass-input !w-auto !text-xs font-semibold" onchange="selectDailyReport(this.value)"></select>
+            <button type="button" onclick="createNewDailyReport()" class="btn-soft !text-xs">+ Laporan Baru</button>
+            <button type="button" onclick="deleteCurrentDailyReport()" class="btn-soft !text-xs text-rose-600">Hapus</button>
+            <button type="button" onclick="exportDailyReportExcel()" class="btn-soft !text-xs">Ekspor Excel (.xlsx)</button>
+            <button type="button" onclick="exportDailyReportPdf()" class="btn-primary !text-xs">Ekspor PDF (.pdf)</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div class="col-span-2 sm:col-span-1"><label class="block text-[11px] font-semibold muted-text mb-1">Tanggal</label><input id="drDate" type="date" class="glass-input" onchange="updateDailyField('date', this.value)" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Hari ke-N</label><input id="drDay" type="number" min="1" class="glass-input num" oninput="updateDailyField('dayNumber', Number(this.value))" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Minggu ke-N</label><input id="drWeek" type="number" min="1" max="52" class="glass-input num" oninput="updateDailyField('weekNumber', Number(this.value))" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Jam Efektif</label><input id="drHours" type="number" min="0" max="24" step="0.5" class="glass-input num" oninput="updateDailyField('effectiveHours', Number(this.value))" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Cuaca Pagi</label><select id="drWeatherMorning" class="glass-input" onchange="updateDailyField('weatherMorning', this.value)"><option>Cerah</option><option>Berawan</option><option>Hujan Ringan</option><option>Hujan Deras</option></select></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Cuaca Siang</label><select id="drWeatherNoon" class="glass-input" onchange="updateDailyField('weatherNoon', this.value)"><option>Cerah</option><option>Berawan</option><option>Hujan Ringan</option><option>Hujan Deras</option></select></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Cuaca Sore</label><select id="drWeatherAfternoon" class="glass-input" onchange="updateDailyField('weatherAfternoon', this.value)"><option>Cerah</option><option>Berawan</option><option>Hujan Ringan</option><option>Hujan Deras</option></select></div>
+        </div>
+      </div>
+
+      <div class="glass-card p-4 md:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div><h3 class="text-sm font-bold">Progres Volume Pekerjaan Harian per Lantai</h3><p class="text-[11px] muted-text">Otomatis menambah realisasi Minggu ke-N pada Kurva S.</p></div>
+          <span id="drProgressWeightBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Kontribusi Hari Ini: 0.00%</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+          <div class="md:col-span-3"><label class="block text-[11px] font-semibold muted-text mb-1">Filter Lantai</label><select id="drProgFloor" class="glass-input" onchange="populateDailyRabItemSelect()"></select></div>
+          <div class="md:col-span-5"><label class="block text-[11px] font-semibold muted-text mb-1">Item Pekerjaan RAB</label><select id="drProgItem" class="glass-input"></select></div>
+          <div class="md:col-span-2"><label class="block text-[11px] font-semibold muted-text mb-1">Volume Hari Ini</label><input id="drProgVol" type="number" min="0.01" step="0.01" value="1" class="glass-input num" /></div>
+          <div class="md:col-span-2 flex items-end"><button type="button" onclick="addDailyProgressEntry()" class="btn-primary w-full">+ Catat Progres</button></div>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="border-b border-slate-400/25 text-left muted-text"><th class="py-2 px-2">Lantai</th><th class="py-2 px-2">Pekerjaan RAB</th><th class="py-2 px-2 text-right">Vol. Hari Ini</th><th class="py-2 px-2 text-right">Target RAB</th><th class="py-2 px-2 text-right">Bobot Hari Ini</th><th class="py-2 px-2 text-center">Hapus</th></tr></thead><tbody id="drProgressBody" class="divide-y divide-slate-400/15"></tbody></table></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card p-4 md:p-5 space-y-3">
+          <div class="flex items-center justify-between"><h3 class="text-sm font-bold">Rekap Tenaga Kerja</h3><span id="drTotalManpower" class="text-xs font-extrabold text-blue-600 dark:text-sky-400">Total: 0 Orang</span></div>
+          <div id="drManpowerList" class="space-y-2"></div>
+          <div class="flex gap-2 pt-2 border-t border-slate-400/20"><input id="newManpowerRole" type="text" class="glass-input" placeholder="Tambah jabatan..." /><button type="button" onclick="addManpowerRole()" class="btn-soft whitespace-nowrap">+ Jabatan</button></div>
+        </div>
+        <div class="glass-card p-4 md:p-5 space-y-3">
+          <h3 class="text-sm font-bold">Peralatan Lapangan</h3>
+          <div class="grid grid-cols-12 gap-2">
+            <input id="eqName" type="text" class="glass-input col-span-5" placeholder="Nama alat" />
+            <input id="eqQty" type="number" min="1" value="1" class="glass-input col-span-2 num" />
+            <select id="eqStatus" class="glass-input col-span-3"><option>Operasional</option><option>Standby</option><option>Rusak</option></select>
+            <button type="button" onclick="addEquipmentEntry()" class="btn-primary col-span-2 !px-2">+</button>
+          </div>
+          <div id="drEquipmentList" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="glass-card p-4 md:p-5 space-y-3">
+          <h3 class="text-sm font-bold">Log Material Masuk &amp; QC</h3>
+          <div class="grid grid-cols-12 gap-2">
+            <input id="matName" type="text" class="glass-input col-span-4" placeholder="Material" />
+            <input id="matVol" type="number" min="0.1" step="0.1" value="10" class="glass-input col-span-2 num" />
+            <input id="matUnit" type="text" class="glass-input col-span-2" value="sak" />
+            <select id="matQc" class="glass-input col-span-2 !px-1"><option>Diterima</option><option>Perlu Perbaikan</option><option>Ditolak</option></select>
+            <button type="button" onclick="addMaterialEntry()" class="btn-primary col-span-2 !px-2">+</button>
+          </div>
+          <div id="drMaterialList" class="space-y-1.5 text-xs"></div>
+        </div>
+        <div class="glass-card p-4 md:p-5 space-y-3">
+          <h3 class="text-sm font-bold">Checklist K3, Kendala &amp; Instruksi Pengawas</h3>
+          <div id="drK3Checklist" class="grid grid-cols-2 gap-2 text-xs"></div>
+          <div class="space-y-2">
+            <div><label class="block text-[11px] font-semibold muted-text mb-1">Catatan K3</label><textarea id="drK3Notes" rows="2" class="glass-input" oninput="updateDailyField('k3Notes', this.value)"></textarea></div>
+            <div><label class="block text-[11px] font-semibold muted-text mb-1">Kendala Lapangan</label><textarea id="drIssues" rows="2" class="glass-input" oninput="updateDailyField('issues', this.value)"></textarea></div>
+            <div><label class="block text-[11px] font-semibold muted-text mb-1">Instruksi Pengawas</label><textarea id="drSupervisorNotes" rows="2" class="glass-input" oninput="updateDailyField('supervisorNotes', this.value)"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card p-4 md:p-5 space-y-3">
+        <div><h3 class="text-sm font-bold">Foto Dokumentasi Lapangan</h3><p class="text-[11px] muted-text">Otomatis dikompresi &amp; disematkan ke Ekspor PDF.</p></div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end">
+          <div class="md:col-span-3"><label class="block text-[11px] font-semibold muted-text mb-1">Lantai / Lokasi</label><select id="photoFloor" class="glass-input"></select></div>
+          <div class="md:col-span-5"><label class="block text-[11px] font-semibold muted-text mb-1">Keterangan Foto</label><input id="photoCaption" type="text" class="glass-input" placeholder="Contoh: Pengecoran kolom Lantai 1" /></div>
+          <div class="md:col-span-4"><label class="block text-[11px] font-semibold muted-text mb-1">Unggah Gambar</label><input id="photoFileInput" type="file" accept="image/*" class="glass-input !py-1.5 text-xs" onchange="handlePhotoUpload(this)" /></div>
+        </div>
+        <div id="drPhotoGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RAB GREEN BUILDING (OTTV/RTTV) -->
+    <section id="tab-green" class="hidden space-y-5">
+      <div class="glass-card p-4 md:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div><h2 class="text-base font-bold">Kalkulator OTTV &amp; RTTV (SNI 6389:2020) — Terpisah dari RAB Utama</h2><p class="text-xs muted-text">Ambang batas kepatuhan SNI: OTTV ≤ 35 W/m² &amp; RTTV ≤ 35 W/m².</p></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="syncOttvToGreenRab()" class="btn-primary !text-xs">Sinkronkan OTTV/RTTV → RAB</button>
+            <button type="button" onclick="exportRabExcel('green')" class="btn-soft !text-xs">Ekspor Excel (.xlsx)</button>
+            <button type="button" onclick="exportRabPdf('green')" class="btn-soft !text-xs">Ekspor PDF (.pdf)</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">OTTV Bangunan</div><div id="gbOttvVal" class="text-2xl font-extrabold num mt-1">0.00 W/m²</div><div id="gbOttvBadge" class="text-[11px] font-bold mt-1"></div></div>
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">RTTV Atap</div><div id="gbRttvVal" class="text-2xl font-extrabold num mt-1">0.00 W/m²</div><div id="gbRttvBadge" class="text-[11px] font-bold mt-1"></div></div>
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">Luas Dinding / Kaca</div><div id="gbEnvelopeArea" class="text-lg font-extrabold num mt-1">0 / 0 m²</div></div>
+          <div class="glass-strong rounded-xl p-3.5"><div class="text-[11px] font-semibold muted-text">Total RAB Green (incl. PPN)</div><div id="gbTotalCost" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400 num mt-1">Rp 0</div></div>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="border-b border-slate-400/25 text-left muted-text"><th class="py-2 px-2">Arah</th><th class="py-2 px-2">Luas (m²)</th><th class="py-2 px-2">WWR</th><th class="py-2 px-2">U-Dinding</th><th class="py-2 px-2">U-Kaca</th><th class="py-2 px-2">SC</th><th class="py-2 px-2">SF</th><th class="py-2 px-2 text-right">OTTV Sisi</th></tr></thead><tbody id="gbWallTableBody" class="divide-y divide-slate-400/15"></tbody></table></div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-2 border-t border-slate-400/20">
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Luas Atap (m²)</label><input id="gbRoofArea" type="number" min="1" class="glass-input num" oninput="updateGreenRoof('area', Number(this.value))" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">Rasio Skylight</label><input id="gbRoofSrr" type="number" min="0" max="0.5" step="0.01" class="glass-input num" oninput="updateGreenRoof('srr', Number(this.value))" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">U-Atap</label><input id="gbRoofU" type="number" min="0.1" step="0.05" class="glass-input num" oninput="updateGreenRoof('uRoof', Number(this.value))" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">U-Skylight</label><input id="gbRoofUSky" type="number" min="0.5" step="0.1" class="glass-input num" oninput="updateGreenRoof('uSky', Number(this.value))" /></div>
+          <div><label class="block text-[11px] font-semibold muted-text mb-1">SC Skylight</label><input id="gbRoofScSky" type="number" min="0.1" max="1" step="0.05" class="glass-input num" oninput="updateGreenRoof('scSky', Number(this.value))" /></div>
+        </div>
+      </div>
+
+      <div class="glass-card p-4 md:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <h3 class="text-sm font-bold">Daftar Item RAB Green Building</h3>
+          <div class="flex gap-2">
+            <select id="gbAddCatalog" class="glass-input !w-auto !text-xs"></select>
+            <input id="gbAddVol" type="number" min="1" value="10" class="glass-input !w-20 !text-xs num" />
+            <button type="button" onclick="addGreenItem()" class="btn-primary !text-xs whitespace-nowrap">+ Tambah</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="border-b border-slate-400/25 text-left muted-text"><th class="py-2 px-2">Kode</th><th class="py-2 px-2">Uraian Green Building</th><th class="py-2 px-2">Kategori</th><th class="py-2 px-2">Sat</th><th class="py-2 px-2 text-right">Volume</th><th class="py-2 px-2 text-right">Harga Satuan</th><th class="py-2 px-2 text-right">Subtotal</th><th class="py-2 px-2 text-center">Hapus</th></tr></thead><tbody id="gbItemsBody" class="divide-y divide-slate-400/15"></tbody></table></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: KATALOG AHSP 13 DIVISI -->
+    <section id="tab-catalog" class="hidden space-y-5">
+      <div class="glass-card p-4 md:p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div><h2 class="text-base font-bold">Katalog AHSP 13 Divisi (Dinamis Mengikuti Kota Terpilih)</h2><p class="text-xs muted-text">Klik <strong>+ ke RAB</strong> untuk langsung memasukkan pekerjaan ke Tab 1.</p></div>
+          <div class="flex flex-wrap gap-2">
+            <input id="catSearch" type="text" class="glass-input !w-56 !text-xs" placeholder="Cari kode / uraian..." oninput="renderCatalogTable()" />
+            <select id="catDivFilter" class="glass-input !w-auto !text-xs" onchange="renderCatalogTable()"></select>
+          </div>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="border-b border-slate-400/25 text-left muted-text"><th class="py-2 px-2">Kode</th><th class="py-2 px-2">Divisi</th><th class="py-2 px-2">Uraian Pekerjaan</th><th class="py-2 px-2">Sat</th><th class="py-2 px-2 text-right">Upah</th><th class="py-2 px-2 text-right">Bahan</th><th class="py-2 px-2 text-right">Alat</th><th class="py-2 px-2 text-right">Harga Satuan</th><th class="py-2 px-2 text-center">Aksi</th></tr></thead><tbody id="catalogTableBody" class="divide-y divide-slate-400/15"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const CITIES = [
+      { id: 'jkt_pusat', name: 'Kota Jakarta Pusat', province: 'DKI Jakarta', ikk: 100.0, upah: 1.00, bahan: 1.00, alat: 1.00 },
+      { id: 'bandung', name: 'Kota Bandung', province: 'Jawa Barat', ikk: 94.5, upah: 0.92, bahan: 0.95, alat: 0.97 },
+      { id: 'surabaya', name: 'Kota Surabaya', province: 'Jawa Timur', ikk: 96.8, upah: 0.95, bahan: 0.97, alat: 0.98 },
+      { id: 'semarang', name: 'Kota Semarang', province: 'Jawa Tengah', ikk: 91.2, upah: 0.87, bahan: 0.92, alat: 0.95 },
+      { id: 'yogyakarta', name: 'Kota Yogyakarta', province: 'DI Yogyakarta', ikk: 89.6, upah: 0.84, bahan: 0.91, alat: 0.94 },
+      { id: 'medan', name: 'Kota Medan', province: 'Sumatera Utara', ikk: 99.4, upah: 0.96, bahan: 1.01, alat: 1.02 },
+      { id: 'palembang', name: 'Kota Palembang', province: 'Sumatera Selatan', ikk: 98.2, upah: 0.94, bahan: 1.00, alat: 1.01 },
+      { id: 'denpasar', name: 'Kota Denpasar', province: 'Bali', ikk: 104.5, upah: 1.03, bahan: 1.06, alat: 1.04 },
+      { id: 'makassar', name: 'Kota Makassar', province: 'Sulawesi Selatan', ikk: 101.8, upah: 0.98, bahan: 1.04, alat: 1.03 },
+      { id: 'balikpapan', name: 'Kota Balikpapan', province: 'Kalimantan Timur', ikk: 112.4, upah: 1.08, bahan: 1.15, alat: 1.10 },
+      { id: 'ikn', name: 'IKN Nusantara', province: 'Kalimantan Timur', ikk: 118.5, upah: 1.14, bahan: 1.22, alat: 1.16 },
+      { id: 'jayapura', name: 'Kota Jayapura', province: 'Papua', ikk: 138.0, upah: 1.25, bahan: 1.46, alat: 1.32 }
+    ];
+
+    const DIVISIONS_13 = [
+      { id: 'DIV_I', roman: 'I', name: 'Pekerjaan Persiapan', defaultStart: 1, defaultEnd: 2 },
+      { id: 'DIV_II', roman: 'II', name: 'Pekerjaan Tanah & Galian', defaultStart: 2, defaultEnd: 4 },
+      { id: 'DIV_III', roman: 'III', name: 'Pekerjaan Pondasi', defaultStart: 3, defaultEnd: 5 },
+      { id: 'DIV_IV', roman: 'IV', name: 'Pekerjaan Struktur Beton', defaultStart: 4, defaultEnd: 9 },
+      { id: 'DIV_V', roman: 'V', name: 'Pekerjaan Pasangan & Plesteran', defaultStart: 6, defaultEnd: 11 },
+      { id: 'DIV_VI', roman: 'VI', name: 'Pekerjaan Kusen, Pintu & Jendela', defaultStart: 8, defaultEnd: 12 },
+      { id: 'DIV_VII', roman: 'VII', name: 'Pekerjaan Atap & Rangka', defaultStart: 8, defaultEnd: 11 },
+      { id: 'DIV_VIII', roman: 'VIII', name: 'Pekerjaan Plafon', defaultStart: 10, defaultEnd: 13 },
+      { id: 'DIV_IX', roman: 'IX', name: 'Pekerjaan Penutup Lantai & Dinding', defaultStart: 10, defaultEnd: 14 },
+      { id: 'DIV_X', roman: 'X', name: 'Pekerjaan Sanitair & Plumbing', defaultStart: 9, defaultEnd: 14 },
+      { id: 'DIV_XI', roman: 'XI', name: 'Pekerjaan Mekanikal, Elektrikal & HVAC', defaultStart: 9, defaultEnd: 15 },
+      { id: 'DIV_XII', roman: 'XII', name: 'Pekerjaan Luar & Infrastruktur', defaultStart: 12, defaultEnd: 15 },
+      { id: 'DIV_XIII', roman: 'XIII', name: 'Pekerjaan Finishing & Pengecatan', defaultStart: 13, defaultEnd: 16 }
+    ];
+
+    const CONCRETE_SUBGROUPS = ['Pelat / Plat', 'Lantai', 'Kolom', 'Balok', 'Tangga'];
+    const DEFAULT_FLOORS = ['Pondasi', 'Lantai 1', 'Lantai 2', 'Lantai Atap', 'Halaman'];
+    const K3_ITEMS = ['APD Lengkap (Helm/Rompi/Sepatu)', 'Rambu & Barikade Area Kerja', 'Kotak P3K & APAR Siaga', 'Housekeeping Area Bersih', 'Safety Harness Ketinggian', 'Panel Listrik Sementara Aman'];
+
+    const AHSP_CATALOG = [
+      { code: 'A.2.2.1.4', divisionId: 'DIV_I', name: 'Pengukuran & Pemasangan Bouwplank', unit: 'm1', upah: 38000, bahan: 52000, alat: 5000 },
+      { code: 'A.2.2.1.9', divisionId: 'DIV_I', name: 'Pembersihan Lapangan & Perataan Awal', unit: 'm2', upah: 18500, bahan: 0, alat: 4500 },
+      { code: 'A.2.2.1.12', divisionId: 'DIV_I', name: 'Direksi Keet & Gudang Material Sementara', unit: 'm2', upah: 340000, bahan: 920000, alat: 45000 },
+      { code: 'A.2.3.1.1', divisionId: 'DIV_II', name: 'Galian Tanah Biasa Kedalaman s/d 1 m', unit: 'm3', upah: 88000, bahan: 0, alat: 8500 },
+      { code: 'A.2.3.1.9', divisionId: 'DIV_II', name: 'Urugan Tanah Kembali & Pemadatan', unit: 'm3', upah: 62000, bahan: 15000, alat: 18000 },
+      { code: 'A.2.3.1.11', divisionId: 'DIV_II', name: 'Urugan Pasir Bawah Pondasi / Lantai', unit: 'm3', upah: 48000, bahan: 265000, alat: 12000 },
+      { code: 'A.3.2.1.2', divisionId: 'DIV_III', name: 'Pasangan Pondasi Batu Kali 1Pc : 4Ps', unit: 'm3', upah: 245000, bahan: 690000, alat: 25000 },
+      { code: 'A.4.1.1.35', divisionId: 'DIV_III', name: 'Pondasi Footplate Beton K-300 + Pembesian', unit: 'm3', upah: 720000, bahan: 3450000, alat: 195000 },
+      { code: 'A.4.1.1.36', divisionId: 'DIV_III', name: 'Sloof Beton Bertulang K-250 (20x35 cm)', unit: 'm3', upah: 760000, bahan: 3580000, alat: 185000 },
+      { code: 'A.4.1.1.41', divisionId: 'DIV_IV', concreteSubGroup: 'Pelat / Plat', name: 'Beton Pelat Dak / Lantai K-300 t=12 cm + Besi & Bekisting', unit: 'm3', upah: 840000, bahan: 3780000, alat: 215000 },
+      { code: 'A.4.1.1.42', divisionId: 'DIV_IV', concreteSubGroup: 'Lantai', name: 'Rabat / Slab Lantai Kerja Beton K-175 Wiremesh M6', unit: 'm3', upah: 410000, bahan: 1680000, alat: 125000 },
+      { code: 'A.4.1.1.43', divisionId: 'DIV_IV', concreteSubGroup: 'Kolom', name: 'Kolom Struktur Beton K-300 + Besi Ulir & Bekisting', unit: 'm3', upah: 920000, bahan: 4250000, alat: 240000 },
+      { code: 'A.4.1.1.44', divisionId: 'DIV_IV', concreteSubGroup: 'Balok', name: 'Balok Induk & Anak Beton K-300 + Besi Ulir & Bekisting', unit: 'm3', upah: 890000, bahan: 4120000, alat: 230000 },
+      { code: 'A.4.1.1.45', divisionId: 'DIV_IV', concreteSubGroup: 'Tangga', name: 'Beton Tangga & Bordes K-300 + Besi & Bekisting', unit: 'm3', upah: 980000, bahan: 4320000, alat: 235000 },
+      { code: 'A.4.4.1.9', divisionId: 'DIV_V', name: 'Pasangan Dinding Bata Ringan AAC t=10 cm', unit: 'm2', upah: 58000, bahan: 118000, alat: 6000 },
+      { code: 'A.4.4.2.4', divisionId: 'DIV_V', name: 'Plesteran Dinding 1Pc : 4Ps t=15 mm', unit: 'm2', upah: 42000, bahan: 36000, alat: 4000 },
+      { code: 'A.4.4.2.27', divisionId: 'DIV_V', name: 'Acian Halus Dinding Interior & Eksterior', unit: 'm2', upah: 28000, bahan: 16000, alat: 3000 },
+      { code: 'A.4.2.1.11', divisionId: 'DIV_VI', name: 'Kusen Aluminium 4" Powder Coating', unit: 'm1', upah: 54000, bahan: 145000, alat: 12000 },
+      { code: 'A.4.6.2.1', divisionId: 'DIV_VI', name: 'Daun Pintu Engineering Wood + Aksesoris', unit: 'unit', upah: 320000, bahan: 1850000, alat: 45000 },
+      { code: 'A.4.6.2.17', divisionId: 'DIV_VI', name: 'Pemasangan Kaca Tempered Clear 8 mm', unit: 'm2', upah: 115000, bahan: 495000, alat: 28000 },
+      { code: 'A.4.2.1.21', divisionId: 'DIV_VII', name: 'Rangka Atap Baja Ringan Canal C75 + Reng', unit: 'm2', upah: 68000, bahan: 168000, alat: 14000 },
+      { code: 'A.4.5.2.32', divisionId: 'DIV_VII', name: 'Penutup Atap Genteng Metal Berpasir / Spandek', unit: 'm2', upah: 45000, bahan: 118000, alat: 9000 },
+      { code: 'A.4.5.2.40', divisionId: 'DIV_VII', name: 'Waterproofing Membran Bakar Dak Beton', unit: 'm2', upah: 56000, bahan: 142000, alat: 18000 },
+      { code: 'A.4.5.1.7', divisionId: 'DIV_VIII', name: 'Plafon Gypsum 9 mm + Rangka Hollow Galvanis', unit: 'm2', upah: 55000, bahan: 108000, alat: 8000 },
+      { code: 'A.4.5.1.9', divisionId: 'DIV_VIII', name: 'Plafon GRC Board 6 mm Area Basah / Teras', unit: 'm2', upah: 58000, bahan: 116000, alat: 8500 },
+      { code: 'A.4.4.3.35', divisionId: 'DIV_IX', name: 'Lantai Homogeneous Tile 60x60 cm Polished', unit: 'm2', upah: 88000, bahan: 225000, alat: 14000 },
+      { code: 'A.4.4.3.54', divisionId: 'DIV_IX', name: 'Keramik Dinding Kamar Mandi 30x60 cm', unit: 'm2', upah: 84000, bahan: 165000, alat: 12000 },
+      { code: 'A.5.1.1.1', divisionId: 'DIV_X', name: 'Kloset Duduk Monoblok Eco-Flush', unit: 'unit', upah: 285000, bahan: 2450000, alat: 35000 },
+      { code: 'A.5.1.1.25', divisionId: 'DIV_X', name: 'Instalasi Pipa Air Bersih PPR 1" + Fitting', unit: 'm1', upah: 34000, bahan: 68000, alat: 8000 },
+      { code: 'A.5.1.1.31', divisionId: 'DIV_X', name: 'Instalasi Pipa Air Kotor PVC AW 4"', unit: 'm1', upah: 42000, bahan: 105000, alat: 9000 },
+      { code: 'A.8.4.1.1', divisionId: 'DIV_XI', name: 'Instalasi Titik Lampu NYM 3x2.5 mm² + Conduit', unit: 'titik', upah: 115000, bahan: 195000, alat: 18000 },
+      { code: 'A.8.4.1.5', divisionId: 'DIV_XI', name: 'Instalasi Stop Kontak & Grounding', unit: 'titik', upah: 110000, bahan: 185000, alat: 15000 },
+      { code: 'A.8.4.6.2', divisionId: 'DIV_XI', name: 'Pengadaan & Pemasangan AC Split Inverter 1.5 PK', unit: 'unit', upah: 650000, bahan: 5850000, alat: 180000 },
+      { code: 'A.2.3.1.25', divisionId: 'DIV_XII', name: 'Perkerasan Paving Block K-300 t=8 cm + Abu Batu', unit: 'm2', upah: 64000, bahan: 148000, alat: 16000 },
+      { code: 'A.5.1.1.40', divisionId: 'DIV_XII', name: 'Saluran Drainase U-Ditch 30x30 cm + Cover', unit: 'm1', upah: 145000, bahan: 410000, alat: 45000 },
+      { code: 'A.4.7.1.10', divisionId: 'DIV_XIII', name: 'Pengecatan Dinding Interior 1 Alkali + 2 Lapis', unit: 'm2', upah: 24000, bahan: 38000, alat: 4000 },
+      { code: 'A.4.7.1.11', divisionId: 'DIV_XIII', name: 'Pengecatan Dinding Eksterior Weather-Shield', unit: 'm2', upah: 28000, bahan: 54000, alat: 5000 },
+      { code: 'A.4.7.1.15', divisionId: 'DIV_XIII', name: 'Pengecatan Plafon & Pembersihan Akhir Proyek', unit: 'm2', upah: 22000, bahan: 29000, alat: 3500 }
+    ];
+
+    const GREEN_CATALOG = [
+      { code: 'GB.01', category: 'Selubung Kaca', name: 'Kaca Double Glazing Low-E (SC 0.35, U 1.8)', unit: 'm2', upah: 185000, bahan: 1380000, alat: 65000 },
+      { code: 'GB.02', category: 'Insulasi Dinding', name: 'Insulasi Termal Dinding Rockwool 50 mm D60', unit: 'm2', upah: 68000, bahan: 185000, alat: 14000 },
+      { code: 'GB.03', category: 'Shading Fasad', name: 'External Sun Shading Aluminium Louver', unit: 'm2', upah: 145000, bahan: 640000, alat: 38000 },
+      { code: 'GB.04', category: 'Cool Roof', name: 'Cool Roof Reflective Coating + Insulasi Foil', unit: 'm2', upah: 58000, bahan: 165000, alat: 15000 },
+      { code: 'GB.05', category: 'Energi Terbarukan', name: 'Sistem PLTS Rooftop On-Grid (per kWp)', unit: 'kWp', upah: 2100000, bahan: 12800000, alat: 650000 },
+      { code: 'GB.06', category: 'Efisiensi Air', name: 'Rainwater Harvesting System', unit: 'unit', upah: 3400000, bahan: 14500000, alat: 850000 },
+      { code: 'GB.07', category: 'Pencahayaan', name: 'Smart LED Sensor Daylight Dimming', unit: 'titik', upah: 135000, bahan: 395000, alat: 20000 }
+    ];
+
+    const STORAGE_KEY = 'sim_ahsp_gas_state_v1';
+    let kurvaSChartInstance = null;
+
+    function createBlankDailyReport(index, weekNum) {
+      return {
+        id: 'DR_' + index + '_' + Date.now().toString(36),
+        date: new Date().toISOString().slice(0, 10),
+        dayNumber: index, weekNumber: weekNum || 1, effectiveHours: 8,
+        weatherMorning: 'Cerah', weatherNoon: 'Berawan', weatherAfternoon: 'Cerah',
+        progressEntries: [],
+        manpower: [
+          { role: 'Mandor / Site Supervisor', count: 1 },
+          { role: 'Tukang Batu / Struktur', count: 4 },
+          { role: 'Tukang Besi & Bekisting', count: 4 },
+          { role: 'Tukang Kayu / Finishing', count: 2 },
+          { role: 'Pekerja / Helper', count: 6 }
+        ],
+        equipment: [{ id: 'EQ1', name: 'Concrete Mixer 350L', qty: 1, status: 'Operasional' }, { id: 'EQ2', name: 'Concrete Vibrator', qty: 2, status: 'Operasional' }],
+        materials: [],
+        k3Checks: K3_ITEMS.map((label, idx) => ({ label: label, checked: idx < 4 })),
+        k3Notes: 'Toolbox meeting pagi dilaksanakan. Zero accident.',
+        issues: 'Tidak ada kendala signifikan.',
+        supervisorNotes: 'Pastikan curing beton dan dimensi tulangan sesuai gambar kerja.',
+        photos: []
+      };
+    }
+
+    function createDefaultState() {
+      const divSchedule = {};
+      DIVISIONS_13.forEach(d => { divSchedule[d.id] = { start: d.defaultStart, end: d.defaultEnd }; });
+      return {
+        darkGlass: false, activeTab: 'rab', cityId: 'jkt_pusat',
+        project: { name: 'Pembangunan Gedung Kantor 2 Lantai', area: 480, overhead: 10, year: new Date().getFullYear(), ppk: 'Pejabat Pembuat Komitmen', contractor: 'PT Konstruksi Nusantara', supervisor: 'CV Konsultan Pengawas' },
+        floors: DEFAULT_FLOORS.slice(), selectedFloorFilter: 'ALL', boqGrouping: 'division', addMode: 'catalog', rabItems: [],
+        kurvaS: { source: 'blank', duration: 16, evalWeek: 4, chartMode: 'cumulative', tableMode: 'divisions', divSchedule: divSchedule },
+        dailyReports: [createBlankDailyReport(1, 1)], selectedDailyReportId: 'DR_1',
+        greenBuilding: {
+          walls: [
+            { dir: 'Utara', area: 160, wwr: 0.35, uWall: 1.4, uGlass: 2.2, sc: 0.42, sf: 130, alpha: 0.45 },
+            { dir: 'Timur', area: 140, wwr: 0.30, uWall: 1.4, uGlass: 2.2, sc: 0.38, sf: 112, alpha: 0.45 },
+            { dir: 'Selatan', area: 160, wwr: 0.35, uWall: 1.4, uGlass: 2.2, sc: 0.42, sf: 97, alpha: 0.45 },
+            { dir: 'Barat', area: 140, wwr: 0.25, uWall: 1.4, uGlass: 2.0, sc: 0.35, sf: 243, alpha: 0.45 }
+          ],
+          roof: { area: 260, srr: 0.05, uRoof: 0.65, uSky: 2.8, scSky: 0.35 },
+          items: []
+        }
+      };
+    }
+
+    let state = createDefaultState();
+
+    const getSelectedCity = () => CITIES.find(c => c.id === state.cityId) || CITIES[0];
+    const getDivisionById = id => DIVISIONS_13.find(d => d.id === id) || DIVISIONS_13[0];
+    const fmtRp = n => 'Rp ' + Math.round(Number(n || 0)).toLocaleString('id-ID');
+    const fmtNum = (n, d) => Number(n || 0).toLocaleString('id-ID', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+    function calcUnitPrice(item) {
+      if (item.isManual) return Math.round(Number(item.manualPrice || 0));
+      const c = getSelectedCity();
+      return Math.round(((Number(item.upah || 0) * c.upah) + (Number(item.bahan || 0) * c.bahan) + (Number(item.alat || 0) * c.alat)) * (1 + Number(state.project.overhead || 0) / 100));
+    }
+
+    function showToast(msg, type) {
+      const div = document.createElement('div');
+      div.className = 'px-4 py-2.5 rounded-xl text-xs font-semibold shadow-xl ' + (type === 'error' ? 'bg-rose-600 text-white' : type === 'warn' ? 'bg-amber-600 text-white' : 'bg-slate-900/90 text-white dark:bg-sky-600');
+      div.textContent = msg;
+      document.getElementById('toastContainer').appendChild(div);
+      setTimeout(() => div.remove(), 3400);
+    }
+
+    function persistLocal() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    function mergeLoadedState(loaded) {
+      const def = createDefaultState();
+      state = Object.assign({}, def, loaded);
+      state.project = Object.assign({}, def.project, loaded.project || {});
+      state.kurvaS = Object.assign({}, def.kurvaS, loaded.kurvaS || {});
+      state.kurvaS.divSchedule = Object.assign({}, def.kurvaS.divSchedule, (loaded.kurvaS && loaded.kurvaS.divSchedule) || {});
+      state.greenBuilding = Object.assign({}, def.greenBuilding, loaded.greenBuilding || {});
+      if (!Array.isArray(state.floors) || !state.floors.length) state.floors = DEFAULT_FLOORS.slice();
+      if (!Array.isArray(state.rabItems)) state.rabItems = [];
+      if (!Array.isArray(state.dailyReports) || !state.dailyReports.length) state.dailyReports = [createBlankDailyReport(1, 1)];
+      if (!state.dailyReports.some(r => r.id === state.selectedDailyReportId)) state.selectedDailyReportId = state.dailyReports[0].id;
+    }
+
+    function initApp() {
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) mergeLoadedState(JSON.parse(raw)); } catch (e) {}
+      setupStaticSelectors();
+      applyTheme();
+      renderAll();
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(res => {
+          if (res && res.ok && res.state) {
+            mergeLoadedState(res.state);
+            setupStaticSelectors(); applyTheme(); renderAll();
+            showToast('Data dimuat dari Google Sheets (' + (res.spreadsheetName || 'DB_STATE') + ').');
+          }
+        }).loadProjectState();
+      }
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllExportMenus(); });
+      document.addEventListener('click', e => { const w = document.getElementById('exportProjectDropdownWrap'); if (w && !w.contains(e.target)) closeAllExportMenus(); });
+    }
+
+    function saveToGoogleSheets() {
+      persistLocal();
+      const btn = document.getElementById('btnSaveSheets'), orig = btn.textContent;
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        showToast('Tersimpan lokal (buka via Web App Apps Script untuk menulis ke Google Sheets).', 'warn');
+        return;
+      }
+      btn.disabled = true; btn.textContent = 'Menyimpan...';
+      const payload = JSON.parse(JSON.stringify(state));
+      payload.selectedCity = getSelectedCity();
+      payload.kurvaS.weeklyComputed = computeKurvaSData().weekly;
+      payload.greenBuilding.ottvResult = computeOttvRttv();
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false; btn.textContent = orig;
+          if (res && res.ok) showToast('Tersimpan! ' + res.sheetsCount + ' sheet dibuat di Google Sheets.');
+          else showToast('Gagal: ' + ((res && res.error) || 'Unknown'), 'error');
+        })
+        .withFailureHandler(err => { btn.disabled = false; btn.textContent = orig; showToast('Error: ' + err, 'error'); })
+        .saveProjectState(payload);
+    }
+
+    function setupStaticSelectors() {
+      const citySel = document.getElementById('citySelect');
+      citySel.innerHTML = CITIES.map(c => '<option value="' + c.id + '">' + esc(c.name) + ' (IKK ' + c.ikk + ')</option>').join('');
+      citySel.value = state.cityId;
+      document.getElementById('addDivision').innerHTML = DIVISIONS_13.map(d => '<option value="' + d.id + '">Divisi ' + d.roman + ' — ' + esc(d.name) + '</option>').join('');
+      document.getElementById('addConcreteSubGroup').innerHTML = CONCRETE_SUBGROUPS.map(g => '<option value="' + esc(g) + '">' + esc(g) + '</option>').join('');
+      document.getElementById('catDivFilter').innerHTML = '<option value="ALL">Semua 13 Divisi</option>' + DIVISIONS_13.map(d => '<option value="' + d.id + '">Divisi ' + d.roman + ' — ' + esc(d.name) + '</option>').join('');
+      document.getElementById('gbAddCatalog').innerHTML = GREEN_CATALOG.map((g, i) => '<option value="' + i + '">' + esc(g.code + ' — ' + g.name + ' (' + g.unit + ')') + '</option>').join('');
+      document.getElementById('projName').value = state.project.name || '';
+      document.getElementById('projArea').value = state.project.area || 0;
+      document.getElementById('projOverhead').value = String(state.project.overhead || 0);
+      document.getElementById('projYear').value = state.project.year || new Date().getFullYear();
+      document.getElementById('projPpk').value = state.project.ppk || '';
+      document.getElementById('projContractor').value = state.project.contractor || '';
+      document.getElementById('projSupervisor').value = state.project.supervisor || '';
+      onAddDivisionChange();
+    }
+
+    function applyTheme() { document.body.classList.toggle('dark-glass', !!state.darkGlass); document.getElementById('btnThemeToggle').textContent = state.darkGlass ? 'Light Glass' : 'Dark Glass'; }
+    function toggleDarkGlass() { state.darkGlass = !state.darkGlass; applyTheme(); persistLocal(); if (state.activeTab === 'kurvas') renderKurvaSTab(); }
+    function toggleExportMenu(id) { document.getElementById(id).classList.toggle('hidden'); }
+    function closeAllExportMenus() { const el = document.getElementById('rabExportMenu'); if (el) el.classList.add('hidden'); }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      ['rab', 'kurvas', 'daily', 'green', 'catalog'].forEach(id => document.getElementById('tab-' + id).classList.toggle('hidden', id !== tabId));
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId));
+      if (tabId === 'kurvas') renderKurvaSTab();
+      if (tabId === 'daily') renderDailyTab();
+      if (tabId === 'green') renderGreenTab();
+      if (tabId === 'catalog') renderCatalogTable();
+      persistLocal();
+    }
+
+    function onCityChange(cityId) { state.cityId = cityId; renderAll(); persistLocal(); showToast('Harga AHSP diperbarui untuk ' + getSelectedCity().name + '.'); }
+    function updateProjectField(k, v) { state.project[k] = v; renderRabTab(); if (state.activeTab === 'catalog') renderCatalogTable(); if (state.activeTab === 'green') renderGreenTab(); persistLocal(); }
+
+    function renderAll() {
+      const c = getSelectedCity();
+      document.getElementById('hdrCityName').textContent = c.name;
+      document.getElementById('cityIndexBadge').textContent = 'Indeks AHSP (' + c.province + '): IKK ' + c.ikk + ' | Upah ' + c.upah.toFixed(2) + 'x | Bahan ' + c.bahan.toFixed(2) + 'x | Alat ' + c.alat.toFixed(2) + 'x';
+      renderFloorSelectors(); populateCatalogSelect(); renderRabTab(); renderDailyTab(); renderGreenTab(); renderCatalogTable();
+      if (state.activeTab === 'kurvas') renderKurvaSTab();
+    }
+
+    // --- TAB 1 RAB ---
+    function setAddMode(mode) {
+      state.addMode = mode;
+      const isCat = mode === 'catalog';
+      document.getElementById('modeCatalogBtn').className = isCat ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold muted-text';
+      document.getElementById('modeManualBtn').className = !isCat ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold muted-text';
+      document.getElementById('catalogItemWrap').classList.toggle('hidden', !isCat);
+      ['manualNameWrap', 'manualUnitWrap', 'manualPriceWrap'].forEach(id => document.getElementById(id).classList.toggle('hidden', isCat));
+      updateAddPreview();
+    }
+
+    function onAddDivisionChange() {
+      document.getElementById('addConcreteSubGroupWrap').classList.toggle('hidden', document.getElementById('addDivision').value !== 'DIV_IV');
+      populateCatalogSelect();
+    }
+
+    function populateCatalogSelect() {
+      const divId = document.getElementById('addDivision').value;
+      const sub = document.getElementById('addConcreteSubGroup').value;
+      let list = AHSP_CATALOG.filter(c => c.divisionId === divId);
+      if (divId === 'DIV_IV' && sub) { const f = list.filter(c => c.concreteSubGroup === sub); if (f.length) list = f; }
+      document.getElementById('addCatalogItem').innerHTML = list.map(it => '<option value="' + esc(it.code) + '">' + esc(it.code + ' — ' + it.name + ' (' + fmtRp(calcUnitPrice(it)) + '/' + it.unit + ')') + '</option>').join('');
+      updateAddPreview();
+    }
+
+    function updateAddPreview() {
+      const vol = Number(document.getElementById('addVolume').value || 0);
+      let pr = 0;
+      if (state.addMode === 'catalog') {
+        const ref = AHSP_CATALOG.find(c => c.code === document.getElementById('addCatalogItem').value);
+        if (ref) pr = calcUnitPrice(ref);
+      } else pr = Number(document.getElementById('manualPrice').value || 0);
+      document.getElementById('addPreviewTotal').textContent = fmtRp(vol * pr);
+    }
+
+    function renderFloorSelectors() {
+      const opts = state.floors.map(f => '<option value="' + esc(f) + '">' + esc(f) + '</option>').join('');
+      const af = document.getElementById('addFloor'), prev = af.value;
+      af.innerHTML = opts; if (prev && state.floors.includes(prev)) af.value = prev;
+      document.getElementById('photoFloor').innerHTML = opts;
+      const df = document.getElementById('drProgFloor'), prevD = df.value;
+      df.innerHTML = '<option value="ALL">Semua Lantai</option>' + opts; if (prevD) df.value = prevD;
+    }
+
+    function promptAddCustomFloor() {
+      const name = window.prompt('Nama lantai / zona baru (mis. Lantai 3, Basement):');
+      if (!name || !name.trim()) return;
+      const cl = name.trim();
+      if (!state.floors.includes(cl)) {
+        state.floors.push(cl); renderFloorSelectors(); document.getElementById('addFloor').value = cl; renderRabTab(); persistLocal(); showToast('Lantai "' + cl + '" ditambahkan.');
+      }
+    }
+
+    function addRabItem() {
+      const divisionId = document.getElementById('addDivision').value;
+      const floor = document.getElementById('addFloor').value || 'Lantai 1';
+      const volume = Number(document.getElementById('addVolume').value || 0);
+      const subG = divisionId === 'DIV_IV' ? document.getElementById('addConcreteSubGroup').value : '';
+      if (volume <= 0) { showToast('Volume harus > 0.', 'warn'); return; }
+      if (state.addMode === 'catalog') {
+        const ref = AHSP_CATALOG.find(c => c.code === document.getElementById('addCatalogItem').value);
+        if (!ref) return;
+        state.rabItems.push({ id: 'IT_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), divisionId, concreteSubGroup: subG || ref.concreteSubGroup || '', floor, code: ref.code, name: ref.name, unit: ref.unit, volume, upah: ref.upah, bahan: ref.bahan, alat: ref.alat, isManual: false, manualPrice: 0 });
+      } else {
+        const name = document.getElementById('manualName').value.trim(), unit = document.getElementById('manualUnit').value.trim() || 'ls', price = Number(document.getElementById('manualPrice').value || 0);
+        if (!name) { showToast('Isi uraian pekerjaan manual.', 'warn'); return; }
+        state.rabItems.push({ id: 'IT_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), divisionId, concreteSubGroup: subG, floor, code: 'MANUAL', name, unit, volume, upah: 0, bahan: 0, alat: 0, isManual: true, manualPrice: price });
+        document.getElementById('manualName').value = '';
+      }
+      renderRabTab(); populateDailyRabItemSelect(); persistLocal(); showToast('Pekerjaan ditambahkan ke ' + floor + '.');
+    }
+
+    function loadSample13Divisions() {
+      const defs = [
+        ['A.2.2.1.4','Halaman',84],['A.2.2.1.9','Halaman',320],['A.2.3.1.1','Pondasi',68],['A.2.3.1.11','Pondasi',22],
+        ['A.3.2.1.2','Pondasi',42],['A.4.1.1.35','Pondasi',18.5],['A.4.1.1.36','Pondasi',14.2],
+        ['A.4.1.1.43','Lantai 1',16.4],['A.4.1.1.44','Lantai 1',19.6],['A.4.1.1.42','Lantai 1',24],['A.4.1.1.45','Lantai 1',6.8],
+        ['A.4.1.1.41','Lantai 2',28.8],['A.4.1.1.43','Lantai 2',13.2],['A.4.1.1.44','Lantai 2',15.5],
+        ['A.4.4.1.9','Lantai 1',245],['A.4.4.2.4','Lantai 1',490],['A.4.4.1.9','Lantai 2',210],['A.4.4.2.27','Lantai 2',420],
+        ['A.4.2.1.11','Lantai 1',78],['A.4.6.2.1','Lantai 1',8],['A.4.6.2.17','Lantai 2',46],
+        ['A.4.2.1.21','Lantai Atap',275],['A.4.5.2.32','Lantai Atap',275],['A.4.5.2.40','Lantai Atap',48],
+        ['A.4.5.1.7','Lantai 1',230],['A.4.5.1.7','Lantai 2',220],['A.4.4.3.35','Lantai 1',230],['A.4.4.3.35','Lantai 2',220],
+        ['A.4.4.3.54','Lantai 1',48],['A.5.1.1.1','Lantai 1',4],['A.5.1.1.25','Lantai 1',85],['A.5.1.1.31','Lantai 2',64],
+        ['A.8.4.1.1','Lantai 1',34],['A.8.4.1.5','Lantai 2',26],['A.8.4.6.2','Lantai 2',6],
+        ['A.2.3.1.25','Halaman',145],['A.5.1.1.40','Halaman',52],['A.4.7.1.10','Lantai 1',460],['A.4.7.1.11','Lantai 2',310],['A.4.7.1.15','Lantai Atap',220]
+      ];
+      state.rabItems = defs.map((s, i) => {
+        const ref = AHSP_CATALOG.find(c => c.code === s[0]);
+        return { id: 'SMP_' + i + '_' + Date.now().toString(36), divisionId: ref.divisionId, concreteSubGroup: ref.concreteSubGroup || '', floor: s[1], code: ref.code, name: ref.name, unit: ref.unit, volume: s[2], upah: ref.upah, bahan: ref.bahan, alat: ref.alat, isManual: false, manualPrice: 0 };
+      });
+      state.selectedFloorFilter = 'ALL'; renderAll(); persistLocal(); showToast('Contoh proyek 13 Divisi berhasil dimuat.');
+    }
+
+    function clearBlankRab() { if (!window.confirm('Kosongkan semua item RAB Utama?')) return; state.rabItems = []; renderAll(); persistLocal(); }
+    function setFloorFilter(f) { state.selectedFloorFilter = f; renderRabTab(); persistLocal(); }
+    function setBoqGrouping(m) { state.boqGrouping = m; renderRabTab(); persistLocal(); }
+    function updateRabItemVolume(id, v) { const it = state.rabItems.find(x => x.id === id); if (it) { it.volume = Math.max(0, Number(v || 0)); renderRabTab(); persistLocal(); } }
+    function updateRabItemFloor(id, f) { const it = state.rabItems.find(x => x.id === id); if (it) { it.floor = f; renderRabTab(); populateDailyRabItemSelect(); persistLocal(); } }
+    function deleteRabItem(id) { state.rabItems = state.rabItems.filter(x => x.id !== id); renderRabTab(); populateDailyRabItemSelect(); persistLocal(); }
+
+    function renderRabTab() {
+      const all = state.rabItems, totAll = all.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+      const flT = {}; state.floors.forEach(f => flT[f] = 0);
+      all.forEach(it => { const fl = it.floor || 'Lantai 1'; flT[fl] = (flT[fl] || 0) + Number(it.volume || 0) * calcUnitPrice(it); });
+
+      document.getElementById('floorFilterButtons').innerHTML = ['ALL'].concat(state.floors).map(fl =>
+        '<button type="button" onclick="setFloorFilter(\'' + esc(fl) + '\')" class="px-2.5 py-1 rounded-lg text-xs font-semibold ' + (state.selectedFloorFilter === fl ? 'bg-blue-600 text-white shadow' : 'bg-slate-500/10 muted-text') + '">' + esc(fl === 'ALL' ? 'Semua Lantai' : fl) + '</button>'
+      ).join('');
+
+      document.getElementById('floorSummaryCards').innerHTML = state.floors.map(fl => {
+        const sub = flT[fl] || 0, pct = totAll > 0 ? (sub / totAll) * 100 : 0;
+        return '<button type="button" onclick="setFloorFilter(\'' + esc(fl) + '\')" class="text-left glass-strong rounded-xl p-3 ' + (state.selectedFloorFilter === fl ? 'ring-2 ring-blue-500' : '') + '">' +
+          '<div class="flex justify-between text-[11px] font-bold"><span>' + esc(fl) + '</span><span class="text-blue-600 dark:text-sky-400 num">' + pct.toFixed(1) + '%</span></div>' +
+          '<div class="text-sm font-extrabold num mt-1">' + fmtRp(sub) + '</div>' +
+          '<div class="w-full h-1.5 bg-slate-400/20 rounded-full mt-2 overflow-hidden"><div class="h-full bg-gradient-to-r from-blue-600 to-cyan-500" style="width:' + Math.min(100, pct).toFixed(1) + '%"></div></div></button>';
+      }).join('');
+
+      const vis = state.selectedFloorFilter === 'ALL' ? all : all.filter(it => (it.floor || 'Lantai 1') === state.selectedFloorFilter);
+      const visNetto = vis.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+      document.getElementById('divSummaryFilterLabel').textContent = 'Filter: ' + (state.selectedFloorFilter === 'ALL' ? 'Semua Lantai' : state.selectedFloorFilter);
+
+      document.getElementById('divisionSummaryBody').innerHTML = DIVISIONS_13.map(d => {
+        const dIt = vis.filter(it => it.divisionId === d.id), sub = dIt.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0), pct = visNetto > 0 ? (sub / visNetto) * 100 : 0;
+        return '<tr class="tbl-row"><td class="py-2 px-2 font-bold whitespace-nowrap">Divisi ' + d.roman + '</td><td class="py-2 px-2">' + esc(d.name) + '</td><td class="py-2 px-2 text-center num">' + dIt.length + '</td><td class="py-2 px-2 text-right font-semibold num">' + fmtRp(sub) + '</td><td class="py-2 px-2 text-right"><div class="flex items-center justify-end gap-2"><div class="w-16 h-1.5 bg-slate-400/20 rounded-full overflow-hidden"><div class="h-full bg-blue-600" style="width:' + Math.min(100, pct).toFixed(1) + '%"></div></div><span class="font-bold num w-12">' + pct.toFixed(2) + '%</span></div></td></tr>';
+      }).join('');
+
+      const isDiv = state.boqGrouping === 'division';
+      document.getElementById('groupByDivBtn').className = isDiv ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold muted-text';
+      document.getElementById('groupByFloorBtn').className = !isDiv ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold muted-text';
+
+      const boq = document.getElementById('boqContainer');
+      if (!vis.length) {
+        boq.innerHTML = '<div class="text-center py-8 text-xs muted-text glass-strong rounded-xl">Belum ada pekerjaan pada filter ini. Gunakan form <strong>TAMBAH PEKERJAAN</strong> atau klik <strong>Muat Contoh 13 Divisi</strong>.</div>';
+      } else if (isDiv) {
+        boq.innerHTML = DIVISIONS_13.map(d => {
+          const items = vis.filter(it => it.divisionId === d.id); if (!items.length) return '';
+          const sub = items.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+          return renderBoqGroupBlock('Divisi ' + d.roman + ' — ' + d.name, items, sub, visNetto > 0 ? (sub / visNetto) * 100 : 0, visNetto);
+        }).join('');
+      } else {
+        (state.selectedFloorFilter === 'ALL' ? state.floors : [state.selectedFloorFilter]).forEach(() => {});
+        boq.innerHTML = (state.selectedFloorFilter === 'ALL' ? state.floors : [state.selectedFloorFilter]).map(fl => {
+          const items = vis.filter(it => (it.floor || 'Lantai 1') === fl); if (!items.length) return '';
+          const sub = items.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+          return renderBoqGroupBlock('Lantai / Zona: ' + fl, items, sub, visNetto > 0 ? (sub / visNetto) * 100 : 0, visNetto);
+        }).join('');
+      }
+
+      const ppn = Math.round(visNetto * 0.11), rounded = Math.round((visNetto + ppn) / 1000) * 1000, area = Number(state.project.area || 0);
+      document.getElementById('totNetto').textContent = fmtRp(visNetto);
+      document.getElementById('totPpn').textContent = fmtRp(ppn);
+      document.getElementById('totRounded').textContent = fmtRp(rounded);
+      document.getElementById('totPerM2').textContent = (area > 0 ? fmtRp(Math.round(rounded / area)) : 'Rp 0') + ' / m²';
+    }
+
+    function renderBoqGroupBlock(title, items, subtotal, pct, baseTotal) {
+      const rows = items.map((it, i) => {
+        const pr = calcUnitPrice(it), sub = Number(it.volume || 0) * pr, w = baseTotal > 0 ? (sub / baseTotal) * 100 : 0, div = getDivisionById(it.divisionId);
+        const fOpts = state.floors.map(f => '<option value="' + esc(f) + '"' + (f === it.floor ? ' selected' : '') + '>' + esc(f) + '</option>').join('');
+        return '<tr class="tbl-row"><td class="py-2 px-2 text-center muted-text">' + (i + 1) + '</td><td class="py-2 px-2"><div class="font-semibold">' + esc(it.name) + '</div><div class="text-[10px] muted-text">' + esc(it.code) + ' • Div ' + div.roman + (it.concreteSubGroup ? ' • <span class="text-indigo-600 dark:text-indigo-400 font-semibold">Beton: ' + esc(it.concreteSubGroup) + '</span>' : '') + '</div></td><td class="py-2 px-2"><select class="glass-input !py-1 !px-1.5 !text-[11px] !w-28" onchange="updateRabItemFloor(\'' + it.id + '\',this.value)">' + fOpts + '</select></td><td class="py-2 px-2 text-center">' + esc(it.unit) + '</td><td class="py-2 px-2 text-right"><input type="number" min="0" step="0.01" value="' + it.volume + '" class="glass-input !py-1 !px-1.5 !text-xs !w-20 text-right num" onchange="updateRabItemVolume(\'' + it.id + '\',this.value)" /></td><td class="py-2 px-2 text-right num whitespace-nowrap">' + fmtRp(pr) + '</td><td class="py-2 px-2 text-right font-bold num whitespace-nowrap">' + fmtRp(sub) + '</td><td class="py-2 px-2 text-right font-semibold text-blue-600 dark:text-sky-400 num">' + w.toFixed(2) + '%</td><td class="py-2 px-2 text-center"><button type="button" onclick="deleteRabItem(\'' + it.id + '\')" class="text-rose-500 font-bold">✕</button></td></tr>';
+      }).join('');
+      return '<div class="glass-strong rounded-xl overflow-hidden"><div class="px-3.5 py-2.5 bg-blue-600/10 border-b border-slate-400/20 flex justify-between gap-2"><div class="text-xs font-extrabold">' + esc(title) + '</div><div class="text-xs font-bold num text-blue-700 dark:text-sky-300">' + fmtRp(subtotal) + ' (' + pct.toFixed(2) + '%)</div></div><div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr class="border-b border-slate-400/20 text-left muted-text"><th class="py-2 px-2 text-center w-8">No</th><th class="py-2 px-2">Uraian</th><th class="py-2 px-2">Lantai</th><th class="py-2 px-2 text-center">Sat</th><th class="py-2 px-2 text-right">Vol</th><th class="py-2 px-2 text-right">Harga Satuan</th><th class="py-2 px-2 text-right">Subtotal</th><th class="py-2 px-2 text-right">Bobot</th><th class="py-2 px-2 text-center">Hapus</th></tr></thead><tbody class="divide-y divide-slate-400/15">' + rows + '</tbody></table></div></div>';
+    }
+
+    // --- TAB 2 KURVA S ---
+    const getKurvaSSourceItems = () => state.kurvaS.source === 'green' ? state.greenBuilding.items : state.rabItems;
+    function onKurvaSSettingChange() { state.kurvaS.source = document.getElementById('ksSource').value; renderKurvaSTab(); persistLocal(); }
+    function onKurvaSDurationChange(v) { state.kurvaS.duration = Math.max(4, Math.min(52, Number(v || 16))); if (state.kurvaS.evalWeek > state.kurvaS.duration) state.kurvaS.evalWeek = state.kurvaS.duration; autoDistributeSchedule(); }
+    function onKurvaSEvalWeekChange(v) { state.kurvaS.evalWeek = Math.max(1, Math.min(state.kurvaS.duration, Number(v || 1))); renderKurvaSTab(); persistLocal(); }
+    function setKurvaSChartMode(m) { state.kurvaS.chartMode = m; renderKurvaSTab(); persistLocal(); }
+    function setKurvaSTableMode(m) { state.kurvaS.tableMode = m; renderKurvaSTab(); persistLocal(); }
+
+    function autoDistributeSchedule() {
+      const dur = state.kurvaS.duration;
+      const ratios = [[0,.14],[.06,.22],[.12,.3],[.2,.56],[.34,.68],[.46,.76],[.48,.72],[.6,.84],[.62,.88],[.54,.88],[.56,.94],[.74,.96],[.8,1]];
+      DIVISIONS_13.forEach((d, i) => {
+        const s = Math.max(1, Math.min(dur, Math.round(ratios[i][0] * dur) + 1));
+        const e = Math.max(s, Math.min(dur, Math.round(ratios[i][1] * dur)));
+        state.kurvaS.divSchedule[d.id] = { start: s, end: e };
+      });
+      renderKurvaSTab(); persistLocal(); showToast('Jadwal 13 Divisi didistribusikan normal.');
+    }
+
+    function updateDivSchedule(divId, field, value) {
+      const dur = state.kurvaS.duration, cur = state.kurvaS.divSchedule[divId] || { start: 1, end: dur }, v = Math.max(1, Math.min(dur, Number(value || 1)));
+      cur[field] = v; if (cur.end < cur.start) { if (field === 'start') cur.end = cur.start; else cur.start = cur.end; }
+      state.kurvaS.divSchedule[divId] = cur; renderKurvaSTab(); persistLocal();
+    }
+
+    function computeKurvaSData() {
+      const dur = Math.max(4, Math.min(52, Number(state.kurvaS.duration || 16))), items = getKurvaSSourceItems();
+      const totalCost = items.reduce((a, it) => a + Number(it.volume || 0) * calcUnitPrice(it), 0), isBaseline = totalCost <= 0;
+      const divWeights = {};
+      if (isBaseline) { [3,4,8,24,12,7,8,5,9,5,7,3,5].forEach((w, i) => divWeights[DIVISIONS_13[i].id] = w); }
+      else {
+        DIVISIONS_13.forEach(d => divWeights[d.id] = 0);
+        items.forEach(it => { const dId = it.divisionId || 'DIV_IV'; divWeights[dId] = (divWeights[dId] || 0) + ((Number(it.volume || 0) * calcUnitPrice(it)) / totalCost) * 100; });
+      }
+      const planW = new Array(dur).fill(0), actW = new Array(dur).fill(0), itemReal = {};
+      DIVISIONS_13.forEach(d => {
+        const w = divWeights[d.id] || 0; if (w <= 0) return;
+        const sch = state.kurvaS.divSchedule[d.id] || { start: 1, end: dur }, s = Math.max(1, Math.min(dur, sch.start)), e = Math.max(s, Math.min(dur, sch.end)), span = e - s + 1;
+        let sb = 0; const bells = [];
+        for (let k = 0; k < span; k++) { const b = 0.55 + Math.sin(Math.PI * (span === 1 ? 0.5 : k / (span - 1))); bells.push(b); sb += b; }
+        for (let k = 0; k < span; k++) planW[s - 1 + k] += w * (bells[k] / sb);
+      });
+      if (!isBaseline && state.kurvaS.source === 'blank') {
+        state.dailyReports.forEach(rep => {
+          const wk = Math.max(1, Math.min(dur, Number(rep.weekNumber || 1)));
+          (rep.progressEntries || []).forEach(pe => {
+            const rab = state.rabItems.find(x => x.id === pe.itemId);
+            if (!rab || Number(rab.volume || 0) <= 0) return;
+            const prev = itemReal[rab.id] || 0, add = Math.max(0, Number(pe.volumeToday || 0)), cap = Math.min(add, Math.max(0, Number(rab.volume) - prev));
+            itemReal[rab.id] = prev + add;
+            const wt = ((Number(rab.volume) * calcUnitPrice(rab)) / totalCost) * 100;
+            actW[wk - 1] += wt * (cap / Number(rab.volume));
+          });
+        });
+      }
+      const weekly = []; let cp = 0, ca = 0;
+      for (let i = 0; i < dur; i++) {
+        cp = Math.min(100, cp + planW[i]); ca = Math.min(100, ca + actW[i]);
+        const cPlan = i === dur - 1 ? 100 : cp;
+        weekly.push({ week: i + 1, planWeekly: Number(planW[i].toFixed(2)), actualWeekly: Number(actW[i].toFixed(2)), cumPlan: Number(cPlan.toFixed(2)), cumActual: Number(ca.toFixed(2)), deviation: Number((ca - cPlan).toFixed(2)) });
+      }
+      return { weekly, divWeights, totalCost, isBaseline, itemReal };
+    }
+
+    function renderKurvaSTab() {
+      const ks = state.kurvaS;
+      document.getElementById('ksSource').value = ks.source;
+      document.getElementById('ksDuration').value = ks.duration;
+      const sl = document.getElementById('ksEvalWeek'); sl.max = ks.duration; if (ks.evalWeek > ks.duration) ks.evalWeek = ks.duration; sl.value = ks.evalWeek;
+      document.getElementById('ksEvalWeekLabel').textContent = 'Minggu ke-' + ks.evalWeek;
+      const data = computeKurvaSData();
+      document.getElementById('ksBaselineNotice').classList.toggle('hidden', !data.isBaseline);
+      const cur = data.weekly[ks.evalWeek - 1] || { cumPlan: 0, cumActual: 0, deviation: 0 };
+      document.getElementById('ksKpiPlan').textContent = cur.cumPlan.toFixed(2) + '%';
+      document.getElementById('ksKpiActual').textContent = cur.cumActual.toFixed(2) + '%';
+      const dEl = document.getElementById('ksKpiDev');
+      dEl.textContent = (cur.deviation > 0 ? '+' : '') + cur.deviation.toFixed(2) + '%';
+      dEl.className = 'text-xl font-extrabold num mt-1 ' + (cur.deviation >= 2 ? 'text-emerald-600 dark:text-emerald-400' : cur.deviation < -5 ? 'text-rose-600 dark:text-rose-400' : 'text-amber-600 dark:text-amber-400');
+      const sEl = document.getElementById('ksKpiStatus');
+      if (cur.deviation >= 2) { sEl.textContent = 'Ahead (Lebih Cepat)'; sEl.className = 'text-xs font-extrabold mt-2 inline-block px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-700 dark:text-emerald-300'; }
+      else if (cur.deviation < -5) { sEl.textContent = 'Terlambat (< -5%)'; sEl.className = 'text-xs font-extrabold mt-2 inline-block px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-700 dark:text-rose-300'; }
+      else { sEl.textContent = 'On-Track'; sEl.className = 'text-xs font-extrabold mt-2 inline-block px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-700 dark:text-sky-300'; }
+
+      const isCum = ks.chartMode === 'cumulative', isDiv = ks.tableMode === 'divisions';
+      document.getElementById('ksChartCumBtn').className = isCum ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold muted-text';
+      document.getElementById('ksChartDevBtn').className = !isCum ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold muted-text';
+      document.getElementById('ksTblDivBtn').className = isDiv ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold muted-text';
+      document.getElementById('ksTblItemBtn').className = !isDiv ? 'px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white' : 'px-3 py-1 rounded-lg text-xs font-bold muted-text';
+
+      document.getElementById('ksWeeklyStrip').innerHTML = data.weekly.map(w => '<button type="button" onclick="onKurvaSEvalWeekChange(' + w.week + ')" class="px-2 py-1 rounded-lg text-[11px] font-bold num ' + (w.week === ks.evalWeek ? 'bg-blue-600 text-white shadow' : 'bg-slate-500/10 muted-text') + '">M' + w.week + '</button>').join('');
+      renderKurvaSChart(data.weekly);
+
+      const wrap = document.getElementById('ksTableContainer');
+      if (isDiv) {
+        wrap.innerHTML = '<table class="w-full text-xs"><thead><tr class="border-b border-slate-400/25 text-left muted-text"><th class="py-2 px-2">Divisi</th><th class="py-2 px-2">Uraian</th><th class="py-2 px-2 text-right">Bobot</th><th class="py-2 px-2 text-center">Mulai</th><th class="py-2 px-2 text-center">Selesai</th><th class="py-2 px-2 text-center">Durasi</th></tr></thead><tbody class="divide-y divide-slate-400/15">' +
+          DIVISIONS_13.map(d => {
+            const sch = ks.divSchedule[d.id] || { start: 1, end: ks.duration };
+            return '<tr class="tbl-row"><td class="py-2 px-2 font-bold">Divisi ' + d.roman + '</td><td class="py-2 px-2">' + esc(d.name) + '</td><td class="py-2 px-2 text-right font-bold text-blue-600 dark:text-sky-400 num">' + (data.divWeights[d.id] || 0).toFixed(2) + '%</td><td class="py-2 px-2 text-center"><input type="number" min="1" max="' + ks.duration + '" value="' + sch.start + '" class="glass-input !py-1 !w-16 text-center num" onchange="updateDivSchedule(\'' + d.id + '\',\'start\',this.value)" /></td><td class="py-2 px-2 text-center"><input type="number" min="1" max="' + ks.duration + '" value="' + sch.end + '" class="glass-input !py-1 !w-16 text-center num" onchange="updateDivSchedule(\'' + d.id + '\',\'end\',this.value)" /></td><td class="py-2 px-2 text-center num">' + (sch.end - sch.start + 1) + ' mgg</td></tr>';
+          }).join('') + '</tbody></table>';
+      } else {
+        const items = getKurvaSSourceItems();
+        wrap.innerHTML = !items.length ? '<div class="text-xs muted-text py-4 text-center">Belum ada item pada RAB sumber terpilih.</div>' :
+          '<table class="w-full text-xs"><thead><tr class="border-b border-slate-400/25 text-left muted-text"><th class="py-2 px-2">No</th><th class="py-2 px-2">Pekerjaan</th><th class="py-2 px-2">Lantai</th><th class="py-2 px-2 text-right">Nilai RAB</th><th class="py-2 px-2 text-right">Bobot RAB</th><th class="py-2 px-2 text-right">Realisasi Vol</th><th class="py-2 px-2 text-right">Realisasi Bobot</th></tr></thead><tbody class="divide-y divide-slate-400/15">' +
+          items.map((it, i) => {
+            const cost = Number(it.volume || 0) * calcUnitPrice(it), wt = data.totalCost > 0 ? (cost / data.totalCost) * 100 : 0, rv = data.itemReal[it.id] || 0, pct = Number(it.volume || 0) > 0 ? Math.min(100, (rv / Number(it.volume)) * 100) : 0;
+            return '<tr class="tbl-row"><td class="py-2 px-2">' + (i + 1) + '</td><td class="py-2 px-2 font-semibold">' + esc(it.name) + '</td><td class="py-2 px-2">' + esc(it.floor || 'Green') + '</td><td class="py-2 px-2 text-right num">' + fmtRp(cost) + '</td><td class="py-2 px-2 text-right font-bold num">' + wt.toFixed(2) + '%</td><td class="py-2 px-2 text-right num">' + fmtNum(rv, 2) + ' / ' + fmtNum(it.volume, 2) + ' ' + esc(it.unit) + '</td><td class="py-2 px-2 text-right font-bold text-emerald-600 dark:text-emerald-400 num">' + (wt * pct / 100).toFixed(2) + '% (' + pct.toFixed(0) + '%)</td></tr>';
+          }).join('') + '</tbody></table>';
+      }
+    }
+
+    function renderKurvaSChart(weekly) {
+      const canvas = document.getElementById('kurvaSChartCanvas'); if (!canvas) return;
+      if (kurvaSChartInstance) { kurvaSChartInstance.destroy(); kurvaSChartInstance = null; }
+      const labels = weekly.map(w => 'M' + w.week), tc = state.darkGlass ? '#cbd5e1' : '#334155', gc = state.darkGlass ? 'rgba(148,163,184,0.14)' : 'rgba(148,163,184,0.25)';
+      if (state.kurvaS.chartMode === 'cumulative') {
+        kurvaSChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { type: 'line', label: 'Rencana Kumulatif (%)', data: weekly.map(w => w.cumPlan), borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.14)', borderWidth: 3, tension: 0.35, fill: true, pointRadius: 3 },
+              { type: 'line', label: 'Realisasi Kumulatif (%)', data: weekly.map(w => w.cumActual), borderColor: '#10b981', borderWidth: 3, tension: 0.35, fill: false, pointRadius: 3.5 },
+              { type: 'bar', label: 'Rencana Mingguan (%)', data: weekly.map(w => w.planWeekly), backgroundColor: 'rgba(56,189,248,0.35)', borderRadius: 4 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { labels: { color: tc, font: { size: 11 } } }, tooltip: { callbacks: { afterBody: ctx => { const w = weekly[ctx[0].dataIndex]; return 'Deviasi: ' + (w.deviation > 0 ? '+' : '') + w.deviation.toFixed(2) + '% | Realisasi Mingguan: ' + w.actualWeekly.toFixed(2) + '%'; } } } },
+            scales: { x: { ticks: { color: tc }, grid: { color: gc } }, y: { min: 0, max: 100, ticks: { color: tc, callback: v => v + '%' }, grid: { color: gc } } }
+          }
+        });
+      } else {
+        kurvaSChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: { labels, datasets: [{ label: 'Deviasi Progres (+/- %)', data: weekly.map(w => w.deviation), backgroundColor: weekly.map(w => w.deviation >= 0 ? 'rgba(16,185,129,0.75)' : w.deviation < -5 ? 'rgba(225,29,72,0.75)' : 'rgba(245,158,11,0.75)'), borderRadius: 6 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: tc } } }, scales: { x: { ticks: { color: tc }, grid: { color: gc } }, y: { ticks: { color: tc, callback: v => (v > 0 ? '+' : '') + v + '%' }, grid: { color: gc } } } }
+        });
+      }
+    }
+
+    // --- TAB 3 LAPORAN HARIAN ---
+    function getCurrentDailyReport() { let r = state.dailyReports.find(x => x.id === state.selectedDailyReportId); if (!r) { r = state.dailyReports[0]; state.selectedDailyReportId = r.id; } return r; }
+    function selectDailyReport(id) { state.selectedDailyReportId = id; renderDailyTab(); persistLocal(); }
+    function createNewDailyReport() { const n = state.dailyReports.length + 1, r = createBlankDailyReport(n, Math.ceil(n / 7)); state.dailyReports.push(r); state.selectedDailyReportId = r.id; renderDailyTab(); persistLocal(); showToast('Laporan Harian ke-' + n + ' dibuat.'); }
+    function deleteCurrentDailyReport() { if (state.dailyReports.length <= 1) { showToast('Minimal 1 laporan harian.', 'warn'); return; } if (!window.confirm('Hapus laporan ini?')) return; state.dailyReports = state.dailyReports.filter(r => r.id !== state.selectedDailyReportId); state.selectedDailyReportId = state.dailyReports[0].id; renderDailyTab(); persistLocal(); }
+    function updateDailyField(f, v) { getCurrentDailyReport()[f] = v; if (['date','dayNumber','weekNumber'].includes(f)) renderDailyReportSelector(); persistLocal(); }
+    function renderDailyReportSelector() { const s = document.getElementById('dailyReportSelect'); s.innerHTML = state.dailyReports.map(r => '<option value="' + r.id + '">Hari ke-' + r.dayNumber + ' (M' + r.weekNumber + ' • ' + esc(r.date) + ')</option>').join(''); s.value = state.selectedDailyReportId; }
+
+    function populateDailyRabItemSelect() {
+      const fl = document.getElementById('drProgFloor').value, items = fl === 'ALL' ? state.rabItems : state.rabItems.filter(it => (it.floor || 'Lantai 1') === fl);
+      document.getElementById('drProgItem').innerHTML = !items.length ? '<option value="">(Tambahkan item di Tab 1 RAB terlebih dahulu)</option>' :
+        items.map(it => '<option value="' + it.id + '">[' + esc(it.floor) + '] ' + esc(it.name) + ' (Target: ' + it.volume + ' ' + esc(it.unit) + ')</option>').join('');
+    }
+
+    function addDailyProgressEntry() {
+      const rab = state.rabItems.find(x => x.id === document.getElementById('drProgItem').value), vol = Number(document.getElementById('drProgVol').value || 0);
+      if (!rab || vol <= 0) { showToast('Pilih item RAB dan isi volume > 0.', 'warn'); return; }
+      const rep = getCurrentDailyReport();
+      rep.progressEntries.push({ id: 'PE_' + Date.now().toString(36), itemId: rab.id, itemName: rab.name, floor: rab.floor || 'Lantai 1', unit: rab.unit, volumeToday: vol });
+      renderDailyTab(); persistLocal(); showToast('Progres dicatat & tersinkron ke Kurva S Minggu ke-' + rep.weekNumber + '.');
+    }
+
+    function deleteDailyProgressEntry(id) { const r = getCurrentDailyReport(); r.progressEntries = r.progressEntries.filter(p => p.id !== id); renderDailyTab(); persistLocal(); }
+    function updateManpowerCount(i, v) { getCurrentDailyReport().manpower[i].count = Math.max(0, Number(v || 0)); renderDailyManpower(); persistLocal(); }
+    function addManpowerRole() { const role = document.getElementById('newManpowerRole').value.trim(); if (!role) return; getCurrentDailyReport().manpower.push({ role, count: 1 }); document.getElementById('newManpowerRole').value = ''; renderDailyManpower(); persistLocal(); }
+    function removeManpowerRole(i) { getCurrentDailyReport().manpower.splice(i, 1); renderDailyManpower(); persistLocal(); }
+    function addEquipmentEntry() { const name = document.getElementById('eqName').value.trim(); if (!name) return; getCurrentDailyReport().equipment.push({ id: 'EQ_' + Date.now().toString(36), name, qty: Number(document.getElementById('eqQty').value || 1), status: document.getElementById('eqStatus').value }); document.getElementById('eqName').value = ''; renderDailyTab(); persistLocal(); }
+    function removeEquipmentEntry(id) { const r = getCurrentDailyReport(); r.equipment = r.equipment.filter(e => e.id !== id); renderDailyTab(); persistLocal(); }
+    function addMaterialEntry() { const name = document.getElementById('matName').value.trim(); if (!name) return; getCurrentDailyReport().materials.push({ id: 'MT_' + Date.now().toString(36), name, vol: Number(document.getElementById('matVol').value || 0), unit: document.getElementById('matUnit').value.trim() || 'unit', qc: document.getElementById('matQc').value }); document.getElementById('matName').value = ''; renderDailyTab(); persistLocal(); }
+    function removeMaterialEntry(id) { const r = getCurrentDailyReport(); r.materials = r.materials.filter(m => m.id !== id); renderDailyTab(); persistLocal(); }
+    function toggleK3Check(i, c) { getCurrentDailyReport().k3Checks[i].checked = c; persistLocal(); }
+
+    function handlePhotoUpload(input) {
+      const file = input.files && input.files[0]; if (!file) return;
+      const floor = document.getElementById('photoFloor').value || 'Lantai 1', caption = document.getElementById('photoCaption').value.trim() || file.name;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height, max = 720;
+          if (w > max || h > max) { if (w > h) { h = Math.round(h * max / w); w = max; } else { w = Math.round(w * max / h); h = max; } }
+          const cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h);
+          getCurrentDailyReport().photos.push({ id: 'PH_' + Date.now().toString(36), floor, caption, dataUrl: cv.toDataURL('image/jpeg', 0.72) });
+          document.getElementById('photoCaption').value = ''; input.value = ''; renderDailyPhotos(); persistLocal(); showToast('Foto dokumentasi ditambahkan.');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto(id) { const r = getCurrentDailyReport(); r.photos = r.photos.filter(p => p.id !== id); renderDailyPhotos(); persistLocal(); }
+
+    function renderDailyTab() {
+      const rep = getCurrentDailyReport();
+      renderDailyReportSelector(); populateDailyRabItemSelect();
+      ['Date','Day','Week','Hours','WeatherMorning','WeatherNoon','WeatherAfternoon','K3Notes','Issues','SupervisorNotes'].forEach(k => {});
+      document.getElementById('drDate').value = rep.date || ''; document.getElementById('drDay').value = rep.dayNumber || 1; document.getElementById('drWeek').value = rep.weekNumber || 1; document.getElementById('drHours').value = rep.effectiveHours || 8;
+      document.getElementById('drWeatherMorning').value = rep.weatherMorning || 'Cerah'; document.getElementById('drWeatherNoon').value = rep.weatherNoon || 'Cerah'; document.getElementById('drWeatherAfternoon').value = rep.weatherAfternoon || 'Cerah';
+      document.getElementById('drK3Notes').value = rep.k3Notes || ''; document.getElementById('drIssues').value = rep.issues || ''; document.getElementById('drSupervisorNotes').value = rep.supervisorNotes || '';
+
+      const totRab = state.rabItems.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+      let dayW = 0;
+      document.getElementById('drProgressBody').innerHTML = !rep.progressEntries.length ? '<tr><td colspan="6" class="py-4 text-center muted-text">Belum ada progres harian dicatat.</td></tr>' :
+        rep.progressEntries.map(pe => {
+          const rab = state.rabItems.find(x => x.id === pe.itemId), tv = rab ? Number(rab.volume || 0) : 0;
+          const contrib = (rab && totRab > 0 && tv > 0) ? (((tv * calcUnitPrice(rab)) / totRab) * 100 * Math.min(1, Number(pe.volumeToday || 0) / tv)) : 0;
+          dayW += contrib;
+          return '<tr class="tbl-row"><td class="py-2 px-2 font-semibold">' + esc(pe.floor) + '</td><td class="py-2 px-2">' + esc(pe.itemName) + '</td><td class="py-2 px-2 text-right font-bold num">' + fmtNum(pe.volumeToday, 2) + ' ' + esc(pe.unit) + '</td><td class="py-2 px-2 text-right muted-text num">' + fmtNum(tv, 2) + ' ' + esc(pe.unit) + '</td><td class="py-2 px-2 text-right font-bold text-emerald-600 dark:text-emerald-400 num">+' + contrib.toFixed(2) + '%</td><td class="py-2 px-2 text-center"><button type="button" onclick="deleteDailyProgressEntry(\'' + pe.id + '\')" class="text-rose-500 font-bold">✕</button></td></tr>';
+        }).join('');
+      document.getElementById('drProgressWeightBadge').textContent = 'Kontribusi Hari Ini: +' + dayW.toFixed(2) + '%';
+      renderDailyManpower();
+
+      document.getElementById('drEquipmentList').innerHTML = rep.equipment.length ? rep.equipment.map(e => '<div class="flex items-center justify-between glass-strong rounded-lg px-3 py-1.5"><div><span class="font-semibold">' + esc(e.name) + '</span> <span class="muted-text">(' + e.qty + ')</span></div><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-500/15">' + esc(e.status) + '</span><button type="button" onclick="removeEquipmentEntry(\'' + e.id + '\')" class="text-rose-500 font-bold">✕</button></div></div>').join('') : '<div class="muted-text text-center py-2">Belum ada data alat.</div>';
+      document.getElementById('drMaterialList').innerHTML = rep.materials.length ? rep.materials.map(m => '<div class="flex items-center justify-between glass-strong rounded-lg px-3 py-1.5"><div><span class="font-semibold">' + esc(m.name) + '</span> <span class="muted-text">' + m.vol + ' ' + esc(m.unit) + '</span></div><div class="flex items-center gap-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15">' + esc(m.qc) + '</span><button type="button" onclick="removeMaterialEntry(\'' + m.id + '\')" class="text-rose-500 font-bold">✕</button></div></div>').join('') : '<div class="muted-text text-center py-2">Belum ada log material.</div>';
+      document.getElementById('drK3Checklist').innerHTML = rep.k3Checks.map((ck, i) => '<label class="flex items-center gap-2 glass-strong rounded-lg px-2.5 py-1.5 cursor-pointer"><input type="checkbox" ' + (ck.checked ? 'checked' : '') + ' onchange="toggleK3Check(' + i + ',this.checked)" class="accent-emerald-600" /><span>' + esc(ck.label) + '</span></label>').join('');
+      renderDailyPhotos();
+    }
+
+    function renderDailyManpower() {
+      const rep = getCurrentDailyReport(), tot = rep.manpower.reduce((a, b) => a + Number(b.count || 0), 0);
+      document.getElementById('drTotalManpower').textContent = 'Total: ' + tot + ' Orang';
+      document.getElementById('drManpowerList').innerHTML = rep.manpower.map((m, i) => '<div class="flex items-center justify-between gap-2 text-xs glass-strong rounded-lg px-3 py-1.5"><span class="font-semibold">' + esc(m.role) + '</span><div class="flex items-center gap-2"><input type="number" min="0" value="' + m.count + '" class="glass-input !py-1 !w-16 text-right num" onchange="updateManpowerCount(' + i + ',this.value)" /><button type="button" onclick="removeManpowerRole(' + i + ')" class="text-rose-500 font-bold">✕</button></div></div>').join('');
+    }
+
+    function renderDailyPhotos() {
+      const photos = getCurrentDailyReport().photos;
+      document.getElementById('drPhotoGrid').innerHTML = !photos.length ? '<div class="col-span-full text-xs muted-text text-center py-4 glass-strong rounded-xl">Belum ada foto dokumentasi.</div>' :
+        photos.map(ph => '<div class="glass-strong rounded-xl overflow-hidden"><img src="' + ph.dataUrl + '" alt="' + esc(ph.caption) + '" class="w-full h-36 object-cover" /><div class="p-2.5 flex justify-between gap-2 text-xs"><div><div class="font-bold text-blue-600 dark:text-sky-400">' + esc(ph.floor) + '</div><div>' + esc(ph.caption) + '</div></div><button type="button" onclick="removePhoto(\'' + ph.id + '\')" class="text-rose-500 font-bold">✕</button></div></div>').join('');
+    }
+
+    // --- TAB 4 GREEN BUILDING ---
+    function computeOttvRttv() {
+      const gb = state.greenBuilding; let totW = 0, totG = 0, wSum = 0;
+      const sides = gb.walls.map(w => {
+        const a = Math.max(0, Number(w.area || 0)), wwr = Math.max(0, Math.min(1, Number(w.wwr || 0)));
+        const side = (Number(w.alpha || 0.45) * Number(w.uWall || 1.4) * (1 - wwr) * 15) + (Number(w.uGlass || 2.2) * wwr * 5) + (Number(w.sc || 0.4) * Number(w.sf || 130) * wwr);
+        totW += a; totG += a * wwr; wSum += side * a; return Number(side.toFixed(2));
+      });
+      const ottv = totW > 0 ? wSum / totW : 0, r = gb.roof, srr = Math.max(0, Math.min(0.5, Number(r.srr || 0)));
+      const rttv = (0.45 * Number(r.uRoof || 0.65) * (1 - srr) * 20) + (Number(r.uSky || 2.8) * srr * 5) + (Number(r.scSky || 0.35) * 323 * srr);
+      return { ottv: Number(ottv.toFixed(2)), rttv: Number(rttv.toFixed(2)), ottvPass: ottv <= 35, rttvPass: rttv <= 35, sides, totalWallArea: Math.round(totW), totalGlassArea: Math.round(totG), roofArea: Math.round(Number(r.area || 0)) };
+    }
+
+    function updateGreenWall(i, f, v) { state.greenBuilding.walls[i][f] = Number(v || 0); renderGreenTab(); persistLocal(); }
+    function updateGreenRoof(f, v) { state.greenBuilding.roof[f] = Number(v || 0); renderGreenTab(); persistLocal(); }
+    function syncOttvToGreenRab() {
+      const r = computeOttvRttv(), opaque = Math.max(0, r.totalWallArea - r.totalGlassArea);
+      state.greenBuilding.items = [['GB.01', Math.max(1, r.totalGlassArea)], ['GB.02', Math.max(1, opaque)], ['GB.03', Math.max(1, Math.round(r.totalGlassArea * 0.45))], ['GB.04', Math.max(1, r.roofArea)]].map((sp, i) => {
+        const ref = GREEN_CATALOG.find(c => c.code === sp[0]);
+        return { id: 'GBI_' + i + '_' + Date.now().toString(36), divisionId: 'DIV_VI', floor: 'Selubung', code: ref.code, category: ref.category, name: ref.name, unit: ref.unit, volume: sp[1], upah: ref.upah, bahan: ref.bahan, alat: ref.alat, isManual: false };
+      });
+      renderGreenTab(); persistLocal(); showToast('OTTV/RTTV tersinkron ke RAB Green Building.');
+    }
+    function addGreenItem() {
+      const ref = GREEN_CATALOG[Number(document.getElementById('gbAddCatalog').value || 0)], vol = Number(document.getElementById('gbAddVol').value || 1);
+      if (!ref || vol <= 0) return;
+      state.greenBuilding.items.push({ id: 'GBI_' + Date.now().toString(36), divisionId: 'DIV_XI', floor: 'Green', code: ref.code, category: ref.category, name: ref.name, unit: ref.unit, volume: vol, upah: ref.upah, bahan: ref.bahan, alat: ref.alat, isManual: false });
+      renderGreenTab(); persistLocal();
+    }
+    function updateGreenItemVol(id, v) { const it = state.greenBuilding.items.find(x => x.id === id); if (it) { it.volume = Math.max(0, Number(v || 0)); renderGreenTab(); persistLocal(); } }
+    function deleteGreenItem(id) { state.greenBuilding.items = state.greenBuilding.items.filter(x => x.id !== id); renderGreenTab(); persistLocal(); }
+
+    function renderGreenTab() {
+      const res = computeOttvRttv();
+      document.getElementById('gbOttvVal').textContent = res.ottv.toFixed(2) + ' W/m²';
+      document.getElementById('gbOttvBadge').textContent = res.ottvPass ? '✓ Memenuhi SNI (≤ 35 W/m²)' : '✕ Melebihi 35 W/m²';
+      document.getElementById('gbOttvBadge').className = 'text-[11px] font-bold mt-1 ' + (res.ottvPass ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
+      document.getElementById('gbRttvVal').textContent = res.rttv.toFixed(2) + ' W/m²';
+      document.getElementById('gbRttvBadge').textContent = res.rttvPass ? '✓ Memenuhi SNI (≤ 35 W/m²)' : '✕ Melebihi 35 W/m²';
+      document.getElementById('gbRttvBadge').className = 'text-[11px] font-bold mt-1 ' + (res.rttvPass ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400');
+      document.getElementById('gbEnvelopeArea').textContent = res.totalWallArea + ' m² / ' + res.totalGlassArea + ' m²';
+      document.getElementById('gbWallTableBody').innerHTML = state.greenBuilding.walls.map((w, i) => '<tr class="tbl-row"><td class="py-1.5 px-2 font-bold">' + esc(w.dir) + '</td><td class="py-1.5 px-2"><input type="number" value="' + w.area + '" class="glass-input !py-1 !w-20 num" onchange="updateGreenWall(' + i + ',\'area\',this.value)" /></td><td class="py-1.5 px-2"><input type="number" step="0.05" value="' + w.wwr + '" class="glass-input !py-1 !w-16 num" onchange="updateGreenWall(' + i + ',\'wwr\',this.value)" /></td><td class="py-1.5 px-2"><input type="number" step="0.1" value="' + w.uWall + '" class="glass-input !py-1 !w-16 num" onchange="updateGreenWall(' + i + ',\'uWall\',this.value)" /></td><td class="py-1.5 px-2"><input type="number" step="0.1" value="' + w.uGlass + '" class="glass-input !py-1 !w-16 num" onchange="updateGreenWall(' + i + ',\'uGlass\',this.value)" /></td><td class="py-1.5 px-2"><input type="number" step="0.02" value="' + w.sc + '" class="glass-input !py-1 !w-16 num" onchange="updateGreenWall(' + i + ',\'sc\',this.value)" /></td><td class="py-1.5 px-2"><input type="number" step="5" value="' + w.sf + '" class="glass-input !py-1 !w-16 num" onchange="updateGreenWall(' + i + ',\'sf\',this.value)" /></td><td class="py-1.5 px-2 text-right font-bold num">' + res.sides[i].toFixed(2) + ' W/m²</td></tr>').join('');
+      const rf = state.greenBuilding.roof;
+      document.getElementById('gbRoofArea').value = rf.area; document.getElementById('gbRoofSrr').value = rf.srr; document.getElementById('gbRoofU').value = rf.uRoof; document.getElementById('gbRoofUSky').value = rf.uSky; document.getElementById('gbRoofScSky').value = rf.scSky;
+      let tot = 0;
+      document.getElementById('gbItemsBody').innerHTML = !state.greenBuilding.items.length ? '<tr><td colspan="8" class="py-5 text-center muted-text">Klik <strong>Sinkronkan OTTV/RTTV → RAB</strong> atau tambah item.</td></tr>' :
+        state.greenBuilding.items.map(it => {
+          const pr = calcUnitPrice(it), sub = Number(it.volume || 0) * pr; tot += sub;
+          return '<tr class="tbl-row"><td class="py-2 px-2 font-mono">' + esc(it.code) + '</td><td class="py-2 px-2 font-semibold">' + esc(it.name) + '</td><td class="py-2 px-2">' + esc(it.category) + '</td><td class="py-2 px-2">' + esc(it.unit) + '</td><td class="py-2 px-2 text-right"><input type="number" min="0" step="0.1" value="' + it.volume + '" class="glass-input !py-1 !w-20 text-right num" onchange="updateGreenItemVol(\'' + it.id + '\',this.value)" /></td><td class="py-2 px-2 text-right num">' + fmtRp(pr) + '</td><td class="py-2 px-2 text-right font-bold num">' + fmtRp(sub) + '</td><td class="py-2 px-2 text-center"><button type="button" onclick="deleteGreenItem(\'' + it.id + '\')" class="text-rose-500 font-bold">✕</button></td></tr>';
+        }).join('');
+      document.getElementById('gbTotalCost').textContent = fmtRp(Math.round(tot * 1.11));
+    }
+
+    // --- TAB 5 KATALOG ---
+    function renderCatalogTable() {
+      const q = (document.getElementById('catSearch').value || '').toLowerCase().trim(), df = document.getElementById('catDivFilter').value || 'ALL', c = getSelectedCity();
+      document.getElementById('catalogTableBody').innerHTML = AHSP_CATALOG.filter(it => (df === 'ALL' || it.divisionId === df) && (!q || it.name.toLowerCase().includes(q) || it.code.toLowerCase().includes(q))).map(it => {
+        const d = getDivisionById(it.divisionId);
+        return '<tr class="tbl-row"><td class="py-2 px-2 font-mono">' + esc(it.code) + '</td><td class="py-2 px-2 font-bold">Div ' + d.roman + '</td><td class="py-2 px-2">' + esc(it.name) + (it.concreteSubGroup ? ' <span class="text-indigo-500 font-semibold">[' + esc(it.concreteSubGroup) + ']</span>' : '') + '</td><td class="py-2 px-2">' + esc(it.unit) + '</td><td class="py-2 px-2 text-right num">' + fmtRp(it.upah * c.upah) + '</td><td class="py-2 px-2 text-right num">' + fmtRp(it.bahan * c.bahan) + '</td><td class="py-2 px-2 text-right num">' + fmtRp(it.alat * c.alat) + '</td><td class="py-2 px-2 text-right font-extrabold text-blue-600 dark:text-sky-400 num">' + fmtRp(calcUnitPrice(it)) + '</td><td class="py-2 px-2 text-center"><button type="button" onclick="quickAddFromCatalog(\'' + esc(it.code) + '\')" class="btn-primary !py-1 !px-2.5 !text-[11px]">+ ke RAB</button></td></tr>';
+      }).join('');
+    }
+
+    function quickAddFromCatalog(code) {
+      const ref = AHSP_CATALOG.find(c => c.code === code); if (!ref) return;
+      const fl = state.selectedFloorFilter === 'ALL' ? (state.floors[1] || 'Lantai 1') : state.selectedFloorFilter;
+      state.rabItems.push({ id: 'CAT_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), divisionId: ref.divisionId, concreteSubGroup: ref.concreteSubGroup || '', floor: fl, code: ref.code, name: ref.name, unit: ref.unit, volume: 1, upah: ref.upah, bahan: ref.bahan, alat: ref.alat, isManual: false, manualPrice: 0 });
+      renderRabTab(); populateDailyRabItemSelect(); persistLocal(); showToast('"' + ref.name + '" masuk ke RAB (' + fl + ').');
+    }
+
+    // --- EKSPOR EXCEL & PDF ---
+    function exportRabExcel(source) {
+      const wb = XLSX.utils.book_new(), city = getSelectedCity(), p = state.project;
+      if (source === 'green') {
+        const res = computeOttvRttv(), rows = [['RAB GREEN BUILDING & OTTV/RTTV (SNI 6389:2020)'], ['Proyek', p.name, 'Kota', city.name], ['OTTV', res.ottv, 'RTTV', res.rttv], [], ['No','Kode','Uraian','Kategori','Sat','Volume','Harga Satuan','Subtotal']];
+        let tot = 0;
+        state.greenBuilding.items.forEach((it, i) => { const pr = calcUnitPrice(it), sub = Number(it.volume || 0) * pr; tot += sub; rows.push([i + 1, it.code, it.name, it.category, it.unit, Number(it.volume), pr, sub]); });
+        rows.push(['','','TOTAL NETTO','','','','',tot], ['','','PPN 11%','','','','',Math.round(tot*0.11)], ['','','TOTAL BRUTO','','','','',Math.round(tot*1.11)]);
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'RAB_GREEN_BUILDING');
+        XLSX.writeFile(wb, 'RAB_Green_Building_' + city.id + '.xlsx'); showToast('Excel RAB Green Building diunduh.'); return;
+      }
+      const items = state.rabItems, totalNetto = items.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+      const s1 = [['RENCANA ANGGARAN BIAYA — 13 DIVISI'], ['Proyek', p.name, 'Kota AHSP', city.name], ['Luas (m2)', p.area, 'Overhead (%)', p.overhead], [], ['DIVISI','URAIAN DIVISI','ITEM','SUBTOTAL (Rp)','BOBOT (%)']];
+      DIVISIONS_13.forEach(d => { const di = items.filter(x => x.divisionId === d.id), sub = di.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0); s1.push(['Divisi ' + d.roman, d.name, di.length, sub, totalNetto > 0 ? Number((sub / totalNetto * 100).toFixed(2)) : 0]); });
+      s1.push(['TOTAL NETTO','',items.length,totalNetto,100], ['PPN 11%','','',Math.round(totalNetto*0.11),''], ['TOTAL DIBULATKAN','','',Math.round(totalNetto*1.11/1000)*1000,''], [], ['REKAP PER LANTAI','ITEM','SUBTOTAL (Rp)','BOBOT (%)']);
+      state.floors.forEach(fl => { const fi = items.filter(x => (x.floor || 'Lantai 1') === fl), sub = fi.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0); s1.push([fl, fi.length, sub, totalNetto > 0 ? Number((sub / totalNetto * 100).toFixed(2)) : 0]); });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1), 'RINGKASAN PROYEK');
+
+      const s2 = [['MATRIKS 13 DIVISI x LANTAI'], [], ['DIVISI','URAIAN'].concat(state.floors).concat(['TOTAL','BOBOT (%)'])];
+      DIVISIONS_13.forEach(d => {
+        const row = ['Divisi ' + d.roman, d.name]; let dt = 0;
+        state.floors.forEach(fl => { const v = items.filter(x => x.divisionId === d.id && (x.floor || 'Lantai 1') === fl).reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0); dt += v; row.push(v); });
+        row.push(dt, totalNetto > 0 ? Number((dt / totalNetto * 100).toFixed(2)) : 0); s2.push(row);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2), 'MATRIKS 13 DIV x LANTAI');
+
+      const s3 = [['DAFTAR PEKERJAAN RAB — 13 DIVISI'], [], ['NO','DIVISI','KODE','URAIAN','LANTAI','SAT','VOL','HARGA SATUAN','JUMLAH','BOBOT (%)']];
+      DIVISIONS_13.forEach(d => {
+        const di = items.filter(x => x.divisionId === d.id); let ds = 0;
+        s3.push(['','DIVISI ' + d.roman,'',d.name.toUpperCase(),'','','','','','']);
+        di.forEach((it, idx) => { const pr = calcUnitPrice(it), sub = Number(it.volume || 0) * pr; ds += sub; s3.push([idx + 1, 'Div ' + d.roman, it.code, it.name + (it.concreteSubGroup ? ' [' + it.concreteSubGroup + ']' : ''), it.floor, it.unit, Number(it.volume), pr, sub, totalNetto > 0 ? Number((sub / totalNetto * 100).toFixed(2)) : 0]); });
+        s3.push(['','','','SUBTOTAL DIVISI ' + d.roman,'','','','',ds, totalNetto > 0 ? Number((ds / totalNetto * 100).toFixed(2)) : 0]);
+      });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s3), 'DETAIL 13 DIVISI');
+
+      state.floors.forEach(fl => {
+        const fi = items.filter(x => (x.floor || 'Lantai 1') === fl); if (!fi.length) return;
+        const flN = fi.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+        const rows = [['RINCIAN RAB LANTAI: ' + fl.toUpperCase()], [], ['NO','DIVISI','KODE','URAIAN','SAT','VOL','HARGA SATUAN','JUMLAH','BOBOT LANTAI (%)','BOBOT PROYEK (%)']];
+        fi.forEach((it, idx) => { const pr = calcUnitPrice(it), sub = Number(it.volume || 0) * pr; rows.push([idx + 1, 'Divisi ' + getDivisionById(it.divisionId).roman, it.code, it.name + (it.concreteSubGroup ? ' [' + it.concreteSubGroup + ']' : ''), it.unit, Number(it.volume), pr, sub, flN > 0 ? Number((sub / flN * 100).toFixed(2)) : 0, totalNetto > 0 ? Number((sub / totalNetto * 100).toFixed(2)) : 0]); });
+        rows.push(['','','','TOTAL ' + fl.toUpperCase(),'','','',flN,100, totalNetto > 0 ? Number((flN / totalNetto * 100).toFixed(2)) : 0], [], ['REKAP 13 DIVISI','SUBTOTAL','BOBOT LANTAI (%)','BOBOT PROYEK (%)']);
+        DIVISIONS_13.forEach(d => { const sub = fi.filter(x => x.divisionId === d.id).reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0); rows.push(['Divisi ' + d.roman + ' — ' + d.name, sub, flN > 0 ? Number((sub / flN * 100).toFixed(2)) : 0, totalNetto > 0 ? Number((sub / totalNetto * 100).toFixed(2)) : 0]); });
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), ('LT_' + fl.replace(/[\[\]\*\/\\\?\:]/g, '')).slice(0, 31));
+      });
+      XLSX.writeFile(wb, 'RAB_13_Divisi_Per_Lantai_' + city.id + '.xlsx');
+      showToast('Excel (.xlsx) 13 Divisi per Lantai diunduh.');
+    }
+
+    function exportRabPdf(source) {
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), city = getSelectedCity(), p = state.project;
+      doc.setFillColor(15, 23, 42); doc.rect(0, 0, 297, 24, 'F'); doc.setTextColor(255, 255, 255); doc.setFontSize(13);
+      doc.text(source === 'green' ? 'RAB GREEN BUILDING & OTTV/RTTV (SNI 6389:2020)' : 'RENCANA ANGGARAN BIAYA — 13 DIVISI PER LANTAI', 14, 11);
+      doc.setFontSize(9); doc.text('Proyek: ' + (p.name || '-') + ' | Kota AHSP: ' + city.name + ' | Luas: ' + p.area + ' m2 | Overhead: ' + p.overhead + '%', 14, 18);
+      doc.setTextColor(15, 23, 42);
+
+      if (source === 'green') {
+        const res = computeOttvRttv(); let tot = 0;
+        doc.setFontSize(10); doc.text('OTTV: ' + res.ottv + ' W/m2 (' + (res.ottvPass ? 'MEMENUHI' : 'TIDAK') + ') | RTTV: ' + res.rttv + ' W/m2 (' + (res.rttvPass ? 'MEMENUHI' : 'TIDAK') + ')', 14, 31);
+        const body = state.greenBuilding.items.map((it, i) => { const pr = calcUnitPrice(it), sub = Number(it.volume || 0) * pr; tot += sub; return [i + 1, it.code, it.name, it.category, it.unit, fmtNum(it.volume, 2), fmtRp(pr), fmtRp(sub)]; });
+        doc.autoTable({ startY: 35, head: [['No','Kode','Uraian','Kategori','Sat','Vol','Harga Satuan','Subtotal']], body, styles: { fontSize: 8 }, headStyles: { fillColor: [4, 120, 87] } });
+        doc.text('Netto: ' + fmtRp(tot) + ' | PPN 11%: ' + fmtRp(tot * 0.11) + ' | Bruto: ' + fmtRp(tot * 1.11), 14, doc.lastAutoTable.finalY + 8);
+        doc.save('RAB_Green_Building_' + city.id + '.pdf'); showToast('PDF RAB Green Building diunduh.'); return;
+      }
+
+      const items = state.rabItems, totalNetto = items.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+      const divBody = DIVISIONS_13.map(d => {
+        const di = items.filter(x => x.divisionId === d.id), sub = di.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+        return ['Divisi ' + d.roman, d.name, di.length, fmtRp(sub), (totalNetto > 0 ? (sub / totalNetto * 100) : 0).toFixed(2) + '%'];
+      });
+      divBody.push(['TOTAL NETTO','',items.length,fmtRp(totalNetto),'100.00%'], ['PPN 11%','','',fmtRp(Math.round(totalNetto*0.11)),''], ['TOTAL DIBULATKAN','','',fmtRp(Math.round(totalNetto*1.11/1000)*1000),'']);
+      doc.autoTable({ startY: 30, head: [['Divisi','Uraian Divisi','Item','Subtotal (Rp)','Bobot (%)']], body: divBody, styles: { fontSize: 8 }, headStyles: { fillColor: [30, 64, 175] } });
+
+      state.floors.forEach(fl => {
+        const fi = items.filter(x => (x.floor || 'Lantai 1') === fl); if (!fi.length) return;
+        const flN = fi.reduce((a, b) => a + Number(b.volume || 0) * calcUnitPrice(b), 0);
+        doc.addPage(); doc.setFontSize(11); doc.text('RINCIAN RAB LANTAI: ' + fl.toUpperCase() + ' (' + fmtRp(flN) + ')', 14, 15);
+        const rows = fi.map((it, idx) => {
+          const pr = calcUnitPrice(it), sub = Number(it.volume || 0) * pr;
+          return [idx + 1, 'Div ' + getDivisionById(it.divisionId).roman, it.code, it.name + (it.concreteSubGroup ? ' [' + it.concreteSubGroup + ']' : ''), it.unit, fmtNum(it.volume, 2), fmtRp(pr), fmtRp(sub), (flN > 0 ? sub / flN * 100 : 0).toFixed(2) + '%', (totalNetto > 0 ? sub / totalNetto * 100 : 0).toFixed(2) + '%'];
+        });
+        doc.autoTable({ startY: 20, head: [['No','Div','Kode','Uraian Pekerjaan','Sat','Vol','Harga Satuan','Subtotal','% Lt','% Proyek']], body: rows, styles: { fontSize: 7.5 }, headStyles: { fillColor: [3, 105, 161] } });
+      });
+      doc.save('RAB_13_Divisi_Per_Lantai_' + city.id + '.pdf'); showToast('PDF (.pdf) 13 Divisi per Lantai diunduh.');
+    }
+
+    function exportKurvaSExcel() {
+      const data = computeKurvaSData(), wb = XLSX.utils.book_new();
+      const s1 = [['KURVA S — RENCANA VS REALISASI KUMULATIF'], [], ['Minggu','Rencana Mingguan (%)','Realisasi Mingguan (%)','Rencana Kumulatif (%)','Realisasi Kumulatif (%)','Deviasi (%)','Status']];
+      data.weekly.forEach(w => s1.push(['Minggu ' + w.week, w.planWeekly, w.actualWeekly, w.cumPlan, w.cumActual, w.deviation, w.deviation >= 2 ? 'Ahead' : w.deviation < -5 ? 'Terlambat' : 'On-Track']));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1), 'KURVA_S');
+      const s2 = [['JADWAL 13 DIVISI'], [], ['Divisi','Uraian','Bobot (%)','Minggu Mulai','Minggu Selesai']];
+      DIVISIONS_13.forEach(d => { const sc = state.kurvaS.divSchedule[d.id] || { start: 1, end: state.kurvaS.duration }; s2.push(['Divisi ' + d.roman, d.name, Number((data.divWeights[d.id] || 0).toFixed(2)), sc.start, sc.end]); });
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s2), 'JADWAL_13_DIVISI');
+      XLSX.writeFile(wb, 'Kurva_S_Proyek.xlsx'); showToast('Excel Kurva S diunduh.');
+    }
+
+    function exportKurvaSPdf() {
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), data = computeKurvaSData();
+      doc.setFillColor(15, 23, 42); doc.rect(0, 0, 297, 22, 'F'); doc.setTextColor(255, 255, 255); doc.setFontSize(13);
+      doc.text('LAPORAN KURVA S — RENCANA VS REALISASI PROYEK', 14, 11);
+      doc.setFontSize(9); doc.text('Proyek: ' + state.project.name + ' | Durasi: ' + state.kurvaS.duration + ' Minggu | Evaluasi: Minggu ke-' + state.kurvaS.evalWeek, 14, 17);
+      doc.setTextColor(15, 23, 42);
+      const cv = document.getElementById('kurvaSChartCanvas');
+      let startY = 28;
+      if (cv && kurvaSChartInstance) {
+        try { doc.addImage(cv.toDataURL('image/png', 1.0), 'PNG', 14, 26, 269, 78); startY = 108; } catch (e) {}
+      }
+      doc.autoTable({
+        startY,
+        head: [['Minggu','Rencana Mgg (%)','Realisasi Mgg (%)','Rencana Kum (%)','Realisasi Kum (%)','Deviasi (%)','Status']],
+        body: data.weekly.map(w => ['M' + w.week, w.planWeekly + '%', w.actualWeekly + '%', w.cumPlan + '%', w.cumActual + '%', (w.deviation > 0 ? '+' : '') + w.deviation + '%', w.deviation >= 2 ? 'Ahead' : w.deviation < -5 ? 'Terlambat' : 'On-Track']),
+        styles: { fontSize: 7.5 }, headStyles: { fillColor: [37, 99, 235] }
+      });
+      doc.save('Kurva_S_Proyek.pdf'); showToast('PDF Kurva S (dengan grafik) diunduh.');
+    }
+
+    function exportDailyReportExcel() {
+      const rep = getCurrentDailyReport(), wb = XLSX.utils.book_new();
+      const s1 = [
+        ['LAPORAN HARIAN PELAKSANAAN PROYEK'],
+        ['Proyek', state.project.name, 'Tanggal', rep.date],
+        ['Hari ke', rep.dayNumber, 'Minggu ke', rep.weekNumber],
+        ['Cuaca (Pagi/Siang/Sore)', [rep.weatherMorning, rep.weatherNoon, rep.weatherAfternoon].join(' / '), 'Jam Efektif', rep.effectiveHours],
+        [], ['PROGRES VOLUME HARIAN PER LANTAI'], ['Lantai','Pekerjaan','Volume Hari Ini','Satuan']
+      ];
+      rep.progressEntries.forEach(p => s1.push([p.floor, p.itemName, p.volumeToday, p.unit]));
+      s1.push([], ['TENAGA KERJA'], ['Jabatan','Jumlah']);
+      rep.manpower.forEach(m => s1.push([m.role, m.count]));
+      s1.push([], ['PERALATAN'], ['Nama Alat','Qty','Status']);
+      rep.equipment.forEach(e => s1.push([e.name, e.qty, e.status]));
+      s1.push([], ['LOG MATERIAL MASUK'], ['Material','Volume','Satuan','QC']);
+      rep.materials.forEach(m => s1.push([m.name, m.vol, m.unit, m.qc]));
+      s1.push([], ['CATATAN K3', rep.k3Notes], ['KENDALA', rep.issues], ['INSTRUKSI PENGAWAS', rep.supervisorNotes]);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s1), 'LAPORAN_HARIAN');
+      XLSX.writeFile(wb, 'Laporan_Harian_' + rep.date + '.xlsx'); showToast('Excel Laporan Harian diunduh.');
+    }
+
+    function exportDailyReportPdf() {
+      const { jsPDF } = window.jspdf, doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' }), rep = getCurrentDailyReport();
+      doc.setFillColor(15, 23, 42); doc.rect(0, 0, 210, 24, 'F'); doc.setTextColor(255, 255, 255); doc.setFontSize(13);
+      doc.text('LAPORAN HARIAN PELAKSANAAN PROYEK', 14, 11);
+      doc.setFontSize(8.5); doc.text(state.project.name + ' | Tgl: ' + rep.date + ' | Hari ke-' + rep.dayNumber + ' (Minggu ' + rep.weekNumber + ')', 14, 18);
+      doc.setTextColor(15, 23, 42); doc.setFontSize(9);
+      doc.text('Cuaca: Pagi ' + rep.weatherMorning + ' / Siang ' + rep.weatherNoon + ' / Sore ' + rep.weatherAfternoon + '  |  Jam Efektif: ' + rep.effectiveHours + ' Jam', 14, 31);
+
+      doc.autoTable({ startY: 35, head: [['Lantai','Pekerjaan Harian','Vol. Hari Ini','Satuan']], body: rep.progressEntries.length ? rep.progressEntries.map(p => [p.floor, p.itemName, fmtNum(p.volumeToday, 2), p.unit]) : [['-','Belum ada progres','-','-']], styles: { fontSize: 8 }, headStyles: { fillColor: [15, 118, 110] } });
+      doc.autoTable({ startY: doc.lastAutoTable.finalY + 5, head: [['Tenaga Kerja','Jumlah']], body: rep.manpower.map(m => [m.role, m.count + ' orang']), styles: { fontSize: 8 }, headStyles: { fillColor: [30, 64, 175] } });
+      doc.autoTable({ startY: doc.lastAutoTable.finalY + 5, head: [['Peralatan','Qty','Status']], body: rep.equipment.length ? rep.equipment.map(e => [e.name, e.qty, e.status]) : [['-','-','-']], styles: { fontSize: 8 }, headStyles: { fillColor: [51, 65, 85] } });
+      doc.autoTable({ startY: doc.lastAutoTable.finalY + 5, head: [['Material Masuk','Volume','QC']], body: rep.materials.length ? rep.materials.map(m => [m.name, m.vol + ' ' + m.unit, m.qc]) : [['-','-','-']], styles: { fontSize: 8 }, headStyles: { fillColor: [3, 105, 161] } });
+
+      let y = doc.lastAutoTable.finalY + 7;
+      if (y > 250) { doc.addPage(); y = 18; }
+      doc.setFontSize(8.5);
+      doc.text('Catatan K3: ' + (rep.k3Notes || '-'), 14, y, { maxWidth: 182 });
+      doc.text('Kendala Lapangan: ' + (rep.issues || '-'), 14, y + 8, { maxWidth: 182 });
+      doc.text('Instruksi Pengawas: ' + (rep.supervisorNotes || '-'), 14, y + 16, { maxWidth: 182 });
+
+      if (rep.photos && rep.photos.length) {
+        doc.addPage(); doc.setFontSize(11); doc.text('DOKUMENTASI FOTO LAPANGAN (' + rep.date + ')', 14, 15);
+        let px = 14, py = 22;
+        rep.photos.forEach(ph => {
+          if (py > 225) { doc.addPage(); py = 20; px = 14; }
+          try { doc.addImage(ph.dataUrl, 'JPEG', px, py, 86, 56); } catch (e) {}
+          doc.setFontSize(8); doc.text('[' + ph.floor + '] ' + ph.caption, px, py + 61, { maxWidth: 86 });
+          if (px === 14) px = 110; else { px = 14; py += 70; }
+        });
+      }
+      doc.save('Laporan_Harian_' + rep.date + '.pdf'); showToast('PDF Laporan Harian (termasuk foto) diunduh.');
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
