@@ -40,6 +40,9 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { GlassyLiquidTabs, type GlassyTabItem } from './GlassyLiquidTabs';
+import { CurtainReveal } from './CurtainReveal';
+import { handleGlassSpecularMove, type CurtainDirection } from '../utils/curtainReveal';
 import {
   Bar,
   BarChart,
@@ -330,6 +333,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
   );
 
   const [subTab, setSubTab] = useState<RabSubModule>(() => preferredSubTab || 'rab_blank');
+  const [rabCurtainDir, setRabCurtainDir] = useState<CurtainDirection>('center');
   const [region, setRegion] = useState<RabRegionKey>('dki_jakarta');
   const [cityId, setCityId] = useState<string>('kota-jakarta-pusat');
   const [islandFilter, setIslandFilter] = useState<'Semua' | IndonesiaIslandGroup>('Semua');
@@ -1547,51 +1551,38 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
             </div>
           </div>
 
-          {/* Segmented Module Navigation Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E4DFD5]/80 dark:border-white/10">
-            <div
-              role="tablist"
-              aria-label="Modul SIM-AHSP & Audit Gedung"
-              className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-[#ECEAE3]/70 dark:bg-[#0D110F]/65 border border-[#E4DFD5]/90 dark:border-white/12"
-            >
-              {(
-                [
-                  { id: 'rab_blank' as const, label: '1. Rencana Anggaran Biaya', icon: FilePlus2 },
-                  { id: 'kurva_s' as const, label: '2. Kurva S', icon: TrendingUp },
-                  { id: 'daily_report' as const, label: '3. Laporan Harian', icon: ClipboardList },
-                  { id: 'rab_green' as const, label: '4. RAB Green Building', icon: Leaf },
-                  { id: 'hspk' as const, label: '5. Daftar AHSP (13 Divisi)', icon: Hammer },
-                  { id: 'hsd' as const, label: '6. Harga Upah, Bahan & Alat', icon: Package },
-                  { id: 'hsb' as const, label: '7. Acuan HSB / m²', icon: Building2 },
-                  ...(isVerifiedAdmin
-                    ? [{ id: 'admin' as const, label: 'Admin Panel', icon: ShieldCheck }]
-                    : []),
-                ] as const
-              ).map((item) => {
-                const Icon = item.icon;
-                const active = subTab === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSubTab(item.id)}
-                    className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'bg-[#1E5643] dark:bg-[#34D399] text-white dark:text-[#0B1411] shadow-sm'
-                        : 'text-[#424D46] dark:text-[#B9C4BD] hover:bg-white/75 dark:hover:bg-white/10'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+          {/* Glassy Pill Module Navigation Tabs with Liquid Notch */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#10B981]/20 dark:border-[#34D399]/18">
+            {(() => {
+              const rabTabItems: GlassyTabItem<RabSubModule>[] = [
+                { id: 'rab_blank', label: '1. Rencana Anggaran Biaya', icon: FilePlus2 },
+                { id: 'kurva_s', label: '2. Kurva S', icon: TrendingUp },
+                { id: 'daily_report', label: '3. Laporan Harian', icon: ClipboardList },
+                { id: 'rab_green', label: '4. RAB Green Building', icon: Leaf },
+                { id: 'hspk', label: '5. Daftar AHSP (13 Divisi)', icon: Hammer },
+                { id: 'hsd', label: '6. Harga Upah, Bahan & Alat', icon: Package },
+                { id: 'hsb', label: '7. Acuan HSB / m²', icon: Building2 },
+                ...(isVerifiedAdmin
+                  ? [{ id: 'admin' as const, label: 'Admin Panel', icon: ShieldCheck }]
+                  : []),
+              ];
+              return (
+                <GlassyLiquidTabs
+                  items={rabTabItems}
+                  activeId={subTab}
+                  layoutGroupId="rab-sub-liquid-tabs"
+                  ariaLabel="Modul SIM-AHSP & Audit Gedung"
+                  size="sm"
+                  onSelect={(id, dir) => {
+                    setRabCurtainDir(dir);
+                    setSubTab(id);
+                  }}
+                />
+              );
+            })()}
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono-data text-[#424D46] dark:text-[#B9C4BD]">
-              <span className="font-semibold text-[#1E5643] dark:text-[#34D399]">
+              <span className="font-semibold text-[#10B981] dark:text-[#34D399]">
                 {activeCityProfile.ahspSource}
               </span>
               <span aria-hidden="true">·</span>
@@ -1604,22 +1595,31 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
         </div>
 
         {/* =================================================================
+            DIRECTIONAL CURTAIN REVEAL WRAPPER FOR ACTIVE RAB SUB-MODULE
+           ================================================================= */}
+        <CurtainReveal key={subTab} direction={rabCurtainDir}>
+        {/* =================================================================
             MODUL 1: HSB & HITUNG CEPAT M² (8 PROTOTIPE UMUM + TABLE + MODAL)
            ================================================================= */}
         {subTab === 'hsb' && (
           <div className="space-y-6">
-            {/* 8 General Prototype 2-Column Horizontal iOS Frosted Glass Cards Grid */}
+            {/* 8 General Prototype 2-Column Horizontal Frosted Glass Cards Grid */}
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-              {HSB_PROTOTYPES.map((proto) => {
+              {HSB_PROTOTYPES.map((proto, protoIdx) => {
                 const unitRate = getHsbPerM2(proto, region, activeCityProfile);
                 const estDefault = unitRate * proto.defaultAreaM2;
                 const imgSlot = `rab-hsb-${proto.id}`;
                 const imgUrl = resolveImage(imgSlot, proto.imageUrl);
                 return (
-                  <article
+                  <CurtainReveal
                     key={proto.id}
+                    direction={rabCurtainDir}
+                    delayMs={Math.min(protoIdx * 35, 315)}
+                  >
+                  <article
                     role="button"
                     tabIndex={0}
+                    onMouseMove={handleGlassSpecularMove}
                     onClick={() => {
                       setSelectedHsb(proto);
                       setHsbModalArea(proto.defaultAreaM2);
@@ -1633,7 +1633,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         setHsbModalFloors(proto.floorsDefault);
                       }
                     }}
-                    className="group ios-glass-card rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-blue-400/70 hover:shadow-[0_14px_36px_rgba(37,99,235,0.16)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60"
+                    className="group ios-glass-card glass-specular-sweep rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/60"
                   >
                     {/* Left Column: Strictly Clipped Image Container (Zero Overlay Leakage) */}
                     <div className="sm:col-span-5 min-h-[200px] sm:min-h-[215px]">
@@ -1706,6 +1706,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       </div>
                     </div>
                   </article>
+                  </CurtainReveal>
                 );
               })}
             </div>
@@ -4860,6 +4861,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
             </div>
           </div>
         )}
+        </CurtainReveal>
 
         {/* =================================================================
             OFFICIAL REGULATORY DISCLAIMER BOX

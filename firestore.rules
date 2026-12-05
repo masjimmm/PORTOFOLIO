@@ -139,6 +139,52 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidPortfolioProjectEntry(data, projectDocId) {
+      return data.keys().hasAll([
+          'docId', 'projectId', 'userId', 'title', 'category', 'location',
+          'year', 'status', 'tools', 'desc', 'rev', 'coverImageUrl',
+          'isBuiltInOverride', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'docId', 'projectId', 'userId', 'title', 'category', 'location',
+          'year', 'status', 'tools', 'desc', 'rev', 'coverImageUrl',
+          'isBuiltInOverride', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.docId)
+        && data.docId.size() <= 80
+        && data.docId == projectDocId
+        && data.projectId is int && data.projectId >= 1 && data.projectId <= 9999999999999
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 32
+        && data.category in ['Pendidikan', 'Publik', 'Komersial', 'Residensial', 'Interior', 'Masterplan']
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 120
+        && data.year is string && data.year.size() >= 1 && data.year.size() <= 20
+        && data.status is string && data.status.size() >= 1 && data.status.size() <= 40
+        && data.status in ['Sudah Terbangun', 'Terbangun Sebagian', 'Konsep / Skripsi', 'Tidak Terbangun']
+        && data.tools is string && data.tools.size() >= 1 && data.tools.size() <= 180
+        && data.desc is string && data.desc.size() >= 1 && data.desc.size() <= 1500
+        && data.rev is string && data.rev.size() <= 1000
+        && data.coverImageUrl is string && data.coverImageUrl.size() <= 350000
+        && (data.coverImageUrl.size() == 0 || data.coverImageUrl.matches('^(https://|data:image/(jpeg|jpg|png|webp);base64,).+'))
+        && data.isBuiltInOverride is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHiddenPortfolioProject(data, hiddenDocId) {
+      return data.keys().hasAll(['docId', 'projectId', 'userId', 'hiddenAt'])
+        && data.keys().hasOnly(['docId', 'projectId', 'userId', 'hiddenAt'])
+        && isValidId(data.docId)
+        && data.docId.size() <= 80
+        && data.docId == hiddenDocId
+        && data.projectId is int && data.projectId >= 1 && data.projectId <= 9999999999999
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.hiddenAt is timestamp;
+    }
+
     function isValidSiteProfile(data) {
       return data.keys().hasAll([
           'brand', 'heroTitle', 'educationLine', 'bioText',
@@ -392,6 +438,46 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if isAdmin() && isValidId(mediaId);
+    }
+
+    // =========================================================================
+    // /portfolioProjects/{projectDocId} — PUBLIC PORTFOLIO PROJECTS, ADMIN-ONLY WRITES
+    // =========================================================================
+    match /portfolioProjects/{projectDocId} {
+      allow get: if isValidId(projectDocId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(projectDocId)
+        && isValidPortfolioProjectEntry(incoming(), projectDocId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(projectDocId)
+        && isValidPortfolioProjectEntry(incoming(), projectDocId)
+        && incoming().docId == existing().docId
+        && incoming().projectId == existing().projectId
+        && incoming().isBuiltInOverride == existing().isBuiltInOverride
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'userId', 'title', 'category', 'location', 'year',
+          'status', 'tools', 'desc', 'rev', 'coverImageUrl', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(projectDocId);
+    }
+
+    // =========================================================================
+    // /portfolioHiddenProjects/{hiddenDocId} — DELETED BUILT-IN PORTFOLIO IDS
+    // =========================================================================
+    match /portfolioHiddenProjects/{hiddenDocId} {
+      allow get: if isValidId(hiddenDocId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(hiddenDocId)
+        && isValidHiddenPortfolioProject(incoming(), hiddenDocId)
+        && incoming().hiddenAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(hiddenDocId);
     }
 
     // =========================================================================

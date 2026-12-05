@@ -99,6 +99,13 @@ import {
   loadLatestEnvelopeRabSync,
   type EnvelopeRabSyncData,
 } from './utils/envelopeRabSync';
+import { GlassyLiquidTabs, type GlassyTabItem } from './components/GlassyLiquidTabs';
+import { CurtainReveal } from './components/CurtainReveal';
+import {
+  detectCurtainDirectionFromEvent,
+  handleGlassSpecularMove,
+  type CurtainDirection,
+} from './utils/curtainReveal';
 import {
   DEFAULT_HERO_BG_URL,
   DEFAULT_PORTRAIT_URL,
@@ -490,7 +497,12 @@ function MainApp() {
     [user, showToast]
   );
 
-  const handleNavigate = useCallback((target: PageKey) => {
+  const [curtainDir, setCurtainDir] = useState<CurtainDirection>('center');
+
+  const handleNavigate = useCallback((target: PageKey, dir?: CurtainDirection) => {
+    if (dir) {
+      setCurtainDir(dir);
+    }
     setActiveTab(target);
     setLabMenuOpen(false);
     setMobileMoreLabOpen(false);
@@ -837,10 +849,38 @@ function MainApp() {
     >
     <div
       id="app-interactive-shell"
-      className="ios-glass-shell min-h-screen flex flex-col text-[#171B18] dark:text-[#EEF1EF] transition-colors duration-200 overflow-x-hidden pb-20 md:pb-0"
+      className="ios-glass-shell relative min-h-screen flex flex-col text-[#171B18] dark:text-[#EEF1EF] transition-colors duration-200 overflow-x-hidden pb-20 md:pb-0"
     >
+      {/* Ambient Tropical Emerald & Sage Mesh Orbs (makes frosted glass blur visibly alive) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
+      >
+        <div
+          className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full blur-[110px] opacity-40 dark:opacity-28"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(16,185,129,0.52) 0%, rgba(52,211,153,0.18) 52%, transparent 74%)',
+          }}
+        />
+        <div
+          className="absolute top-[28%] -right-28 w-[520px] h-[520px] rounded-full blur-[120px] opacity-35 dark:opacity-26"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(52,211,153,0.44) 0%, rgba(6,78,59,0.22) 56%, transparent 76%)',
+          }}
+        />
+        <div
+          className="absolute -bottom-36 left-[28%] w-[560px] h-[440px] rounded-full blur-[125px] opacity-30 dark:opacity-24"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(16,185,129,0.38) 0%, rgba(6,78,59,0.18) 54%, transparent 74%)',
+          }}
+        />
+      </div>
+
       {gmpQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+        <div className="relative z-50 bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 shadow-sm">
           <span>
             Google Maps Platform quota reached. If you are the app owner, visit{' '}
             <a
@@ -856,157 +896,48 @@ function MainApp() {
         </div>
       )}
       {/* =====================================================================
-          TOP NAVIGATION BAR — IOS FROSTED GLASS, TWO-WAY SYNCED
+          TOP NAVIGATION BAR — FROSTED GLASS + LIQUID NOTCH PILL TABS
          ===================================================================== */}
       <header className="ios-glass-header sticky top-0 z-40 w-full">
-        <div className="app-fluid-container px-4 sm:px-6 lg:px-8 xl:px-10 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-6">
+        <div className="app-fluid-container px-4 sm:px-6 lg:px-8 xl:px-10 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-5">
           {/* Zone 1: Single-line Brand Wordmark */}
           <button
             type="button"
-            onClick={() => handleNavigate('home')}
-            className="font-serif-display text-lg sm:text-xl xl:text-2xl font-semibold tracking-tight text-[#171B18] dark:text-[#EEF1EF] hover:text-[#1E5643] dark:hover:text-[#34D399] transition-colors whitespace-nowrap truncate min-w-0 cursor-pointer"
+            onClick={(e) => handleNavigate('home', detectCurtainDirectionFromEvent(e))}
+            className="no-tactile font-serif-display text-lg sm:text-xl xl:text-2xl font-semibold tracking-tight text-[#0E1E17] dark:text-[#ECFDF5] hover:text-[#10B981] dark:hover:text-[#34D399] transition-colors whitespace-nowrap truncate min-w-0 cursor-pointer shrink-0"
           >
             {profile.brand}
           </button>
 
-          {/* Zone 2A (Desktop lg+): Complete Single-Row Nav Synced with All 6 Lab Sub-Tabs */}
-          <nav
-            aria-label="Navigasi utama desktop"
-            className="hidden lg:flex items-center gap-4 xl:gap-5 text-[13px] font-medium"
-          >
-            {primaryPages.map((item) => {
-              const active = activeTab === item.key;
+          {/* Zone 2 (md+): Glassy Pill Navigation Tabs with Organic Liquid Notch */}
+          <div className="hidden md:flex flex-1 min-w-0 justify-center px-1">
+            {(() => {
+              const navItems: GlassyTabItem<PageKey>[] = [
+                { id: 'home', label: isEn ? 'Home' : 'Beranda', icon: Home },
+                { id: 'portfolio', label: isEn ? 'Portfolio' : 'Portofolio', icon: Briefcase },
+                { id: 'rab', label: 'RAB', icon: Calculator },
+                { id: 'ottv', label: 'OTTV', icon: Thermometer, dividerBefore: true },
+                { id: 'rttv', label: 'RTTV', icon: Layers },
+                { id: 'ike', label: 'IKE', icon: Zap },
+                { id: 'comfort', label: 'Termal', icon: Shirt },
+                { id: 'solar', label: 'PLTS', icon: Sun },
+                { id: 'carbon', label: isEn ? 'Carbon' : 'Karbon', icon: Leaf },
+                { id: 'daylight', label: 'Daylight', icon: Aperture },
+              ];
               return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => handleNavigate(item.key)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`py-1.5 whitespace-nowrap shrink-0 transition-colors border-b-2 cursor-pointer ${
-                    active
-                      ? 'text-[#1E5643] dark:text-[#34D399] border-[#1E5643] dark:border-[#34D399] font-semibold'
-                      : 'text-[#515C55] dark:text-[#96A39B] border-transparent hover:text-[#171B18] dark:hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-
-            <span
-              aria-hidden="true"
-              className="h-4 w-px bg-[#DCD6CA] dark:bg-[#2A352F] shrink-0"
-            />
-
-            {labNavModules.map((mod) => {
-              const active = activeTab === mod.key;
-              return (
-                <button
-                  key={mod.key}
-                  type="button"
-                  onClick={() => handleNavigate(mod.key)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`py-1.5 whitespace-nowrap shrink-0 transition-colors border-b-2 cursor-pointer ${
-                    active
-                      ? 'text-[#1E5643] dark:text-[#34D399] border-[#1E5643] dark:border-[#34D399] font-semibold'
-                      : 'text-[#515C55] dark:text-[#96A39B] border-transparent hover:text-[#171B18] dark:hover:text-white'
-                  }`}
-                >
-                  {mod.shortLabel}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Zone 2B (Tablet md..lg): Beranda · Portofolio · Green Building Lab Dropdown */}
-          <nav
-            aria-label="Navigasi utama tablet"
-            className="hidden md:flex lg:hidden items-center gap-6 text-sm font-medium"
-          >
-            {primaryPages.map((item) => {
-              const active = activeTab === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => handleNavigate(item.key)}
-                  aria-current={active ? 'page' : undefined}
-                  className={`py-1.5 whitespace-nowrap shrink-0 transition-colors border-b-2 cursor-pointer ${
-                    active
-                      ? 'text-[#1E5643] dark:text-[#34D399] border-[#1E5643] dark:border-[#34D399] font-semibold'
-                      : 'text-[#515C55] dark:text-[#96A39B] border-transparent hover:text-[#171B18] dark:hover:text-white'
-                  }`}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-
-            <div
-              ref={labMenuRef}
-              className="relative"
-              onMouseEnter={() => setLabMenuOpen(true)}
-              onMouseLeave={() => setLabMenuOpen(false)}
-            >
-              <button
-                type="button"
-                onClick={() => setLabMenuOpen((prev) => !prev)}
-                aria-expanded={labMenuOpen}
-                aria-haspopup="menu"
-                className={`py-1.5 whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 transition-colors border-b-2 cursor-pointer ${
-                  isLabActive
-                    ? 'text-[#1E5643] dark:text-[#34D399] border-[#1E5643] dark:border-[#34D399] font-semibold'
-                    : 'text-[#515C55] dark:text-[#96A39B] border-transparent hover:text-[#171B18] dark:hover:text-white'
-                }`}
-              >
-                <span>
-                  Green Building Lab
-                  {activeLabMeta ? ` · ${activeLabMeta.shortLabel}` : ''}
-                </span>
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                    labMenuOpen ? 'rotate-180' : ''
-                  }`}
+                <GlassyLiquidTabs
+                  items={navItems}
+                  activeId={activeTab}
+                  layoutGroupId="main-desktop-liquid-nav"
+                  ariaLabel="Navigasi utama Green Building Lab"
+                  size="sm"
+                  onSelect={(target, dir) => handleNavigate(target, dir)}
                 />
-              </button>
+              );
+            })()}
+          </div>
 
-              {labMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 top-full pt-2 w-72 z-50"
-                >
-                  <div className="rounded-2xl border border-[#E4DFD5] dark:border-[#242D28] bg-white/98 dark:bg-[#141A17]/98 backdrop-blur-md shadow-lg p-1.5 space-y-0.5">
-                    {labNavModules.map((mod) => {
-                      const active = activeTab === mod.key;
-                      return (
-                        <button
-                          key={mod.key}
-                          type="button"
-                          role="menuitem"
-                          onClick={() => handleNavigate(mod.key)}
-                          className={`w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                            active
-                              ? 'bg-[#EDF5F1] dark:bg-[#152821] text-[#1E5643] dark:text-[#34D399]'
-                              : 'text-[#171B18] dark:text-[#EEF1EF] hover:bg-[#F7F5F0] dark:hover:bg-[#1B231F]'
-                          }`}
-                        >
-                          <div className="min-w-0">
-                            <p className="text-xs font-semibold truncate">{mod.fullLabel}</p>
-                            <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] truncate">
-                              {mod.desc}
-                            </p>
-                          </div>
-                          {active && <Check className="w-3.5 h-3.5 shrink-0" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-            </div>
-          </nav>
-
-          {/* Zone 3: Admin Monitor Badge + Theme Icon (Mobile) + Compact Auth Action */}
+          {/* Zone 3: Admin Monitor Badge + Theme Toggle + Compact Auth Action */}
           <div className="flex items-center gap-2 shrink-0">
             {isVerifiedAdmin && (
               <button
@@ -1015,13 +946,14 @@ function MainApp() {
                   setOwnerModalTab('monitor');
                   setOwnerModalOpen(true);
                 }}
+                onMouseMove={handleGlassSpecularMove}
                 title="Buka Monitor Pengunjung & Kendali Sesi Admin"
-                className="px-2.5 sm:px-3 py-2 rounded-xl border border-[#1E5643]/25 dark:border-[#34D399]/30 bg-white/75 dark:bg-[#152821]/80 backdrop-blur-md hover:border-[#1E5643] dark:hover:border-[#34D399] text-[#1E5643] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                className="glass-specular-sweep px-2.5 sm:px-3 py-2 rounded-full border border-[#10B981]/30 dark:border-[#34D399]/35 bg-white/70 dark:bg-[#0F1C16]/75 backdrop-blur-xl hover:border-[#10B981] dark:hover:border-[#34D399] text-[#064E3B] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
               >
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0" />
                 <Activity className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">Monitor</span>
-                <span className="font-mono-data text-[11px] px-1.5 py-0.5 rounded-md bg-[#1E5643]/10 dark:bg-[#34D399]/15">
+                <span className="font-mono-data text-[11px] px-1.5 py-0.5 rounded-full bg-[#10B981]/15 dark:bg-[#34D399]/20">
                   {liveOnlineSessionsCount}
                 </span>
               </button>
@@ -1031,13 +963,14 @@ function MainApp() {
               type="button"
               onClick={() => setDarkMode((d) => !d)}
               aria-label="Ganti tema terang atau gelap"
-              className="md:hidden w-9 h-9 rounded-xl border border-white/60 dark:border-white/12 bg-white/70 dark:bg-white/10 backdrop-blur-md flex items-center justify-center text-[#424D46] dark:text-[#A4B0A9] cursor-pointer"
+              className="w-9 h-9 rounded-full border border-[#10B981]/25 dark:border-[#34D399]/28 bg-white/70 dark:bg-[#0F1C16]/70 backdrop-blur-xl flex items-center justify-center text-[#064E3B] dark:text-[#A7F3D0] hover:border-[#10B981] dark:hover:border-[#34D399] transition-all cursor-pointer"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
             <button
               type="button"
+              onMouseMove={handleGlassSpecularMove}
               onClick={() => {
                 if (user) {
                   setAccountModalOpen(true);
@@ -1046,7 +979,7 @@ function MainApp() {
                   setAuthModalOpen(true);
                 }
               }}
-              className="px-3 sm:px-4 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-medium inline-flex items-center gap-1.5 sm:gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+              className="glass-specular-sweep px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#064E3B] via-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#34D399] dark:from-[#10B981] dark:to-[#34D399] text-white dark:text-[#041A12] text-xs font-semibold inline-flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-[0_6px_18px_-4px_rgba(16,185,129,0.5)]"
             >
               <UserRound className="w-3.5 h-3.5" />
               <span className="max-w-[90px] sm:max-w-[120px] truncate">
@@ -1060,22 +993,46 @@ function MainApp() {
       {/* =====================================================================
           MAIN CONTENT
          ===================================================================== */}
-      <main className="flex-1 flex flex-col app-fluid-container w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-10">
+      <main className="relative z-10 flex-1 flex flex-col app-fluid-container w-full px-4 sm:px-6 lg:px-8 xl:px-10 py-5 sm:py-9">
+        {/* Mobile (< md) Horizontally Scrollable Glassy Pill Liquid-Notch Nav (auto-centers active tab) */}
+        <div className="md:hidden mb-5">
+          {(() => {
+            const mobileNavItems: GlassyTabItem<PageKey>[] = [
+              { id: 'home', label: isEn ? 'Home' : 'Beranda', icon: Home },
+              { id: 'portfolio', label: isEn ? 'Portfolio' : 'Portofolio', icon: Briefcase },
+              { id: 'rab', label: 'RAB', icon: Calculator },
+              { id: 'ottv', label: 'OTTV', icon: Thermometer, dividerBefore: true },
+              { id: 'rttv', label: 'RTTV', icon: Layers },
+              { id: 'ike', label: 'IKE', icon: Zap },
+              { id: 'comfort', label: 'Termal', icon: Shirt },
+              { id: 'solar', label: 'PLTS', icon: Sun },
+              { id: 'carbon', label: isEn ? 'Carbon' : 'Karbon', icon: Leaf },
+              { id: 'daylight', label: 'Daylight', icon: Aperture },
+            ];
+            return (
+              <GlassyLiquidTabs
+                items={mobileNavItems}
+                activeId={activeTab}
+                layoutGroupId="main-mobile-liquid-nav"
+                ariaLabel="Navigasi seluler Green Building Lab"
+                size="sm"
+                onSelect={(target, dir) => handleNavigate(target, dir)}
+              />
+            );
+          })()}
+        </div>
+
         <AnimatePresence mode="wait">
           {/* ================= PAGE 1: HOMEPAGE ================= */}
           {activeTab === 'home' && (
-            <motion.div
-              key="home"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="space-y-14"
-            >
+            <CurtainReveal key="home" direction={curtainDir} className="space-y-14">
             {/* Panoramic Top Hero Banner (md+) + Compact Mobile Profile Header (< md) + 2-Column Editorial Profile Grid */}
             <section className="space-y-5 md:space-y-8">
               {/* 1A. Desktop & Tablet Panoramic Top Hero Banner */}
-              <div className="hidden md:block group relative h-64 lg:h-72 w-full rounded-3xl overflow-hidden border border-white/85 dark:border-white/15 bg-slate-900 shadow-[0_8px_32px_rgba(31,38,135,0.12)] hover:-translate-y-1 hover:border-blue-400/70 hover:shadow-[0_14px_36px_rgba(37,99,235,0.16)] transition-all duration-300">
+              <div
+                onMouseMove={handleGlassSpecularMove}
+                className="hidden md:block group glass-specular-sweep relative h-64 lg:h-72 w-full rounded-3xl overflow-hidden border border-[#10B981]/25 dark:border-[#34D399]/25 bg-[#081510] shadow-[0_12px_32px_-8px_rgba(6,78,59,0.22)] hover:-translate-y-0.5 hover:border-[#34D399]/60 hover:shadow-[0_16px_38px_-8px_rgba(16,185,129,0.26)] transition-all duration-300"
+              >
                 <ManagedSlotImg
                   slotId="home-hero-banner"
                   defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
@@ -1183,7 +1140,10 @@ function MainApp() {
               </div>
 
               {/* 2. Aligned 2-Column Profile Card + 3-Column Credentials Bar */}
-              <div className="rounded-2xl border border-[#E4DFD5] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-5 sm:p-8 shadow-sm">
+              <div
+                onMouseMove={handleGlassSpecularMove}
+                className="ios-glass-card glass-specular-sweep rounded-3xl p-5 sm:p-8"
+              >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
                   {/* Left Column: Editorial Headline, Bio (Collapsible on Mobile), 3-Column Credentials Bar & Actions */}
                   <div className="lg:col-span-7 flex flex-col justify-between gap-5 sm:gap-7">
@@ -1227,60 +1187,76 @@ function MainApp() {
                       </div>
                     </div>
 
-                    {/* Concise 3-Column Credentials Bar Directly Below Bio with Thin-Line Icons */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 pt-4 sm:pt-5 border-t border-[#E4DFD5] dark:border-[#222B26]">
-                      <div className="rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#222B26] p-3 sm:p-3.5 flex items-start gap-2.5">
-                        <Award
-                          className="w-4 h-4 text-[#1E5643] dark:text-[#34D399] shrink-0 mt-0.5"
-                          strokeWidth={1.6}
-                        />
-                        <div className="space-y-0.5">
-                          <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug">
-                            HKI Kalkulator OTTV SNI 6389:2020
-                          </p>
-                          <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
-                            Pemegang Hak Cipta 2020
-                          </p>
+                    {/* Concise 3-Column Credentials Bar Directly Below Bio (35ms Staggered Curtain Reveal) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 pt-4 sm:pt-5 border-t border-[#10B981]/18 dark:border-[#34D399]/18">
+                      <CurtainReveal direction={curtainDir} delayMs={0}>
+                        <div
+                          onMouseMove={handleGlassSpecularMove}
+                          className="ios-glass-card glass-specular-sweep h-full rounded-xl p-3 sm:p-3.5 flex items-start gap-2.5"
+                        >
+                          <Award
+                            className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
+                            strokeWidth={1.6}
+                          />
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug">
+                              HKI Kalkulator OTTV SNI 6389:2020
+                            </p>
+                            <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
+                              Pemegang Hak Cipta 2020
+                            </p>
+                          </div>
                         </div>
-                      </div>
+                      </CurtainReveal>
 
-                      <div className="rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#222B26] p-3 sm:p-3.5 flex items-start gap-2.5">
-                        <ShieldCheck
-                          className="w-4 h-4 text-[#1E5643] dark:text-[#34D399] shrink-0 mt-0.5"
-                          strokeWidth={1.6}
-                        />
-                        <div className="space-y-0.5">
-                          <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug">
-                            Sertifikasi BNSP K3 &amp; Pelaksana Gedung
-                          </p>
-                          <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
-                            KKNI Level 7 &amp; Level 6
-                          </p>
+                      <CurtainReveal direction={curtainDir} delayMs={35}>
+                        <div
+                          onMouseMove={handleGlassSpecularMove}
+                          className="ios-glass-card glass-specular-sweep h-full rounded-xl p-3 sm:p-3.5 flex items-start gap-2.5"
+                        >
+                          <ShieldCheck
+                            className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
+                            strokeWidth={1.6}
+                          />
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug">
+                              Sertifikasi BNSP K3 &amp; Pelaksana Gedung
+                            </p>
+                            <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
+                              KKNI Level 7 &amp; Level 6
+                            </p>
+                          </div>
                         </div>
-                      </div>
+                      </CurtainReveal>
 
-                      <div className="rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#222B26] p-3 sm:p-3.5 flex items-start gap-2.5">
-                        <Building2
-                          className="w-4 h-4 text-[#1E5643] dark:text-[#34D399] shrink-0 mt-0.5"
-                          strokeWidth={1.6}
-                        />
-                        <div className="space-y-0.5">
-                          <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug">
-                            Spesialis Utilitas &amp; Manajemen Fasilitas
-                          </p>
-                          <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
-                            Infrastruktur Klinis &amp; K3RS
-                          </p>
+                      <CurtainReveal direction={curtainDir} delayMs={70}>
+                        <div
+                          onMouseMove={handleGlassSpecularMove}
+                          className="ios-glass-card glass-specular-sweep h-full rounded-xl p-3 sm:p-3.5 flex items-start gap-2.5"
+                        >
+                          <Building2
+                            className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
+                            strokeWidth={1.6}
+                          />
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug">
+                              Spesialis Utilitas &amp; Manajemen Fasilitas
+                            </p>
+                            <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
+                              Infrastruktur Klinis &amp; K3RS
+                            </p>
+                          </div>
                         </div>
-                      </div>
+                      </CurtainReveal>
                     </div>
 
                     {/* Focused Primary CTA + Secondary Link (2-Column Side-by-Side on Mobile) */}
                     <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-4 pt-1">
                       <button
                         type="button"
-                        onClick={() => handleNavigate('portfolio')}
-                        className="px-3.5 sm:px-6 py-3 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs sm:text-sm font-medium inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-colors whitespace-nowrap cursor-pointer shadow-sm"
+                        onMouseMove={handleGlassSpecularMove}
+                        onClick={(e) => handleNavigate('portfolio', detectCurtainDirectionFromEvent(e))}
+                        className="glass-specular-sweep px-3.5 sm:px-6 py-3 rounded-xl bg-gradient-to-r from-[#064E3B] via-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#34D399] dark:from-[#10B981] dark:to-[#34D399] text-white dark:text-[#041A12] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap cursor-pointer shadow-[0_8px_22px_-6px_rgba(16,185,129,0.55)]"
                       >
                         <span className="truncate">
                           {isEn
@@ -1292,8 +1268,9 @@ function MainApp() {
 
                       <button
                         type="button"
-                        onClick={() => handleNavigate('ottv')}
-                        className="px-3.5 sm:px-5 py-3 rounded-xl border border-[#E4DFD5] dark:border-[#2A352F] bg-[#F7F5F0] dark:bg-[#0D110F] hover:border-[#1E5643] dark:hover:border-[#34D399] text-xs sm:text-sm font-medium text-[#171B18] dark:text-[#EEF1EF] hover:text-[#1E5643] dark:hover:text-[#34D399] transition-colors whitespace-nowrap text-center cursor-pointer"
+                        onMouseMove={handleGlassSpecularMove}
+                        onClick={(e) => handleNavigate('ottv', detectCurtainDirectionFromEvent(e))}
+                        className="glass-specular-sweep px-3.5 sm:px-5 py-3 rounded-xl border border-[#10B981]/30 dark:border-[#34D399]/30 bg-white/65 dark:bg-[#0F1C16]/65 backdrop-blur-xl hover:border-[#34D399] text-xs sm:text-sm font-medium text-[#064E3B] dark:text-[#D1FAE5] hover:text-[#047857] dark:hover:text-[#34D399] transition-all whitespace-nowrap text-center cursor-pointer"
                       >
                         Green Building Lab
                       </button>
@@ -1302,7 +1279,10 @@ function MainApp() {
 
                   {/* Right Column: Editorial Architect Portrait Card (Desktop/Tablet md+) */}
                   <div className="hidden md:flex lg:col-span-5 flex-col">
-                    <figure className="group relative flex-1 min-h-[380px] lg:min-h-full w-full h-full rounded-2xl overflow-hidden border border-white/85 dark:border-white/15 bg-slate-200/70 dark:bg-slate-800/70 shadow-[0_8px_32px_rgba(31,38,135,0.1)] hover:-translate-y-1 hover:border-blue-400/70 hover:shadow-[0_14px_36px_rgba(37,99,235,0.16)] transition-all duration-300">
+                    <figure
+                      onMouseMove={handleGlassSpecularMove}
+                      className="group glass-specular-sweep relative flex-1 min-h-[380px] lg:min-h-full w-full h-full rounded-2xl overflow-hidden border border-[#10B981]/25 dark:border-[#34D399]/25 bg-slate-200/70 dark:bg-slate-800/70 shadow-[0_12px_32px_-8px_rgba(6,78,59,0.16)] hover:-translate-y-0.5 hover:border-[#34D399]/60 hover:shadow-[0_16px_38px_-8px_rgba(16,185,129,0.24)] transition-all duration-300"
+                    >
                       <ManagedSlotImg
                         slotId="home-architect-portrait"
                         defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
@@ -1408,18 +1388,12 @@ function MainApp() {
                 onRequireAuthForExport={requireAuthForExport}
               />
             </div>
-          </motion.div>
+          </CurtainReveal>
         )}
 
         {/* ================= PAGE 2: PORTFOLIO ================= */}
         {activeTab === 'portfolio' && (
-          <motion.div
-            key="portfolio"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          >
+          <CurtainReveal key="portfolio" direction={curtainDir}>
             <PortfolioView
               lang={lang}
               user={user}
@@ -1430,21 +1404,16 @@ function MainApp() {
               }}
               onNotify={showToast}
             />
-          </motion.div>
+          </CurtainReveal>
         )}
 
         {/* ================= PAGES 3–8: GREEN BUILDING LAB ================= */}
         {isLabActive && (
-          <motion.div
-            key="lab"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          >
+          <CurtainReveal key="lab" direction={curtainDir}>
             <GreenBuildingLab
               activeModule={activeTab as LabModule}
-              onChangeModule={(m) => handleNavigate(m)}
+              curtainDirection={curtainDir}
+              onChangeModule={(m, dir) => handleNavigate(m, dir)}
               onSummariesChange={handleSummariesChange}
               onRequestSave={handleSaveSnapshot}
               snapshots={snapshots}
@@ -1474,22 +1443,15 @@ function MainApp() {
               onEnvelopeSyncChange={setEnvelopeRabSync}
               onOpenGreenRab={() => {
                 setPreferredRabSubTab('rab_green');
-                handleNavigate('rab');
+                handleNavigate('rab', 'center');
               }}
             />
-          </motion.div>
+          </CurtainReveal>
         )}
 
         {/* ================= PAGE 10: RAB (SIM-AHSP & AUDIT GEDUNG) ================= */}
         {activeTab === 'rab' && (
-          <motion.div
-            key="rab"
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="flex-grow w-full"
-          >
+          <CurtainReveal key="rab" direction={curtainDir} className="flex-grow w-full">
             <RabSimAhspModule
               userUid={user?.uid || null}
               userEmail={user?.email || null}
@@ -1503,7 +1465,7 @@ function MainApp() {
               envelopeRabSync={envelopeRabSync}
               preferredSubTab={preferredRabSubTab}
               onClearPreferredSubTab={() => setPreferredRabSubTab(null)}
-              onNavigateToLab={(mod) => handleNavigate(mod)}
+              onNavigateToLab={(mod) => handleNavigate(mod, 'center')}
               onOpenAuth={() => {
                 setAuthModalTab('login');
                 setAuthModalOpen(true);
@@ -1517,15 +1479,15 @@ function MainApp() {
               }}
               onNotify={showToast}
             />
-          </motion.div>
+          </CurtainReveal>
         )}
         </AnimatePresence>
       </main>
 
       {/* =====================================================================
-          QUIET 2-ROW ARCHITECTURAL FOOTER
+          QUIET 2-ROW ARCHITECTURAL GLASS FOOTER
          ===================================================================== */}
-      <footer className="mt-12 border-t border-[#DFDDD6] dark:border-[#222B26] bg-white dark:bg-[#111614] w-full">
+      <footer className="relative z-10 mt-12 border-t border-[#10B981]/20 dark:border-[#34D399]/20 bg-white/65 dark:bg-[#0F1C16]/60 backdrop-blur-xl w-full">
         <div className="app-fluid-container px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="space-y-1">
@@ -1626,11 +1588,11 @@ function MainApp() {
                 <button
                   key={item.key}
                   type="button"
-                  onClick={() => handleNavigate(item.key)}
+                  onClick={(e) => handleNavigate(item.key, detectCurtainDirectionFromEvent(e))}
                   className={`transition-colors cursor-pointer ${
                     activeTab === item.key
-                      ? 'text-[#1E5643] dark:text-[#34D399] font-semibold'
-                      : 'hover:text-[#1E5643] dark:hover:text-[#34D399]'
+                      ? 'text-[#10B981] dark:text-[#34D399] font-semibold'
+                      : 'hover:text-[#10B981] dark:hover:text-[#34D399]'
                   }`}
                 >
                   {item.label}
@@ -1640,11 +1602,11 @@ function MainApp() {
                 <button
                   key={mod.key}
                   type="button"
-                  onClick={() => handleNavigate(mod.key)}
+                  onClick={(e) => handleNavigate(mod.key, detectCurtainDirectionFromEvent(e))}
                   className={`transition-colors cursor-pointer ${
                     activeTab === mod.key
-                      ? 'text-[#1E5643] dark:text-[#34D399] font-semibold'
-                      : 'hover:text-[#1E5643] dark:hover:text-[#34D399]'
+                      ? 'text-[#10B981] dark:text-[#34D399] font-semibold'
+                      : 'hover:text-[#10B981] dark:hover:text-[#34D399]'
                   }`}
                 >
                   {mod.fullLabel}
@@ -1758,17 +1720,19 @@ function MainApp() {
                 <button
                   key={tab.key}
                   type="button"
-                  onClick={() => handleNavigate(tab.key)}
+                  onClick={(e) => handleNavigate(tab.key, detectCurtainDirectionFromEvent(e))}
                   aria-current={active ? 'page' : undefined}
-                  className={`flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                  className={`no-tactile flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
                     active
-                      ? 'text-[#1E5643] dark:text-[#34D399]'
+                      ? 'text-[#059669] dark:text-[#34D399]'
                       : 'text-[#647068] dark:text-[#8E9B93]'
                   }`}
                 >
                   <span
-                    className={`w-9 h-6 rounded-full flex items-center justify-center transition-colors ${
-                      active ? 'bg-[#EDF5F1] dark:bg-[#152821]' : ''
+                    className={`w-9 h-6 rounded-full flex items-center justify-center transition-all ${
+                      active
+                        ? 'bg-[#10B981]/18 dark:bg-[#34D399]/20 shadow-[0_0_12px_rgba(16,185,129,0.35)] ring-1 ring-[#10B981]/35'
+                        : ''
                     }`}
                   >
                     <Icon className="w-4 h-4" strokeWidth={active ? 2.1 : 1.7} />

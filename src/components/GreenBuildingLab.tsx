@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Aperture,
   BookmarkPlus,
   Building2,
   Calculator,
@@ -10,11 +11,16 @@ import {
   FileSpreadsheet,
   FileText,
   HelpCircle,
+  Layers,
+  Leaf,
   Lock,
   Plus,
   Printer,
   RotateCcw,
   Ruler,
+  Shirt,
+  Sun,
+  Thermometer,
   Trash2,
   X,
   Zap,
@@ -124,6 +130,12 @@ import {
   saveLatestEnvelopeRabSync,
   type EnvelopeRabSyncData,
 } from '../utils/envelopeRabSync';
+import { GlassyLiquidTabs } from './GlassyLiquidTabs';
+import {
+  CURTAIN_OPEN_CLIP_PATH,
+  getCurtainInitialClipPath,
+  type CurtainDirection,
+} from '../utils/curtainReveal';
 
 export type LabModule = 'ottv' | 'rttv' | 'ike' | 'comfort' | 'solar' | 'carbon' | 'daylight';
 export type DirectionKey = keyof Omit<SniCity, 'city' | 'roof'>;
@@ -131,17 +143,16 @@ export type DirectionKey = keyof Omit<SniCity, 'city' | 'roof'>;
 const MODULE_ORDER: LabModule[] = ['ottv', 'rttv', 'ike', 'comfort', 'solar', 'carbon', 'daylight'];
 
 const MODULE_SLIDE_VARIANTS = {
-  enter: (dir: number) => ({
+  enter: (dir: CurtainDirection) => ({
     opacity: 0,
-    x: dir >= 0 ? 20 : -20,
+    clipPath: getCurtainInitialClipPath(dir),
   }),
   center: {
     opacity: 1,
-    x: 0,
+    clipPath: CURTAIN_OPEN_CLIP_PATH,
   },
-  exit: (dir: number) => ({
+  exit: () => ({
     opacity: 0,
-    x: dir >= 0 ? -16 : 16,
   }),
 };
 
@@ -166,7 +177,8 @@ export interface ActiveSummaries {
 
 interface GreenBuildingLabProps {
   activeModule: LabModule;
-  onChangeModule: (mod: LabModule) => void;
+  curtainDirection?: CurtainDirection;
+  onChangeModule: (mod: LabModule, dir?: CurtainDirection) => void;
   onSummariesChange: (summaries: ActiveSummaries) => void;
   onRequestSave: (type: 'OTTV' | 'RTTV' | 'IKE') => void;
   snapshots: SavedSnapshot[];
@@ -285,6 +297,7 @@ function cloneFacade(f: FacadeConfig): FacadeConfig {
 
 export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
   activeModule,
+  curtainDirection = 'center',
   onChangeModule,
   onSummariesChange,
   onRequestSave,
@@ -308,23 +321,18 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
   onEnvelopeSyncChange,
   onOpenGreenRab,
 }) => {
-  // ===== DIRECTIONAL SLIDE-IN TRACKING & SUB-TAB AUTO SCROLL-INTO-VIEW =====
+  // ===== DIRECTIONAL CURTAIN REVEAL TRACKING =====
   const [syncingOttvDb, setSyncingOttvDb] = useState(false);
+  const [labCurtainDir, setLabCurtainDir] = useState<CurtainDirection>(curtainDirection);
   const prevModuleIdxRef = React.useRef<number>(MODULE_ORDER.indexOf(activeModule));
-  const subTabRefs = React.useRef<Partial<Record<LabModule, HTMLButtonElement | null>>>({});
   const currentModuleIdx = MODULE_ORDER.indexOf(activeModule);
-  const slideDir = currentModuleIdx >= prevModuleIdxRef.current ? 1 : -1;
+  React.useEffect(() => {
+    setLabCurtainDir(curtainDirection);
+  }, [curtainDirection]);
   React.useEffect(() => {
     prevModuleIdxRef.current = currentModuleIdx;
-    const activeBtn = subTabRefs.current[activeModule];
-    if (activeBtn) {
-      activeBtn.scrollIntoView({
-        behavior: 'smooth',
-        inline: 'center',
-        block: 'nearest',
-      });
-    }
   }, [activeModule, currentModuleIdx]);
+  const slideDir: CurtainDirection = labCurtainDir;
 
   // ===== UNIT SYSTEM (METRIC SI <-> IMPERIAL IP) =====
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
@@ -1973,59 +1981,43 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
         </div>
 
         <div data-tour="lab-toolbar" className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-          {/* Module Switcher (Horizontal Scroll + Auto Scroll-Into-View on Mobile) */}
-          <div
-            role="tablist"
-            aria-label="Modul Green Building Lab"
-            className="flex items-center gap-1 p-1 rounded-xl bg-[#ECEAE3] dark:bg-[#171E1B] overflow-x-auto no-scrollbar scroll-smooth max-w-full"
-          >
-            {(
-              [
-                { key: 'ottv', label: 'OTTV' },
-                { key: 'rttv', label: 'RTTV' },
-                { key: 'ike', label: 'IKE' },
-                { key: 'comfort', label: 'Thermal Comfort' },
-                { key: 'solar', label: 'Potensi PLTS' },
-                { key: 'carbon', label: 'Karbon' },
-                { key: 'daylight', label: 'Daylight' },
-              ] as const
-            ).map((m) => (
-              <button
-                key={m.key}
-                ref={(el) => {
-                  subTabRefs.current[m.key] = el;
-                }}
-                type="button"
-                role="tab"
-                aria-selected={activeModule === m.key}
-                onClick={() => onChangeModule(m.key)}
-                className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-medium uppercase tracking-wide transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeModule === m.key
-                    ? 'bg-white dark:bg-[#141A17] text-[#1E5643] dark:text-[#34D399] shadow-xs font-semibold ring-1 ring-[#1E5643]/20 dark:ring-[#34D399]/25'
-                    : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          {/* Glassy Pill Module Switcher with Liquid Notch */}
+          <GlassyLiquidTabs
+            items={[
+              { id: 'ottv', label: 'OTTV', icon: Thermometer },
+              { id: 'rttv', label: 'RTTV', icon: Layers },
+              { id: 'ike', label: 'IKE', icon: Zap },
+              { id: 'comfort', label: 'Thermal Comfort', icon: Shirt },
+              { id: 'solar', label: 'Potensi PLTS', icon: Sun },
+              { id: 'carbon', label: 'Karbon', icon: Leaf },
+              { id: 'daylight', label: 'Daylight', icon: Aperture },
+            ]}
+            activeId={activeModule}
+            layoutGroupId="lab-module-liquid-tabs"
+            ariaLabel="Modul Green Building Lab"
+            size="sm"
+            onSelect={(mod, dir) => {
+              setLabCurtainDir(dir);
+              onChangeModule(mod, dir);
+            }}
+          />
 
-          {/* Metric (SI) / Imperial (IP) Unit Toggle */}
+          {/* Metric (SI) / Imperial (IP) Frosted Glass Unit Toggle */}
           <div
             role="group"
             aria-label="Pilih sistem satuan"
-            className="flex items-center gap-1 p-1 rounded-xl bg-[#ECEAE3] dark:bg-[#171E1B]"
+            className="glassy-pill-capsule flex items-center gap-1 p-1 rounded-full"
           >
-            <Ruler className="w-3.5 h-3.5 text-[#647068] dark:text-[#8E9B93] ml-1.5 mr-0.5" />
+            <Ruler className="w-3.5 h-3.5 text-[#10B981] dark:text-[#34D399] ml-2 mr-0.5" />
             {(['metric', 'imperial'] as const).map((sys) => (
               <button
                 key={sys}
                 type="button"
                 onClick={() => setUnitSystem(sys)}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`no-tactile px-2.5 py-1 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                   unitSystem === sys
-                    ? 'bg-white dark:bg-[#141A17] text-[#1E5643] dark:text-[#34D399] shadow-xs'
-                    : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
+                    ? 'bg-[#10B981]/20 dark:bg-[#34D399]/22 text-[#064E3B] dark:text-[#ECFDF5] font-semibold ring-1 ring-[#10B981]/40'
+                    : 'text-[#4B6358] dark:text-[#98B4A7] hover:text-[#064E3B] dark:hover:text-white'
                 }`}
               >
                 {sys === 'metric' ? 'Metrik (SI)' : 'Imperial (IP)'}

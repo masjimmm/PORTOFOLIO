@@ -707,6 +707,146 @@
       },
       "required": ["slotId", "imageUrl", "label", "updatedBy", "updatedAt"]
     },
+    "PortfolioProjectEntry": {
+      "title": "PortfolioProjectEntry",
+      "description": "Publicly readable architectural portfolio project created or edited by verified admin (supports custom projects and built-in overrides).",
+      "type": "object",
+      "properties": {
+        "docId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Stable project document ID matching the Firestore path variable."
+        },
+        "projectId": {
+          "type": "integer",
+          "description": "Numeric project identifier used by the portfolio grid and gallery modal."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Verified admin Firebase Authentication UID who created or updated the project."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Project title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Pendidikan", "Publik", "Komersial", "Residensial", "Interior", "Masterplan"],
+          "maxLength": 32,
+          "description": "Architectural project category."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Project city or site location."
+        },
+        "year": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Project year or period."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Sudah Terbangun", "Terbangun Sebagian", "Konsep / Skripsi", "Tidak Terbangun"],
+          "maxLength": 40,
+          "description": "Realization status of the project."
+        },
+        "tools": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180,
+          "description": "Design and engineering software tools used."
+        },
+        "desc": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Project narrative and architectural summary."
+        },
+        "rev": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Technical revision notes or design strategies."
+        },
+        "coverImageUrl": {
+          "type": "string",
+          "maxLength": 350000,
+          "pattern": "^($|(https://|data:image/(jpeg|jpg|png|webp);base64,).+)$",
+          "description": "Optional HTTPS image URL or compressed WebP/JPEG/PNG data URI for the project cover."
+        },
+        "isBuiltInOverride": {
+          "type": "boolean",
+          "description": "True when overriding a built-in portfolio project rather than adding a brand-new project."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the project record was last updated."
+        }
+      },
+      "required": [
+        "docId",
+        "projectId",
+        "userId",
+        "title",
+        "category",
+        "location",
+        "year",
+        "status",
+        "tools",
+        "desc",
+        "rev",
+        "coverImageUrl",
+        "isBuiltInOverride",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "HiddenPortfolioProject": {
+      "title": "HiddenPortfolioProject",
+      "description": "Publicly readable marker recording built-in portfolio project IDs deleted by verified admin.",
+      "type": "object",
+      "properties": {
+        "docId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Document ID matching the Firestore path variable."
+        },
+        "projectId": {
+          "type": "integer",
+          "description": "Numeric ID of the deleted built-in portfolio project."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Verified admin Firebase Authentication UID."
+        },
+        "hiddenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the built-in project was hidden."
+        }
+      },
+      "required": ["docId", "projectId", "userId", "hiddenAt"]
+    },
     "AdminMarker": {
       "title": "AdminMarker",
       "description": "Trusted server-managed admin membership marker.",
@@ -741,6 +881,14 @@
     "/portfolioMedia/{mediaId}": {
       "schema": { "$ref": "#/entities/PortfolioMedia" },
       "description": "Publicly readable portfolio gallery photos managed exclusively by verified admin."
+    },
+    "/portfolioProjects/{projectDocId}": {
+      "schema": { "$ref": "#/entities/PortfolioProjectEntry" },
+      "description": "Publicly readable custom portfolio projects and built-in project edits managed exclusively by verified admin."
+    },
+    "/portfolioHiddenProjects/{hiddenDocId}": {
+      "schema": { "$ref": "#/entities/HiddenPortfolioProject" },
+      "description": "Publicly readable list of deleted built-in portfolio project IDs managed exclusively by verified admin."
     },
     "/activeSessions/{sessionId}": {
       "schema": { "$ref": "#/entities/ActiveSession" },
