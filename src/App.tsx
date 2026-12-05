@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import {
   addDoc,
@@ -38,21 +38,13 @@ import {
   UserRound,
   Zap,
 } from 'lucide-react';
-import { AnimatePresence, motion, MotionConfig } from 'motion/react';
-import { AccountModal, type SavedSnapshot } from './components/AccountModal';
-import { AuthModal, type AuthTab } from './components/AuthModal';
+import { AnimatePresence, MotionConfig } from 'motion/react';
+import type { SavedSnapshot } from './components/AccountModal';
+import type { AuthTab } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import {
-  GreenBuildingLab,
-  type ActiveSummaries,
-  type LabModule,
-} from './components/GreenBuildingLab';
-import { OwnerModal, type OwnerModalTab } from './components/OwnerModal';
-import {
-  FacadeShading3D,
-  type Facade3DShadingSyncPayload,
-} from './components/FacadeShading3D';
-import { PassiveSimulator } from './components/PassiveSimulator';
+import type { ActiveSummaries, LabModule } from './components/GreenBuildingLab';
+import type { OwnerModalTab } from './components/OwnerModal';
+import type { Facade3DShadingSyncPayload } from './components/FacadeShading3D';
 import {
   adminBlockUser,
   adminKickSession,
@@ -79,8 +71,6 @@ import {
   syncToGoogleSheets,
   type CalculatorSubmissionRecord,
 } from './utils/ottvSync';
-import { PortfolioView } from './components/PortfolioView';
-import { RabSimAhspModule } from './components/RabSimAhspModule';
 import {
   AdminImageEditTrigger,
   CustomImagesProvider,
@@ -101,6 +91,8 @@ import {
 } from './utils/envelopeRabSync';
 import { GlassyLiquidTabs, type GlassyTabItem } from './components/GlassyLiquidTabs';
 import { CurtainReveal } from './components/CurtainReveal';
+import { ViewportDeferred } from './components/ViewportDeferred';
+import { runSafeStorageHygiene } from './utils/storageGuard';
 import {
   detectCurtainDirectionFromEvent,
   handleGlassSpecularMove,
@@ -116,18 +108,57 @@ import {
 } from './data/sniData';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 
+// Run safe localStorage hygiene once before state hydration
+runSafeStorageHygiene();
+
+// Code-split heavy tabs, 3D WebGL visualizers, Leaflet maps, and modals (loaded strictly on demand)
+const PortfolioView = lazy(() =>
+  import('./components/PortfolioView').then((m) => ({ default: m.PortfolioView }))
+);
+const GreenBuildingLab = lazy(() =>
+  import('./components/GreenBuildingLab').then((m) => ({ default: m.GreenBuildingLab }))
+);
+const RabSimAhspModule = lazy(() =>
+  import('./components/RabSimAhspModule').then((m) => ({ default: m.RabSimAhspModule }))
+);
+const FacadeShading3D = lazy(() =>
+  import('./components/FacadeShading3D').then((m) => ({ default: m.FacadeShading3D }))
+);
+const PassiveSimulator = lazy(() =>
+  import('./components/PassiveSimulator').then((m) => ({ default: m.PassiveSimulator }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
+);
+const AccountModal = lazy(() =>
+  import('./components/AccountModal').then((m) => ({ default: m.AccountModal }))
+);
+const OwnerModal = lazy(() =>
+  import('./components/OwnerModal').then((m) => ({ default: m.OwnerModal }))
+);
+
 type PageKey = 'home' | 'portfolio' | 'rab' | 'ottv' | 'rttv' | 'ike' | 'comfort' | 'solar' | 'carbon' | 'daylight';
 
 const LAB_MODULE_KEYS: LabModule[] = ['ottv', 'rttv', 'ike', 'comfort', 'solar', 'carbon', 'daylight'];
 
 const ADMIN_EMAIL = 'jimmyjuan0305@gmail.com';
 
+const ModuleLoadingFallback: React.FC<{ label?: string }> = ({
+  label = 'Memuat modul...',
+}) => (
+  <div className="ios-glass-card rounded-3xl min-h-[320px] flex flex-col items-center justify-center gap-3 p-8 text-center">
+    <div className="w-8 h-8 rounded-full border-2 border-[#10B981]/30 border-t-[#10B981] animate-spin" />
+    <p className="text-xs font-medium text-[#424D46] dark:text-[#A4B0A9]">{label}</p>
+  </div>
+);
+
 const ManagedSlotImg: React.FC<{
   slotId: string;
   defaultUrl: string;
   alt: string;
   className?: string;
-}> = ({ slotId, defaultUrl, alt, className = '' }) => {
+  priority?: boolean;
+}> = ({ slotId, defaultUrl, alt, className = '', priority = false }) => {
   const { resolveImage } = useCustomImages();
   const safeDefault = sanitizeLegacyAssetUrl(defaultUrl, defaultUrl);
   const resolved = resolveImage(slotId, safeDefault);
@@ -137,6 +168,9 @@ const ManagedSlotImg: React.FC<{
     <img
       src={effectiveSrc}
       alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : undefined}
       referrerPolicy="no-referrer"
       onError={() => {
         if (resolved !== safeDefault) {
@@ -150,9 +184,7 @@ const ManagedSlotImg: React.FC<{
 
 function MainApp() {
   const [activeTab, setActiveTab] = useState<PageKey>('home');
-  const [labMenuOpen, setLabMenuOpen] = useState(false);
   const [mobileMoreLabOpen, setMobileMoreLabOpen] = useState(false);
-  const labMenuRef = useRef<HTMLDivElement | null>(null);
   const mobileMoreLabRef = useRef<HTMLDivElement | null>(null);
   const [lang, setLang] = useState<'id' | 'en'>('id');
   const [darkMode, setDarkMode] = useState(false);
@@ -205,8 +237,14 @@ function MainApp() {
   );
   const [activeOttvScenarioId, setActiveOttvScenarioId] = useState<string | null>(null);
 
+  const pendingProfessionRef = useRef<string | null>(pendingProfession);
+  pendingProfessionRef.current = pendingProfession;
+
   useEffect(() => {
     saveClimateScenarios(climateScenarios);
+  }, [climateScenarios]);
+
+  useEffect(() => {
     if (
       activeOttvScenarioId &&
       !climateScenarios.some((s) => s.id === activeOttvScenarioId)
@@ -234,6 +272,14 @@ function MainApp() {
       window.clearTimeout(toastTimerRef.current);
     }
     toastTimerRef.current = window.setTimeout(() => setToast(null), 4200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
   }, []);
 
   // Sync dark class on <html>
@@ -301,19 +347,19 @@ function MainApp() {
     []
   );
 
-  // Firebase Auth listener
+  // Firebase Auth listener (subscribed once; reads pendingProfession via ref)
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (current) => {
       setUser(current);
       setAuthReady(true);
       if (current && current.emailVerified) {
-        void ensureUserProfileDoc(current, pendingProfession || undefined);
+        void ensureUserProfileDoc(current, pendingProfessionRef.current || undefined);
       } else if (!current) {
         setSnapshots([]);
       }
     });
     return () => unsub();
-  }, [ensureUserProfileDoc, pendingProfession]);
+  }, [ensureUserProfileDoc]);
 
   // Firestore real-time snapshots listener (only when authenticated)
   useEffect(() => {
@@ -504,21 +550,16 @@ function MainApp() {
       setCurtainDir(dir);
     }
     setActiveTab(target);
-    setLabMenuOpen(false);
     setMobileMoreLabOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Close tablet Lab dropdown & mobile extra-module popover on outside click or Escape
+  // Close mobile extra-module popover on outside click or Escape
   useEffect(() => {
-    if (!labMenuOpen && !mobileMoreLabOpen) return;
+    if (!mobileMoreLabOpen) return;
     const handlePointerDown = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (labMenuOpen && labMenuRef.current && !labMenuRef.current.contains(target)) {
-        setLabMenuOpen(false);
-      }
       if (
-        mobileMoreLabOpen &&
         mobileMoreLabRef.current &&
         !mobileMoreLabRef.current.contains(target)
       ) {
@@ -527,7 +568,6 @@ function MainApp() {
     };
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        setLabMenuOpen(false);
         setMobileMoreLabOpen(false);
       }
     };
@@ -537,7 +577,7 @@ function MainApp() {
       document.removeEventListener('mousedown', handlePointerDown);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [labMenuOpen, mobileMoreLabOpen]);
+  }, [mobileMoreLabOpen]);
 
   // Keep browser page title synchronized with activeTab
   useEffect(() => {
@@ -851,30 +891,30 @@ function MainApp() {
       id="app-interactive-shell"
       className="ios-glass-shell relative min-h-screen flex flex-col text-[#171B18] dark:text-[#EEF1EF] transition-colors duration-200 overflow-x-hidden pb-20 md:pb-0"
     >
-      {/* Ambient Tropical Emerald & Sage Mesh Orbs (makes frosted glass blur visibly alive) */}
+      {/* Ambient Tropical Emerald & Sage Mesh Orbs (GPU-free pure radial gradients — zero filter blur VRAM) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       >
         <div
-          className="absolute -top-32 -left-24 w-[480px] h-[480px] rounded-full blur-[110px] opacity-40 dark:opacity-28"
+          className="absolute -top-36 -left-28 w-[540px] h-[540px] rounded-full opacity-45 dark:opacity-30"
           style={{
             background:
-              'radial-gradient(circle, rgba(16,185,129,0.52) 0%, rgba(52,211,153,0.18) 52%, transparent 74%)',
+              'radial-gradient(circle, rgba(16,185,129,0.28) 0%, rgba(52,211,153,0.12) 42%, transparent 72%)',
           }}
         />
         <div
-          className="absolute top-[28%] -right-28 w-[520px] h-[520px] rounded-full blur-[120px] opacity-35 dark:opacity-26"
+          className="absolute top-[24%] -right-32 w-[560px] h-[560px] rounded-full opacity-40 dark:opacity-28"
           style={{
             background:
-              'radial-gradient(circle, rgba(52,211,153,0.44) 0%, rgba(6,78,59,0.22) 56%, transparent 76%)',
+              'radial-gradient(circle, rgba(52,211,153,0.24) 0%, rgba(6,78,59,0.14) 46%, transparent 72%)',
           }}
         />
         <div
-          className="absolute -bottom-36 left-[28%] w-[560px] h-[440px] rounded-full blur-[125px] opacity-30 dark:opacity-24"
+          className="absolute -bottom-36 left-[24%] w-[600px] h-[480px] rounded-full opacity-35 dark:opacity-24"
           style={{
             background:
-              'radial-gradient(circle, rgba(16,185,129,0.38) 0%, rgba(6,78,59,0.18) 54%, transparent 74%)',
+              'radial-gradient(circle, rgba(16,185,129,0.22) 0%, rgba(6,78,59,0.12) 44%, transparent 72%)',
           }}
         />
       </div>
@@ -948,7 +988,7 @@ function MainApp() {
                 }}
                 onMouseMove={handleGlassSpecularMove}
                 title="Buka Monitor Pengunjung & Kendali Sesi Admin"
-                className="glass-specular-sweep px-2.5 sm:px-3 py-2 rounded-full border border-[#10B981]/30 dark:border-[#34D399]/35 bg-white/70 dark:bg-[#0F1C16]/75 backdrop-blur-xl hover:border-[#10B981] dark:hover:border-[#34D399] text-[#064E3B] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                className="glass-specular-sweep px-2.5 sm:px-3 py-2 rounded-full border border-[#10B981]/30 dark:border-[#34D399]/35 bg-white/85 dark:bg-[#0F1C16]/85 hover:border-[#10B981] dark:hover:border-[#34D399] text-[#064E3B] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
               >
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0" />
                 <Activity className="w-3.5 h-3.5 shrink-0" />
@@ -963,7 +1003,7 @@ function MainApp() {
               type="button"
               onClick={() => setDarkMode((d) => !d)}
               aria-label="Ganti tema terang atau gelap"
-              className="w-9 h-9 rounded-full border border-[#10B981]/25 dark:border-[#34D399]/28 bg-white/70 dark:bg-[#0F1C16]/70 backdrop-blur-xl flex items-center justify-center text-[#064E3B] dark:text-[#A7F3D0] hover:border-[#10B981] dark:hover:border-[#34D399] transition-all cursor-pointer"
+              className="w-9 h-9 rounded-full border border-[#10B981]/25 dark:border-[#34D399]/28 bg-white/85 dark:bg-[#0F1C16]/85 flex items-center justify-center text-[#064E3B] dark:text-[#A7F3D0] hover:border-[#10B981] dark:hover:border-[#34D399] transition-colors cursor-pointer"
             >
               {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
@@ -1037,6 +1077,7 @@ function MainApp() {
                   slotId="home-hero-banner"
                   defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
                   alt="Latar belakang arsitektur tropis berkelanjutan"
+                  priority
                   className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                 />
                 <div className="rab-sheen-layer" />
@@ -1067,7 +1108,7 @@ function MainApp() {
                       simEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
                     title="Buka Simulator Iklim & Peta UHI Tapak"
-                    className="group px-3.5 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white text-xs inline-flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+                    className="group px-3.5 py-2 rounded-full bg-[#061A13]/75 hover:bg-[#06291D]/85 border border-white/30 text-white text-xs inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
                   >
                     <span className="w-2 h-2 rounded-full bg-[#34D399] shrink-0" />
                     <MapPin className="w-3.5 h-3.5 text-white/90 shrink-0" />
@@ -1085,11 +1126,12 @@ function MainApp() {
               </div>
 
               {/* 1B. Compact Mobile Profile Banner Card (< md) */}
-              <div className="md:hidden relative rounded-2xl overflow-hidden border border-white/80 dark:border-white/15 bg-slate-900 shadow-[0_8px_32px_rgba(31,38,135,0.12)]">
+              <div className="md:hidden relative rounded-2xl overflow-hidden border border-white/80 dark:border-white/15 bg-slate-900 shadow-[0_8px_24px_rgba(6,78,59,0.16)]">
                 <ManagedSlotImg
                   slotId="home-hero-banner"
                   defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
                   alt="Arsitektur tropis berkelanjutan"
+                  priority
                   className="absolute inset-0 w-full h-full object-cover opacity-45"
                 />
                 <AdminImageEditTrigger
@@ -1105,6 +1147,7 @@ function MainApp() {
                       slotId="home-architect-portrait"
                       defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
                       alt={`Potret ${profile.brand}`}
+                      priority
                       className="w-full h-full object-cover object-top"
                     />
                     <AdminImageEditTrigger
@@ -1128,7 +1171,7 @@ function MainApp() {
                         const simEl = document.getElementById('passive-simulator-section');
                         simEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-[11px] text-white/95"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#061A13]/75 border border-white/25 text-[11px] text-white/95"
                     >
                       <MapPin className="w-3 h-3 text-[#34D399]" />
                       <span className="truncate max-w-[140px]">
@@ -1270,7 +1313,7 @@ function MainApp() {
                         type="button"
                         onMouseMove={handleGlassSpecularMove}
                         onClick={(e) => handleNavigate('ottv', detectCurtainDirectionFromEvent(e))}
-                        className="glass-specular-sweep px-3.5 sm:px-5 py-3 rounded-xl border border-[#10B981]/30 dark:border-[#34D399]/30 bg-white/65 dark:bg-[#0F1C16]/65 backdrop-blur-xl hover:border-[#34D399] text-xs sm:text-sm font-medium text-[#064E3B] dark:text-[#D1FAE5] hover:text-[#047857] dark:hover:text-[#34D399] transition-all whitespace-nowrap text-center cursor-pointer"
+                        className="glass-specular-sweep px-3.5 sm:px-5 py-3 rounded-xl border border-[#10B981]/30 dark:border-[#34D399]/30 bg-white/85 dark:bg-[#0F1C16]/85 hover:border-[#34D399] text-xs sm:text-sm font-medium text-[#064E3B] dark:text-[#D1FAE5] hover:text-[#047857] dark:hover:text-[#34D399] transition-colors whitespace-nowrap text-center cursor-pointer"
                       >
                         Green Building Lab
                       </button>
@@ -1281,12 +1324,13 @@ function MainApp() {
                   <div className="hidden md:flex lg:col-span-5 flex-col">
                     <figure
                       onMouseMove={handleGlassSpecularMove}
-                      className="group glass-specular-sweep relative flex-1 min-h-[380px] lg:min-h-full w-full h-full rounded-2xl overflow-hidden border border-[#10B981]/25 dark:border-[#34D399]/25 bg-slate-200/70 dark:bg-slate-800/70 shadow-[0_12px_32px_-8px_rgba(6,78,59,0.16)] hover:-translate-y-0.5 hover:border-[#34D399]/60 hover:shadow-[0_16px_38px_-8px_rgba(16,185,129,0.24)] transition-all duration-300"
+                      className="group glass-specular-sweep relative flex-1 min-h-[380px] lg:min-h-full w-full h-full rounded-2xl overflow-hidden border border-[#10B981]/25 dark:border-[#34D399]/25 bg-slate-200/70 dark:bg-slate-800/70 shadow-[0_12px_32px_-8px_rgba(6,78,59,0.16)] hover:-translate-y-0.5 hover:border-[#34D399]/60 hover:shadow-[0_16px_38px_-8px_rgba(16,185,129,0.24)] transition-transform duration-300"
                     >
                       <ManagedSlotImg
                         slotId="home-architect-portrait"
                         defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
                         alt={`Potret ${profile.brand}`}
+                        priority
                         className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       <div className="rab-sheen-layer" />
@@ -1331,62 +1375,84 @@ function MainApp() {
               </blockquote>
             </section>
 
-            {/* Interactive Three.js 3D Facade & Solar Shading Visualizer */}
+            {/* Interactive Three.js 3D Facade & Solar Shading Visualizer (Deferred until scrolled near view) */}
             <div id="facade-shading-3d-section" className="scroll-mt-24">
-              <FacadeShading3D
-                city={syncedSiteClimate?.matchedSniCity || 'Semarang'}
-                latitudeDeg={syncedSiteClimate?.latitude ?? -6.97}
-                onApplyToOttv={(payload) => {
-                  setSynced3dShading(payload);
-                  handleNavigate('ottv');
-                  showToast(
-                    'Peneduh 3D Diterapkan ke OTTV',
-                    `SCeff ${payload.scEff.toFixed(2)} (${payload.summaryLabel}) diterapkan langsung pada tampak ${payload.direction}.`
-                  );
-                }}
-              />
+              <ErrorBoundary compact sectionName="Simulator Peneduh 3D" resetKey={activeTab}>
+                <ViewportDeferred
+                  minHeightClass="min-h-[420px]"
+                  label="Menyiapkan simulator peneduh fasad 3D..."
+                >
+                  <Suspense
+                    fallback={<ModuleLoadingFallback label="Memuat simulator peneduh fasad 3D..." />}
+                  >
+                    <FacadeShading3D
+                      city={syncedSiteClimate?.matchedSniCity || 'Semarang'}
+                      latitudeDeg={syncedSiteClimate?.latitude ?? -6.97}
+                      onApplyToOttv={(payload) => {
+                        setSynced3dShading(payload);
+                        handleNavigate('ottv');
+                        showToast(
+                          'Peneduh 3D Diterapkan ke OTTV',
+                          `SCeff ${payload.scEff.toFixed(2)} (${payload.summaryLabel}) diterapkan langsung pada tampak ${payload.direction}.`
+                        );
+                      }}
+                    />
+                  </Suspense>
+                </ViewportDeferred>
+              </ErrorBoundary>
             </div>
 
-            {/* Interactive Tropical Passive Climate Section Simulator */}
+            {/* Interactive Tropical Passive Climate Section Simulator (Deferred until scrolled near view) */}
             <div id="passive-simulator-section" className="scroll-mt-24">
-              <PassiveSimulator
-                syncedClimate={syncedSiteClimate}
-                onClimateFetched={(climate) => {
-                  setSyncedSiteClimate(climate);
-                  showToast(
-                    'Lokasi Tapak & Iklim Disinkronkan',
-                    `${climate.locationName} → Acuan SNI ${climate.matchedSniCity} (${climate.avgTempC.toFixed(
-                      1
-                    )} °C · RH ${Math.round(climate.avgHumidityPct)}%) siap untuk OTTV & RTTV.`
-                  );
-                }}
-                onOpenLabWithClimate={(targetMod, climate) => {
-                  setSyncedSiteClimate(climate);
-                  handleNavigate(targetMod);
-                  showToast(
-                    `Parameter Tapak Diterapkan ke ${targetMod.toUpperCase()}`,
-                    `${climate.locationName} disinkronkan ke kota acuan SNI ${climate.matchedSniCity}.`
-                  );
-                }}
-                onNotify={showToast}
-                climateScenarios={climateScenarios}
-                onSaveClimateScenario={handleSaveClimateScenario}
-                onDeleteClimateScenario={handleDeleteClimateScenario}
-                onSeedDefaultScenarios={handleSeedDefaultScenarios}
-                onRunScenarioInOttv={(scenario) => {
-                  setActiveOttvScenarioId(scenario.id);
-                  handleNavigate('ottv');
-                  showToast(
-                    `Skenario "${scenario.name}" Aktif di OTTV`,
-                    `Perhitungan OTTV dijalankan dengan SF ×${scenario.solarFactorMultiplier.toFixed(
-                      2
-                    )} dan ΔT kaca ${scenario.deltaTGlassK.toFixed(1)} K.`
-                  );
-                }}
-                onPassiveShadingChange={setPassiveShadingSync}
-                isSignedIn={Boolean(user)}
-                onRequireAuthForExport={requireAuthForExport}
-              />
+              <ErrorBoundary compact sectionName="Simulator Iklim Pasif" resetKey={activeTab}>
+                <ViewportDeferred
+                  minHeightClass="min-h-[460px]"
+                  label="Menyiapkan simulator iklim & peta UHI tapak..."
+                >
+                  <Suspense
+                    fallback={<ModuleLoadingFallback label="Memuat simulator iklim & peta UHI..." />}
+                  >
+                    <PassiveSimulator
+                      syncedClimate={syncedSiteClimate}
+                      onClimateFetched={(climate) => {
+                        setSyncedSiteClimate(climate);
+                        showToast(
+                          'Lokasi Tapak & Iklim Disinkronkan',
+                          `${climate.locationName} → Acuan SNI ${climate.matchedSniCity} (${climate.avgTempC.toFixed(
+                            1
+                          )} °C · RH ${Math.round(climate.avgHumidityPct)}%) siap untuk OTTV & RTTV.`
+                        );
+                      }}
+                      onOpenLabWithClimate={(targetMod, climate) => {
+                        setSyncedSiteClimate(climate);
+                        handleNavigate(targetMod);
+                        showToast(
+                          `Parameter Tapak Diterapkan ke ${targetMod.toUpperCase()}`,
+                          `${climate.locationName} disinkronkan ke kota acuan SNI ${climate.matchedSniCity}.`
+                        );
+                      }}
+                      onNotify={showToast}
+                      climateScenarios={climateScenarios}
+                      onSaveClimateScenario={handleSaveClimateScenario}
+                      onDeleteClimateScenario={handleDeleteClimateScenario}
+                      onSeedDefaultScenarios={handleSeedDefaultScenarios}
+                      onRunScenarioInOttv={(scenario) => {
+                        setActiveOttvScenarioId(scenario.id);
+                        handleNavigate('ottv');
+                        showToast(
+                          `Skenario "${scenario.name}" Aktif di OTTV`,
+                          `Perhitungan OTTV dijalankan dengan SF ×${scenario.solarFactorMultiplier.toFixed(
+                            2
+                          )} dan ΔT kaca ${scenario.deltaTGlassK.toFixed(1)} K.`
+                        );
+                      }}
+                      onPassiveShadingChange={setPassiveShadingSync}
+                      isSignedIn={Boolean(user)}
+                      onRequireAuthForExport={requireAuthForExport}
+                    />
+                  </Suspense>
+                </ViewportDeferred>
+              </ErrorBoundary>
             </div>
           </CurtainReveal>
         )}
@@ -1394,91 +1460,107 @@ function MainApp() {
         {/* ================= PAGE 2: PORTFOLIO ================= */}
         {activeTab === 'portfolio' && (
           <CurtainReveal key="portfolio" direction={curtainDir}>
-            <PortfolioView
-              lang={lang}
-              user={user}
-              isAdmin={isVerifiedAdmin}
-              onOpenAuth={() => {
-                setAuthModalTab('login');
-                setAuthModalOpen(true);
-              }}
-              onNotify={showToast}
-            />
+            <ErrorBoundary compact sectionName="Portofolio" resetKey={activeTab}>
+              <Suspense fallback={<ModuleLoadingFallback label="Memuat galeri portofolio..." />}>
+                <PortfolioView
+                  lang={lang}
+                  user={user}
+                  isAdmin={isVerifiedAdmin}
+                  onOpenAuth={() => {
+                    setAuthModalTab('login');
+                    setAuthModalOpen(true);
+                  }}
+                  onNotify={showToast}
+                />
+              </Suspense>
+            </ErrorBoundary>
           </CurtainReveal>
         )}
 
         {/* ================= PAGES 3–8: GREEN BUILDING LAB ================= */}
         {isLabActive && (
           <CurtainReveal key="lab" direction={curtainDir}>
-            <GreenBuildingLab
-              activeModule={activeTab as LabModule}
-              curtainDirection={curtainDir}
-              onChangeModule={(m, dir) => handleNavigate(m, dir)}
-              onSummariesChange={handleSummariesChange}
-              onRequestSave={handleSaveSnapshot}
-              snapshots={snapshots}
-              isSignedIn={Boolean(user)}
-              onRequireAuthForExport={requireAuthForExport}
-              onOpenSnapshots={() => {
-                if (user) {
-                  setAccountModalOpen(true);
-                } else {
-                  setAuthModalTab('login');
-                  setAuthModalOpen(true);
+            <ErrorBoundary compact sectionName="Green Building Lab" resetKey={activeTab}>
+              <Suspense
+                fallback={
+                  <ModuleLoadingFallback label="Memuat kalkulator Green Building Lab..." />
                 }
-              }}
-              userName={user?.displayName || profile.brand}
-              userEmail={user?.email || null}
-              onNotify={showToast}
-              syncedSiteClimate={syncedSiteClimate}
-              onSiteClimateSync={setSyncedSiteClimate}
-              climateScenarios={climateScenarios}
-              activeClimateScenarioId={activeOttvScenarioId}
-              onSelectClimateScenarioId={setActiveOttvScenarioId}
-              onSeedDefaultScenarios={handleSeedDefaultScenarios}
-              passiveShadingSync={passiveShadingSync}
-              synced3dShading={synced3dShading}
-              userUid={user?.uid || null}
-              isVerifiedUser={Boolean(user?.emailVerified)}
-              onEnvelopeSyncChange={setEnvelopeRabSync}
-              onOpenGreenRab={() => {
-                setPreferredRabSubTab('rab_green');
-                handleNavigate('rab', 'center');
-              }}
-            />
+              >
+                <GreenBuildingLab
+                  activeModule={activeTab as LabModule}
+                  curtainDirection={curtainDir}
+                  onChangeModule={(m, dir) => handleNavigate(m, dir)}
+                  onSummariesChange={handleSummariesChange}
+                  onRequestSave={handleSaveSnapshot}
+                  snapshots={snapshots}
+                  isSignedIn={Boolean(user)}
+                  onRequireAuthForExport={requireAuthForExport}
+                  onOpenSnapshots={() => {
+                    if (user) {
+                      setAccountModalOpen(true);
+                    } else {
+                      setAuthModalTab('login');
+                      setAuthModalOpen(true);
+                    }
+                  }}
+                  userName={user?.displayName || profile.brand}
+                  userEmail={user?.email || null}
+                  onNotify={showToast}
+                  syncedSiteClimate={syncedSiteClimate}
+                  onSiteClimateSync={setSyncedSiteClimate}
+                  climateScenarios={climateScenarios}
+                  activeClimateScenarioId={activeOttvScenarioId}
+                  onSelectClimateScenarioId={setActiveOttvScenarioId}
+                  onSeedDefaultScenarios={handleSeedDefaultScenarios}
+                  passiveShadingSync={passiveShadingSync}
+                  synced3dShading={synced3dShading}
+                  userUid={user?.uid || null}
+                  isVerifiedUser={Boolean(user?.emailVerified)}
+                  onEnvelopeSyncChange={setEnvelopeRabSync}
+                  onOpenGreenRab={() => {
+                    setPreferredRabSubTab('rab_green');
+                    handleNavigate('rab', 'center');
+                  }}
+                />
+              </Suspense>
+            </ErrorBoundary>
           </CurtainReveal>
         )}
 
         {/* ================= PAGE 10: RAB (SIM-AHSP & AUDIT GEDUNG) ================= */}
         {activeTab === 'rab' && (
           <CurtainReveal key="rab" direction={curtainDir} className="flex-grow w-full">
-            <RabSimAhspModule
-              userUid={user?.uid || null}
-              userEmail={user?.email || null}
-              userName={user?.displayName || null}
-              userPhotoUrl={user?.photoURL || null}
-              isSignedIn={Boolean(user)}
-              isVerifiedAdmin={isVerifiedAdmin}
-              activeSessions={adminSessions}
-              blockedUsers={adminBlockedUsers}
-              calculatorSubmissions={adminSubmissions}
-              envelopeRabSync={envelopeRabSync}
-              preferredSubTab={preferredRabSubTab}
-              onClearPreferredSubTab={() => setPreferredRabSubTab(null)}
-              onNavigateToLab={(mod) => handleNavigate(mod, 'center')}
-              onOpenAuth={() => {
-                setAuthModalTab('login');
-                setAuthModalOpen(true);
-              }}
-              onRequireAuthForExport={requireAuthForExport}
-              onBlockUser={handleAdminBlockUser}
-              onUnblockUser={handleAdminUnblockUser}
-              onOpenOwnerModal={() => {
-                setOwnerModalTab('database');
-                setOwnerModalOpen(true);
-              }}
-              onNotify={showToast}
-            />
+            <ErrorBoundary compact sectionName="Modul RAB & SIM-AHSP" resetKey={activeTab}>
+              <Suspense fallback={<ModuleLoadingFallback label="Memuat modul RAB & Kurva S..." />}>
+                <RabSimAhspModule
+                  userUid={user?.uid || null}
+                  userEmail={user?.email || null}
+                  userName={user?.displayName || null}
+                  userPhotoUrl={user?.photoURL || null}
+                  isSignedIn={Boolean(user)}
+                  isVerifiedAdmin={isVerifiedAdmin}
+                  activeSessions={adminSessions}
+                  blockedUsers={adminBlockedUsers}
+                  calculatorSubmissions={adminSubmissions}
+                  envelopeRabSync={envelopeRabSync}
+                  preferredSubTab={preferredRabSubTab}
+                  onClearPreferredSubTab={() => setPreferredRabSubTab(null)}
+                  onNavigateToLab={(mod) => handleNavigate(mod, 'center')}
+                  onOpenAuth={() => {
+                    setAuthModalTab('login');
+                    setAuthModalOpen(true);
+                  }}
+                  onRequireAuthForExport={requireAuthForExport}
+                  onBlockUser={handleAdminBlockUser}
+                  onUnblockUser={handleAdminUnblockUser}
+                  onOpenOwnerModal={() => {
+                    setOwnerModalTab('database');
+                    setOwnerModalOpen(true);
+                  }}
+                  onNotify={showToast}
+                />
+              </Suspense>
+            </ErrorBoundary>
           </CurtainReveal>
         )}
         </AnimatePresence>
@@ -1487,7 +1569,7 @@ function MainApp() {
       {/* =====================================================================
           QUIET 2-ROW ARCHITECTURAL GLASS FOOTER
          ===================================================================== */}
-      <footer className="relative z-10 mt-12 border-t border-[#10B981]/20 dark:border-[#34D399]/20 bg-white/65 dark:bg-[#0F1C16]/60 backdrop-blur-xl w-full">
+      <footer className="relative z-10 mt-12 border-t border-[#10B981]/20 dark:border-[#34D399]/20 bg-white/85 dark:bg-[#0F1C16]/88 w-full">
         <div className="app-fluid-container px-4 sm:px-6 lg:px-8 xl:px-10 py-8 space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="space-y-1">
@@ -1625,7 +1707,7 @@ function MainApp() {
           <div
             role="menu"
             aria-label="Modul Green Building Lab lainnya"
-            className="fixed bottom-[72px] right-3 z-50 w-64 rounded-2xl border border-[#E4DFD5] dark:border-[#242D28] bg-white/95 dark:bg-[#141A17]/95 backdrop-blur-md shadow-xl p-1.5 space-y-0.5"
+            className="fixed bottom-[72px] right-3 z-50 w-64 rounded-2xl border border-[#10B981]/25 dark:border-[#34D399]/25 bg-white/95 dark:bg-[#0F1C16]/95 shadow-xl p-1.5 space-y-0.5"
           >
             <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-mono-data uppercase tracking-wider text-[#647068] dark:text-[#8E9B93]">
               Modul Lanjutan Lab
@@ -1811,54 +1893,66 @@ function MainApp() {
       </div>
 
       {/* =====================================================================
-          MODALS (AUTH, ACCOUNT & CLOUD HISTORY, OWNER STUDIO)
+          MODALS (LAZY-LOADED & MOUNTED STRICTLY ON DEMAND)
          ===================================================================== */}
-      <AuthModal
-        open={authModalOpen}
-        initialTab={authModalTab}
-        lang={lang}
-        onClose={() => setAuthModalOpen(false)}
-        onSuccess={(title, message, prof) => {
-          if (prof) {
-            setPendingProfession(prof);
-            setUserProfession(prof);
-          }
-          showToast(title, message);
-        }}
-      />
+      {authModalOpen && (
+        <Suspense fallback={null}>
+          <AuthModal
+            open={authModalOpen}
+            initialTab={authModalTab}
+            lang={lang}
+            onClose={() => setAuthModalOpen(false)}
+            onSuccess={(title, message, prof) => {
+              if (prof) {
+                setPendingProfession(prof);
+                setUserProfession(prof);
+              }
+              showToast(title, message);
+            }}
+          />
+        </Suspense>
+      )}
 
-      <AccountModal
-        open={accountModalOpen}
-        user={user}
-        profession={userProfession}
-        snapshots={snapshots}
-        onClose={() => setAccountModalOpen(false)}
-        onSaveSnapshot={handleSaveSnapshot}
-        onDeleteSnapshot={handleDeleteSnapshot}
-        onNotify={showToast}
-        onRefreshVerification={handleRefreshVerification}
-      />
+      {accountModalOpen && (
+        <Suspense fallback={null}>
+          <AccountModal
+            open={accountModalOpen}
+            user={user}
+            profession={userProfession}
+            snapshots={snapshots}
+            onClose={() => setAccountModalOpen(false)}
+            onSaveSnapshot={handleSaveSnapshot}
+            onDeleteSnapshot={handleDeleteSnapshot}
+            onNotify={showToast}
+            onRefreshVerification={handleRefreshVerification}
+          />
+        </Suspense>
+      )}
 
-      <OwnerModal
-        open={ownerModalOpen}
-        initialTab={ownerModalTab}
-        isVerifiedAdmin={isVerifiedAdmin}
-        adminUid={user?.uid}
-        adminEmail={user?.email}
-        profile={profile}
-        activeSessions={adminSessions}
-        blockedUsers={adminBlockedUsers}
-        visitorAnalytics={visitorAnalytics}
-        calculatorSubmissions={adminSubmissions}
-        onClose={() => setOwnerModalOpen(false)}
-        onSave={handleSaveOwnerProfile}
-        onKickSession={handleAdminKickSession}
-        onRemoveStaleSession={handleAdminRemoveStaleSession}
-        onBlockUser={handleAdminBlockUser}
-        onUnblockUser={handleAdminUnblockUser}
-        onDeleteSubmission={handleAdminDeleteSubmission}
-        onNotify={showToast}
-      />
+      {ownerModalOpen && (
+        <Suspense fallback={null}>
+          <OwnerModal
+            open={ownerModalOpen}
+            initialTab={ownerModalTab}
+            isVerifiedAdmin={isVerifiedAdmin}
+            adminUid={user?.uid}
+            adminEmail={user?.email}
+            profile={profile}
+            activeSessions={adminSessions}
+            blockedUsers={adminBlockedUsers}
+            visitorAnalytics={visitorAnalytics}
+            calculatorSubmissions={adminSubmissions}
+            onClose={() => setOwnerModalOpen(false)}
+            onSave={handleSaveOwnerProfile}
+            onKickSession={handleAdminKickSession}
+            onRemoveStaleSession={handleAdminRemoveStaleSession}
+            onBlockUser={handleAdminBlockUser}
+            onUnblockUser={handleAdminUnblockUser}
+            onDeleteSubmission={handleAdminDeleteSubmission}
+            onNotify={showToast}
+          />
+        </Suspense>
+      )}
 
       {/* Toast Notification (lifted above bottom nav on mobile) */}
       {toast && (

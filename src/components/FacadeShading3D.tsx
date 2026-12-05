@@ -312,12 +312,15 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     if (!container) return;
 
     const isSoftwareGl = detectSoftwareWebGL();
+    const isMobileGpu =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
+        antialias: !isSoftwareGl && !isMobileGpu,
         alpha: false,
-        powerPreference: 'high-performance',
+        powerPreference: isMobileGpu ? 'default' : 'high-performance',
       });
     } catch {
       setWebglError('Browser tidak mendukung akselerasi WebGL untuk pratinjau 3D.');
@@ -327,12 +330,13 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     const width = Math.max(300, container.clientWidth);
     const height = Math.max(320, container.clientHeight);
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isSoftwareGl ? 1.25 : 2));
+    const dprCap = isSoftwareGl ? 1.15 : isMobileGpu ? 1.5 : 2;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprCap));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = isMobileGpu ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
     container.innerHTML = '';
     container.appendChild(renderer.domElement);
 
@@ -372,7 +376,8 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
 
     const sunLight = new THREE.DirectionalLight('#FFF1D6', 2.45);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(isSoftwareGl ? 1024 : 2048, isSoftwareGl ? 1024 : 2048);
+    const shadowSize = isSoftwareGl || isMobileGpu ? 1024 : 2048;
+    sunLight.shadow.mapSize.set(shadowSize, shadowSize);
     sunLight.shadow.camera.near = 1;
     sunLight.shadow.camera.far = 30;
     const d = 6.5;
@@ -433,12 +438,12 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
       color: '#76A9B0',
       roughness: 0.08,
       metalness: 0.12,
-      transmission: 0.42,
+      transmission: isSoftwareGl || isMobileGpu ? 0 : 0.42,
       transparent: true,
-      opacity: 0.72,
+      opacity: isSoftwareGl || isMobileGpu ? 0.56 : 0.72,
       ior: 1.52,
       reflectivity: 0.85,
-      clearcoat: 0.65,
+      clearcoat: isMobileGpu ? 0.35 : 0.65,
       clearcoatRoughness: 0.08,
     });
 
@@ -541,10 +546,12 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     const raysGroup = new THREE.Group();
     scene.add(raysGroup);
 
-    // On-demand render scheduler (Zero idle loop overhead!)
+    // On-demand render scheduler (Zero idle loop overhead & visibility-aware!)
     let rafId = 0;
+    let contextLost = false;
     const renderOnce = () => {
       rafId = 0;
+      if (contextLost || document.hidden) return;
       if (controls.enableDamping) {
         controls.update();
       }
@@ -552,10 +559,32 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     };
 
     const requestRender = () => {
+      if (contextLost || document.hidden) return;
       if (!rafId) {
         rafId = window.requestAnimationFrame(renderOnce);
       }
     };
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextLost = true;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+    const onContextRestored = () => {
+      contextLost = false;
+      requestRender();
+    };
+    const onVisibilityChange = () => {
+      if (!document.hidden && !contextLost) {
+        requestRender();
+      }
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
+    document.addEventListener('visibilitychange', onVisibilityChange);
 
     const onControlChange = () => requestRender();
     controls.addEventListener('change', onControlChange);
@@ -582,7 +611,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     };
 
     const resizeObserver = new ResizeObserver(() => {
-      if (!container) return;
+      if (!container || contextLost) return;
       const w = Math.max(280, container.clientWidth);
       const h = Math.max(300, container.clientHeight);
       camera.aspect = w / h;
@@ -597,12 +626,16 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
       controls.removeEventListener('change', onControlChange);
       controls.dispose();
       envTarget.dispose();
       compassTex.dispose();
       disposeObject3D(scene);
       renderer.dispose();
+      renderer.domElement.remove();
       sceneRef.current = null;
     };
   }, []);

@@ -340,14 +340,18 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
     4;
 
   useEffect(() => {
-    onPassiveShadingChange?.({
-      signedLat,
-      overhangRatio,
-      finRatio,
-      avgShgcReductionPct,
-      baseGlassShgc,
-      siteName: siteClimate?.locationName || 'Semarang, Indonesia',
-    });
+    if (!onPassiveShadingChange) return;
+    const timer = window.setTimeout(() => {
+      onPassiveShadingChange({
+        signedLat,
+        overhangRatio,
+        finRatio,
+        avgShgcReductionPct,
+        baseGlassShgc,
+        siteName: siteClimate?.locationName || 'Semarang, Indonesia',
+      });
+    }, 150);
+    return () => window.clearTimeout(timer);
   }, [
     onPassiveShadingChange,
     signedLat,

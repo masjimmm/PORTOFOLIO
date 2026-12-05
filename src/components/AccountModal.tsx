@@ -119,7 +119,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 backdrop-blur-xs p-2 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/68 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="account-modal-title"

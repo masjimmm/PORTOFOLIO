@@ -297,7 +297,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B120F]/55 backdrop-blur-md p-2 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B120F]/72 p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="owner-modal-title"
@@ -474,6 +474,8 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                           <img
                             src={resolvedPortraitUrl}
                             alt="Pratinjau foto profil beranda"
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover object-top"
                           />
@@ -537,6 +539,8 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                           <img
                             src={resolvedHeroBgUrl}
                             alt="Pratinjau foto latar belakang beranda"
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover object-center"
                           />
@@ -1284,6 +1288,8 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                           <img
                             src={resolvedPortraitUrl}
                             alt="Pratinjau foto profil"
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover object-top"
                           />
@@ -1351,6 +1357,8 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                           <img
                             src={resolvedHeroBgUrl}
                             alt="Pratinjau foto latar beranda"
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover object-center"
                           />

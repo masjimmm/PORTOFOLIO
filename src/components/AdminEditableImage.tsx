@@ -214,7 +214,7 @@ export const CustomImagesProvider: React.FC<CustomImagesProviderProps> = ({
         typeof document !== 'undefined' &&
         createPortal(
           <div
-            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/55 backdrop-blur-md p-3 sm:p-5"
+            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/72 p-3 sm:p-5"
             role="dialog"
             aria-modal="true"
             aria-labelledby="admin-img-modal-title"
@@ -298,6 +298,8 @@ export const CustomImagesProvider: React.FC<CustomImagesProviderProps> = ({
                       <img
                         src={urlDraft.trim().startsWith('https://') ? urlDraft.trim() : previewUrl}
                         alt={modalSlot.label}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
                       />
@@ -435,12 +437,12 @@ export const AdminImageEditTrigger: React.FC<AdminImageEditTriggerProps> = ({
       }}
       title={`Impor / ganti gambar: ${label}`}
       aria-label={`Impor atau ganti gambar untuk ${label}`}
-      className={`absolute ${posClass} z-30 inline-flex items-center gap-1.5 rounded-full backdrop-blur-xl border shadow-md transition-all duration-200 cursor-pointer active:scale-95 ${
+      className={`absolute ${posClass} z-30 inline-flex items-center gap-1.5 rounded-full border shadow-md transition-transform duration-200 cursor-pointer active:scale-95 ${
         compact ? 'px-2.5 py-1 text-[10.5px]' : 'px-3 py-1.5 text-[11px]'
       } ${
         customized
-          ? 'bg-[#1E5643]/88 hover:bg-[#164233] text-white border-white/40'
-          : 'bg-[#171B18]/72 hover:bg-[#1E5643]/90 text-white border-white/35'
+          ? 'bg-[#1E5643]/92 hover:bg-[#164233] text-white border-white/40'
+          : 'bg-[#171B18]/86 hover:bg-[#1E5643]/92 text-white border-white/35'
       }`}
     >
       <ImagePlus className="w-3.5 h-3.5 shrink-0" />

@@ -1269,6 +1269,8 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
                     <img
                       src={ph.dataUrl}
                       alt={ph.caption}
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />

@@ -165,6 +165,8 @@ const GalleryImageWithFallback: React.FC<{
     <img
       src={resolvedUrl}
       alt={alt}
+      loading="lazy"
+      decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}
@@ -309,7 +311,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
 
   return createPortal(
     <div
-      className="no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0D110F]/78 backdrop-blur-sm p-1.5 sm:p-6"
+      className="no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0D110F]/82 p-1.5 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="proj-gallery-title"
@@ -457,7 +459,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
 
                     {/* Top-right Slide Index, Delete (if custom), & Zoom */}
                     <div className="absolute top-3.5 right-3.5 flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-full bg-black/65 text-[#EEF1EF] text-[11px] font-mono-data tabular-nums backdrop-blur-md">
+                      <span className="px-2.5 py-1 rounded-full bg-black/78 text-[#EEF1EF] text-[11px] font-mono-data tabular-nums">
                         {String(activeIndex + 1).padStart(2, '0')} /{' '}
                         {String(visiblePhotos.length).padStart(2, '0')}
                       </span>
@@ -466,7 +468,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                           type="button"
                           onClick={() => onDeleteCustomPhoto(currentPhoto.id)}
                           title="Hapus foto kustom ini"
-                          className="w-8 h-8 rounded-full bg-[#B85D38]/85 hover:bg-[#9E4A2A] text-white flex items-center justify-center backdrop-blur-md cursor-pointer transition-colors"
+                          className="w-8 h-8 rounded-full bg-[#B85D38]/92 hover:bg-[#9E4A2A] text-white flex items-center justify-center cursor-pointer transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -475,7 +477,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                         type="button"
                         onClick={() => setZoomed((z) => !z)}
                         aria-label={zoomed ? 'Perkecil foto' : 'Perbesar foto'}
-                        className="w-8 h-8 rounded-full bg-black/65 hover:bg-black/85 text-[#EEF1EF] flex items-center justify-center backdrop-blur-md cursor-pointer transition-colors"
+                        className="w-8 h-8 rounded-full bg-black/78 hover:bg-black/90 text-[#EEF1EF] flex items-center justify-center cursor-pointer transition-colors"
                       >
                         {zoomed ? <ZoomOut className="w-4 h-4" /> : <ZoomIn className="w-4 h-4" />}
                       </button>
@@ -488,7 +490,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                           type="button"
                           onClick={handlePrev}
                           aria-label={isEn ? 'Previous photo' : 'Foto sebelumnya'}
-                          className="absolute left-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+                          className="absolute left-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/72 hover:bg-black/88 text-white flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <ChevronLeft className="w-5 h-5" />
                         </button>
@@ -496,7 +498,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                           type="button"
                           onClick={handleNext}
                           aria-label={isEn ? 'Next photo' : 'Foto berikutnya'}
-                          className="absolute right-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-black/80 text-white flex items-center justify-center backdrop-blur-md transition-colors cursor-pointer"
+                          className="absolute right-3.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/72 hover:bg-black/88 text-white flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <ChevronRight className="w-5 h-5" />
                         </button>

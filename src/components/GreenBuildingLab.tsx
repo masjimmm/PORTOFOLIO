@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Aperture,
   BookmarkPlus,
@@ -89,17 +89,13 @@ import {
   type WallMaterialItem,
 } from '../data/materialDatabase';
 import type { SavedSnapshot } from './AccountModal';
-import {
-  DaylightAutonomyModule,
-  type OttvEnvelopeSyncData,
-} from './DaylightAutonomyModule';
+import type { OttvEnvelopeSyncData } from './DaylightAutonomyModule';
 import {
   DesignComparisonPanel,
   type IkeCompareEntry,
   type OttvCompareEntry,
   type RttvCompareEntry,
 } from './DesignComparisonPanel';
-import { EmbodiedCarbonModule } from './EmbodiedCarbonModule';
 import { EnvelopePrintReport } from './EnvelopePrintReport';
 import { FormulaInsightTooltip } from './FormulaInsightTooltip';
 import { IkeBenchmarkBarChart, type IkeChartPeriod } from './IkeBenchmarkBarChart';
@@ -107,14 +103,11 @@ import { IkeBenchmarkTable } from './IkeBenchmarkTable';
 import { IkePrintReport } from './IkePrintReport';
 import { IkeRetrofitSimulator } from './IkeRetrofitSimulator';
 import { IkeSeasonalProjectionChart } from './IkeSeasonalProjectionChart';
-import { LabTourOverlay } from './LabTourOverlay';
-import { MATERIAL_DRAG_MIME, MaterialDatabasePanel } from './MaterialDatabasePanel';
 import { OttvMaterialQuickPicker } from './OttvMaterialQuickPicker';
 import { OttvRightInsightsPanel } from './OttvRightInsightsPanel';
-import { PdfExportModal } from './PdfExportModal';
 import { PortfolioStatsPanel } from './PortfolioStatsPanel';
 import type { SiteThermalImpact } from './SiteClimateComparisonView';
-import { SiteClimatePanel, type SiteClimateSummary } from './SiteClimatePanel';
+import type { SiteClimateSummary } from './SiteClimatePanel';
 import { OttvDatabasePanel } from './OttvDatabasePanel';
 import type { Facade3DShadingSyncPayload } from './FacadeShading3D';
 import {
@@ -123,19 +116,46 @@ import {
   type OttvDatabaseRecord,
 } from '../utils/ottvDatabase';
 import { exportOttvToCsv, ottvDataExport } from '../utils/ottvSync';
-import { SolarPvPotentialModule } from './SolarPvPotentialModule';
-import { ThermalComfortModule } from './ThermalComfortModule';
 import type { PassiveShadingSyncData } from '../utils/solarPvCalc';
 import {
   saveLatestEnvelopeRabSync,
   type EnvelopeRabSyncData,
 } from '../utils/envelopeRabSync';
 import { GlassyLiquidTabs } from './GlassyLiquidTabs';
-import {
-  CURTAIN_OPEN_CLIP_PATH,
-  getCurtainInitialClipPath,
-  type CurtainDirection,
-} from '../utils/curtainReveal';
+import type { CurtainDirection } from '../utils/curtainReveal';
+
+const MATERIAL_DRAG_MIME = 'application/x-gbl-material';
+
+const DaylightAutonomyModule = lazy(() =>
+  import('./DaylightAutonomyModule').then((m) => ({ default: m.DaylightAutonomyModule }))
+);
+const EmbodiedCarbonModule = lazy(() =>
+  import('./EmbodiedCarbonModule').then((m) => ({ default: m.EmbodiedCarbonModule }))
+);
+const SolarPvPotentialModule = lazy(() =>
+  import('./SolarPvPotentialModule').then((m) => ({ default: m.SolarPvPotentialModule }))
+);
+const ThermalComfortModule = lazy(() =>
+  import('./ThermalComfortModule').then((m) => ({ default: m.ThermalComfortModule }))
+);
+const SiteClimatePanel = lazy(() =>
+  import('./SiteClimatePanel').then((m) => ({ default: m.SiteClimatePanel }))
+);
+const MaterialDatabasePanel = lazy(() =>
+  import('./MaterialDatabasePanel').then((m) => ({ default: m.MaterialDatabasePanel }))
+);
+const LabTourOverlay = lazy(() =>
+  import('./LabTourOverlay').then((m) => ({ default: m.LabTourOverlay }))
+);
+const PdfExportModal = lazy(() =>
+  import('./PdfExportModal').then((m) => ({ default: m.PdfExportModal }))
+);
+
+const LabSubmoduleFallback: React.FC<{ label?: string }> = ({ label = 'Memuat modul...' }) => (
+  <div className="ios-glass-card rounded-2xl p-6 text-center text-xs text-[#647068] dark:text-[#8E9B93]">
+    {label}
+  </div>
+);
 
 export type LabModule = 'ottv' | 'rttv' | 'ike' | 'comfort' | 'solar' | 'carbon' | 'daylight';
 export type DirectionKey = keyof Omit<SniCity, 'city' | 'roof'>;
@@ -145,11 +165,13 @@ const MODULE_ORDER: LabModule[] = ['ottv', 'rttv', 'ike', 'comfort', 'solar', 'c
 const MODULE_SLIDE_VARIANTS = {
   enter: (dir: CurtainDirection) => ({
     opacity: 0,
-    clipPath: getCurtainInitialClipPath(dir),
+    x: dir === 'left' ? -14 : dir === 'right' ? 14 : 0,
+    y: dir === 'center' ? 6 : 0,
   }),
   center: {
     opacity: 1,
-    clipPath: CURTAIN_OPEN_CLIP_PATH,
+    x: 0,
+    y: 0,
   },
   exit: () => ({
     opacity: 0,
@@ -873,52 +895,55 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
     return { crit, totalKwh, ikeMonth, ikeYear, costYear, costLabel, co2Ton, status, tone };
   }, [ikeType, ikeArea, ikeTariff, ikeAc, ikeLight, ikeEquip, ikeUtil, ikeEf]);
 
-  // Sync live summaries upward for Cloud Snapshot saving & Admin Audit Database
+  // Sync live summaries upward for Cloud Snapshot saving & Admin Audit Database (debounced to prevent slider re-render storms)
   React.useEffect(() => {
-    const curLbl = getUnitLabels(unitSystem);
-    const fd = unitSystem === 'metric' ? 1 : 2;
-    onSummariesChange({
-      OTTV: {
-        summary: `OTTV ${toDisplayFlux(ottvCalc.avg, unitSystem).toFixed(fd)} ${curLbl.flux}`,
-        detail: `${activeTypology.shortName} · ${ottvCity} · ${ottvCalc.passCount}/${ottvCalc.activeCount} tampak lulus · ${
-          ottvCalc.avg <= ottvTargetSi ? 'Lulus SNI' : 'Melebihi target SNI'
-        }`,
-        city: ottvCity,
-        typologyName: activeTypology.name,
-        primaryMetric: Number(ottvCalc.avg.toFixed(2)),
-        targetMetric: Number(ottvTargetSi.toFixed(1)),
-        pass: ottvCalc.avg <= ottvTargetSi,
-        activeFacadesCount: ottvCalc.activeCount,
-        totalAreaM2: Number(ottvCalc.totalAreaM2.toFixed(1)),
-        facadesPayload: JSON.stringify({ activeDirs, facades }),
-      },
-      RTTV: {
-        summary: `RTTV ${toDisplayFlux(rttvCalc.total, unitSystem).toFixed(fd)} ${curLbl.flux}`,
-        detail: `${activeTypology.shortName} · ${rttvCity} · Rasio skylight ${rttvCalc.srr.toFixed(1)}% · ${
-          rttvCalc.pass ? 'Lulus SNI' : 'Melebihi target'
-        }`,
-        city: rttvCity,
-        typologyName: activeTypology.name,
-        primaryMetric: Number(rttvCalc.total.toFixed(2)),
-        targetMetric: Number(rttvCalc.limit.toFixed(1)),
-        pass: rttvCalc.pass,
-        activeFacadesCount: 1,
-        totalAreaM2: Number((rttvAr + rttvAs).toFixed(1)),
-        facadesPayload: JSON.stringify({ rttvAr, rttvAs, rttvAlpha, rttvUr, rttvUs, rttvSc, rttvSf }),
-      },
-      IKE: {
-        summary: `IKE ${toDisplayIke(ikeCalc.ikeMonth, unitSystem).toFixed(2)} ${curLbl.ikeMonth}`,
-        detail: `${ikeCalc.crit.name} · ${ikeCalc.status} · ${ikeCalc.costLabel}/thn`,
-        city: siteClimate?.locationName || ottvCity,
-        typologyName: ikeCalc.crit.name,
-        primaryMetric: Number(ikeCalc.ikeMonth.toFixed(2)),
-        targetMetric: Number(ikeCalc.crit.ef.toFixed(2)),
-        pass: ikeCalc.ikeMonth <= ikeCalc.crit.ef,
-        activeFacadesCount: 0,
-        totalAreaM2: Number(ikeArea.toFixed(1)),
-        facadesPayload: JSON.stringify({ ikeType, ikeArea, ikeAc, ikeLight, ikeEquip, ikeUtil, ikeTariff }),
-      },
-    });
+    const timer = window.setTimeout(() => {
+      const curLbl = getUnitLabels(unitSystem);
+      const fd = unitSystem === 'metric' ? 1 : 2;
+      onSummariesChange({
+        OTTV: {
+          summary: `OTTV ${toDisplayFlux(ottvCalc.avg, unitSystem).toFixed(fd)} ${curLbl.flux}`,
+          detail: `${activeTypology.shortName} · ${ottvCity} · ${ottvCalc.passCount}/${ottvCalc.activeCount} tampak lulus · ${
+            ottvCalc.avg <= ottvTargetSi ? 'Lulus SNI' : 'Melebihi target SNI'
+          }`,
+          city: ottvCity,
+          typologyName: activeTypology.name,
+          primaryMetric: Number(ottvCalc.avg.toFixed(2)),
+          targetMetric: Number(ottvTargetSi.toFixed(1)),
+          pass: ottvCalc.avg <= ottvTargetSi,
+          activeFacadesCount: ottvCalc.activeCount,
+          totalAreaM2: Number(ottvCalc.totalAreaM2.toFixed(1)),
+          facadesPayload: JSON.stringify({ activeDirs, facades }),
+        },
+        RTTV: {
+          summary: `RTTV ${toDisplayFlux(rttvCalc.total, unitSystem).toFixed(fd)} ${curLbl.flux}`,
+          detail: `${activeTypology.shortName} · ${rttvCity} · Rasio skylight ${rttvCalc.srr.toFixed(1)}% · ${
+            rttvCalc.pass ? 'Lulus SNI' : 'Melebihi target'
+          }`,
+          city: rttvCity,
+          typologyName: activeTypology.name,
+          primaryMetric: Number(rttvCalc.total.toFixed(2)),
+          targetMetric: Number(rttvCalc.limit.toFixed(1)),
+          pass: rttvCalc.pass,
+          activeFacadesCount: 1,
+          totalAreaM2: Number((rttvAr + rttvAs).toFixed(1)),
+          facadesPayload: JSON.stringify({ rttvAr, rttvAs, rttvAlpha, rttvUr, rttvUs, rttvSc, rttvSf }),
+        },
+        IKE: {
+          summary: `IKE ${toDisplayIke(ikeCalc.ikeMonth, unitSystem).toFixed(2)} ${curLbl.ikeMonth}`,
+          detail: `${ikeCalc.crit.name} · ${ikeCalc.status} · ${ikeCalc.costLabel}/thn`,
+          city: siteClimate?.locationName || ottvCity,
+          typologyName: ikeCalc.crit.name,
+          primaryMetric: Number(ikeCalc.ikeMonth.toFixed(2)),
+          targetMetric: Number(ikeCalc.crit.ef.toFixed(2)),
+          pass: ikeCalc.ikeMonth <= ikeCalc.crit.ef,
+          activeFacadesCount: 0,
+          totalAreaM2: Number(ikeArea.toFixed(1)),
+          facadesPayload: JSON.stringify({ ikeType, ikeArea, ikeAc, ikeLight, ikeEquip, ikeUtil, ikeTariff }),
+        },
+      });
+    }, 150);
+    return () => window.clearTimeout(timer);
   }, [
     unitSystem,
     activeTypology.shortName,
@@ -959,113 +984,116 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
     onSummariesChange,
   ]);
 
-  // Emit live OTTV & RTTV Envelope Data for Automatic Green Building RAB Integration
+  // Emit live OTTV & RTTV Envelope Data for Automatic Green Building RAB Integration (debounced)
   React.useEffect(() => {
-    const activeFacadeRows = ottvCalc.rows.filter((r) => r.cfg.areaM2 > 0);
-    const evalRows = activeFacadeRows.length > 0 ? activeFacadeRows : ottvCalc.rows;
+    const timer = window.setTimeout(() => {
+      const activeFacadeRows = ottvCalc.rows.filter((r) => r.cfg.areaM2 > 0);
+      const evalRows = activeFacadeRows.length > 0 ? activeFacadeRows : ottvCalc.rows;
 
-    let totalFacadeAreaM2 = 0;
-    let totalWallOpaqueAreaM2 = 0;
-    let totalGlazingAreaM2 = 0;
-    let shadingAreaM2 = 0;
-    let weightedGlassShgc = 0;
-    let weightedGlassUf = 0;
-    let weightedShadingScEff = 0;
-    let weightedWallUw = 0;
-    let weightedWallAlpha = 0;
+      let totalFacadeAreaM2 = 0;
+      let totalWallOpaqueAreaM2 = 0;
+      let totalGlazingAreaM2 = 0;
+      let shadingAreaM2 = 0;
+      let weightedGlassShgc = 0;
+      let weightedGlassUf = 0;
+      let weightedShadingScEff = 0;
+      let weightedWallUw = 0;
+      let weightedWallAlpha = 0;
 
-    const facadeItems = evalRows.map((r) => {
-      const area = Math.max(0, r.cfg.areaM2);
-      const wwr = Math.min(1, Math.max(0, r.cfg.wwrPct / 100));
-      const glassArea = area * wwr;
-      const wallArea = area * (1 - wwr);
-      const glassShgc = Number((r.glass.sck * 0.87).toFixed(2));
+      const facadeItems = evalRows.map((r) => {
+        const area = Math.max(0, r.cfg.areaM2);
+        const wwr = Math.min(1, Math.max(0, r.cfg.wwrPct / 100));
+        const glassArea = area * wwr;
+        const wallArea = area * (1 - wwr);
+        const glassShgc = Number((r.glass.sck * 0.87).toFixed(2));
 
-      totalFacadeAreaM2 += area;
-      totalWallOpaqueAreaM2 += wallArea;
-      totalGlazingAreaM2 += glassArea;
+        totalFacadeAreaM2 += area;
+        totalWallOpaqueAreaM2 += wallArea;
+        totalGlazingAreaM2 += glassArea;
 
-      // Estimate external shading surface area when shading device is active (SCeff < 0.95)
-      if (r.shading.sceff < 0.95 && glassArea > 0) {
-        const densityFactor = r.shading.sceff <= 0.5 ? 1.15 : r.shading.sceff <= 0.7 ? 0.85 : 0.6;
-        shadingAreaM2 += glassArea * densityFactor;
-      }
+        // Estimate external shading surface area when shading device is active (SCeff < 0.95)
+        if (r.shading.sceff < 0.95 && glassArea > 0) {
+          const densityFactor = r.shading.sceff <= 0.5 ? 1.15 : r.shading.sceff <= 0.7 ? 0.85 : 0.6;
+          shadingAreaM2 += glassArea * densityFactor;
+        }
 
-      weightedGlassShgc += glassShgc * Math.max(1, glassArea);
-      weightedGlassUf += r.ufSys * Math.max(1, glassArea);
-      weightedShadingScEff += r.shading.sceff * Math.max(1, glassArea);
-      weightedWallUw += r.uw * Math.max(1, wallArea);
-      weightedWallAlpha += r.alphaEff * Math.max(1, wallArea);
+        weightedGlassShgc += glassShgc * Math.max(1, glassArea);
+        weightedGlassUf += r.ufSys * Math.max(1, glassArea);
+        weightedShadingScEff += r.shading.sceff * Math.max(1, glassArea);
+        weightedWallUw += r.uw * Math.max(1, wallArea);
+        weightedWallAlpha += r.alphaEff * Math.max(1, wallArea);
 
-      return {
-        dir: r.key,
-        dirName: r.name,
-        totalAreaM2: Number(area.toFixed(1)),
-        wallAreaM2: Number(wallArea.toFixed(1)),
-        glassAreaM2: Number(glassArea.toFixed(1)),
-        wwrPct: r.cfg.wwrPct,
-        glassName: r.glass.name,
-        glassShgc,
-        glassUf: Number(r.ufSys.toFixed(2)),
-        shadingName: r.shading.name,
-        shadingScEff: Number(r.shading.sceff.toFixed(2)),
-        wallUw: Number(r.uw.toFixed(2)),
-        ottv: Number(r.tot.toFixed(2)),
-        pass: r.pass,
+        return {
+          dir: r.key,
+          dirName: r.name,
+          totalAreaM2: Number(area.toFixed(1)),
+          wallAreaM2: Number(wallArea.toFixed(1)),
+          glassAreaM2: Number(glassArea.toFixed(1)),
+          wwrPct: r.cfg.wwrPct,
+          glassName: r.glass.name,
+          glassShgc,
+          glassUf: Number(r.ufSys.toFixed(2)),
+          shadingName: r.shading.name,
+          shadingScEff: Number(r.shading.sceff.toFixed(2)),
+          wallUw: Number(r.uw.toFixed(2)),
+          ottv: Number(r.tot.toFixed(2)),
+          pass: r.pass,
+        };
+      });
+
+      const glassWeightDenom = Math.max(
+        1,
+        evalRows.reduce((s, r) => s + Math.max(1, r.cfg.areaM2 * (r.cfg.wwrPct / 100)), 0)
+      );
+      const wallWeightDenom = Math.max(
+        1,
+        evalRows.reduce((s, r) => s + Math.max(1, r.cfg.areaM2 * (1 - r.cfg.wwrPct / 100)), 0)
+      );
+      const dominantRow =
+        evalRows.slice().sort((a, b) => b.cfg.areaM2 - a.cfg.areaM2)[0] || ottvCalc.activeRow;
+
+      const payload: EnvelopeRabSyncData = {
+        source: 'live-calculator',
+        city: ottvCity,
+        typologyName: activeTypology.name,
+        ottvValue: Number(ottvCalc.avg.toFixed(2)),
+        ottvTarget: Number(ottvTargetSi.toFixed(1)),
+        ottvPass: ottvCalc.avg <= ottvTargetSi,
+        rttvValue: Number(rttvCalc.total.toFixed(2)),
+        rttvTarget: Number(rttvCalc.limit.toFixed(1)),
+        rttvPass: rttvCalc.pass,
+        activeFacadesCount: evalRows.length,
+        totalFacadeAreaM2: Number(totalFacadeAreaM2.toFixed(1)),
+        totalWallOpaqueAreaM2: Number(totalWallOpaqueAreaM2.toFixed(1)),
+        totalGlazingAreaM2: Number(totalGlazingAreaM2.toFixed(1)),
+        avgWwrPct:
+          totalFacadeAreaM2 > 0
+            ? Number(((totalGlazingAreaM2 / totalFacadeAreaM2) * 100).toFixed(1))
+            : 0,
+        dominantGlassName: dominantRow?.glass.name || 'Kaca Low-E',
+        avgGlassShgc: Number((weightedGlassShgc / glassWeightDenom).toFixed(2)),
+        avgGlassUValue: Number((weightedGlassUf / glassWeightDenom).toFixed(2)),
+        dominantShadingName: dominantRow?.shading.name || 'Sirip Peneduh Eksternal',
+        avgShadingScEff: Number((weightedShadingScEff / glassWeightDenom).toFixed(2)),
+        hasExternalShading: shadingAreaM2 > 0.5,
+        shadingAreaM2: Number(shadingAreaM2.toFixed(1)),
+        avgWallUValue: Number((weightedWallUw / wallWeightDenom).toFixed(2)),
+        avgWallAlpha: Number((weightedWallAlpha / wallWeightDenom).toFixed(2)),
+        roofOpaqueAreaM2: Number(Math.max(0, rttvAr).toFixed(1)),
+        skylightAreaM2: Number(Math.max(0, rttvAs).toFixed(1)),
+        totalRoofAreaM2: Number(Math.max(0, rttvAr + rttvAs).toFixed(1)),
+        roofUValue: Number(rttvUr.toFixed(2)),
+        roofAlpha: Number(rttvAlpha.toFixed(2)),
+        skylightUValue: Number(rttvUs.toFixed(2)),
+        skylightSc: Number(rttvSc.toFixed(2)),
+        facades: facadeItems,
+        updatedAtIso: new Date().toISOString(),
       };
-    });
 
-    const glassWeightDenom = Math.max(
-      1,
-      evalRows.reduce((s, r) => s + Math.max(1, r.cfg.areaM2 * (r.cfg.wwrPct / 100)), 0)
-    );
-    const wallWeightDenom = Math.max(
-      1,
-      evalRows.reduce((s, r) => s + Math.max(1, r.cfg.areaM2 * (1 - r.cfg.wwrPct / 100)), 0)
-    );
-    const dominantRow =
-      evalRows.slice().sort((a, b) => b.cfg.areaM2 - a.cfg.areaM2)[0] || ottvCalc.activeRow;
-
-    const payload: EnvelopeRabSyncData = {
-      source: 'live-calculator',
-      city: ottvCity,
-      typologyName: activeTypology.name,
-      ottvValue: Number(ottvCalc.avg.toFixed(2)),
-      ottvTarget: Number(ottvTargetSi.toFixed(1)),
-      ottvPass: ottvCalc.avg <= ottvTargetSi,
-      rttvValue: Number(rttvCalc.total.toFixed(2)),
-      rttvTarget: Number(rttvCalc.limit.toFixed(1)),
-      rttvPass: rttvCalc.pass,
-      activeFacadesCount: evalRows.length,
-      totalFacadeAreaM2: Number(totalFacadeAreaM2.toFixed(1)),
-      totalWallOpaqueAreaM2: Number(totalWallOpaqueAreaM2.toFixed(1)),
-      totalGlazingAreaM2: Number(totalGlazingAreaM2.toFixed(1)),
-      avgWwrPct:
-        totalFacadeAreaM2 > 0
-          ? Number(((totalGlazingAreaM2 / totalFacadeAreaM2) * 100).toFixed(1))
-          : 0,
-      dominantGlassName: dominantRow?.glass.name || 'Kaca Low-E',
-      avgGlassShgc: Number((weightedGlassShgc / glassWeightDenom).toFixed(2)),
-      avgGlassUValue: Number((weightedGlassUf / glassWeightDenom).toFixed(2)),
-      dominantShadingName: dominantRow?.shading.name || 'Sirip Peneduh Eksternal',
-      avgShadingScEff: Number((weightedShadingScEff / glassWeightDenom).toFixed(2)),
-      hasExternalShading: shadingAreaM2 > 0.5,
-      shadingAreaM2: Number(shadingAreaM2.toFixed(1)),
-      avgWallUValue: Number((weightedWallUw / wallWeightDenom).toFixed(2)),
-      avgWallAlpha: Number((weightedWallAlpha / wallWeightDenom).toFixed(2)),
-      roofOpaqueAreaM2: Number(Math.max(0, rttvAr).toFixed(1)),
-      skylightAreaM2: Number(Math.max(0, rttvAs).toFixed(1)),
-      totalRoofAreaM2: Number(Math.max(0, rttvAr + rttvAs).toFixed(1)),
-      roofUValue: Number(rttvUr.toFixed(2)),
-      roofAlpha: Number(rttvAlpha.toFixed(2)),
-      skylightUValue: Number(rttvUs.toFixed(2)),
-      skylightSc: Number(rttvSc.toFixed(2)),
-      facades: facadeItems,
-      updatedAtIso: new Date().toISOString(),
-    };
-
-    saveLatestEnvelopeRabSync(payload);
-    onEnvelopeSyncChange?.(payload);
+      saveLatestEnvelopeRabSync(payload);
+      onEnvelopeSyncChange?.(payload);
+    }, 250);
+    return () => window.clearTimeout(timer);
   }, [
     ottvCity,
     activeTypology.name,
@@ -2248,32 +2276,36 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
       {(activeModule === 'ottv' || activeModule === 'rttv') && (
         <div className="space-y-4">
           <div data-tour="lab-climate">
-            <SiteClimatePanel
-              currentCity={activeModule === 'ottv' ? ottvCity : rttvCity}
-              unitSystem={unitSystem}
-              onApplySniCity={handleApplyClimateCity}
-              evaluateSiteImpact={evaluateSiteImpact}
-              externalClimate={siteClimate}
-              onNotify={onNotify}
-            />
+            <Suspense fallback={<LabSubmoduleFallback label="Memuat panel iklim tapak..." />}>
+              <SiteClimatePanel
+                currentCity={activeModule === 'ottv' ? ottvCity : rttvCity}
+                unitSystem={unitSystem}
+                onApplySniCity={handleApplyClimateCity}
+                evaluateSiteImpact={evaluateSiteImpact}
+                externalClimate={siteClimate}
+                onNotify={onNotify}
+              />
+            </Suspense>
           </div>
 
-          <MaterialDatabasePanel
-            activeModule={activeModule}
-            unitSystem={unitSystem}
-            activeFacadeName={activeDirMeta.name}
-            activeCityName={activeModule === 'ottv' ? ottvCity : rttvCity}
-            activeFacadeSfSi={ottvCalc.activeRow.sf}
-            activeRoofSfSi={rttvSf}
-            customMaterials={customMaterials}
-            defaultAuthor={userName}
-            onAddCustomMaterial={handleAddCustomMaterial}
-            onRemoveCustomMaterial={handleRemoveCustomMaterial}
-            onImportCustomMaterials={handleImportCustomMaterials}
-            onApplyMaterial={(item) => handleApplyMaterialFromDb(item)}
-            onDragStartItem={setDraggingMaterial}
-            onNotify={onNotify}
-          />
+          <Suspense fallback={<LabSubmoduleFallback label="Memuat database material termal..." />}>
+            <MaterialDatabasePanel
+              activeModule={activeModule}
+              unitSystem={unitSystem}
+              activeFacadeName={activeDirMeta.name}
+              activeCityName={activeModule === 'ottv' ? ottvCity : rttvCity}
+              activeFacadeSfSi={ottvCalc.activeRow.sf}
+              activeRoofSfSi={rttvSf}
+              customMaterials={customMaterials}
+              defaultAuthor={userName}
+              onAddCustomMaterial={handleAddCustomMaterial}
+              onRemoveCustomMaterial={handleRemoveCustomMaterial}
+              onImportCustomMaterials={handleImportCustomMaterials}
+              onApplyMaterial={(item) => handleApplyMaterialFromDb(item)}
+              onDragStartItem={setDraggingMaterial}
+              onNotify={onNotify}
+            />
+          </Suspense>
         </div>
       )}
 
@@ -5099,34 +5131,36 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             exit="exit"
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
-            <SolarPvPotentialModule
-              unitSystem={unitSystem}
-              siteCityName={siteClimate?.locationName || ottvCity}
-              siteLatDeg={siteClimate?.latitude ?? passiveShadingSync?.signedLat ?? -6.99}
-              siteLngDeg={siteClimate?.longitude ?? 110.42}
-              siteAvgSolarMj={siteClimate?.avgSolarMj ?? null}
-              hasLiveSiteClimate={Boolean(siteClimate)}
-              passiveShadingSync={passiveShadingSync}
-              ikeTotalMonthlyKwh={ikeCalc.totalKwh}
-              ikeAreaM2={ikeArea}
-              ikeCriteria={ikeCalc.crit}
-              ikeTariffRpPerKwh={ikeTariff}
-              ikeEmissionFactor={ikeEf}
-              onApplyPvOffsetToIke={(monthlyPvKwh, offsetPct) => {
-                // Proportionally reduce net grid electricity consumption across active IKE loads
-                const ratio = Math.max(0.15, 1 - Math.min(0.85, monthlyPvKwh / Math.max(1, ikeCalc.totalKwh)));
-                setIkeAc((v) => Math.max(100, Math.round(v * ratio)));
-                setIkeLight((v) => Math.max(50, Math.round(v * ratio)));
-                setIkeEquip((v) => Math.max(50, Math.round(v * ratio)));
-                setIkeUtil((v) => Math.max(50, Math.round(v * ratio)));
-                onChangeModule('ike');
-                onNotify?.(
-                  'Offset PLTS Diterapkan ke IKE',
-                  `Produksi surya rata-rata ${monthlyPvKwh.toLocaleString('id-ID')} kWh/bln (offset ${offsetPct.toFixed(1)}%) diterapkan pada beban bersih grid PLN.`
-                );
-              }}
-              onNotify={onNotify}
-            />
+            <Suspense fallback={<LabSubmoduleFallback label="Memuat kalkulator PLTS & energi surya..." />}>
+              <SolarPvPotentialModule
+                unitSystem={unitSystem}
+                siteCityName={siteClimate?.locationName || ottvCity}
+                siteLatDeg={siteClimate?.latitude ?? passiveShadingSync?.signedLat ?? -6.99}
+                siteLngDeg={siteClimate?.longitude ?? 110.42}
+                siteAvgSolarMj={siteClimate?.avgSolarMj ?? null}
+                hasLiveSiteClimate={Boolean(siteClimate)}
+                passiveShadingSync={passiveShadingSync}
+                ikeTotalMonthlyKwh={ikeCalc.totalKwh}
+                ikeAreaM2={ikeArea}
+                ikeCriteria={ikeCalc.crit}
+                ikeTariffRpPerKwh={ikeTariff}
+                ikeEmissionFactor={ikeEf}
+                onApplyPvOffsetToIke={(monthlyPvKwh, offsetPct) => {
+                  // Proportionally reduce net grid electricity consumption across active IKE loads
+                  const ratio = Math.max(0.15, 1 - Math.min(0.85, monthlyPvKwh / Math.max(1, ikeCalc.totalKwh)));
+                  setIkeAc((v) => Math.max(100, Math.round(v * ratio)));
+                  setIkeLight((v) => Math.max(50, Math.round(v * ratio)));
+                  setIkeEquip((v) => Math.max(50, Math.round(v * ratio)));
+                  setIkeUtil((v) => Math.max(50, Math.round(v * ratio)));
+                  onChangeModule('ike');
+                  onNotify?.(
+                    'Offset PLTS Diterapkan ke IKE',
+                    `Produksi surya rata-rata ${monthlyPvKwh.toLocaleString('id-ID')} kWh/bln (offset ${offsetPct.toFixed(1)}%) diterapkan pada beban bersih grid PLN.`
+                  );
+                }}
+                onNotify={onNotify}
+              />
+            </Suspense>
           </motion.div>
         )}
 
@@ -5143,11 +5177,13 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             exit="exit"
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
-            <EmbodiedCarbonModule
-              unitSystem={unitSystem}
-              onNotify={onNotify}
-              onRequireAuthForExport={onRequireAuthForExport}
-            />
+            <Suspense fallback={<LabSubmoduleFallback label="Memuat modul Embodied Carbon 3D..." />}>
+              <EmbodiedCarbonModule
+                unitSystem={unitSystem}
+                onNotify={onNotify}
+                onRequireAuthForExport={onRequireAuthForExport}
+              />
+            </Suspense>
           </motion.div>
         )}
 
@@ -5164,49 +5200,51 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             exit="exit"
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
-            <DaylightAutonomyModule
-              unitSystem={unitSystem}
-              envelopeSync={(() => {
-                const activeRows = ottvCalc.rows.filter((r) => r.cfg.areaM2 > 0);
-                const rowsSet = activeRows.length > 0 ? activeRows : ottvCalc.rows;
-                const totalA = rowsSet.reduce((s, r) => s + Math.max(1, r.cfg.areaM2), 0);
-                const wWwr =
-                  rowsSet.reduce((s, r) => s + r.cfg.wwrPct * Math.max(1, r.cfg.areaM2), 0) / totalA;
-                const wVlt =
-                  rowsSet.reduce((s, r) => s + r.glass.lt * Math.max(1, r.cfg.areaM2), 0) / totalA;
-                const wSc =
-                  rowsSet.reduce((s, r) => s + r.glass.sck * Math.max(1, r.cfg.areaM2), 0) / totalA;
-                const wShade =
-                  rowsSet.reduce((s, r) => s + r.shading.sceff * Math.max(1, r.cfg.areaM2), 0) /
-                  totalA;
-                const sync: OttvEnvelopeSyncData = {
-                  city: ottvCity,
-                  wwrPct: wWwr,
-                  vltPct: wVlt,
-                  glassName: ottvCalc.activeRow.glass.name,
-                  scAvg: wSc,
-                  shadingFactor: wShade,
-                  floorAreaM2: ikeArea,
-                  ikeTariff,
-                  ikeEf,
-                  currentIkeLightMonthKwh: ikeLight,
-                };
-                return sync;
-              })()}
-              onApplyLightingToIke={(monthlyLightKwh, reductionPct) => {
-                setIkeLight(Math.max(100, monthlyLightKwh));
-                onChangeModule('ike');
-                onNotify?.(
-                  'Beban Pencahayaan IKE Diperbarui',
-                  `Penghematan cahaya alami −${reductionPct.toFixed(
-                    1
-                  )}% diterapkan: beban pencahayaan bulanan menjadi ${monthlyLightKwh.toLocaleString(
-                    'id-ID'
-                  )} kWh/bln.`
-                );
-              }}
-              onNotify={onNotify}
-            />
+            <Suspense fallback={<LabSubmoduleFallback label="Memuat simulator Daylight Autonomy..." />}>
+              <DaylightAutonomyModule
+                unitSystem={unitSystem}
+                envelopeSync={(() => {
+                  const activeRows = ottvCalc.rows.filter((r) => r.cfg.areaM2 > 0);
+                  const rowsSet = activeRows.length > 0 ? activeRows : ottvCalc.rows;
+                  const totalA = rowsSet.reduce((s, r) => s + Math.max(1, r.cfg.areaM2), 0);
+                  const wWwr =
+                    rowsSet.reduce((s, r) => s + r.cfg.wwrPct * Math.max(1, r.cfg.areaM2), 0) / totalA;
+                  const wVlt =
+                    rowsSet.reduce((s, r) => s + r.glass.lt * Math.max(1, r.cfg.areaM2), 0) / totalA;
+                  const wSc =
+                    rowsSet.reduce((s, r) => s + r.glass.sck * Math.max(1, r.cfg.areaM2), 0) / totalA;
+                  const wShade =
+                    rowsSet.reduce((s, r) => s + r.shading.sceff * Math.max(1, r.cfg.areaM2), 0) /
+                    totalA;
+                  const sync: OttvEnvelopeSyncData = {
+                    city: ottvCity,
+                    wwrPct: wWwr,
+                    vltPct: wVlt,
+                    glassName: ottvCalc.activeRow.glass.name,
+                    scAvg: wSc,
+                    shadingFactor: wShade,
+                    floorAreaM2: ikeArea,
+                    ikeTariff,
+                    ikeEf,
+                    currentIkeLightMonthKwh: ikeLight,
+                  };
+                  return sync;
+                })()}
+                onApplyLightingToIke={(monthlyLightKwh, reductionPct) => {
+                  setIkeLight(Math.max(100, monthlyLightKwh));
+                  onChangeModule('ike');
+                  onNotify?.(
+                    'Beban Pencahayaan IKE Diperbarui',
+                    `Penghematan cahaya alami −${reductionPct.toFixed(
+                      1
+                    )}% diterapkan: beban pencahayaan bulanan menjadi ${monthlyLightKwh.toLocaleString(
+                      'id-ID'
+                    )} kWh/bln.`
+                  );
+                }}
+                onNotify={onNotify}
+              />
+            </Suspense>
           </motion.div>
         )}
 
@@ -5221,16 +5259,18 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="w-full"
           >
-            <ThermalComfortModule
-              syncedSiteClimate={siteClimate}
-              ottvCity={ottvCity}
-              userUid={userUid}
-              userEmail={userEmail}
-              userName={userName}
-              isSignedIn={isSignedIn}
-              onRequireAuthForExport={onRequireAuthForExport}
-              onNotify={onNotify}
-            />
+            <Suspense fallback={<LabSubmoduleFallback label="Memuat kalkulator Kenyamanan Termal..." />}>
+              <ThermalComfortModule
+                syncedSiteClimate={siteClimate}
+                ottvCity={ottvCity}
+                userUid={userUid}
+                userEmail={userEmail}
+                userName={userName}
+                isSignedIn={isSignedIn}
+                onRequireAuthForExport={onRequireAuthForExport}
+                onNotify={onNotify}
+              />
+            </Suspense>
           </motion.div>
         )}
       </AnimatePresence>
@@ -5258,22 +5298,30 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
       )}
 
       {/* Interactive Guided Walkthrough Overlay */}
-      <LabTourOverlay
-        open={tourOpen}
-        activeModule={activeModule}
-        onChangeModule={onChangeModule}
-        onClose={() => setTourOpen(false)}
-      />
+      {tourOpen && (
+        <Suspense fallback={null}>
+          <LabTourOverlay
+            open={tourOpen}
+            activeModule={activeModule}
+            onChangeModule={onChangeModule}
+            onClose={() => setTourOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {/* PDF Technical Summary Report Modal (Live A4 Preview + html2canvas & jsPDF Export) */}
-      <PdfExportModal
-        open={pdfModalOpen}
-        defaultAuthor={userName || 'Jimmy Juan, S.Tr.T., IAI — Green Building Lab'}
-        unitSystemLabel={lbl.systemName}
-        reportData={pdfReportData}
-        onClose={() => setPdfModalOpen(false)}
-        onExportSuccess={handlePdfExportSuccess}
-      />
+      {pdfModalOpen && (
+        <Suspense fallback={null}>
+          <PdfExportModal
+            open={pdfModalOpen}
+            defaultAuthor={userName || 'Jimmy Juan, S.Tr.T., IAI — Green Building Lab'}
+            unitSystemLabel={lbl.systemName}
+            reportData={pdfReportData}
+            onClose={() => setPdfModalOpen(false)}
+            onExportSuccess={handlePdfExportSuccess}
+          />
+        </Suspense>
+      )}
 
       {/* Dedicated Single-Page A4 High-Contrast Print-to-PDF Reports (OTTV / RTTV / IKE) */}
       {(activeModule === 'ottv' || activeModule === 'rttv') && (

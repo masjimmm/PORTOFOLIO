@@ -432,7 +432,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
                   if (!active || !payload || payload.length === 0) return null;
                   const row = payload[0].payload as (typeof chartData)[number];
                   return (
-                    <div className="rounded-xl border border-[#E4DFD5] dark:border-[#2A352F] bg-white/95 dark:bg-[#141A17]/95 backdrop-blur-md shadow-lg p-3 text-xs space-y-1.5 min-w-[200px]">
+                    <div className="rounded-xl border border-[#E4DFD5] dark:border-[#2A352F] bg-white/95 dark:bg-[#141A17]/95 shadow-lg p-3 text-xs space-y-1.5 min-w-[200px]">
                       <div className="flex items-center justify-between gap-3 border-b border-[#ECEAE3] dark:border-[#222B26] pb-1.5">
                         <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                           {row.monthName}

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -116,8 +116,12 @@ import {
   type EnvelopeRabSyncData,
 } from '../utils/envelopeRabSync';
 import { AdminImageEditTrigger, useCustomImages } from './AdminEditableImage';
-import { RabKurvaSModule } from './RabKurvaSModule';
-import { RabDailyReportModule } from './RabDailyReportModule';
+const RabKurvaSModule = lazy(() =>
+  import('./RabKurvaSModule').then((m) => ({ default: m.RabKurvaSModule }))
+);
+const RabDailyReportModule = lazy(() =>
+  import('./RabDailyReportModule').then((m) => ({ default: m.RabDailyReportModule }))
+);
 
 type RabSubModule =
   | 'hsb'
@@ -1461,6 +1465,8 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       <img
                         src={signedUser.photoUrl}
                         alt={signedUser.name}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-6 h-6 rounded-full object-cover"
                       />
@@ -1641,12 +1647,14 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         <img
                           src={imgUrl}
                           alt={proto.name}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                         />
 
                         {/* Top-Left Prototype Code Badge (z-20) */}
-                        <div className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-900/55 backdrop-blur-md border border-white/25 text-[11px] font-mono-data text-white pointer-events-none">
+                        <div className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-900/78 border border-white/25 text-[11px] font-mono-data text-white pointer-events-none">
                           {proto.code}
                         </div>
 
@@ -1975,11 +1983,13 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       <img
                         src={imgUrl}
                         alt={item.name}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                       />
 
-                      <div className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-900/55 backdrop-blur-md border border-white/25 text-[11px] font-mono-data text-white pointer-events-none">
+                      <div className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-900/78 border border-white/25 text-[11px] font-mono-data text-white pointer-events-none">
                         {item.code} · {item.category}
                       </div>
 
@@ -4596,26 +4606,34 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 </div>
               </div>
 
-              <RabKurvaSModule
-                projectName={activeProjName}
-                cityLabel={`${activeCityProfile.city}, ${activeCityProfile.province}`}
-                items={activeItems}
-                sourceLabel={
-                  fieldOpsSource === 'green' ? 'RAB Green Building (OTTV/RTTV)' : 'RAB Utama 13 Divisi'
+              <Suspense
+                fallback={
+                  <div className="rab-glass-panel rounded-2xl p-6 text-center text-xs text-[#647068] dark:text-[#8E9B93]">
+                    Memuat jadwal Kurva S &amp; Gantt Chart...
+                  </div>
                 }
-                totalWeeks={kurvaTotalWeeks}
-                onChangeTotalWeeks={handleChangeKurvaWeeks}
-                scheduleWindows={scheduleWindows}
-                onChangeScheduleWindows={setScheduleWindows}
-                dailyReports={dailyReports}
-                isSignedIn={isSignedIn}
-                onRequireAuthForExport={onRequireAuthForExport}
-                onGoToDailyReport={() => setSubTab('daily_report')}
-                onLoadSample13Divisions={
-                  fieldOpsSource === 'blank' ? handleLoadSample13Divisions : undefined
-                }
-                onNotify={onNotify}
-              />
+              >
+                <RabKurvaSModule
+                  projectName={activeProjName}
+                  cityLabel={`${activeCityProfile.city}, ${activeCityProfile.province}`}
+                  items={activeItems}
+                  sourceLabel={
+                    fieldOpsSource === 'green' ? 'RAB Green Building (OTTV/RTTV)' : 'RAB Utama 13 Divisi'
+                  }
+                  totalWeeks={kurvaTotalWeeks}
+                  onChangeTotalWeeks={handleChangeKurvaWeeks}
+                  scheduleWindows={scheduleWindows}
+                  onChangeScheduleWindows={setScheduleWindows}
+                  dailyReports={dailyReports}
+                  isSignedIn={isSignedIn}
+                  onRequireAuthForExport={onRequireAuthForExport}
+                  onGoToDailyReport={() => setSubTab('daily_report')}
+                  onLoadSample13Divisions={
+                    fieldOpsSource === 'blank' ? handleLoadSample13Divisions : undefined
+                  }
+                  onNotify={onNotify}
+                />
+              </Suspense>
             </div>
           );
         })()}
@@ -4663,22 +4681,30 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 </div>
               </div>
 
-              <RabDailyReportModule
-                projectName={activeProjName}
-                cityLabel={`${activeCityProfile.city}, ${activeCityProfile.province}`}
-                items={activeItems}
-                floors={floors}
-                totalWeeks={kurvaTotalWeeks}
-                dailyReports={dailyReports}
-                onChangeDailyReports={setDailyReports}
-                isSignedIn={isSignedIn}
-                onRequireAuthForExport={onRequireAuthForExport}
-                onGoToKurvaS={() => setSubTab('kurva_s')}
-                onLoadSample13Divisions={
-                  fieldOpsSource === 'blank' ? handleLoadSample13Divisions : undefined
+              <Suspense
+                fallback={
+                  <div className="rab-glass-panel rounded-2xl p-6 text-center text-xs text-[#647068] dark:text-[#8E9B93]">
+                    Memuat modul Laporan Harian Lapangan...
+                  </div>
                 }
-                onNotify={onNotify}
-              />
+              >
+                <RabDailyReportModule
+                  projectName={activeProjName}
+                  cityLabel={`${activeCityProfile.city}, ${activeCityProfile.province}`}
+                  items={activeItems}
+                  floors={floors}
+                  totalWeeks={kurvaTotalWeeks}
+                  dailyReports={dailyReports}
+                  onChangeDailyReports={setDailyReports}
+                  isSignedIn={isSignedIn}
+                  onRequireAuthForExport={onRequireAuthForExport}
+                  onGoToKurvaS={() => setSubTab('kurva_s')}
+                  onLoadSample13Divisions={
+                    fieldOpsSource === 'blank' ? handleLoadSample13Divisions : undefined
+                  }
+                  onNotify={onNotify}
+                />
+              </Suspense>
             </div>
           );
         })()}
@@ -4890,7 +4916,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
          =================================================================== */}
       {selectedHsb && hsbModalBreakdown && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D110F]/65 backdrop-blur-md p-3 sm:p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D110F]/72 p-3 sm:p-5"
           role="dialog"
           aria-modal="true"
           onClick={() => setSelectedHsb(null)}
@@ -4922,6 +4948,8 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <img
                   src={resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl)}
                   alt={selectedHsb.name}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
@@ -5142,7 +5170,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
 
           return (
             <div
-              className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D110F]/65 backdrop-blur-md p-3 sm:p-5"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D110F]/72 p-3 sm:p-5"
               role="dialog"
               aria-modal="true"
               onClick={() => setSelectedHspk(null)}
@@ -5340,7 +5368,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
          =================================================================== */}
       {selectedHsd && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D110F]/65 backdrop-blur-md p-3 sm:p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0D110F]/72 p-3 sm:p-5"
           role="dialog"
           aria-modal="true"
           onClick={() => setSelectedHsd(null)}
@@ -5371,6 +5399,8 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               <img
                 src={resolveImage(`rab-hsd-${selectedHsd.code}`, selectedHsd.imageUrl)}
                 alt={selectedHsd.name}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />

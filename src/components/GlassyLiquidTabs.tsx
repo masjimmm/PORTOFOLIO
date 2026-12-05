@@ -113,19 +113,19 @@ export function GlassyLiquidTabs<T extends string = string>({
                   }}
                   aria-hidden="true"
                 >
-                  {/* Luminous Soft Spotlight Cone rising from Liquid Notch */}
+                  {/* Luminous Soft Spotlight Cone rising from Liquid Notch (GPU-free radial gradient) */}
                   <span
-                    className="absolute inset-x-1 -bottom-2 h-8 rounded-full blur-md opacity-80"
+                    className="absolute inset-x-0 -bottom-1 h-7 rounded-full opacity-90"
                     style={{
                       background:
-                        'radial-gradient(ellipse at 50% 100%, rgba(52, 211, 153, 0.65) 0%, rgba(16, 185, 129, 0.22) 55%, transparent 80%)',
+                        'radial-gradient(ellipse 68% 100% at 50% 100%, rgba(52, 211, 153, 0.45) 0%, rgba(16, 185, 129, 0.16) 55%, transparent 82%)',
                     }}
                   />
                   {/* Organic SVG Liquid Curved Notch fused to capsule lower rim */}
                   <svg
                     viewBox="0 0 64 12"
                     preserveAspectRatio="none"
-                    className="absolute bottom-0 left-1/2 -translate-x-1/2 w-11 h-2.5 drop-shadow-[0_-1px_6px_rgba(52,211,153,0.95)]"
+                    className="absolute bottom-0 left-1/2 -translate-x-1/2 w-11 h-2.5"
                   >
                     <defs>
                       <linearGradient id={`notch-${layoutGroupId}`} x1="0%" y1="0%" x2="100%" y2="0%">

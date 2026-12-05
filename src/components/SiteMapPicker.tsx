@@ -644,7 +644,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
               onCloseClick={() => setOpenInfoSlot(null)}
               maxWidth={290}
             >
-              <div className="p-3.5 space-y-2.5 text-[#171B18] min-w-[238px] bg-white/85 backdrop-blur-md rounded-2xl">
+              <div className="p-3.5 space-y-2.5 text-[#171B18] min-w-[238px] bg-white/95 rounded-2xl">
                 <div className="flex items-start gap-2">
                   <span className="w-6 h-6 rounded-lg bg-[#1E5643]/12 text-[#1E5643] flex items-center justify-center shrink-0 mt-0.5">
                     <Navigation className="w-3.5 h-3.5" />
@@ -790,7 +790,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
 
         {/* Bottom-left Active Pin Switcher (Compare Mode) or Interaction Cue */}
         {compareMode ? (
-          <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:right-auto flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[#171B18]/90 text-white shadow-md backdrop-blur-xs">
+          <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:right-auto flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[#171B18]/92 text-white shadow-md">
             <span className="px-2 text-[10.5px] text-[#C5D0C9] whitespace-nowrap">
               Klik peta untuk memindahkan:
             </span>

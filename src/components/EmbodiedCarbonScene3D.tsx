@@ -417,11 +417,14 @@ export const EmbodiedCarbonScene3D: React.FC<EmbodiedCarbonScene3DProps> = ({
     if (!mount) return;
 
     const isSoftwareGl = detectSoftwareWebGL();
+    const isMobileGpu =
+      typeof window !== 'undefined' &&
+      (window.innerWidth < 768 || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent));
     let renderer: THREE.WebGLRenderer;
     try {
       renderer = new THREE.WebGLRenderer({
-        antialias: !isSoftwareGl,
-        powerPreference: 'high-performance',
+        antialias: !isSoftwareGl && !isMobileGpu,
+        powerPreference: isMobileGpu ? 'default' : 'high-performance',
       });
     } catch {
       setWebglUnavailable(true);
@@ -432,7 +435,9 @@ export const EmbodiedCarbonScene3D: React.FC<EmbodiedCarbonScene3DProps> = ({
     const height = Math.max(260, mount.clientHeight);
 
     renderer.setSize(width, height);
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isMobileGpu ? 1.5 : 2)
+    );
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -1091,14 +1096,17 @@ export const EmbodiedCarbonScene3D: React.FC<EmbodiedCarbonScene3DProps> = ({
     }
 
     function requestRender() {
-      if (disposed) return;
+      if (disposed || document.hidden) return;
       if (renderBusy) {
         renderDirty = true;
         return;
       }
       renderBusy = true;
       frameId = requestAnimationFrame((now) => {
-        if (disposed) return;
+        if (disposed || document.hidden) {
+          renderBusy = false;
+          return;
+        }
         renderDirty = false;
         const dt = Math.min(0.08, Math.max(0.001, (now - lastTime) / 1000));
         lastTime = now;
@@ -1287,6 +1295,7 @@ export const EmbodiedCarbonScene3D: React.FC<EmbodiedCarbonScene3DProps> = ({
       siteGridTex.dispose();
       envTarget.dispose();
       renderer.dispose();
+      renderer.domElement.remove();
     };
   }, []);
 

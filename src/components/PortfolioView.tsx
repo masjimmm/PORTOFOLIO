@@ -1040,11 +1040,13 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                     <img
                       src={formCoverPreview}
                       alt="Pratinjau sampul proyek"
+                      loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
                     <span
-                      className={`absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium backdrop-blur-md border ${getStatusPillStyle(
+                      className={`absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium border ${getStatusPillStyle(
                         projStatus
                       )}`}
                     >
@@ -1365,6 +1367,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                       <img
                         src={draftPreviewUrl || draftDbUrl.trim()}
                         alt="Pratinjau gambar proyek"
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover"
                       />
@@ -1528,6 +1532,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                           <img
                             src={thumb}
                             alt={rec.stageLabel}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover"
                           />
@@ -1645,6 +1651,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                         <img
                           src={resolvedCoverSrc}
                           alt={project.title}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                         />
@@ -1660,7 +1668,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                                 ? 'Click to change project realization status'
                                 : 'Klik untuk ubah status realisasi proyek'
                             }
-                            className={`absolute top-3 left-3 z-20 inline-flex items-center rounded-full backdrop-blur-md border shadow-xs transition-transform hover:scale-[1.02] ${getStatusPillStyle(
+                            className={`absolute top-3 left-3 z-20 inline-flex items-center rounded-full border shadow-xs transition-transform hover:scale-[1.02] ${getStatusPillStyle(
                               project.status
                             )}`}
                           >
@@ -1689,7 +1697,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                           </div>
                         ) : (
                           <span
-                            className={`absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-md border shadow-xs ${getStatusPillStyle(
+                            className={`absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full text-[11px] font-medium border shadow-xs ${getStatusPillStyle(
                               project.status
                             )}`}
                           >

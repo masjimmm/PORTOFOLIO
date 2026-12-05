@@ -298,7 +298,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#030A07]/75 backdrop-blur-md p-2.5 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#030A07]/82 p-2.5 sm:p-4 overflow-y-auto"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
@@ -700,15 +700,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 pointerEvents: lampOn ? 'auto' : 'none',
                 transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 background: lampOn
-                  ? 'linear-gradient(135deg, rgba(253, 230, 138, 0.08) 0%, rgba(15, 32, 25, 0.64) 38%, rgba(12, 26, 20, 0.72) 100%)'
-                  : 'rgba(15, 28, 22, 0.4)',
-                backdropFilter: 'blur(22px) saturate(165%)',
-                WebkitBackdropFilter: 'blur(22px) saturate(165%)',
+                  ? 'linear-gradient(135deg, rgba(253, 230, 138, 0.1) 0%, rgba(14, 30, 23, 0.88) 38%, rgba(10, 22, 17, 0.94) 100%)'
+                  : 'rgba(15, 28, 22, 0.52)',
                 border: lampOn
-                  ? '1px solid rgba(52, 211, 153, 0.36)'
-                  : '1px solid rgba(52, 211, 153, 0.1)',
+                  ? '1px solid rgba(52, 211, 153, 0.42)'
+                  : '1px solid rgba(52, 211, 153, 0.12)',
                 boxShadow: lampOn
-                  ? 'inset 0 1px 0 0 rgba(255, 255, 255, 0.18), inset 1px 0 18px -6px rgba(253, 230, 138, 0.2), 0 18px 40px -12px rgba(0, 0, 0, 0.55)'
+                  ? 'inset 0 1px 0 0 rgba(255, 255, 255, 0.2), inset 1px 0 18px -6px rgba(253, 230, 138, 0.22), 0 18px 40px -12px rgba(0, 0, 0, 0.55)'
                   : 'none',
               }}
             >
@@ -845,7 +843,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder={isEn ? 'Ar. Nama Lengkap' : 'Nama Lengkap Anda'}
-                        className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white/8 border border-emerald-300/20 focus:border-emerald-400/70 text-xs text-white placeholder:text-emerald-100/35 backdrop-blur-md transition-colors"
+                        className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white/10 border border-emerald-300/24 focus:border-emerald-400/75 text-xs text-white placeholder:text-emerald-100/35 transition-colors"
                       />
                     </div>
                   </label>
@@ -862,7 +860,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="nama@domain.com"
-                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white/8 border border-emerald-300/20 focus:border-emerald-400/70 text-xs text-white placeholder:text-emerald-100/35 backdrop-blur-md transition-colors"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white/10 border border-emerald-300/24 focus:border-emerald-400/75 text-xs text-white placeholder:text-emerald-100/35 transition-colors"
                     />
                   </div>
                 </label>
@@ -898,7 +896,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-white/8 border border-emerald-300/20 focus:border-emerald-400/70 text-xs text-white placeholder:text-emerald-100/35 backdrop-blur-md transition-colors"
+                        className="w-full pl-9 pr-10 py-2.5 rounded-xl bg-white/10 border border-emerald-300/24 focus:border-emerald-400/75 text-xs text-white placeholder:text-emerald-100/35 transition-colors"
                       />
                       <button
                         type="button"

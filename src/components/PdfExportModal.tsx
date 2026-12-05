@@ -280,7 +280,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pdf-config-modal-title"
@@ -484,6 +484,8 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
                         <img
                           src={branding.logoDataUrl}
                           alt="Logo terunggah"
+                          loading="lazy"
+                          decoding="async"
                           className="max-w-full max-h-full object-contain"
                         />
                       ) : (

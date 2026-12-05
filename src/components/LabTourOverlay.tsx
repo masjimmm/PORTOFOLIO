@@ -265,17 +265,17 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
           <>
             <div
               onClick={onClose}
-              className="fixed left-0 right-0 top-0 bg-black/55 backdrop-blur-[1.5px] pointer-events-auto transition-all duration-200"
+              className="fixed left-0 right-0 top-0 bg-black/62 pointer-events-auto transition-opacity duration-200"
               style={{ height: Math.max(0, rect.top) }}
             />
             <div
               onClick={onClose}
-              className="fixed left-0 right-0 bottom-0 bg-black/55 backdrop-blur-[1.5px] pointer-events-auto transition-all duration-200"
+              className="fixed left-0 right-0 bottom-0 bg-black/62 pointer-events-auto transition-opacity duration-200"
               style={{ top: rect.top + rect.height }}
             />
             <div
               onClick={onClose}
-              className="fixed left-0 bg-black/55 backdrop-blur-[1.5px] pointer-events-auto transition-all duration-200"
+              className="fixed left-0 bg-black/62 pointer-events-auto transition-opacity duration-200"
               style={{
                 top: rect.top,
                 height: rect.height,
@@ -284,7 +284,7 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
             />
             <div
               onClick={onClose}
-              className="fixed right-0 bg-black/55 backdrop-blur-[1.5px] pointer-events-auto transition-all duration-200"
+              className="fixed right-0 bg-black/62 pointer-events-auto transition-opacity duration-200"
               style={{
                 top: rect.top,
                 height: rect.height,
@@ -293,7 +293,7 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
             />
             {/* Illuminated Focus Frame */}
             <div
-              className="fixed rounded-xl ring-2 ring-[#34D399] shadow-[0_0_0_4px_rgba(31,92,70,0.28)] pointer-events-none transition-all duration-200"
+              className="fixed rounded-xl ring-2 ring-[#34D399] shadow-[0_0_0_4px_rgba(31,92,70,0.28)] pointer-events-none transition-opacity duration-200"
               style={{
                 top: rect.top,
                 left: rect.left,
@@ -305,7 +305,7 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
         ) : (
           <div
             onClick={onClose}
-            className="fixed inset-0 bg-black/55 backdrop-blur-[1.5px] pointer-events-auto"
+            className="fixed inset-0 bg-black/62 pointer-events-auto"
           />
         )}
 
