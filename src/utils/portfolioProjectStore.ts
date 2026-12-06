@@ -3,6 +3,7 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -23,6 +24,7 @@ import {
   type ProjectGalleryPhoto,
 } from '../data/sniData';
 import { db, handleFirestoreError, OperationType } from '../firebase';
+import { saveCustomImageSlot } from './customImageStore';
 
 export type PortfolioCategory = string;
 export type PortfolioStatus = string;
@@ -79,7 +81,7 @@ const LOCAL_HIDDEN_IDS_KEY = 'jj_portfolio_hidden_ids_v1';
 
 export const COVER_IMAGE_REGEX = /^($|(https:\/\/|data:image\/(jpeg|jpg|png|webp);base64,).+)$/;
 export const MAX_COVER_IMAGE_CHARS = 340000;
-export const MAX_SLIDE_IMAGE_CHARS = 150000;
+export const MAX_SLIDE_IMAGE_CHARS = 180000;
 export const MAX_GALLERY_SLIDES = 12;
 export const MAX_GREEN_SPECS = 12;
 export const MAX_PERF_METRICS = 12;
@@ -158,21 +160,23 @@ async function compressImageWithBudget(
 }
 
 export async function compressPortfolioCoverImage(file: File): Promise<string> {
-  return compressImageWithBudget(file, MAX_COVER_IMAGE_CHARS, [
-    { maxDim: 1100, quality: 0.74 },
-    { maxDim: 900, quality: 0.68 },
-    { maxDim: 720, quality: 0.6 },
-    { maxDim: 560, quality: 0.52 },
+  return compressImageWithBudget(file, MAX_SLIDE_IMAGE_CHARS, [
+    { maxDim: 1120, quality: 0.74 },
+    { maxDim: 920, quality: 0.68 },
+    { maxDim: 760, quality: 0.6 },
+    { maxDim: 600, quality: 0.54 },
+    { maxDim: 480, quality: 0.48 },
   ]);
 }
 
 /**
- * Mobile-optimized compression for multi-slide gallery images (lightweight payload <= 150 KB).
+ * Mobile-optimized compression for multi-slide gallery images (lightweight payload <= 180 KB).
  */
 export async function compressPortfolioSlideImage(file: File): Promise<string> {
   return compressImageWithBudget(file, MAX_SLIDE_IMAGE_CHARS, [
-    { maxDim: 960, quality: 0.68 },
-    { maxDim: 760, quality: 0.6 },
+    { maxDim: 1080, quality: 0.72 },
+    { maxDim: 900, quality: 0.66 },
+    { maxDim: 740, quality: 0.6 },
     { maxDim: 600, quality: 0.54 },
     { maxDim: 480, quality: 0.48 },
   ]);
@@ -235,7 +239,8 @@ function sanitizeStatus(val: unknown): PortfolioStatus {
 
 function sanitizeGallerySlides(
   raw: unknown,
-  budgetBytes = 560000
+  budgetBytes = 640000,
+  offloadCollector?: Array<{ id: string; url: string; stageLabel: string }>
 ): ProjectGalleryPhoto[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   const out: ProjectGalleryPhoto[] = [];
@@ -244,17 +249,10 @@ function sanitizeGallerySlides(
     const item = raw[i];
     if (!item || typeof item !== 'object') continue;
     const obj = item as Record<string, unknown>;
-    const rawUrl = typeof obj.url === 'string' ? obj.url.trim() : '';
-    let url = rawUrl;
-    if (url.startsWith('data:image/')) {
-      if (url.length > MAX_SLIDE_IMAGE_CHARS || usedChars + url.length > budgetBytes) {
-        // Skip oversized inline base64 to keep Firestore document light & mobile-fast
-        continue;
-      }
-      usedChars += url.length;
-    } else if (url.length > 1000) {
-      url = url.slice(0, 1000);
-    }
+    const id =
+      typeof obj.id === 'string' && obj.id.trim()
+        ? obj.id.trim().slice(0, 80)
+        : `slide-${i + 1}`;
     const phase = obj.phase === 'construction' ? 'construction' : 'render';
     const stageLabel =
       typeof obj.stageLabel === 'string' && obj.stageLabel.trim()
@@ -278,10 +276,29 @@ function sanitizeGallerySlides(
         : phase === 'construction'
           ? 'Konstruksi'
           : 'Render';
-    const id =
-      typeof obj.id === 'string' && obj.id.trim()
-        ? obj.id.trim().slice(0, 80)
-        : `slide-${i + 1}`;
+
+    const rawUrl = typeof obj.url === 'string' ? obj.url.trim() : '';
+    let url = rawUrl;
+    if (url.startsWith('data:image/')) {
+      if (url.length > MAX_COVER_IMAGE_CHARS) {
+        continue;
+      }
+      if (url.length <= MAX_SLIDE_IMAGE_CHARS && usedChars + url.length <= budgetBytes) {
+        usedChars += url.length;
+      } else if (offloadCollector) {
+        // Offload larger/overflow slide image to /customImages/portfolio-photo-${id}
+        offloadCollector.push({ id, url, stageLabel });
+        url = '';
+      } else {
+        // On read, keep intact if within safe size
+        if (usedChars + url.length <= budgetBytes) {
+          usedChars += url.length;
+        }
+      }
+    } else if (url.length > 1000) {
+      url = url.slice(0, 1000);
+    }
+
     out.push({
       id,
       url,
@@ -340,7 +357,7 @@ function sanitizePerfMetrics(raw: unknown): PerformanceMetricItem[] | undefined 
 export function subscribePublicPortfolioProjects(
   onRecords: (records: PortfolioProjectRecord[]) => void
 ): () => void {
-  const q = query(collection(db, 'portfolioProjects'), orderBy('updatedAt', 'desc'));
+  const q = query(collection(db, 'portfolioProjects'), orderBy('updatedAt', 'desc'), limit(100));
   return onSnapshot(
     q,
     (snap) => {
@@ -350,7 +367,7 @@ export function subscribePublicPortfolioProjects(
           data.updatedAt && typeof data.updatedAt.toMillis === 'function'
             ? data.updatedAt.toMillis()
             : Date.now();
-        const parsedGallery = sanitizeGallerySlides(data.gallery, 900000);
+        const parsedGallery = sanitizeGallerySlides(data.gallery, 950000);
         const parsedGreenSpecs = sanitizeGreenSpecs(data.greenSpecs);
         const parsedMetrics = sanitizePerfMetrics(data.performanceMetrics);
         return {
@@ -381,8 +398,8 @@ export function subscribePublicPortfolioProjects(
       });
       onRecords(rows.filter((r) => r.projectId > 0));
     },
-    () => {
-      // Ignore transient read errors if offline or uninitialized
+    (err) => {
+      console.warn('Portfolio projects subscription fallback:', err);
     }
   );
 }
@@ -390,29 +407,53 @@ export function subscribePublicPortfolioProjects(
 export function subscribeHiddenPortfolioProjects(
   onHiddenIds: (ids: number[]) => void
 ): () => void {
+  const q = query(collection(db, 'portfolioHiddenProjects'), limit(100));
   return onSnapshot(
-    collection(db, 'portfolioHiddenProjects'),
+    q,
     (snap) => {
       const ids = snap.docs
         .map((d) => Number(d.data().projectId))
         .filter((n) => Number.isFinite(n) && n > 0);
       onHiddenIds(ids);
     },
-    () => {
-      // Ignore transient read errors if offline or uninitialized
+    (err) => {
+      console.warn('Hidden portfolio projects subscription fallback:', err);
     }
   );
 }
 
 export async function saveCloudPortfolioProject(
-  record: PortfolioProjectRecord
+  record: PortfolioProjectRecord,
+  adminEmail?: string | null
 ): Promise<void> {
   const docId = makeProjectDocId(record.projectId);
   const path = `portfolioProjects/${docId}`;
-  const cleanCover = record.coverImageUrl.trim();
+  const offloadSlides: Array<{ id: string; url: string; stageLabel: string }> = [];
+  const cloudGallery = sanitizeGallerySlides(record.gallery, 640000, offloadSlides);
 
-  if (!isValidCoverImageInput(cleanCover)) {
-    throw new Error('Gambar sampul tidak valid atau terlalu besar (maks. 340 KB).');
+  // Offload any overflow slide images into /customImages/portfolio-photo-${id}
+  if (offloadSlides.length > 0 && adminEmail) {
+    for (const slide of offloadSlides) {
+      await saveCustomImageSlot({
+        slotId: `portfolio-photo-${slide.id}`,
+        imageUrl: slide.url,
+        label: `${record.title} · ${slide.stageLabel}`,
+        adminEmail,
+      });
+    }
+  }
+
+  // Derive Firestore coverImageUrl without duplicating heavy base64 already inside gallery[0].url
+  const firstSlideUrl = cloudGallery?.[0]?.url?.trim() || '';
+  const rawCover = record.coverImageUrl.trim();
+  let effectiveCover = '';
+  if (firstSlideUrl.startsWith('https://')) {
+    effectiveCover = firstSlideUrl;
+  } else if (firstSlideUrl.startsWith('data:image/')) {
+    // Already persisted inside gallery[0].url — leave coverImageUrl empty to save ~180KB per doc
+    effectiveCover = '';
+  } else if (rawCover && isValidCoverImageInput(rawCover)) {
+    effectiveCover = rawCover;
   }
 
   const normalizedFields: Record<string, unknown> = {
@@ -424,10 +465,9 @@ export async function saveCloudPortfolioProject(
     tools: (record.tools.trim() || 'Arsitektur · BIM').slice(0, 240),
     desc: (record.desc.trim() || 'Deskripsi proyek arsitektur.').slice(0, 2500),
     rev: record.rev.trim().slice(0, 1200),
-    coverImageUrl: cleanCover.slice(0, MAX_COVER_IMAGE_CHARS),
+    coverImageUrl: effectiveCover.slice(0, MAX_COVER_IMAGE_CHARS),
   };
 
-  const cloudGallery = sanitizeGallerySlides(record.gallery, 460000);
   if (cloudGallery !== undefined) {
     normalizedFields.gallery = cloudGallery;
   }
@@ -512,9 +552,10 @@ export async function restoreCloudBuiltInProject(projectId: number): Promise<voi
 export function buildPortfolioProjectFromRecord(
   record: PortfolioProjectRecord
 ): PortfolioProject {
+  const firstSlideUrl = record.gallery?.[0]?.url?.trim() || '';
   const coverUrl =
+    firstSlideUrl ||
     record.coverImageUrl.trim() ||
-    record.gallery?.[0]?.url ||
     getDefaultCoverByCategory(record.category);
   const gallery: ProjectGalleryPhoto[] =
     record.gallery && record.gallery.length > 0

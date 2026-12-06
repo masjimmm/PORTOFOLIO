@@ -652,7 +652,22 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
     setSlideBusy(true);
     try {
       const compressed = await compressPortfolioSlideImage(file);
-      updateActiveSlide({ url: compressed });
+      // Assign a fresh slide ID so any legacy customImages slot override never masks the newly uploaded photo
+      setDraft((prev) => {
+        if (!prev) return prev;
+        const slides = [...prev.gallery];
+        if (!slides[activeIndex]) return prev;
+        slides[activeIndex] = {
+          ...slides[activeIndex],
+          id: `slide-${prev.id}-${Date.now()}`,
+          url: compressed,
+        };
+        return {
+          ...prev,
+          gallery: slides,
+          image: slides[0]?.url || prev.image,
+        };
+      });
     } catch (err) {
       setEditError(err instanceof Error ? err.message : 'Gagal mengganti gambar slide.');
     } finally {
@@ -685,6 +700,22 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
       const [moved] = nextGallery.splice(idx, 1);
       nextGallery.splice(target, 0, moved);
       setActiveIndex(target);
+      return {
+        ...prev,
+        gallery: nextGallery,
+        image: nextGallery[0]?.url || prev.image,
+      };
+    });
+  };
+
+  const handleMakeSlideCover = (idx: number) => {
+    if (idx <= 0) return;
+    setDraft((prev) => {
+      if (!prev || idx >= prev.gallery.length) return prev;
+      const nextGallery = [...prev.gallery];
+      const [chosen] = nextGallery.splice(idx, 1);
+      nextGallery.unshift(chosen);
+      setActiveIndex(0);
       return {
         ...prev,
         gallery: nextGallery,
@@ -1081,7 +1112,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
               <button
                 type="button"
                 onClick={enterEditMode}
-                className="px-3.5 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#041A12] text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors whitespace-nowrap cursor-pointer"
+                className="px-4 py-2 rounded-full bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#041A12] text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all whitespace-nowrap cursor-pointer"
               >
                 <Pencil className="w-3.5 h-3.5 shrink-0" />
                 <span>{isEn ? 'Edit Project' : 'Edit Proyek'}</span>
@@ -1250,7 +1281,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                       />
                     )}
 
-                    {/* Edit Mode Stage Controls (Top-Left: Replace / Reorder / Delete) */}
+                    {/* Edit Mode Stage Controls (Top-Left: Replace / Set Cover / Reorder / Delete) */}
                     {canEdit && isEditMode && (
                       <div className="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10">
                         <button
@@ -1261,6 +1292,22 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                           <UploadCloud className="w-3 h-3 text-[#34D399]" />
                           <span>Ganti Foto</span>
                         </button>
+                        {activeIndex === 0 ? (
+                          <span className="px-2.5 py-1.5 rounded-full bg-[#1E5643]/95 text-white text-[10.5px] font-semibold inline-flex items-center gap-1">
+                            <Check className="w-3 h-3" />
+                            <span>Sampul Kartu</span>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleMakeSlideCover(activeIndex)}
+                            title="Pindahkan ke slide 1 agar tampil sebagai sampul kartu portofolio"
+                            className="px-2.5 py-1.5 rounded-full bg-[#1E5643]/92 hover:bg-[#164233] text-white text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <ImageIcon className="w-3 h-3" />
+                            <span>Jadikan Sampul</span>
+                          </button>
+                        )}
                         {visiblePhotos.length > 1 && (
                           <>
                             <button

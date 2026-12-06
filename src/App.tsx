@@ -586,7 +586,7 @@ function MainApp() {
 
   // 3. Admin-only real-time monitor subscriptions
   const isVerifiedAdmin = Boolean(
-    user && user.emailVerified && user.email?.toLowerCase() === ADMIN_EMAIL
+    user && user.emailVerified && (user.email || '').trim().toLowerCase() === ADMIN_EMAIL
   );
 
   useEffect(() => {

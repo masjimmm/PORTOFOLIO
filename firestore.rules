@@ -128,8 +128,8 @@ service cloud.firestore {
         && isValidId(data.userId)
         && data.userId == request.auth.uid
         && data.projectId is string && data.projectId.size() >= 1 && data.projectId.size() <= 80
-        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 1000
-        && data.imageUrl.matches('^(https://|local://portfolio-media/|/src/assets/).+')
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 350000
+        && data.imageUrl.matches('^(https://|data:image/(jpeg|jpg|png|webp);base64,|local://portfolio-media/|/src/assets/).+')
         && data.phase is string && data.phase.size() >= 4 && data.phase.size() <= 16
         && data.phase in ['render', 'construction']
         && data.stageLabel is string && data.stageLabel.size() >= 1 && data.stageLabel.size() <= 120

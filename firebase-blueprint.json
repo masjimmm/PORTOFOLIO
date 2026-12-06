@@ -152,9 +152,9 @@
         "imageUrl": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 1000,
-          "pattern": "^(https://|local://portfolio-media/|/src/assets/)",
-          "description": "Validated external HTTPS image URL or canonical local preview reference."
+          "maxLength": 350000,
+          "pattern": "^(https://|data:image/(jpeg|jpg|png|webp);base64,|local://portfolio-media/|/src/assets/)",
+          "description": "Validated external HTTPS image URL or compressed WebP/JPEG/PNG data URI stored for cross-device public rendering."
         },
         "phase": {
           "type": "string",

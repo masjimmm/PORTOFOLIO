@@ -175,7 +175,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   onOpenAuth,
   onNotify,
 }) => {
-  const { resolveImage } = useCustomImages();
+  const { resolveImage, hasOverride } = useCustomImages();
   const prefersReducedMotion = useReducedMotion();
   const [canHoverPointer, setCanHoverPointer] = useState(false);
   const [activeCat, setActiveCat] = useState<string>('Semua');
@@ -264,9 +264,15 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     });
     const unsubProjects = subscribePublicPortfolioProjects((rows) => {
       setCloudProjectRecords(rows);
+      if (rows.length > 0) {
+        setLocalProjectRecords(rows);
+        saveLocalPortfolioProjects(rows);
+      }
     });
     const unsubHidden = subscribeHiddenPortfolioProjects((ids) => {
       setCloudHiddenIds(ids);
+      setLocalHiddenIds(ids);
+      saveLocalHiddenProjectIds(ids);
     });
     return () => {
       unsubMedia();
@@ -341,6 +347,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 ...proj.gallery.slice(1),
               ]
             : proj.gallery;
+      const firstSlideUrl = updatedGallery?.[0]?.url?.trim() || '';
       return {
         ...proj,
         title: override.title,
@@ -351,7 +358,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         tools: override.tools,
         desc: override.desc,
         rev: override.rev !== undefined ? override.rev : proj.rev,
-        image: overrideCover || updatedGallery?.[0]?.url || proj.image,
+        image: firstSlideUrl || overrideCover || proj.image,
         gallery: updatedGallery,
         ...(override.greenSpecs !== undefined ? { greenSpecs: override.greenSpecs } : {}),
         ...(override.performanceBadge !== undefined
@@ -380,7 +387,9 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       const extras = byProject.get(String(proj.id));
       if (!extras || extras.length === 0) return proj;
 
+      const existingIds = new Set((proj.gallery || []).map((g) => g.id));
       const customPhotos = extras
+        .filter((rec) => !existingIds.has(rec.id))
         .map((rec) => {
           const resolved = resolveRenderableMediaUrl(rec, runtimePreviews);
           return resolved ? toProjectGalleryPhoto(rec, resolved) : null;
@@ -389,9 +398,11 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
       if (customPhotos.length === 0) return proj;
 
+      const combinedGallery = [...customPhotos, ...(proj.gallery || [])];
       return {
         ...proj,
-        gallery: [...customPhotos, ...(proj.gallery || [])],
+        image: combinedGallery[0]?.url || proj.image,
+        gallery: combinedGallery,
       };
     });
   }, [combinedProjectRecords, hiddenIdSet, customRecords, runtimePreviews]);
@@ -507,7 +518,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
   const persistProjectRecord = useCallback(
     async (record: PortfolioProjectRecord, successTitle: string, successMsg: string) => {
-      // 1. Update local state & localStorage immediately so changes work both online & offline
+      // 1. Update local state & localStorage immediately for instant UI responsiveness
       setLocalProjectRecords((prev) => {
         const next = [record, ...prev.filter((r) => r.projectId !== record.projectId)];
         saveLocalPortfolioProjects(next);
@@ -522,14 +533,15 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         return next;
       });
 
-      // 2. If signed in as verified admin, also mirror to Firestore public portfolio catalog
-      if (isAdmin && user) {
+      // 2. Persist permanently to Cloud Firestore so changes sync across all devices & public Vercel domain
+      if (canManagePortfolio && user) {
         try {
-          await saveCloudPortfolioProject(record);
-        } catch {
+          await saveCloudPortfolioProject(record, user.email);
+        } catch (err) {
+          console.error('Gagal menyimpan proyek portofolio ke Cloud Firestore:', err);
           onNotify?.(
-            `${successTitle} (Tersimpan Lokal)`,
-            'Perubahan tersimpan di perangkat ini. Sinkronisasi cloud akan berjalan saat koneksi Firestore siap.'
+            `${successTitle} · Tersimpan Lokal`,
+            'Perubahan tersimpan di browser ini, namun sinkronisasi cloud gagal. Pastikan akun Admin terverifikasi dan koneksi internet stabil.'
           );
           return;
         }
@@ -537,7 +549,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
       onNotify?.(successTitle, successMsg);
     },
-    [isAdmin, user, onNotify]
+    [canManagePortfolio, user, onNotify]
   );
 
   const handleSaveProjectForm = async (e: React.FormEvent) => {
@@ -564,24 +576,67 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     const isBuiltInOverride = BUILTIN_PROJECT_IDS.has(projectId);
 
     const existingRec = combinedProjectRecords.get(projectId);
+    const existingProject = mergedProjects.find((p) => p.id === projectId);
+    const baseGallery = existingRec?.gallery || existingProject?.gallery || [];
+    const safeDesc = (
+      projDesc.trim() ||
+      `Proyek ${projCategory.toLowerCase()} berlokasi di ${projLocation.trim() || 'Indonesia'}.`
+    ).slice(0, 2500);
+    const safeYear = (projYear.trim() || String(new Date().getFullYear())).slice(0, 20);
+    const safeStatus = projStatus.trim() || 'Tidak Terbangun / Konsep';
+    const resolvedCover =
+      coverCandidate || baseGallery[0]?.url || getDefaultCoverByCategory(projCategory);
+
+    // Synchronize gallery[0].url with the chosen cover image so Card Thumbnail === Modal Slide 1
+    const nextGallery =
+      coverCandidate
+        ? [
+            {
+              id: `slide-${projectId}-${Date.now()}`,
+              url: coverCandidate,
+              phase: 'render' as const,
+              categoryLabel: 'Render',
+              stageLabel: `${trimmedTitle.slice(0, 120)} — Tampak Utama`,
+              stageLabelEn: `${trimmedTitle.slice(0, 120)} — Primary View`,
+              caption: safeDesc.slice(0, 500),
+              captionEn: safeDesc.slice(0, 500),
+              takenDate: `${safeStatus} · ${safeYear}`,
+            },
+            ...baseGallery.slice(1),
+          ]
+        : baseGallery.length > 0
+          ? baseGallery
+          : [
+              {
+                id: `slide-${projectId}-${Date.now()}`,
+                url: resolvedCover,
+                phase: 'render' as const,
+                categoryLabel: 'Render',
+                stageLabel: `${trimmedTitle.slice(0, 120)} — Tampak Utama`,
+                stageLabelEn: `${trimmedTitle.slice(0, 120)} — Primary View`,
+                caption: safeDesc.slice(0, 500),
+                captionEn: safeDesc.slice(0, 500),
+                takenDate: `${safeStatus} · ${safeYear}`,
+              },
+            ];
+
     const record: PortfolioProjectRecord = {
       docId: makeProjectDocId(projectId),
       projectId,
-      userId: user?.uid || 'local_owner',
+      userId: user.uid,
       title: trimmedTitle.slice(0, 160),
       category: projCategory.trim() || 'Publik',
       location: (projLocation.trim() || 'Indonesia').slice(0, 120),
-      year: (projYear.trim() || String(new Date().getFullYear())).slice(0, 20),
-      status: projStatus.trim() || 'Tidak Terbangun / Konsep',
+      year: safeYear,
+      status: safeStatus,
       tools: (projTools.trim() || 'Revit · SketchUp · Lumion').slice(0, 240),
-      desc: (
-        projDesc.trim() ||
-        `Proyek ${projCategory.toLowerCase()} berlokasi di ${projLocation.trim() || 'Indonesia'}.`
-      ).slice(0, 2500),
+      desc: safeDesc,
       rev: projRev.trim().slice(0, 1200),
-      coverImageUrl: coverCandidate,
+      coverImageUrl: isValidCoverImageInput(nextGallery[0]?.url || '')
+        ? nextGallery[0].url
+        : coverCandidate,
       isBuiltInOverride,
-      ...(existingRec?.gallery ? { gallery: existingRec.gallery } : {}),
+      gallery: nextGallery,
       ...(existingRec?.greenSpecs ? { greenSpecs: existingRec.greenSpecs } : {}),
       ...(existingRec?.performanceBadge !== undefined
         ? { performanceBadge: existingRec.performanceBadge }
@@ -601,8 +656,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         record,
         isEditing ? 'Proyek Portofolio Diperbarui' : 'Proyek Baru Ditambahkan',
         isEditing
-          ? `"${record.title}" (${record.status}) telah diperbarui.`
-          : `"${record.title}" telah ditambahkan ke daftar portofolio.`
+          ? `"${record.title}" telah diperbarui dan disinkronkan ke publik.`
+          : `"${record.title}" telah ditambahkan ke daftar portofolio publik.`
       );
       resetProjectForm();
       setProjectFormOpen(false);
@@ -619,6 +674,20 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       const coverCandidate = isValidCoverImageInput(firstSlideUrl)
         ? firstSlideUrl
         : existingRec?.coverImageUrl || '';
+
+      // If any previously uploaded portfolioMedia slides for this project were removed in Modal Edit Mode, delete them from cloud too
+      const remainingIds = new Set((updated.gallery || []).map((g) => g.id));
+      const projectMediaToRemove = customRecords.filter(
+        (rec) => rec.projectId === String(updated.id) && !remainingIds.has(rec.id)
+      );
+      for (const stale of projectMediaToRemove) {
+        try {
+          removePreviewFromCache(stale.id);
+          await deleteCloudPortfolioMedia(stale.id);
+        } catch {
+          // Ignore individual cleanup error
+        }
+      }
 
       const record: PortfolioProjectRecord = {
         docId: makeProjectDocId(updated.id),
@@ -645,10 +714,10 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       await persistProjectRecord(
         record,
         'Detail Proyek Diperbarui',
-        `Seluruh perubahan pada "${record.title}" telah disimpan.`
+        `Seluruh perubahan dan sampul "${record.title}" telah disimpan ke cloud publik.`
       );
     },
-    [canManagePortfolio, user, combinedProjectRecords, persistProjectRecord]
+    [canManagePortfolio, user, combinedProjectRecords, customRecords, persistProjectRecord]
   );
 
   const handleQuickStatusChange = useCallback(
@@ -869,11 +938,12 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     }
 
     const mediaId = generateMediaId();
-    const databaseUrl = trimmedUrl || `local://portfolio-media/${mediaId}`;
+    // Store compressed data URI or HTTPS URL directly in Firestore so public visitors on Vercel see the photo immediately
+    const databaseUrl = trimmedUrl || draftCompressedDataUrl || `local://portfolio-media/${mediaId}`;
 
     if (!isValidDatabaseImageUrl(databaseUrl)) {
       setUploadError(
-        'URL database tidak valid. Gunakan tautan https://... atau unggah berkas gambar lokal.'
+        'URL atau berkas gambar tidak valid. Gunakan tautan https://... atau unggah berkas gambar JPG/PNG/WebP.'
       );
       return;
     }
@@ -1009,14 +1079,14 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                   openCreateProjectForm();
                 }
               }}
-              className={`px-4 py-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs ${
+              className={`px-4 py-2.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-sm ${
                 projectFormOpen && editingProjectId === null
                   ? 'bg-[#164233] border-[#164233] text-white dark:bg-[#10B981] dark:border-[#10B981] dark:text-[#0B1411]'
                   : 'bg-[#1E5643] hover:bg-[#164233] border-[#1E5643] text-white dark:bg-[#34D399] dark:hover:bg-[#10B981] dark:border-[#34D399] dark:text-[#0B1411]'
               }`}
             >
-              <Plus className="w-4 h-4" />
-              <span>{isEn ? 'Add New Project' : 'Tambah Proyek Baru'}</span>
+              <Plus className="w-4 h-4 shrink-0" />
+              <span>{isEn ? 'Add Project' : 'Tambah Proyek'}</span>
             </button>
           )}
 
@@ -1029,13 +1099,13 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                   ? 'Restore deleted built-in portfolio projects'
                   : 'Tampilkan kembali proyek bawaan yang dihapus'
               }
-              className="px-3.5 py-2.5 rounded-xl border border-[#E4DFD5] dark:border-[#2A352F] bg-white/80 dark:bg-[#141A17]/80 hover:border-[#1E5643] dark:hover:border-[#34D399] text-xs font-medium text-[#424D46] dark:text-[#C5D0C9] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3.5 py-2.5 rounded-full border border-[#E4DFD5] dark:border-[#2A352F] bg-white/80 dark:bg-[#141A17]/80 hover:border-[#1E5643] dark:hover:border-[#34D399] text-xs font-medium text-[#424D46] dark:text-[#C5D0C9] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>
                 {isEn
-                  ? `Restore (${deletedBuiltInCount})`
-                  : `Pulihkan Bawaan (${deletedBuiltInCount})`}
+                  ? `Restore · ${deletedBuiltInCount}`
+                  : `Pulihkan Bawaan · ${deletedBuiltInCount}`}
               </span>
             </button>
           )}
@@ -1047,14 +1117,14 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 setProjectFormOpen(false);
                 setUploadPanelOpen((v) => !v);
               }}
-              className={`px-4 py-2.5 rounded-xl border text-xs font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-4 py-2.5 rounded-full border text-xs font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 uploadPanelOpen
                   ? 'bg-[#1E5643] border-[#1E5643] text-white dark:bg-[#34D399] dark:border-[#34D399] dark:text-[#0B1411]'
                   : 'bg-white/80 dark:bg-[#141A17]/80 border-[#E4DFD5] dark:border-[#2A352F] hover:border-[#1E5643] dark:hover:border-[#34D399] text-[#171B18] dark:text-[#EEF1EF] shadow-xs'
               }`}
             >
               <ImagePlus className="w-4 h-4" />
-              <span>{isEn ? 'Manage Photos (Admin)' : 'Kelola Foto (Admin)'}</span>
+              <span>{isEn ? 'Manage Photos' : 'Kelola Foto'}</span>
               {customRecords.length > 0 && (
                 <span className="font-mono-data px-1.5 py-0.5 rounded-full text-[10px] bg-black/10 dark:bg-white/15">
                   {customRecords.length}
@@ -1064,6 +1134,27 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
           )}
         </div>
       </div>
+
+      {/* Helpful Admin Verification Hint if logged in with admin email but unverified session */}
+      {!canManagePortfolio &&
+        user &&
+        (user.email || '').trim().toLowerCase() === ADMIN_EMAIL &&
+        !user.emailVerified && (
+          <div className="rounded-2xl border border-amber-300/70 dark:border-amber-500/35 bg-amber-50/85 dark:bg-amber-950/35 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900 dark:text-amber-200">
+            <span>
+              Akun Admin terdeteksi, namun verifikasi email belum aktif. Masuk ulang menggunakan Akun Google agar tombol Edit Proyek &amp; Tambah Proyek aktif permanen ke cloud.
+            </span>
+            {onOpenAuth && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="px-3.5 py-1.5 rounded-full bg-[#1E5643] text-white font-semibold cursor-pointer shrink-0"
+              >
+                Masuk dengan Google
+              </button>
+            )}
+          </div>
+        )}
 
       {/* Admin-Only Add / Edit Portfolio Project Form Panel */}
       <div ref={projectFormAnchorRef}>
@@ -1760,9 +1851,17 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
               <AnimatePresence mode="popLayout" initial={false}>
                 {filtered.map((project, idx) => {
                   const photoCount = project.gallery?.length || (project.image ? 1 : 0);
-                  const coverSrc = project.gallery?.[0]?.url || project.image;
-                  const coverSlotId = `portfolio-cover-${project.id}`;
-                  const resolvedCoverSrc = coverSrc ? resolveImage(coverSlotId, coverSrc) : undefined;
+                  // Always synchronize Card Thumbnail with Slide 1 (gallery[0]) using the exact same image slot
+                  const firstSlide = project.gallery?.[0] ?? null;
+                  const coverSrc = firstSlide?.url || project.image || '';
+                  const slideSlotId = firstSlide
+                    ? `portfolio-photo-${firstSlide.id}`
+                    : `portfolio-cover-${project.id}`;
+                  const resolvedCoverSrc = resolveImage(
+                    slideSlotId,
+                    coverSrc || (hasOverride(`portfolio-cover-${project.id}`) ? resolveImage(`portfolio-cover-${project.id}`, '') : '')
+                  );
+                  const coverSlotId = slideSlotId;
                   const isConfirmingDelete = confirmDeleteId === project.id;
 
                   return (
@@ -1820,7 +1919,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 className="group ios-glass-card glass-specular-sweep h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/60 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
               >
                 <div>
-                  {resolvedCoverSrc && coverSrc && (
+                  {resolvedCoverSrc && (
                     <div className="p-3 pb-0">
                       <div className="relative aspect-[16/10] w-full h-full overflow-hidden rounded-xl bg-slate-200/70 dark:bg-slate-800/70">
                         <img
@@ -1882,11 +1981,11 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                           </span>
                         )}
 
-                        {/* Admin-Only In-Place Cover Image Importer (Top-Right, z-20) */}
+                        {/* Admin-Only In-Place Cover Image Importer (Synced with Modal Slide 1 slot) */}
                         <AdminImageEditTrigger
                           slotId={coverSlotId}
                           label={`Sampul ${project.title}`}
-                          defaultUrl={coverSrc}
+                          defaultUrl={resolvedCoverSrc}
                           position="top-right"
                           compact
                         />

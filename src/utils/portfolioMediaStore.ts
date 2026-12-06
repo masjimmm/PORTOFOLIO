@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -15,7 +16,7 @@ export interface CustomPortfolioMediaRecord {
   id: string;
   userId: string;
   projectId: string;
-  imageUrl: string; // Firestore-safe URL: https://... | local://portfolio-media/<id> | /src/assets/...
+  imageUrl: string; // Firestore-safe URL: https://... | data:image/...;base64,... | local://portfolio-media/<id> | /src/assets/...
   phase: ProjectPhotoPhase;
   stageLabel: string;
   caption: string;
@@ -27,8 +28,11 @@ export interface CustomPortfolioMediaRecord {
 const PREVIEW_CACHE_KEY = 'jj_portfolio_media_previews_v1';
 const GUEST_RECORDS_KEY = 'jj_portfolio_media_guest_v1';
 const MAX_LOCAL_PREVIEWS = 24;
+export const MAX_PORTFOLIO_MEDIA_URL_CHARS = 350_000;
+const TARGET_MEDIA_DATA_URI_CHARS = 300_000;
 
-export const ALLOWED_DB_URL_REGEX = /^(https:\/\/|local:\/\/portfolio-media\/|\/src\/assets\/).+/;
+export const ALLOWED_DB_URL_REGEX =
+  /^(https:\/\/|data:image\/(jpeg|jpg|png|webp);base64,|local:\/\/portfolio-media\/|\/src\/assets\/).+/;
 
 export function generateMediaId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -39,12 +43,16 @@ export function generateMediaId(): string {
 
 export function isValidDatabaseImageUrl(url: string): boolean {
   const trimmed = url.trim();
-  return trimmed.length > 0 && trimmed.length <= 1000 && ALLOWED_DB_URL_REGEX.test(trimmed);
+  return (
+    trimmed.length > 0 &&
+    trimmed.length <= MAX_PORTFOLIO_MEDIA_URL_CHARS &&
+    ALLOWED_DB_URL_REGEX.test(trimmed)
+  );
 }
 
 /**
- * Compresses an uploaded File into a lightweight WebP/JPEG data URL strictly for
- * client-side preview rendering (never written to Firestore documents).
+ * Compresses an uploaded File into a crisp WebP/JPEG data URL under 300 KB
+ * so it persists reliably in Firestore and renders across all browsers & Vercel.
  */
 export async function compressImageFileToPreview(file: File): Promise<string> {
   const objectUrl = URL.createObjectURL(file);
@@ -56,30 +64,44 @@ export async function compressImageFileToPreview(file: File): Promise<string> {
       el.src = objectUrl;
     });
 
-    const maxDim = 1280;
-    let targetW = img.naturalWidth || 1200;
-    let targetH = img.naturalHeight || 800;
-    if (targetW > maxDim || targetH > maxDim) {
-      const ratio = Math.min(maxDim / targetW, maxDim / targetH);
-      targetW = Math.max(1, Math.round(targetW * ratio));
-      targetH = Math.max(1, Math.round(targetH * ratio));
-    }
+    const attempts = [
+      { maxDim: 1200, quality: 0.78 },
+      { maxDim: 1024, quality: 0.72 },
+      { maxDim: 860, quality: 0.66 },
+      { maxDim: 700, quality: 0.58 },
+      { maxDim: 560, quality: 0.5 },
+    ];
 
     const canvas = document.createElement('canvas');
-    canvas.width = targetW;
-    canvas.height = targetH;
     const ctx = canvas.getContext('2d');
     if (!ctx) {
       throw new Error('Canvas 2D tidak tersedia untuk pratinjau gambar.');
     }
-    ctx.drawImage(img, 0, 0, targetW, targetH);
 
-    // Prefer WebP for compact client cache; fall back to JPEG
-    let dataUrl = canvas.toDataURL('image/webp', 0.8);
-    if (!dataUrl.startsWith('data:image/webp')) {
-      dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+    for (const attempt of attempts) {
+      let targetW = img.naturalWidth || 1200;
+      let targetH = img.naturalHeight || 800;
+      if (targetW > attempt.maxDim || targetH > attempt.maxDim) {
+        const ratio = Math.min(attempt.maxDim / targetW, attempt.maxDim / targetH);
+        targetW = Math.max(1, Math.round(targetW * ratio));
+        targetH = Math.max(1, Math.round(targetH * ratio));
+      }
+
+      canvas.width = targetW;
+      canvas.height = targetH;
+      ctx.clearRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      let dataUrl = canvas.toDataURL('image/webp', attempt.quality);
+      if (!dataUrl.startsWith('data:image/webp')) {
+        dataUrl = canvas.toDataURL('image/jpeg', attempt.quality);
+      }
+      if (dataUrl.length <= TARGET_MEDIA_DATA_URI_CHARS) {
+        return dataUrl;
+      }
     }
-    return dataUrl;
+
+    throw new Error('Gambar terlalu besar setelah kompresi. Gunakan gambar lebih kecil atau URL HTTPS.');
   } finally {
     URL.revokeObjectURL(objectUrl);
   }
@@ -145,15 +167,19 @@ export function resolveRenderableMediaUrl(
   record: CustomPortfolioMediaRecord,
   runtimePreviews: Record<string, string>
 ): string {
+  if (
+    record.imageUrl.startsWith('data:image/') ||
+    record.imageUrl.startsWith('https://') ||
+    record.imageUrl.startsWith('/src/assets/')
+  ) {
+    return record.imageUrl;
+  }
   if (runtimePreviews[record.id]) {
     return runtimePreviews[record.id];
   }
   const persistedCache = loadPreviewCache();
   if (persistedCache[record.id]) {
     return persistedCache[record.id];
-  }
-  if (record.imageUrl.startsWith('https://') || record.imageUrl.startsWith('/src/assets/')) {
-    return record.imageUrl;
   }
   return '';
 }
@@ -177,7 +203,7 @@ export function toProjectGalleryPhoto(
 export function subscribePublicPortfolioMedia(
   onRecords: (records: CustomPortfolioMediaRecord[]) => void
 ): () => void {
-  const q = query(collection(db, 'portfolioMedia'), orderBy('createdAt', 'desc'));
+  const q = query(collection(db, 'portfolioMedia'), orderBy('createdAt', 'desc'), limit(150));
 
   return onSnapshot(
     q,
@@ -198,8 +224,8 @@ export function subscribePublicPortfolioMedia(
       });
       onRecords(rows);
     },
-    () => {
-      // Silently ignore read errors if collection has not been initialized yet
+    (err) => {
+      console.warn('Portfolio media subscription fallback:', err);
     }
   );
 }
@@ -208,14 +234,15 @@ export async function saveCloudPortfolioMedia(
   record: CustomPortfolioMediaRecord
 ): Promise<void> {
   const path = `portfolioMedia/${record.id}`;
-  if (!isValidDatabaseImageUrl(record.imageUrl)) {
-    throw new Error('URL database gambar harus diawali https:// atau local://portfolio-media/.');
+  const cleanUrl = record.imageUrl.trim();
+  if (!isValidDatabaseImageUrl(cleanUrl)) {
+    throw new Error('Gambar atau URL database tidak valid (gunakan berkas gambar terkompresi atau URL https://).');
   }
   try {
     await setDoc(doc(db, 'portfolioMedia', record.id), {
       userId: record.userId,
       projectId: record.projectId.slice(0, 80),
-      imageUrl: record.imageUrl.slice(0, 1000),
+      imageUrl: cleanUrl.slice(0, MAX_PORTFOLIO_MEDIA_URL_CHARS),
       phase: record.phase,
       stageLabel: record.stageLabel.slice(0, 120),
       caption: record.caption.slice(0, 400),

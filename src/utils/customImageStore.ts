@@ -2,7 +2,9 @@ import {
   collection,
   deleteDoc,
   doc,
+  limit,
   onSnapshot,
+  query,
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore';
@@ -123,7 +125,7 @@ export function isValidCustomImageUrl(url: string): boolean {
 export function subscribeCustomImages(
   onChange: (map: Record<string, string>) => void
 ): () => void {
-  const colRef = collection(db, 'customImages');
+  const colRef = query(collection(db, 'customImages'), limit(200));
   return onSnapshot(
     colRef,
     (snap) => {
