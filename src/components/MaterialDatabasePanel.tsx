@@ -547,7 +547,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
             <Database className="w-4 h-4 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Basis Data Material Termal (Seret &amp; Lepas ke Kalkulator)</span>
+            <span>Basis Data Material Termal</span>
           </div>
           <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
             {activeModule === 'ottv'
@@ -674,7 +674,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                    Ekspor Set Material ke JSON (Kolaborasi Arsitek)
+                    Ekspor Set Material ke JSON
                   </p>
                   <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
                     Bagikan berkas JSON ini ke rekan arsitek agar mereka dapat mengimpor spesifikasi termal yang sama.
@@ -705,7 +705,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                           : 'text-[#515C55] dark:text-[#96A39B]'
                       }`}
                     >
-                      Kustom ({customMaterials.length})
+                      Kustom · {customMaterials.length}
                     </button>
                     <button
                       type="button"
@@ -716,7 +716,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                           : 'text-[#515C55] dark:text-[#96A39B]'
                       }`}
                     >
-                      Semua ({allMaterials.length})
+                      Semua · {allMaterials.length}
                     </button>
                   </div>
                 </div>
@@ -743,7 +743,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                     htmlFor="export-author"
                     className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                   >
-                    Arsitek / Studio (Opsional)
+                    Arsitek / Studio
                   </label>
                   <input
                     id="export-author"
@@ -767,7 +767,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>
-                    Unduh JSON ({exportScope === 'custom' ? customMaterials.length : allMaterials.length} item)
+                    Unduh JSON · {exportScope === 'custom' ? customMaterials.length : allMaterials.length} item
                   </span>
                 </button>
               </div>
@@ -782,7 +782,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  Tambah Material Termal Kustom ({lbl.systemName})
+                  Tambah Material Termal Kustom · {lbl.systemName}
                 </p>
                 <button
                   type="button"
@@ -855,7 +855,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                 </div>
                 <div>
                   <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                    Arsitek / Studio (Opsional)
+                    Arsitek / Studio
                   </label>
                   <input
                     type="text"
@@ -872,7 +872,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                 <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      U-Value ({lbl.uVal})
+                      U-Value · {lbl.uVal}
                     </label>
                     <input
                       type="number"
@@ -885,7 +885,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Shading Coeff (SC)
+                      Shading Coeff
                     </label>
                     <input
                       type="number"
@@ -899,7 +899,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Transmisi Cahaya VLT (%)
+                      Transmisi Cahaya VLT
                     </label>
                     <input
                       type="number"
@@ -918,7 +918,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                 <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Tebal Default ({lbl.thickness})
+                      Tebal Default · {lbl.thickness}
                     </label>
                     <input
                       type="number"
@@ -931,7 +931,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Konduktivitas k ({lbl.kVal})
+                      Konduktivitas k · {lbl.kVal}
                     </label>
                     <input
                       type="number"
@@ -944,7 +944,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Densitas (kg/m³)
+                      Densitas
                     </label>
                     <input
                       type="number"
@@ -962,7 +962,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                 <div className="grid grid-cols-3 gap-3">
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      U-Value Atap Ur ({lbl.uVal})
+                      U-Value Atap Ur · {lbl.uVal}
                     </label>
                     <input
                       type="number"
@@ -975,7 +975,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Absorptansi (α)
+                      Absorptansi
                     </label>
                     <input
                       type="number"
@@ -989,7 +989,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Bobot Atap Wr ({lbl.mass})
+                      Bobot Atap Wr · {lbl.mass}
                     </label>
                     <input
                       type="number"
@@ -1007,7 +1007,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      U-Value Skylight Us ({lbl.uVal})
+                      U-Value Skylight Us · {lbl.uVal}
                     </label>
                     <input
                       type="number"
@@ -1020,7 +1020,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                   </div>
                   <div>
                     <label className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Shading Coeff (SC)
+                      Shading Coeff
                     </label>
                     <input
                       type="number"
@@ -1258,7 +1258,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                           title={
                             compareSlot
                               ? `Hapus dari Slot ${compareSlot} Quick Compare`
-                              : 'Tambahkan ke Perbandingan Cepat (A vs B)'
+                              : 'Tambahkan ke Perbandingan Cepat'
                           }
                           aria-label={
                             compareSlot

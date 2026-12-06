@@ -129,11 +129,11 @@ export const ClimateScenarioManager: React.FC<ClimateScenarioManagerProps> = ({
           <div className="flex items-center gap-2 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
             <Layers className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399] shrink-0" />
             <span>
-              Skenario Iklim Tapak ({scenarios.length}/{MAX_CLIMATE_SCENARIOS} tersimpan)
+              Skenario Iklim Tapak · {scenarios.length}/{MAX_CLIMATE_SCENARIOS} tersimpan
             </span>
           </div>
           <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-            Buat dan simpan hingga 3 skenario iklim (mis. Optimis, Rata-rata, Pesimis) untuk tapak{' '}
+            Buat dan simpan hingga 3 skenario iklim untuk tapak{' '}
             <strong className="text-[#171B18] dark:text-[#EEF1EF]">{activeSiteName}</strong> lalu
             aktifkan langsung pada kalkulator OTTV.
           </p>
@@ -221,7 +221,7 @@ export const ClimateScenarioManager: React.FC<ClimateScenarioManagerProps> = ({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="cth. Pesimis (Kemarau / UHI)"
+                placeholder="cth. Pesimis"
                 className="w-full px-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] text-xs text-[#171B18] dark:text-[#EEF1EF]"
               />
             </div>
@@ -231,8 +231,8 @@ export const ClimateScenarioManager: React.FC<ClimateScenarioManagerProps> = ({
                 htmlFor="scen-temp"
                 className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
               >
-                ΔT Luar ({tempDeltaC >= 0 ? '+' : ''}
-                {tempDeltaC.toFixed(1)} °C)
+                ΔT Luar · {tempDeltaC >= 0 ? '+' : ''}
+                {tempDeltaC.toFixed(1)} °C
               </label>
               <input
                 id="scen-temp"
@@ -254,8 +254,8 @@ export const ClimateScenarioManager: React.FC<ClimateScenarioManagerProps> = ({
                 htmlFor="scen-sf"
                 className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
               >
-                Faktor Surya ({solarPctDelta >= 0 ? '+' : ''}
-                {solarPctDelta}%)
+                Faktor Surya · {solarPctDelta >= 0 ? '+' : ''}
+                {solarPctDelta}%
               </label>
               <input
                 id="scen-sf"
@@ -277,7 +277,7 @@ export const ClimateScenarioManager: React.FC<ClimateScenarioManagerProps> = ({
                 htmlFor="scen-dt-glass"
                 className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
               >
-                ΔT Kaca OTTV ({deltaTGlassK.toFixed(1)} K)
+                ΔT Kaca OTTV · {deltaTGlassK.toFixed(1)} K
               </label>
               <input
                 id="scen-dt-glass"
@@ -330,8 +330,8 @@ export const ClimateScenarioManager: React.FC<ClimateScenarioManagerProps> = ({
             Belum ada Skenario Iklim tersimpan untuk tapak ini
           </p>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Klik &ldquo;Muat 3 Skenario Standar&rdquo; (Optimis, Rata-rata, Pesimis) atau buat
-            skenario kustom untuk menguji sensitivitas OTTV pada variasi iklim tapak.
+            Klik &ldquo;Muat 3 Skenario Standar&rdquo; atau buat
+  skenario kustom untuk menguji sensitivitas OTTV pada variasi iklim tapak.
           </p>
         </div>
       ) : (

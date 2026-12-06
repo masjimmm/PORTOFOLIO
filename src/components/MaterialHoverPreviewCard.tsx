@@ -172,14 +172,14 @@ export const MaterialHoverPreviewCard: React.FC<MaterialHoverPreviewCardProps> =
       {item.category === 'glass' && (
         <div className="space-y-2.5">
           <PropertyMeter
-            label="U-Value (Konduksi Kaca)"
+            label="U-Value"
             value={`${toDisplayU(item.uValue, unitSystem).toFixed(2)} ${lbl.uVal}`}
             pct={Math.max(10, 100 - (item.uValue / 6.2) * 100)}
             tone={item.uValue <= 2.2 ? 'good' : item.uValue <= 3.8 ? 'mid' : 'warn'}
             hint={item.uValue <= 2.2 ? 'Isolasi termal kaca ganda / Low-E' : 'Konduksi standar kaca tunggal'}
           />
           <PropertyMeter
-            label="Shading Coefficient (SC)"
+            label="Shading Coefficient"
             value={item.sc.toFixed(2)}
             pct={Math.max(10, (1 - item.sc) * 100)}
             tone={item.sc <= 0.38 ? 'good' : item.sc <= 0.58 ? 'mid' : 'warn'}
@@ -212,14 +212,14 @@ export const MaterialHoverPreviewCard: React.FC<MaterialHoverPreviewCardProps> =
         return (
           <div className="space-y-2.5">
             <PropertyMeter
-              label="U-Value Lapisan (U ≈ k/d)"
+              label="U-Value Lapisan"
               value={`${toDisplayU(item.layerU, unitSystem).toFixed(2)} ${lbl.uVal}`}
               pct={Math.max(10, 100 - Math.min(100, (item.layerU / 8) * 100))}
               tone={item.layerU <= 1.2 ? 'good' : item.layerU <= 3.5 ? 'mid' : 'warn'}
               hint={`Resistansi termal R = ${toDisplayR(rLayerSi, unitSystem).toFixed(2)} ${lbl.rVal}`}
             />
             <PropertyMeter
-              label="Konduktivitas Termal (k)"
+              label="Konduktivitas Termal"
               value={`${toDisplayK(item.kValue, unitSystem).toFixed(3)} ${lbl.kVal}`}
               pct={Math.max(10, 100 - Math.min(100, (item.kValue / 1.6) * 100))}
               tone={item.kValue <= 0.08 ? 'good' : item.kValue <= 0.35 ? 'mid' : 'warn'}
@@ -252,13 +252,13 @@ export const MaterialHoverPreviewCard: React.FC<MaterialHoverPreviewCardProps> =
         return (
           <div className="space-y-2.5">
             <PropertyMeter
-              label="U-Value Atap (Ur)"
+              label="U-Value Atap"
               value={`${toDisplayU(item.uValue, unitSystem).toFixed(2)} ${lbl.uVal}`}
               pct={Math.max(10, 100 - Math.min(100, (item.uValue / 2.8) * 100))}
               tone={item.uValue <= 0.6 ? 'good' : item.uValue <= 1.2 ? 'mid' : 'warn'}
             />
             <PropertyMeter
-              label="Absorptansi Surya (α)"
+              label="Absorptansi Surya"
               value={alphaVal.toFixed(2)}
               pct={Math.max(10, (1 - alphaVal) * 100)}
               tone={alphaVal <= 0.4 ? 'good' : alphaVal <= 0.65 ? 'mid' : 'warn'}
@@ -266,7 +266,7 @@ export const MaterialHoverPreviewCard: React.FC<MaterialHoverPreviewCardProps> =
             />
             <div className="grid grid-cols-2 gap-2 pt-1.5 border-t border-[#ECEAE3] dark:border-[#202924] text-[11px]">
               <div>
-                <span className="block text-[10px] text-[#647068] dark:text-[#8E9B93]">Bobot Atap (Wr)</span>
+                <span className="block text-[10px] text-[#647068] dark:text-[#8E9B93]">Bobot Atap</span>
                 <span className="font-mono-data font-semibold">
                   {Math.round(toDisplayMass(wrSi, unitSystem))} {lbl.mass}
                 </span>
@@ -285,13 +285,13 @@ export const MaterialHoverPreviewCard: React.FC<MaterialHoverPreviewCardProps> =
         return (
           <div className="space-y-2.5">
             <PropertyMeter
-              label="U-Value Skylight (Us)"
+              label="U-Value Skylight"
               value={`${toDisplayU(item.uValue, unitSystem).toFixed(2)} ${lbl.uVal}`}
               pct={Math.max(10, 100 - Math.min(100, (item.uValue / 6.0) * 100))}
               tone={item.uValue <= 2.2 ? 'good' : item.uValue <= 3.6 ? 'mid' : 'warn'}
             />
             <PropertyMeter
-              label="Shading Coefficient (SC)"
+              label="Shading Coefficient"
               value={scVal.toFixed(2)}
               pct={Math.max(10, (1 - scVal) * 100)}
               tone={scVal <= 0.36 ? 'good' : scVal <= 0.55 ? 'mid' : 'warn'}

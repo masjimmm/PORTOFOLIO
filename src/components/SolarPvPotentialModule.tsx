@@ -194,9 +194,9 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
             <span>Sinkronisasi Koordinat Tapak, Insolasi Lokal &amp; Faktor Peneduhan Pasif</span>
           </div>
           <p className="text-xs text-[#515C55] dark:text-[#A4B0A9] font-mono-data">
-            {passiveShadingSync?.siteName || siteCityName} · ({latInput.toFixed(2)}°,{' '}
-            {lngInput.toFixed(2)}°) · Insolasi {result.localInsolationKwhM2Day.toFixed(2)} kWh/m²/hr
-            {' · '}Faktor Bayangan {result.shadingFactor.toFixed(2)} (P/H {overhangRatio.toFixed(2)} / Pf/W {finRatio.toFixed(2)})
+            {passiveShadingSync?.siteName || siteCityName} · {latInput.toFixed(2)}°,{' '}
+            {lngInput.toFixed(2)}° · Insolasi {result.localInsolationKwhM2Day.toFixed(2)} kWh/m²/hr
+            {' · '}Faktor Bayangan {result.shadingFactor.toFixed(2)} · P/H {overhangRatio.toFixed(2)} / Pf/W {finRatio.toFixed(2)}
           </p>
         </div>
 
@@ -231,7 +231,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
               <label className="space-y-1.5 text-xs">
                 <span className="font-medium text-[#39433D] dark:text-[#C5D0C9] inline-flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-[#1E5643] dark:text-[#34D399]" />
-                  <span>Lintang (Lat °)</span>
+                  <span>Lintang</span>
                 </span>
                 <input
                   type="number"
@@ -246,7 +246,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
 
               <label className="space-y-1.5 text-xs">
                 <span className="font-medium text-[#39433D] dark:text-[#C5D0C9]">
-                  Bujur (Lng °)
+                  Bujur
                 </span>
                 <input
                   type="number"
@@ -262,7 +262,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
 
             <div className="rounded-xl bg-[#FAF8F4] dark:bg-[#0F1412] border border-[#E4DFD5] dark:border-[#222B26] px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
               <span className="text-[#515C55] dark:text-[#A4B0A9]">
-                Insolasi Lokal Terhitung ({result.insolationSource === 'site-climate' ? 'Site Climate' : 'Model Geo'})
+                Insolasi Lokal Terhitung · {result.insolationSource === 'site-climate' ? 'Site Climate' : 'Model Geo'}
               </span>
               <span className="font-mono-data font-semibold text-[#1E5643] dark:text-[#34D399]">
                 {result.localInsolationKwhM2Day.toFixed(2)} kWh/m²/hari
@@ -320,7 +320,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-medium text-[#39433D] dark:text-[#C5D0C9]">
-                      Kemiringan (Tilt)
+                      Kemiringan
                     </span>
                     <span className="font-mono-data font-semibold text-[#1E5643] dark:text-[#34D399]">
                       {tiltDeg}°
@@ -347,16 +347,16 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
             <div className="rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#222B26] p-3.5 space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  Faktor Peneduhan (Passive Sync)
+                  Faktor Peneduhan
                 </span>
                 <span className="font-mono-data font-semibold text-[#B85D38] dark:text-[#F09A79]">
-                  SF {result.shadingFactor.toFixed(2)} (−{result.shadingDeratePct}%)
+                  SF {result.shadingFactor.toFixed(2)} · −{result.shadingDeratePct}%
                 </span>
               </div>
               <p className="text-[11px] text-[#515C55] dark:text-[#A4B0A9] leading-relaxed">
-                Geometri Simulator Pasif (overstek P/H {overhangRatio.toFixed(2)}, sirip Pf/W{' '}
+                Geometri Simulator Pasif · overstek P/H {overhangRatio.toFixed(2)}, sirip Pf/W{' '}
                 {finRatio.toFixed(2)}
-                {passiveShadingSync ? `, reduksi SHGC −${passiveShadingSync.avgShgcReductionPct}%` : ''}):{' '}
+                {passiveShadingSync ? `, reduksi SHGC −${passiveShadingSync.avgShgcReductionPct}%` : ''}:{' '}
                 <strong className="font-mono-data text-[#171B18] dark:text-[#EEF1EF]">
                   −{result.passiveShadingImpactPct}%
                 </strong>
@@ -420,7 +420,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-medium text-[#39433D] dark:text-[#C5D0C9]">
-                  Luas Panel PV ({lbl.area})
+                  Luas Panel PV · {lbl.area}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <input
@@ -455,7 +455,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-[#39433D] dark:text-[#C5D0C9]">
-                  Efisiensi Modul PV (η)
+                  Efisiensi Modul PV
                 </span>
                 <span className="font-mono-data font-semibold text-[#1E5643] dark:text-[#34D399]">
                   {panelEfficiencyPct.toFixed(1)}%
@@ -475,7 +475,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-[#39433D] dark:text-[#C5D0C9]">
-                  Performance Ratio Sistem (Inverter &amp; Kabel)
+                  Performance Ratio Sistem
                 </span>
                 <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                   {(performanceRatio * 100).toFixed(0)}%
@@ -530,7 +530,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
                 {toDisplayIke(result.netIkeMonthAfterPv, unitSystem).toFixed(2)}
               </p>
               <p className="font-mono-data text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                {lbl.ikeMonth} (≤{toDisplayIke(ikeCriteria.ef, unitSystem).toFixed(1)})
+                {lbl.ikeMonth} · ≤{toDisplayIke(ikeCriteria.ef, unitSystem).toFixed(1)}
               </p>
             </div>
 
@@ -552,10 +552,10 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                   <BarChart3 className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
-                  <span>Perbandingan Tahunan: Output PLTS vs Total Beban Energi Gedung (kWh/thn)</span>
+                  <span>Perbandingan Tahunan: Output PLTS vs Total Beban Energi Gedung</span>
                 </div>
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                  Membandingkan total produksi listrik PLTS terhadap beban tahunan dari kalkulator IKE ({ikeCriteria.name}).
+                  Membandingkan total produksi listrik PLTS terhadap beban tahunan dari kalkulator IKE · {ikeCriteria.name}.
                 </p>
               </div>
               <span className="font-mono-data text-[11px] px-2.5 py-1 rounded-full bg-[#EDF5F1] dark:bg-[#152821] text-[#1E5643] dark:text-[#6EE7B7] font-semibold">
@@ -608,7 +608,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
                       );
                     }}
                   />
-                  <Bar dataKey="kwh" name="Energi Tahunan (kWh)" radius={[0, 6, 6, 0]} barSize={28}>
+                  <Bar dataKey="kwh" name="Energi Tahunan" radius={[0, 6, 6, 0]} barSize={28}>
                     {result.annualComparison.map((entry) => (
                       <Cell key={entry.shortLabel} fill={entry.fill} />
                     ))}
@@ -626,7 +626,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
                   Profil Musiman 12 Bulan: Output PLTS vs Beban Listrik Gedung
                 </p>
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                  Fluktuasi radiasi tropis bulanan (batang hijau) dibandingkan profil kebutuhan energi gedung (garis tembaga).
+                  Fluktuasi radiasi tropis bulanan dibandingkan profil kebutuhan energi gedung.
                 </p>
               </div>
               <span className="font-mono-data text-[11px] text-[#515C55] dark:text-[#A4B0A9]">
@@ -679,7 +679,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
                             Beban Gedung: {d.buildingLoadKwh.toLocaleString('id-ID')} kWh
                           </p>
                           <p className="text-[#515C55] dark:text-[#A4B0A9] pt-1 border-t border-[#ECE7DD] dark:border-[#222B26]">
-                            Sisa Grid PLN: {d.netGridKwh.toLocaleString('id-ID')} kWh (Offset {d.offsetPct}%)
+                            Sisa Grid PLN: {d.netGridKwh.toLocaleString('id-ID')} kWh · Offset {d.offsetPct}%
                           </p>
                         </div>
                       );
@@ -688,7 +688,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
                   <Legend wrapperStyle={{ fontSize: '11px' }} />
                   <Bar
                     dataKey="pvKwh"
-                    name="Produksi PLTS (kWh)"
+                    name="Produksi PLTS"
                     fill="#1E5643"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={26}
@@ -696,7 +696,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
                   <Line
                     type="monotone"
                     dataKey="buildingLoadKwh"
-                    name="Beban Listrik Gedung (kWh)"
+                    name="Beban Listrik Gedung"
                     stroke="#B85D38"
                     strokeWidth={2.2}
                     dot={{ r: 3, fill: '#B85D38' }}
@@ -715,11 +715,11 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
               </div>
               <p className="text-xs text-[#39433D] dark:text-[#C5D0C9] leading-relaxed">
                 Sistem PLTS <strong className="font-mono-data">{result.capacityKwp.toFixed(1)} kWp</strong>{' '}
-                (estimasi CapEx{' '}
+ · estimasi CapEx{' '}
                 <strong className="font-mono-data">
                   {formatRupiahCompact(result.estimatedCapexRp).replace('/thn', '')}
                 </strong>
-                ) menurunkan IKE bulanan dari{' '}
+                 menurunkan IKE bulanan dari{' '}
                 <strong className="font-mono-data">
                   {toDisplayIke(result.baselineIkeMonth, unitSystem).toFixed(2)}
                 </strong>{' '}
@@ -727,7 +727,7 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
                 <strong className="font-mono-data text-[#1E5643] dark:text-[#34D399]">
                   {toDisplayIke(result.netIkeMonthAfterPv, unitSystem).toFixed(2)} {lbl.ikeMonth}
                 </strong>{' '}
-                ({meetsEfAfterPv ? 'memenuhi zona Efisien' : 'mendekati target Efisien'}).
+ · {meetsEfAfterPv ? 'memenuhi zona Efisien' : 'mendekati target Efisien'}.
               </p>
             </div>
 

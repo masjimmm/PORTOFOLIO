@@ -261,10 +261,10 @@ export const DaylightHeatmapD3: React.FC<DaylightHeatmapD3Props> = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-            Heatmap Spasial Daylight Ruang Tipikal (D3.js · Bidang Kerja 0,85 m)
+            Heatmap Spasial Daylight Ruang Tipikal
           </h2>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] mt-0.5">
-            Grid {cols}×{rows} sensor ({cols * rows} titik) · Fasad {orientationLabel} · sDA {sdaPct.toFixed(0)}% · ASE {asePct.toFixed(1)}%
+            Grid {cols}×{rows} sensor · {cols * rows} titik · Fasad {orientationLabel} · sDA {sdaPct.toFixed(0)}% · ASE {asePct.toFixed(1)}%
           </p>
         </div>
 
@@ -327,7 +327,7 @@ export const DaylightHeatmapD3: React.FC<DaylightHeatmapD3Props> = ({
         <div className="font-mono-data text-[#171B18] dark:text-[#EEF1EF] bg-[#FAF8F4] dark:bg-[#0F1412] border border-[#E4DFD5] dark:border-[#222B26] rounded-lg px-2.5 py-1">
           {hoveredCell ? (
             <span>
-              Titik ({hoveredCell.xMeters.toFixed(1)}m, {hoveredCell.yMeters.toFixed(1)}m) ·{' '}
+              Titik · {hoveredCell.xMeters.toFixed(1)}m, {hoveredCell.yMeters.toFixed(1)}m ·{' '}
               <strong>{Math.round(hoveredCell.lux)} lux</strong> · sDA{' '}
               <strong>{Math.round(hoveredCell.sdaHoursPct)}%</strong> · ASE{' '}
               <strong

@@ -62,7 +62,7 @@ const BOTTOM_GARMENTS: ClothingOption[] = [
 const FOOTWEAR_CHAIR: ClothingOption[] = [
   { id: 'sandal_tanpa', label: 'Tanpa Alas Kaki / Sandal', sublabel: 'Rumah / ruang santai', clo: 0.02 },
   { id: 'sepatu_kauskaki', label: 'Sepatu + Kaus Kaki Tipis', sublabel: 'Kantor / kampus', clo: 0.05 },
-  { id: 'sepatu_kursi_busa', label: 'Sepatu + Kursi Kantor Berbusa', sublabel: 'Duduk lama di kursi berlapis (+0.10 clo)', clo: 0.15 },
+  { id: 'sepatu_kursi_busa', label: 'Sepatu + Kursi Kantor Berbusa', sublabel: 'Duduk lama di kursi berlapis', clo: 0.15 },
 ];
 
 const ACTIVITY_OPTIONS = [
@@ -448,10 +448,10 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 py-3.5 px-5 rounded-2xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17]">
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-mono-data text-[#1E5643] dark:text-[#34D399]">
-            <span>ASHRAE Standard 55 · ISO 7730 (PMV / PPD) · SNI 03-6572</span>
+            <span>ASHRAE Standard 55 · ISO 7730 · SNI 03-6572</span>
           </div>
           <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-            Evaluasi kenyamanan termal penghuni berdasarkan pakaian (kaos tipis/tebal, lengan pendek/panjang, celana), aktivitas, iklim mikro ruang, dan persepsi kenyamanan langsung.
+            Evaluasi kenyamanan termal penghuni berdasarkan pakaian, aktivitas, iklim mikro ruang, dan persepsi kenyamanan langsung.
           </p>
         </div>
 
@@ -505,7 +505,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                     Kuesioner Pakaian &amp; Kenyamanan Penghuni
                   </h2>
                   <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-                    Pilih pakaian yang biasa dikenakan penghuni untuk menghitung insulasi termal otomatis (clo)
+                    Pilih pakaian yang biasa dikenakan penghuni untuk menghitung insulasi termal otomatis
                   </p>
                 </div>
               </div>
@@ -569,7 +569,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
             {/* Question 2: Jenis Pakaian Atasan (Kaos tipis/tebal, lengan pendek/panjang) */}
             <div className="space-y-2">
               <label className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                2. Pakaian atasan apa yang dikenakan? (Kaos tipis/tebal · lengan pendek/panjang)
+                2. Pakaian atasan apa yang dikenakan?
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {TOP_GARMENTS.map((item) => {
@@ -671,7 +671,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div>
                 <label className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] mb-1.5">
-                  5. Tingkat Aktivitas Penghuni (Met)
+                  5. Tingkat Aktivitas Penghuni
                 </label>
                 <select
                   value={activityId}
@@ -683,7 +683,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                 >
                   {ACTIVITY_OPTIONS.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.label} ({a.met.toFixed(1)} met)
+                      {a.label} · {a.met.toFixed(1)} met
                     </option>
                   ))}
                 </select>
@@ -726,7 +726,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-[#424D46] dark:text-[#B9C4BD]">
-                    Penyesuaian Halus Pakaian (clo)
+                    Penyesuaian Halus Pakaian
                   </span>
                   <span className="font-mono-data font-semibold text-[#1E5643] dark:text-[#34D399]">
                     {totalClo.toFixed(2)} clo
@@ -742,16 +742,16 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                   className="w-full"
                 />
                 <div className="flex justify-between text-[10px] text-[#647068] dark:text-[#8E9B93]">
-                  <span>0.20 (Kaos tipis)</span>
-                  <span>0.55 (Tropis)</span>
-                  <span>1.40 (Jas tebal)</span>
+                  <span>0.20</span>
+                  <span>0.55</span>
+                  <span>1.40</span>
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-[#424D46] dark:text-[#B9C4BD]">
-                    Laju Metabolisme ASHRAE 55 (met)
+                    Laju Metabolisme ASHRAE 55
                   </span>
                   <span className="font-mono-data font-semibold text-[#1E5643] dark:text-[#34D399]">
                     {effectiveMet.toFixed(2)} met
@@ -767,9 +767,9 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                   className="w-full"
                 />
                 <div className="flex justify-between text-[10px] text-[#647068] dark:text-[#8E9B93]">
-                  <span>0.8 (Santai)</span>
-                  <span>1.2 (Kantor)</span>
-                  <span>2.6 (Aktif)</span>
+                  <span>0.8</span>
+                  <span>1.2</span>
+                  <span>2.6</span>
                 </div>
               </div>
             </div>
@@ -797,7 +797,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#424D46] dark:text-[#B9C4BD]">Suhu Udara Ruang (Ta)</span>
+                  <span className="text-[#424D46] dark:text-[#B9C4BD]">Suhu Udara Ruang</span>
                   <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                     {airTempC.toFixed(1)} °C
                   </span>
@@ -815,7 +815,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
 
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#424D46] dark:text-[#B9C4BD]">Suhu Radiasi Rata-rata (Tmrt)</span>
+                  <span className="text-[#424D46] dark:text-[#B9C4BD]">Suhu Radiasi Rata-rata</span>
                   <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                     {mrtC.toFixed(1)} °C
                   </span>
@@ -835,7 +835,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                 <div className="flex justify-between text-xs">
                   <span className="text-[#424D46] dark:text-[#B9C4BD] inline-flex items-center gap-1">
                     <Droplets className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
-                    Kelembapan Relatif (RH)
+                    Kelembapan Relatif
                   </span>
                   <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                     {relHumidity}%
@@ -856,7 +856,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                 <div className="flex justify-between text-xs">
                   <span className="text-[#424D46] dark:text-[#B9C4BD] inline-flex items-center gap-1">
                     <Wind className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
-                    Kecepatan Angin (Va)
+                    Kecepatan Angin
                   </span>
                   <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                     {airVelMs.toFixed(2)} m/s
@@ -915,7 +915,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
             </article>
 
             <article className="rounded-2xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-4 space-y-1">
-              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Suhu Operatif (Top)</p>
+              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Suhu Operatif</p>
               <p className="font-mono-data text-2xl sm:text-3xl font-bold text-[#171B18] dark:text-[#EEF1EF]">
                 {fanger.top.toFixed(1)}°C
               </p>
@@ -991,7 +991,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                     setManualCloOverride(null);
                     onNotify?.(
                       'Pakaian Tropis Diterapkan',
-                      `${clothingAdvisor.best.badge} (${clothingAdvisor.best.clo.toFixed(2)} clo) diterapkan — proyeksi PMV ${clothingAdvisor.projectedPmv}.`
+                      `${clothingAdvisor.best.badge} · ${clothingAdvisor.best.clo.toFixed(2)} clo diterapkan — proyeksi PMV ${clothingAdvisor.projectedPmv}.`
                     );
                   }}
                   className="px-3.5 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-semibold cursor-pointer shrink-0 transition-colors"
@@ -1063,8 +1063,8 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
 
             <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-data text-[#515C55] dark:text-[#A4B0A9] pt-1 border-t border-black/8 dark:border-white/10">
               <span>
-                Aktual: {totalClo.toFixed(2)} clo → Target: {clothingAdvisor.best.clo.toFixed(2)} clo (
-                {clothingAdvisor.deltaClo >= 0 ? `+${clothingAdvisor.deltaClo.toFixed(2)}` : clothingAdvisor.deltaClo.toFixed(2)})
+                Aktual: {totalClo.toFixed(2)} clo → Target: {clothingAdvisor.best.clo.toFixed(2)} clo · 
+                {clothingAdvisor.deltaClo >= 0 ? `+${clothingAdvisor.deltaClo.toFixed(2)}` : clothingAdvisor.deltaClo.toFixed(2)}
               </span>
               <span>
                 Proyeksi PMV: {clothingAdvisor.projectedPmv > 0 ? `+${clothingAdvisor.projectedPmv.toFixed(2)}` : clothingAdvisor.projectedPmv.toFixed(2)} · PPD {clothingAdvisor.projectedPpd.toFixed(1)}%
@@ -1077,10 +1077,10 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-serif-display text-lg font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  Kurva Distribusi Kenyamanan Fanger (PMV vs PPD)
+                  Kurva Distribusi Kenyamanan Fanger
                 </h3>
                 <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-                  Titik hijau/tembaga menandai posisi aktual ruang Anda terhadap zona nyaman ASHRAE 55 (±0.5)
+                  Titik hijau/tembaga menandai posisi aktual ruang Anda terhadap zona nyaman ASHRAE 55
                 </p>
               </div>
               <span className="font-mono-data text-xs text-[#515C55] dark:text-[#96A39B]">
@@ -1162,7 +1162,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
             <div className="p-3.5 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#222B26] space-y-2">
               <div className="flex items-center justify-between text-[11px] font-mono-data text-[#647068] dark:text-[#8E9B93]">
                 <span>−3 Dingin</span>
-                <span>0 Netral (SNI)</span>
+                <span>0 Netral</span>
                 <span>+3 Panas</span>
               </div>
               <div className="relative h-3 rounded-full bg-gradient-to-r from-sky-500 via-emerald-500 to-[#B85D38]">
@@ -1180,11 +1180,11 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
               <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#515C55] dark:text-[#96A39B]">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-white border border-[#171B18] inline-block" />
-                  Prediksi Fisika PMV ({fanger.pmv})
+                  Prediksi Fisika PMV · {fanger.pmv}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#34D399] inline-block" />
-                  Kuesioner Penghuni ({subjectiveVote >= 0 ? `+${subjectiveVote}` : subjectiveVote})
+                  Kuesioner Penghuni · {subjectiveVote >= 0 ? `+${subjectiveVote}` : subjectiveVote}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Fan className="w-3 h-3 text-[#1E5643] dark:text-[#34D399]" />

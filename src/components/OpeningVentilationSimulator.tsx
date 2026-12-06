@@ -36,7 +36,7 @@ const OPENING_CONFIGS: OpeningOptionSpec[] = [
     title: 'Jendela / Pintu Louver dengan Rotasi Bukaan hingga 135°',
     specBadge: 'Bukaaan Efektif 92% · Arah Angin Terkendali',
     summary:
-      'Kisi louver yang dapat diputar hingga 135° membelokkan aliran udara panas bagian atas menuju zona duduk & berdiri penghuni (600–1.800 mm), sekaligus menangkis tampias hujan tropis.',
+      'Kisi louver yang dapat diputar hingga 135° membelokkan aliran udara panas bagian atas menuju zona duduk & berdiri penghuni, sekaligus menangkis tampias hujan tropis.',
     humanBenefit:
       'Mengarahkan angin ke level ketinggian manusia beraktivitas untuk meningkatkan kenyamanan termal.',
     airspeedProfile: [
@@ -48,10 +48,10 @@ const OPENING_CONFIGS: OpeningOptionSpec[] = [
       { heightMm: '3.000 mm', heightVal: 3000, basicPct: 52, perfPct: 34 },
     ],
     comfortProfile: [
-      { period: 'Pagi (07–10)', basicPct: 68, perfPct: 92 },
-      { period: 'Siang (10–14)', basicPct: 34, perfPct: 71 },
-      { period: 'Sore (14–18)', basicPct: 42, perfPct: 79 },
-      { period: 'Malam (18–22)', basicPct: 61, perfPct: 89 },
+      { period: 'Pagi', basicPct: 68, perfPct: 92 },
+      { period: 'Siang', basicPct: 34, perfPct: 71 },
+      { period: 'Sore', basicPct: 42, perfPct: 79 },
+      { period: 'Malam', basicPct: 61, perfPct: 89 },
     ],
     comfortGainPct: 31,
     humanZoneAirspeedPct: 72,
@@ -62,7 +62,7 @@ const OPENING_CONFIGS: OpeningOptionSpec[] = [
     title: 'Pintu Interior dengan Panel Ventilasi Atas & Bawah',
     specBadge: 'Kontinuitas Cross-Ventilation Saat Pintu Tertutup',
     summary:
-      'Saat pintu ruangan ditutup untuk privasi akustik, panel ventilasi bawah menarik udara segar sementara panel atas melepas udara hangat melalui efek cerobong (stack effect) ke koridor.',
+      'Saat pintu ruangan ditutup untuk privasi akustik, panel ventilasi bawah menarik udara segar sementara panel atas melepas udara hangat melalui efek cerobong ke koridor.',
     humanBenefit:
       'Mengarahkan angin ke level ketinggian manusia beraktivitas untuk meningkatkan kenyamanan termal.',
     airspeedProfile: [
@@ -74,10 +74,10 @@ const OPENING_CONFIGS: OpeningOptionSpec[] = [
       { heightMm: '3.000 mm', heightVal: 3000, basicPct: 18, perfPct: 42 },
     ],
     comfortProfile: [
-      { period: 'Pagi (07–10)', basicPct: 54, perfPct: 84 },
-      { period: 'Siang (10–14)', basicPct: 24, perfPct: 59 },
-      { period: 'Sore (14–18)', basicPct: 31, perfPct: 67 },
-      { period: 'Malam (18–22)', basicPct: 46, perfPct: 81 },
+      { period: 'Pagi', basicPct: 54, perfPct: 84 },
+      { period: 'Siang', basicPct: 24, perfPct: 59 },
+      { period: 'Sore', basicPct: 31, perfPct: 67 },
+      { period: 'Malam', basicPct: 46, perfPct: 81 },
     ],
     comfortGainPct: 34,
     humanZoneAirspeedPct: 57,
@@ -100,10 +100,10 @@ const OPENING_CONFIGS: OpeningOptionSpec[] = [
       { heightMm: '3.000 mm', heightVal: 3000, basicPct: 41, perfPct: 36 },
     ],
     comfortProfile: [
-      { period: 'Pagi (07–10)', basicPct: 62, perfPct: 88 },
-      { period: 'Siang (10–14)', basicPct: 31, perfPct: 66 },
-      { period: 'Sore (14–18)', basicPct: 38, perfPct: 74 },
-      { period: 'Malam (18–22)', basicPct: 55, perfPct: 85 },
+      { period: 'Pagi', basicPct: 62, perfPct: 88 },
+      { period: 'Siang', basicPct: 31, perfPct: 66 },
+      { period: 'Sore', basicPct: 38, perfPct: 74 },
+      { period: 'Malam', basicPct: 55, perfPct: 85 },
     ],
     comfortGainPct: 29,
     humanZoneAirspeedPct: 65,
@@ -165,7 +165,7 @@ export const OpeningVentilationSimulator: React.FC = () => {
         <div className="flex items-center gap-3 font-mono-data tabular-nums">
           <div className="px-3 py-2 rounded-xl bg-[#EDF6F2] dark:bg-[#152821] border border-[#C6E1D5] dark:border-[#244739]">
             <span className="block text-[10px] text-[#515C55] dark:text-[#96A39B]">
-              Zona Aktivitas (600–1.800 mm)
+              Zona Aktivitas
             </span>
             <span className="text-sm font-bold text-[#1E5643] dark:text-[#34D399]">
               {dynamicAirspeed[2].perfPct}% Airspeed
@@ -226,10 +226,10 @@ export const OpeningVentilationSimulator: React.FC = () => {
               htmlFor="louver-rotation-slider"
               className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]"
             >
-              Sudut Rotasi Bukaan Louver (30° – 135°)
+              Sudut Rotasi Bukaan Louver
             </label>
             <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-              Geser rotasi kisi untuk mengamati perubahan kecepatan angin pada zona aktivitas manusia (600–1.800 mm).
+              Geser rotasi kisi untuk mengamati perubahan kecepatan angin pada zona aktivitas manusia.
             </p>
           </div>
           <div className="flex items-center gap-3 min-w-[220px]">
@@ -256,7 +256,7 @@ export const OpeningVentilationSimulator: React.FC = () => {
         <div className="rounded-xl border border-[#E4DFD5] dark:border-[#24302A] bg-white/85 dark:bg-[#141A17]/85 p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-              1. Percentage Indoor Airspeed (0 – 3.000 mm)
+              1. Percentage Indoor Airspeed
             </span>
             <span className="font-mono-data text-[10px] text-[#1E5643] dark:text-[#34D399]">
               Zona Manusia: 900–1.800 mm
@@ -297,7 +297,7 @@ export const OpeningVentilationSimulator: React.FC = () => {
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
                 <Bar
                   dataKey="basicPct"
-                  name="Basic (Konvensional)"
+                  name="Basic"
                   fill="#B85D38"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={24}
@@ -318,7 +318,7 @@ export const OpeningVentilationSimulator: React.FC = () => {
         <div className="rounded-xl border border-[#E4DFD5] dark:border-[#24302A] bg-white/85 dark:bg-[#141A17]/85 p-4 space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-              2. Thermal Comfort Period (%) Sepanjang Hari
+              2. Thermal Comfort Period Sepanjang Hari
             </span>
             <span className="font-mono-data text-[10px] text-[#0E7490] dark:text-[#38BDF8]">
               Rata-rata +{avgPerfComfort - avgBasicComfort}% jam nyaman
@@ -353,7 +353,7 @@ export const OpeningVentilationSimulator: React.FC = () => {
                 <Legend wrapperStyle={{ fontSize: '11px' }} />
                 <Bar
                   dataKey="basicPct"
-                  name="Basic (Konvensional)"
+                  name="Basic"
                   fill="#B85D38"
                   radius={[4, 4, 0, 0]}
                   maxBarSize={28}

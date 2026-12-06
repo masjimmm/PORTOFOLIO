@@ -446,7 +446,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
             <span aria-hidden="true">·</span>
             <span>
               {siteClimate ? `${siteClimate.locationName} · ` : ''}
-              {activeMonth.dateLabel} ({latAbs.toFixed(1)}° {hemisphere === 'S' ? 'LS' : 'LU'})
+              {activeMonth.dateLabel} · {latAbs.toFixed(1)}° {hemisphere === 'S' ? 'LS' : 'LU'}
             </span>
             {activePreviewScenario && (
               <>
@@ -514,10 +514,10 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
               <Flame className="w-4 h-4 text-[#B85D38] dark:text-[#F09A79] shrink-0" />
-              <span>Peta Simulator Heat Island (UHI) — Suhu Rata-Rata Historis Bulanan</span>
+              <span>Peta Simulator Heat Island — Suhu Rata-Rata Historis Bulanan</span>
             </div>
             <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-              Overlay gradasi suhu radial lembut (sejuk ke panas) berbasis data historis bulanan sekitar tapak untuk mendeteksi kantong Urban Heat Island sebelum finalisasi strategi selubung.
+              Overlay gradasi suhu radial lembut berbasis data historis bulanan sekitar tapak untuk mendeteksi kantong Urban Heat Island sebelum finalisasi strategi selubung.
             </p>
           </div>
           <button
@@ -543,7 +543,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
                     solarDisplay: `${siteClimate.avgSolarMj.toFixed(1)} MJ/m²`,
                   }
                 : {
-                    locationTitle: 'Semarang (Default)',
+                    locationTitle: 'Semarang',
                     sniCity: 'Semarang',
                     tempDisplay: '28.2 °C',
                     humidityDisplay: 'RH 76%',
@@ -639,7 +639,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
                 <p className="font-mono-data tabular-nums text-lg sm:text-2xl font-semibold text-[#1E5643] dark:text-[#34D399]">
                   −{avgShgcReductionPct}%
                   <span className="hidden sm:inline text-xs font-normal text-[#647068] dark:text-[#8E9B93] ml-1.5">
-                    (Eff {avgEffectiveShgc.toFixed(2)})
+                    Eff {avgEffectiveShgc.toFixed(2)}
                   </span>
                 </p>
                 <div className="mt-3 space-y-1.5">
@@ -704,7 +704,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
                 >
                   {tempIn} °C
                   <span className="hidden sm:inline text-xs font-normal text-[#647068] dark:text-[#8E9B93] ml-1.5">
-                    (α {elevDeg}°)
+                    α {elevDeg}°
                   </span>
                 </p>
                 <div className="mt-3 space-y-1.5">
@@ -794,7 +794,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
       <PassiveMonthlyTempChart
         lat={mapPinPos.lat}
         lng={mapPinPos.lng}
-        locationName={siteClimate?.locationName || 'Semarang (Default)'}
+        locationName={siteClimate?.locationName || 'Semarang'}
         sniCity={siteClimate?.matchedSniCity || 'Semarang'}
         selectedMonthIndex={monthIndex}
         onSelectMonthIndex={setMonthIndex}
@@ -812,7 +812,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
             <span>Visualisasi Fasad &amp; Peneduh — Arahkan kursor atau klik zona fasad untuk inspeksi reduksi SHGC</span>
           </div>
           <span className="font-mono-data tabular-nums text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Overstek {overhangMetersLabel} m (P/H {overhangRatio.toFixed(2)}) · Sirip Pf/W {finRatio.toFixed(2)} · SHGC dasar {baseGlassShgc.toFixed(2)}
+            Overstek {overhangMetersLabel} m · P/H {overhangRatio.toFixed(2)} · Sirip Pf/W {finRatio.toFixed(2)} · SHGC dasar {baseGlassShgc.toFixed(2)}
           </span>
         </div>
 
@@ -1205,7 +1205,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
                   Overstek {overhangMetersLabel} m
                 </text>
                 <text x="450" y="96" textAnchor="middle" fontWeight="600" fill="#0E7490">
-                  Ventilasi Cerobong Atas (Clerestory)
+                  Ventilasi Cerobong Atas
                 </text>
                 <text x="450" y="365" textAnchor="middle" fontWeight="600" fill="#171B18">
                   Halaman Dalam · Ventilasi Silang &amp; Pencahayaan Alami
@@ -1295,19 +1295,19 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
                 {/* Shading Geometry & Solar Angles */}
                 <div className="space-y-1 text-[11px] font-mono-data tabular-nums text-[#515C55] dark:text-[#A4B0A9]">
                   <div className="flex justify-between gap-2">
-                    <span>Overstek (P/H)</span>
+                    <span>Overstek</span>
                     <span className="text-[#171B18] dark:text-[#EEF1EF]">
-                      {activeZoneMetrics.effectiveOverhangRatio.toFixed(2)} ({activeZoneMetrics.overhangMeters.toFixed(2)} m · VSA {Math.round(activeZoneMetrics.overhangCutOffDeg)}°)
+                      {activeZoneMetrics.effectiveOverhangRatio.toFixed(2)} · {activeZoneMetrics.overhangMeters.toFixed(2)} m · VSA {Math.round(activeZoneMetrics.overhangCutOffDeg)}°
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span>Sirip Vertikal (Pf/W)</span>
+                    <span>Sirip Vertikal</span>
                     <span className="text-[#171B18] dark:text-[#EEF1EF]">
-                      {activeZoneMetrics.finRatio.toFixed(2)} ({activeZoneMetrics.finMeters.toFixed(2)} m · HSA ±{Math.round(activeZoneMetrics.finCutOffDeg)}°)
+                      {activeZoneMetrics.finRatio.toFixed(2)} · {activeZoneMetrics.finMeters.toFixed(2)} m · HSA ±{Math.round(activeZoneMetrics.finCutOffDeg)}°
                     </span>
                   </div>
                   <div className="flex justify-between gap-2">
-                    <span>Sudut Surya ({timeLabel})</span>
+                    <span>Sudut Surya · {timeLabel}</span>
                     <span className="text-[#171B18] dark:text-[#EEF1EF]">
                       {activeZoneMetrics.vsaDeg !== null && activeZoneMetrics.hsaDeg !== null
                         ? `VSA ${Math.round(activeZoneMetrics.vsaDeg)}° · HSA ${activeZoneMetrics.hsaDeg >= 0 ? '+' : ''}${Math.round(activeZoneMetrics.hsaDeg)}°`
@@ -1335,7 +1335,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="sim-overhang" className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                Overstek Horizontal (P/H)
+                Overstek Horizontal
               </label>
               <span className="font-mono-data tabular-nums text-[11px] font-semibold text-[#1F5C46] dark:text-[#34D399]">
                 {overhangRatio.toFixed(2)} · {overhangMetersLabel} m
@@ -1356,7 +1356,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
           <div className="space-y-1">
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="sim-fin" className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                Sirip Vertikal / Kisi (Pf/W)
+                Sirip Vertikal / Kisi
               </label>
               <span className="font-mono-data tabular-nums text-[11px] font-semibold text-[#0E7490] dark:text-[#38BDF8]">
                 {finRatio.toFixed(2)} · {(finRatio * 1.6).toFixed(2)} m
@@ -1400,9 +1400,9 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
         <div className="space-y-4">
           <div>
             <div className="flex justify-between text-xs font-mono-data text-[#647068] dark:text-[#8E9B93] mb-1.5">
-              <span>06:00 (Timur)</span>
-              <span>12:00 (Zenit)</span>
-              <span>18:00 (Barat)</span>
+              <span>06:00</span>
+              <span>12:00</span>
+              <span>18:00</span>
             </div>
             <input
               type="range"

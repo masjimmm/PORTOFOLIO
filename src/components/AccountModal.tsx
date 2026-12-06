@@ -203,7 +203,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
               maxLength={80}
               value={projectName}
               onChange={(e) => setProjectName(e.target.value)}
-              placeholder="Label / nama proyek opsional (cth. Menara Hijau Semarang)"
+              placeholder="Label / nama proyek opsional"
               aria-label="Nama proyek untuk catatan tersimpan"
               className="w-full px-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF] focus:outline-none focus:border-[#1F5C46] dark:focus:border-[#34D399]"
             />
@@ -244,7 +244,7 @@ export const AccountModal: React.FC<AccountModalProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari nama proyek, kota, tanggal (cth. 24/11)..."
+                  placeholder="Cari nama proyek, kota, tanggal..."
                   aria-label="Cari riwayat simulasi tersimpan"
                   className="w-full pl-8 pr-8 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF] focus:outline-none focus:border-[#1F5C46] dark:focus:border-[#34D399]"
                 />

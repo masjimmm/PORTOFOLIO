@@ -24,6 +24,7 @@ import {
   Check,
   ChevronDown,
   ChevronUp,
+  FileBadge2,
   Home,
   Layers,
   LayoutGrid,
@@ -35,10 +36,11 @@ import {
   Shirt,
   Sun,
   Thermometer,
+  UploadCloud,
   UserRound,
   Zap,
 } from 'lucide-react';
-import { AnimatePresence, MotionConfig } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import type { SavedSnapshot } from './components/AccountModal';
 import type { AuthTab } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -107,6 +109,18 @@ import {
   type SiteProfileData,
 } from './data/sniData';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
+import {
+  loadLocalCertificates,
+  subscribeCertificateRecords,
+  type CertificateRecord,
+  type CertificateSlotId,
+} from './utils/certificateStore';
+import {
+  detectAutoSiteClimate,
+  formatCoordPair,
+  formatLocationHeadline,
+  loadCachedAutoGeoClimate,
+} from './utils/autoGeolocation';
 
 // Run safe localStorage hygiene once before state hydration
 runSafeStorageHygiene();
@@ -135,6 +149,11 @@ const AccountModal = lazy(() =>
 );
 const OwnerModal = lazy(() =>
   import('./components/OwnerModal').then((m) => ({ default: m.OwnerModal }))
+);
+const CertificateGalleryModal = lazy(() =>
+  import('./components/CertificateGalleryModal').then((m) => ({
+    default: m.CertificateGalleryModal,
+  }))
 );
 
 type PageKey = 'home' | 'portfolio' | 'rab' | 'ottv' | 'rttv' | 'ike' | 'comfort' | 'solar' | 'carbon' | 'daylight';
@@ -203,6 +222,27 @@ function MainApp() {
   const [ownerModalOpen, setOwnerModalOpen] = useState(false);
   const [ownerModalTab, setOwnerModalTab] = useState<OwnerModalTab>('monitor');
 
+  // Official HKI & BNSP Certificates (Public Preview + Admin Upload)
+  const [certificates, setCertificates] = useState<Record<CertificateSlotId, CertificateRecord>>(() =>
+    loadLocalCertificates()
+  );
+  const [certModalState, setCertModalState] = useState<{
+    open: boolean;
+    mode: 'preview' | 'manage';
+    certId: CertificateSlotId;
+  }>({
+    open: false,
+    mode: 'preview',
+    certId: 'cert_hki_ottv',
+  });
+
+  useEffect(() => {
+    const unsub = subscribeCertificateRecords((next) => {
+      setCertificates(next);
+    });
+    return () => unsub();
+  }, []);
+
   // Auth & Cloud State
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -231,7 +271,10 @@ function MainApp() {
   const [toast, setToast] = useState<{ title: string; message: string } | null>(null);
   const toastTimerRef = useRef<number | null>(null);
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
-  const [syncedSiteClimate, setSyncedSiteClimate] = useState<SiteClimateSummary | null>(null);
+  const [syncedSiteClimate, setSyncedSiteClimate] = useState<SiteClimateSummary | null>(() =>
+    loadCachedAutoGeoClimate()
+  );
+  const [geoDetecting, setGeoDetecting] = useState<boolean>(() => !loadCachedAutoGeoClimate());
   const [climateScenarios, setClimateScenarios] = useState<ClimateScenario[]>(() =>
     loadClimateScenarios()
   );
@@ -239,6 +282,30 @@ function MainApp() {
 
   const pendingProfessionRef = useRef<string | null>(pendingProfession);
   pendingProfessionRef.current = pendingProfession;
+
+  // Automatic Real-Time Device Geolocation (GPS + Free Reverse Geocode -> IP Fallback)
+  // Syncs live lat/lng & city automatically to Banner Badge and OTTV / RTTV / IKE calculators
+  useEffect(() => {
+    let active = true;
+    setGeoDetecting(true);
+    void detectAutoSiteClimate(false)
+      .then((detected) => {
+        if (!active || !detected) return;
+        setSyncedSiteClimate((prev) => {
+          // Preserve manual user override if they already pinned/searched a custom site
+          if (prev && (prev.source === 'pin' || prev.source === 'search')) {
+            return prev;
+          }
+          return detected;
+        });
+      })
+      .finally(() => {
+        if (active) setGeoDetecting(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     saveClimateScenarios(climateScenarios);
@@ -263,7 +330,7 @@ function MainApp() {
   const summariesRef = useRef<ActiveSummaries>({
     OTTV: { summary: 'OTTV 24.0 W/m²', detail: 'Semarang · WWR 30%' },
     RTTV: { summary: 'RTTV 15.5 W/m²', detail: 'Semarang · Rasio skylight 5.0%' },
-    IKE: { summary: 'IKE 11.43 kWh/m²/bln', detail: 'Perkantoran (Ber-AC) · Efisien' },
+    IKE: { summary: 'IKE 11.43 kWh/m²/bln', detail: 'Perkantoran · Efisien' },
   });
 
   const showToast = useCallback((title: string, message: string) => {
@@ -295,11 +362,23 @@ function MainApp() {
         const snap = await getDoc(doc(db, 'siteSettings', 'profile'));
         if (active && snap.exists()) {
           const data = snap.data() as Partial<SiteProfileData>;
+          const rawBrand = data.brand?.trim() || '';
+          const rawTitle = data.heroTitle?.trim() || '';
+          const rawBio = data.bioText?.trim() || '';
+          const hasLegacyBio =
+            !rawBio ||
+            /K3RS|MFK|Spesialis|rumah sakit|klinis kritis/i.test(rawBio);
+          const hasLegacyTitle =
+            !rawTitle ||
+            rawTitle === 'Sustainable Architecture & Engineering Design.';
+          const hasLegacyBrand =
+            !rawBrand || rawBrand === 'Jimmy Juan, S.Tr.T., IAI';
+
           setProfile((prev) => ({
-            brand: data.brand || prev.brand,
-            heroTitle: data.heroTitle || prev.heroTitle,
-            educationLine: data.educationLine || prev.educationLine,
-            bioText: data.bioText || prev.bioText,
+            brand: hasLegacyBrand ? DEFAULT_PROFILE.brand : rawBrand,
+            heroTitle: hasLegacyTitle ? DEFAULT_PROFILE.heroTitle : rawTitle,
+            educationLine: DEFAULT_PROFILE.educationLine,
+            bioText: hasLegacyBio ? DEFAULT_PROFILE.bioText : rawBio,
             portraitUrl: sanitizeLegacyAssetUrl(data.portraitUrl, DEFAULT_PORTRAIT_URL),
             heroBgUrl: sanitizeLegacyAssetUrl(data.heroBgUrl, DEFAULT_HERO_BG_URL),
           }));
@@ -584,14 +663,14 @@ function MainApp() {
     const titleMap: Record<PageKey, string> = {
       home: `${profile.brand} — Green Building Lab & Portofolio Arsitektur`,
       portfolio: `Portofolio Karya — ${profile.brand}`,
-      rab: `SIM-AHSP & Audit Gedung (RAB) — ${profile.brand}`,
-      ottv: `Kalkulator OTTV (SNI 6389:2020) — Green Building Lab`,
-      rttv: `Kalkulator RTTV (SNI 6389:2020) — Green Building Lab`,
-      ike: `Kalkulator IKE (Permen ESDM 13/2012) — Green Building Lab`,
-      comfort: `Thermal Comfort (PMV/PPD · ASHRAE 55) — Green Building Lab`,
-      solar: `Potensi PLTS (Solar PV) — Green Building Lab`,
-      carbon: `Embodied Carbon (A1–A3) — Green Building Lab`,
-      daylight: `Daylight Autonomy (sDA) — Green Building Lab`,
+      rab: `SIM-AHSP & Audit Gedung RAB — ${profile.brand}`,
+      ottv: `Kalkulator OTTV · SNI 6389:2020 — Green Building Lab`,
+      rttv: `Kalkulator RTTV · SNI 6389:2020 — Green Building Lab`,
+      ike: `Kalkulator IKE · Permen ESDM 13/2012 — Green Building Lab`,
+      comfort: `Thermal Comfort · PMV/PPD — Green Building Lab`,
+      solar: `Potensi PLTS — Green Building Lab`,
+      carbon: `Embodied Carbon — Green Building Lab`,
+      daylight: `Daylight Autonomy — Green Building Lab`,
     };
     document.title = titleMap[activeTab];
   }, [activeTab, profile.brand]);
@@ -614,7 +693,7 @@ function MainApp() {
       });
       showToast(
         'Skenario Iklim Tersimpan',
-        `"${scenario.name}" siap dijalankan pada kalkulator OTTV (${scenario.siteName}).`
+        `"${scenario.name}" siap dijalankan pada kalkulator OTTV · ${scenario.siteName}.`
       );
     },
     [showToast]
@@ -675,7 +754,7 @@ function MainApp() {
         userEmail: user.email || 'pengguna@greenbuildinglab.id',
         userName: user.displayName || user.email?.split('@')[0] || 'Pengguna Lab',
         calcType: type,
-        projectName: cleanProject || `Simpan ${type} (${active.city || 'Indonesia'})`,
+        projectName: cleanProject || `Simpan ${type} · ${active.city || 'Indonesia'}`,
         city: active.city || 'Indonesia',
         typologyName: active.typologyName || 'Bangunan Gedung',
         primaryMetric: active.primaryMetric ?? 0,
@@ -755,7 +834,7 @@ function MainApp() {
       await adminKickSession(session.sessionId);
       showToast(
         'Pengguna Dikeluarkan',
-        `Sesi ${session.displayName} (${session.deviceLabel}) telah diakhiri secara paksa.`
+        `Sesi ${session.displayName} · ${session.deviceLabel} telah diakhiri secara paksa.`
       );
     },
     [isVerifiedAdmin, showToast]
@@ -780,7 +859,7 @@ function MainApp() {
       );
       showToast(
         'Pengguna Diblokir',
-        `${session.displayName} (${session.email}) langsung dikeluarkan dan diblokir dari sistem.`
+        `${session.displayName} · ${session.email} langsung dikeluarkan dan diblokir dari sistem.`
       );
     },
     [isVerifiedAdmin, user, adminSessions, showToast]
@@ -792,7 +871,7 @@ function MainApp() {
       await adminUnblockUser(blocked.uid);
       showToast(
         'Blokir Dibuka',
-        `Akses untuk ${blocked.displayName} (${blocked.email}) telah dipulihkan.`
+        `Akses untuk ${blocked.displayName} · ${blocked.email} telah dipulihkan.`
       );
     },
     [isVerifiedAdmin, showToast]
@@ -853,14 +932,14 @@ function MainApp() {
     {
       key: 'carbon',
       shortLabel: isEn ? 'Carbon' : 'Karbon',
-      fullLabel: isEn ? 'Embodied Carbon' : 'Embodied Carbon (A1–A3)',
+      fullLabel: 'Embodied Carbon',
       desc: isEn ? 'EN 15978 & ICE v3 materials' : 'EN 15978 · Emisi Material Struktur',
     },
     {
       key: 'daylight',
       shortLabel: 'Daylight',
       fullLabel: 'Daylight Autonomy',
-      desc: isEn ? 'sDA 300/50% & glare check' : 'SNI 03-2396 & IES LM-83 (sDA)',
+      desc: isEn ? 'sDA 300/50% & glare check' : 'SNI 03-2396 & IES LM-83',
     },
   ];
 
@@ -883,8 +962,8 @@ function MainApp() {
 
   return (
     <CustomImagesProvider
-      isAdmin={isVerifiedAdmin}
-      adminEmail={user?.email || null}
+      isAdmin={Boolean(authReady && isVerifiedAdmin)}
+      adminEmail={authReady && isVerifiedAdmin ? user?.email || null : null}
       onNotify={showToast}
     >
     <div
@@ -940,13 +1019,45 @@ function MainApp() {
          ===================================================================== */}
       <header className="ios-glass-header sticky top-0 z-40 w-full">
         <div className="app-fluid-container px-4 sm:px-6 lg:px-8 xl:px-10 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-5">
-          {/* Zone 1: Single-line Brand Wordmark */}
+          {/* Zone 1: Architectural Studio Monogram & Stacked Typography */}
           <button
             type="button"
             onClick={(e) => handleNavigate('home', detectCurtainDirectionFromEvent(e))}
-            className="no-tactile font-serif-display text-lg sm:text-xl xl:text-2xl font-semibold tracking-tight text-[#0E1E17] dark:text-[#ECFDF5] hover:text-[#10B981] dark:hover:text-[#34D399] transition-colors whitespace-nowrap truncate min-w-0 cursor-pointer shrink-0"
+            aria-label="Kembali ke Beranda Green Building Lab"
+            className="no-tactile group flex items-center gap-2.5 sm:gap-3 text-left min-w-0 cursor-pointer shrink-0"
           >
-            {profile.brand}
+            <span
+              aria-hidden="true"
+              className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#064E3B] via-[#059669] to-[#10B981] text-white flex items-center justify-center shrink-0 border border-[#34D399]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_12px_-3px_rgba(16,185,129,0.45)] group-hover:scale-[1.03] transition-transform"
+            >
+              <svg
+                viewBox="0 0 28 28"
+                className="w-5 h-5"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M14 3.5L23.5 8.8V19.2L14 24.5L4.5 19.2V8.8L14 3.5Z"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M14 3.5V14M14 14L23.5 8.8M14 14L4.5 8.8M14 14V24.5"
+                  stroke="#A7F3D0"
+                  strokeWidth="1.4"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </span>
+            <span className="flex flex-col min-w-0">
+              <span className="text-xs sm:text-[13px] font-semibold tracking-wider text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#10B981] dark:group-hover:text-[#34D399] transition-colors leading-none whitespace-nowrap">
+                GREEN BUILDING LAB
+              </span>
+              <span className="text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-500 dark:text-[#94A89E] leading-tight mt-1 truncate max-w-[170px] sm:max-w-[260px] xl:max-w-none">
+                JIMMY JUAN RUBINO LAMIA, S.Tr.T., IAI
+              </span>
+            </span>
           </button>
 
           {/* Zone 2 (md+): Glassy Pill Navigation Tabs with Organic Liquid Notch */}
@@ -1082,12 +1193,14 @@ function MainApp() {
                 />
                 <div className="rab-sheen-layer" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0E1512]/88 via-[#0E1512]/38 to-[#0E1512]/10" />
-                <AdminImageEditTrigger
-                  slotId="home-hero-banner"
-                  label="Banner Hero Beranda"
-                  defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
-                  position="top-right"
-                />
+                {authReady && isVerifiedAdmin && (
+                  <AdminImageEditTrigger
+                    slotId="home-hero-banner"
+                    label="Banner Hero Beranda"
+                    defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
+                    position="top-right"
+                  />
+                )}
                 <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-wrap items-end justify-between gap-4 text-white">
                   <div className="space-y-1.5 max-w-2xl">
                     <p className="text-xs sm:text-[13px] font-medium tracking-wide text-white/90 drop-shadow-xs">
@@ -1100,24 +1213,35 @@ function MainApp() {
                     </p>
                   </div>
 
-                  {/* Interactive Bottom-Right Location Badge */}
+                  {/* Interactive Bottom-Right Real-Time Geolocation Badge */}
                   <button
                     type="button"
                     onClick={() => {
                       const simEl = document.getElementById('passive-simulator-section');
                       simEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
-                    title="Buka Simulator Iklim & Peta UHI Tapak"
-                    className="group px-3.5 py-2 rounded-full bg-[#061A13]/75 hover:bg-[#06291D]/85 border border-white/30 text-white text-xs inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+                    title={
+                      syncedSiteClimate
+                        ? `Lokasi terdeteksi · ${syncedSiteClimate.source === 'gps' ? 'GPS Perangkat' : syncedSiteClimate.source === 'ip' ? 'IP Geolocation' : 'Pilihan Manual'} · Aktif di OTTV/RTTV/IKE: ${syncedSiteClimate.matchedSniCity}. Klik untuk ubah kota/koordinat manual.`
+                        : 'Mendeteksi lokasi perangkat otomatis · Klik untuk ubah kota/koordinat manual'
+                    }
+                    className="group px-3.5 py-2 rounded-full bg-[#061A13]/80 hover:bg-[#06291D]/90 border border-white/30 text-white text-xs inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
                   >
-                    <span className="w-2 h-2 rounded-full bg-[#34D399] shrink-0" />
+                    <span className="relative flex h-2.5 w-2.5 shrink-0" aria-hidden="true">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#34D399]" />
+                    </span>
                     <MapPin className="w-3.5 h-3.5 text-white/90 shrink-0" />
                     <span className="font-medium">
-                      {syncedSiteClimate?.locationName || 'Semarang, Indonesia'}
+                      {geoDetecting && !syncedSiteClimate
+                        ? 'Mendeteksi lokasi...'
+                        : formatLocationHeadline(syncedSiteClimate)}
                     </span>
                     <span className="font-mono-data text-[11px] text-white/85">
                       {syncedSiteClimate
-                        ? `· ${syncedSiteClimate.avgTempC.toFixed(1)} °C`
+                        ? `· ${formatCoordPair(syncedSiteClimate.latitude, syncedSiteClimate.longitude)}`
+                        : geoDetecting
+                        ? ''
                         : '· 6.99°S, 110.42°E'}
                     </span>
                     <ArrowRight className="w-3.5 h-3.5 text-white/80 group-hover:translate-x-0.5 transition-transform" />
@@ -1134,13 +1258,15 @@ function MainApp() {
                   priority
                   className="absolute inset-0 w-full h-full object-cover opacity-45"
                 />
-                <AdminImageEditTrigger
-                  slotId="home-hero-banner"
-                  label="Banner Hero Beranda"
-                  defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
-                  position="top-right"
-                  compact
-                />
+                {authReady && isVerifiedAdmin && (
+                  <AdminImageEditTrigger
+                    slotId="home-hero-banner"
+                    label="Banner Hero Beranda"
+                    defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
+                    position="top-right"
+                    compact
+                  />
+                )}
                 <div className="relative p-4 flex items-center gap-3.5 bg-gradient-to-r from-[#0E1512]/90 via-[#0E1512]/75 to-[#0E1512]/60 text-white">
                   <div className="relative w-20 h-24 rounded-2xl overflow-hidden border border-white/25 shrink-0 bg-[#1B2520] shadow-sm">
                     <ManagedSlotImg
@@ -1150,19 +1276,21 @@ function MainApp() {
                       priority
                       className="w-full h-full object-cover object-top"
                     />
-                    <AdminImageEditTrigger
-                      slotId="home-architect-portrait"
-                      label={`Potret ${profile.brand}`}
-                      defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
-                      position="bottom-right"
-                      compact
-                    />
+                    {authReady && isVerifiedAdmin && (
+                      <AdminImageEditTrigger
+                        slotId="home-architect-portrait"
+                        label={`Potret ${profile.brand}`}
+                        defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
+                        position="bottom-right"
+                        compact
+                      />
+                    )}
                   </div>
                   <div className="min-w-0 space-y-1.5 flex-1">
                     <p className="text-[11px] font-medium text-[#6EE7B7] leading-tight">
-                      Arsitektur Tropis • Green Building Lab
+                      Green Architecture &amp; Facility Management
                     </p>
-                    <p className="font-serif-display text-xl font-semibold leading-tight truncate">
+                    <p className="font-serif-display text-lg font-semibold leading-tight truncate">
                       {profile.brand}
                     </p>
                     <button
@@ -1171,11 +1299,22 @@ function MainApp() {
                         const simEl = document.getElementById('passive-simulator-section');
                         simEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#061A13]/75 border border-white/25 text-[11px] text-white/95"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#061A13]/80 border border-white/25 text-[11px] text-white/95 max-w-full"
                     >
-                      <MapPin className="w-3 h-3 text-[#34D399]" />
-                      <span className="truncate max-w-[140px]">
-                        {syncedSiteClimate?.locationName || 'Semarang, ID'}
+                      <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34D399]" />
+                      </span>
+                      <MapPin className="w-3 h-3 text-[#34D399] shrink-0" />
+                      <span className="truncate">
+                        {geoDetecting && !syncedSiteClimate
+                          ? 'Mendeteksi lokasi...'
+                          : syncedSiteClimate
+                          ? `${formatLocationHeadline(syncedSiteClimate)} · ${formatCoordPair(
+                              syncedSiteClimate.latitude,
+                              syncedSiteClimate.longitude
+                            )}`
+                          : 'Semarang, Indonesia · 6.99°S, 110.42°E'}
                       </span>
                     </button>
                   </div>
@@ -1191,16 +1330,31 @@ function MainApp() {
                   {/* Left Column: Editorial Headline, Bio (Collapsible on Mobile), 3-Column Credentials Bar & Actions */}
                   <div className="lg:col-span-7 flex flex-col justify-between gap-5 sm:gap-7">
                     <div className="space-y-4 sm:space-y-5">
-                      <h1 className="font-serif-display text-2xl sm:text-4xl lg:text-5xl font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-[1.1] tracking-tight text-balance">
+                      <motion.h1
+                        initial={{ opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.55, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+                        className="font-serif-display text-2xl sm:text-4xl lg:text-5xl font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-[1.1] tracking-tight text-balance"
+                      >
                         {profile.heroTitle}
-                      </h1>
+                      </motion.h1>
 
                       <div className="space-y-3">
-                        <p className="text-xs sm:text-sm font-medium text-[#1E5643] dark:text-[#6EE7B7]">
+                        <motion.p
+                          initial={{ opacity: 0, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                          className="text-xs sm:text-sm font-medium text-[#1E5643] dark:text-[#6EE7B7]"
+                        >
                           {profile.educationLine}
-                        </p>
+                        </motion.p>
 
-                        <div className="space-y-3 text-sm sm:text-[15px] text-[#424D46] dark:text-[#B9C4BD] leading-[1.7] max-w-2xl">
+                        <motion.div
+                          initial={{ opacity: 0, y: 14 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.55, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                          className="space-y-3 text-sm sm:text-[15px] text-[#424D46] dark:text-[#B9C4BD] leading-[1.7] max-w-2xl"
+                        >
                           {bioParagraphs.map((para, idx) => (
                             <p
                               key={idx}
@@ -1211,7 +1365,7 @@ function MainApp() {
                               {para}
                             </p>
                           ))}
-                        </div>
+                        </motion.div>
 
                         {bioParagraphs.length > 1 && (
                           <button
@@ -1230,67 +1384,129 @@ function MainApp() {
                       </div>
                     </div>
 
-                    {/* Concise 3-Column Credentials Bar Directly Below Bio (35ms Staggered Curtain Reveal) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3.5 pt-4 sm:pt-5 border-t border-[#10B981]/18 dark:border-[#34D399]/18">
-                      <CurtainReveal direction={curtainDir} delayMs={0}>
-                        <div
-                          onMouseMove={handleGlassSpecularMove}
-                          className="ios-glass-card glass-specular-sweep h-full rounded-xl p-3 sm:p-3.5 flex items-start gap-2.5"
-                        >
-                          <Award
-                            className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
-                            strokeWidth={1.6}
-                          />
-                          <div className="space-y-0.5">
-                            <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug">
-                              HKI Kalkulator OTTV SNI 6389:2020
-                            </p>
-                            <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
-                              Pemegang Hak Cipta 2020
-                            </p>
-                          </div>
-                        </div>
-                      </CurtainReveal>
+                    {/* Interactive 3-Column Credentials & Certification Bar (Flexible Height, Non-Clipped, Click to Preview) */}
+                    <div className="space-y-3 pt-4 sm:pt-5 border-t border-[#10B981]/18 dark:border-[#34D399]/18">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#515C55] dark:text-[#96A39B]">
+                          <FileBadge2 className="w-3.5 h-3.5 text-[#10B981] dark:text-[#34D399] shrink-0" />
+                          <span>Klik kartu untuk melihat dokumen sertifikat</span>
+                        </span>
 
-                      <CurtainReveal direction={curtainDir} delayMs={35}>
-                        <div
-                          onMouseMove={handleGlassSpecularMove}
-                          className="ios-glass-card glass-specular-sweep h-full rounded-xl p-3 sm:p-3.5 flex items-start gap-2.5"
-                        >
-                          <ShieldCheck
-                            className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
-                            strokeWidth={1.6}
-                          />
-                          <div className="space-y-0.5">
-                            <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug">
-                              Sertifikasi BNSP K3 &amp; Pelaksana Gedung
-                            </p>
-                            <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
-                              KKNI Level 7 &amp; Level 6
-                            </p>
-                          </div>
-                        </div>
-                      </CurtainReveal>
+                        {authReady && isVerifiedAdmin && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setCertModalState({
+                                open: true,
+                                mode: 'manage',
+                                certId: 'cert_hki_ottv',
+                              })
+                            }
+                            className="px-3 py-1.5 rounded-xl bg-[#064E3B] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#041A12] text-[11px] font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
+                          >
+                            <UploadCloud className="w-3.5 h-3.5 shrink-0" />
+                            <span>Kelola Sertifikat</span>
+                          </button>
+                        )}
+                      </div>
 
-                      <CurtainReveal direction={curtainDir} delayMs={70}>
-                        <div
-                          onMouseMove={handleGlassSpecularMove}
-                          className="ios-glass-card glass-specular-sweep h-full rounded-xl p-3 sm:p-3.5 flex items-start gap-2.5"
-                        >
-                          <Building2
-                            className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
-                            strokeWidth={1.6}
-                          />
-                          <div className="space-y-0.5">
-                            <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug">
-                              Spesialis Utilitas &amp; Manajemen Fasilitas
-                            </p>
-                            <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
-                              Infrastruktur Klinis &amp; K3RS
-                            </p>
-                          </div>
-                        </div>
-                      </CurtainReveal>
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+                        <CurtainReveal direction={curtainDir} delayMs={0} className="h-full">
+                          <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.025, y: -3, rotateX: 2.5, rotateY: -2.5 }}
+                            whileTap={{ scale: 0.99 }}
+                            transition={{ type: 'spring', stiffness: 320, damping: 22, mass: 0.7 }}
+                            style={{ transformPerspective: 900 }}
+                            onMouseMove={handleGlassSpecularMove}
+                            onClick={() =>
+                              setCertModalState({
+                                open: true,
+                                mode: 'preview',
+                                certId: 'cert_hki_ottv',
+                              })
+                            }
+                            className="ios-glass-card glass-specular-sweep w-full h-full min-h-0 rounded-xl p-3.5 sm:p-4 text-left flex items-start gap-2.5 cursor-pointer hover:border-[#10B981]/50 dark:hover:border-[#34D399]/50 hover:shadow-[0_14px_30px_-10px_rgba(16,185,129,0.28)] transition-colors"
+                          >
+                            <Award
+                              className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
+                              strokeWidth={1.6}
+                            />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
+                                Green Architecture &amp; OTTV
+                              </p>
+                              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
+                                Hak Cipta Kalkulator OTTV · SNI 6389:2020
+                              </p>
+                            </div>
+                          </motion.button>
+                        </CurtainReveal>
+
+                        <CurtainReveal direction={curtainDir} delayMs={35} className="h-full">
+                          <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.025, y: -3, rotateX: 3, rotateY: 0 }}
+                            whileTap={{ scale: 0.99 }}
+                            transition={{ type: 'spring', stiffness: 320, damping: 22, mass: 0.7 }}
+                            style={{ transformPerspective: 900 }}
+                            onMouseMove={handleGlassSpecularMove}
+                            onClick={() =>
+                              setCertModalState({
+                                open: true,
+                                mode: 'preview',
+                                certId: 'cert_bnsp_k3_lv7',
+                              })
+                            }
+                            className="ios-glass-card glass-specular-sweep w-full h-full min-h-0 rounded-xl p-3.5 sm:p-4 text-left flex items-start gap-2.5 cursor-pointer hover:border-[#10B981]/50 dark:hover:border-[#34D399]/50 hover:shadow-[0_14px_30px_-10px_rgba(16,185,129,0.28)] transition-colors"
+                          >
+                            <ShieldCheck
+                              className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
+                              strokeWidth={1.6}
+                            />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
+                                Sertifikasi Kompetensi BNSP
+                              </p>
+                              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
+                                Ahli Muda K3 Konstruksi Jenjang 7, Pelaksana Lapangan Gedung Jenjang 6 &amp; Licensed Videographer
+                              </p>
+                            </div>
+                          </motion.button>
+                        </CurtainReveal>
+
+                        <CurtainReveal direction={curtainDir} delayMs={70} className="h-full">
+                          <motion.button
+                            type="button"
+                            whileHover={{ scale: 1.025, y: -3, rotateX: 2.5, rotateY: 2.5 }}
+                            whileTap={{ scale: 0.99 }}
+                            transition={{ type: 'spring', stiffness: 320, damping: 22, mass: 0.7 }}
+                            style={{ transformPerspective: 900 }}
+                            onMouseMove={handleGlassSpecularMove}
+                            onClick={() =>
+                              setCertModalState({
+                                open: true,
+                                mode: 'preview',
+                                certId: 'cert_bnsp_gedung_lv6',
+                              })
+                            }
+                            className="ios-glass-card glass-specular-sweep w-full h-full min-h-0 rounded-xl p-3.5 sm:p-4 text-left flex items-start gap-2.5 cursor-pointer hover:border-[#10B981]/50 dark:hover:border-[#34D399]/50 hover:shadow-[0_14px_30px_-10px_rgba(16,185,129,0.28)] transition-colors"
+                          >
+                            <Building2
+                              className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
+                              strokeWidth={1.6}
+                            />
+                            <div className="min-w-0 flex-1 space-y-1">
+                              <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
+                                Facility Management
+                              </p>
+                              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
+                                Operasional &amp; Pemeliharaan Gedung · ISO 41001:2018
+                              </p>
+                            </div>
+                          </motion.button>
+                        </CurtainReveal>
+                      </div>
                     </div>
 
                     {/* Focused Primary CTA + Secondary Link (2-Column Side-by-Side on Mobile) */}
@@ -1304,7 +1520,7 @@ function MainApp() {
                         <span className="truncate">
                           {isEn
                             ? `${PORTFOLIO_PROJECTS.length} Works`
-                            : `Portofolio (${PORTFOLIO_PROJECTS.length})`}
+                            : `Portofolio · ${PORTFOLIO_PROJECTS.length}`}
                         </span>
                         <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       </button>
@@ -1334,18 +1550,20 @@ function MainApp() {
                         className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       <div className="rab-sheen-layer" />
-                      <AdminImageEditTrigger
-                        slotId="home-architect-portrait"
-                        label={`Potret ${profile.brand}`}
-                        defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
-                        position="top-right"
-                      />
+                      {authReady && isVerifiedAdmin && (
+                        <AdminImageEditTrigger
+                          slotId="home-architect-portrait"
+                          label={`Potret ${profile.brand}`}
+                          defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
+                          position="top-right"
+                        />
+                      )}
                       <figcaption className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#0D1411]/85 via-[#0D1411]/40 to-transparent text-white">
                         <p className="font-serif-display text-xl font-semibold leading-tight">
                           {profile.brand}
                         </p>
                         <p className="text-xs text-white/85 mt-0.5">
-                          Arsitektur Berkelanjutan · Rekayasa Bangunan &amp; Manajemen Fasilitas
+                          Green Architecture &amp; Facility Management
                         </p>
                       </figcaption>
                     </figure>
@@ -1353,26 +1571,36 @@ function MainApp() {
                 </div>
               </div>
 
-              {/* 3. Human-Centric Design Philosophy Manifesto */}
-              <blockquote className="rounded-3xl ios-glass-card px-6 py-8 sm:px-10 sm:py-10 relative overflow-hidden">
-                <div
-                  aria-hidden="true"
-                  className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-[#1E5643] via-[#34D399] to-[#B85D38]"
-                />
-                <div className="max-w-4xl space-y-3.5 pl-2 sm:pl-4">
-                  <p className="text-[11px] font-mono-data uppercase tracking-[0.18em] text-[#1E5643] dark:text-[#34D399]">
-                    {isEn ? 'Design Manifesto · Human-Centric Architecture' : 'Filosofi Desain · Arsitektur Berpusat pada Manusia'}
+              {/* 3. Applied Green Building Architecture Principle */}
+              <motion.blockquote
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                onMouseMove={handleGlassSpecularMove}
+                className="ios-glass-card glass-specular-sweep rounded-3xl px-7 py-9 sm:px-11 sm:py-12 relative overflow-hidden"
+              >
+                <div className="max-w-2xl space-y-3.5">
+                  <div className="flex items-center gap-2.5">
+                    <span className="h-[1.5px] w-6 bg-[#10B981] dark:bg-[#34D399] shrink-0" />
+                    <p className="text-[11px] font-mono-data font-medium uppercase tracking-[0.18em] text-[#047857] dark:text-[#34D399] not-italic">
+                      {isEn
+                        ? 'APPLIED ARCHITECTURE PRINCIPLE • GREEN BUILDING'
+                        : 'PRINSIP ARSITEKTUR TERAPAN • GREEN BUILDING'}
+                    </p>
+                  </div>
+
+                  <p className="font-sans text-3xl sm:text-4xl font-semibold not-italic text-[#0F1C16] dark:text-[#F0FDF7] leading-[1.12] tracking-[-0.025em]">
+                    Form follows function.
                   </p>
-                  <p className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-semibold italic text-[#171B18] dark:text-[#EEF1EF] leading-[1.2] tracking-tight">
-                    “Pada akhirnya, desain adalah tentang manusia.”
-                  </p>
-                  <p className="text-sm sm:text-[15px] text-[#424D46] dark:text-[#B9C4BD] leading-[1.75]">
+
+                  <p className="text-sm sm:text-base font-normal not-italic text-[#42524A] dark:text-[#BDD0C6] leading-relaxed">
                     {isEn
-                      ? 'Every OTTV thermal calculation, embodied carbon audit, and cross-ventilation simulation exists for one fundamental purpose: crafting calm, breathable, thermally comfortable spaces that protect human health and elevate daily life in the humid tropics.'
-                      : 'Setiap perhitungan termal OTTV, kalkulasi emisi karbon material, hingga simulasi aliran angin alami pada akhirnya bermuara pada satu tujuan utama: menghadirkan kenyamanan termal, udara sehat, dan kualitas ruang hidup yang memuliakan manusia di iklim tropis.'}
+                      ? 'Every building form and envelope is determined by spatial function, energy efficiency, and structural precision.'
+                      : 'Setiap bentuk dan selubung bangunan ditentukan oleh fungsi ruang, efisiensi energi, dan presisi struktur.'}
                   </p>
                 </div>
-              </blockquote>
+              </motion.blockquote>
             </section>
 
             {/* Interactive Three.js 3D Facade & Solar Shading Visualizer (Deferred until scrolled near view) */}
@@ -1393,7 +1621,7 @@ function MainApp() {
                         handleNavigate('ottv');
                         showToast(
                           'Peneduh 3D Diterapkan ke OTTV',
-                          `SCeff ${payload.scEff.toFixed(2)} (${payload.summaryLabel}) diterapkan langsung pada tampak ${payload.direction}.`
+                          `SCeff ${payload.scEff.toFixed(2)} · ${payload.summaryLabel} diterapkan langsung pada tampak ${payload.direction}.`
                         );
                       }}
                     />
@@ -1418,9 +1646,9 @@ function MainApp() {
                         setSyncedSiteClimate(climate);
                         showToast(
                           'Lokasi Tapak & Iklim Disinkronkan',
-                          `${climate.locationName} → Acuan SNI ${climate.matchedSniCity} (${climate.avgTempC.toFixed(
+                          `${climate.locationName} → Acuan SNI ${climate.matchedSniCity} · ${climate.avgTempC.toFixed(
                             1
-                          )} °C · RH ${Math.round(climate.avgHumidityPct)}%) siap untuk OTTV & RTTV.`
+                          )} °C · RH ${Math.round(climate.avgHumidityPct)}% siap untuk OTTV & RTTV.`
                         );
                       }}
                       onOpenLabWithClimate={(targetMod, climate) => {
@@ -1529,7 +1757,7 @@ function MainApp() {
 
         {/* ================= PAGE 10: RAB (SIM-AHSP & AUDIT GEDUNG) ================= */}
         {activeTab === 'rab' && (
-          <CurtainReveal key="rab" direction={curtainDir} className="flex-grow w-full">
+          <CurtainReveal key="rab" direction={curtainDir} className="flex-grow w-full min-w-0 overflow-x-hidden">
             <ErrorBoundary compact sectionName="Modul RAB & SIM-AHSP" resetKey={activeTab}>
               <Suspense fallback={<ModuleLoadingFallback label="Memuat modul RAB & Kurva S..." />}>
                 <RabSimAhspModule
@@ -1734,13 +1962,13 @@ function MainApp() {
                 },
                 {
                   key: 'carbon' as const,
-                  label: isEn ? 'Embodied Carbon' : 'Karbon (A1–A3)',
+                  label: isEn ? 'Embodied Carbon' : 'Embodied Carbon',
                   sub: 'EN 15978 & Basis Data ICE v3',
                   icon: Leaf,
                 },
                 {
                   key: 'daylight' as const,
-                  label: 'Daylight (sDA)',
+                  label: 'Daylight Autonomy',
                   sub: 'SNI 03-2396 & IES LM-83',
                   icon: Aperture,
                 },
@@ -1950,6 +2178,22 @@ function MainApp() {
             onUnblockUser={handleAdminUnblockUser}
             onDeleteSubmission={handleAdminDeleteSubmission}
             onNotify={showToast}
+          />
+        </Suspense>
+      )}
+
+      {certModalState.open && (
+        <Suspense fallback={null}>
+          <CertificateGalleryModal
+            open={certModalState.open}
+            initialMode={certModalState.mode}
+            initialCertId={certModalState.certId}
+            certificates={certificates}
+            isAdmin={Boolean(authReady && isVerifiedAdmin)}
+            adminEmail={authReady && isVerifiedAdmin ? user?.email || null : null}
+            onUpdateCertificates={setCertificates}
+            onNotify={showToast}
+            onClose={() => setCertModalState((prev) => ({ ...prev, open: false }))}
           />
         </Suspense>
       )}

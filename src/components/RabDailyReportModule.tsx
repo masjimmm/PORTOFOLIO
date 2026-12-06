@@ -372,7 +372,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
               Laporan Harian Lapangan
             </h2>
             <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-              Catat cuaca (pagi/siang/sore), realisasi volume harian per lantai, tenaga kerja &amp; alat, material masuk QC, inspeksi K3, dan dokumentasi foto.
+              Catat cuaca, realisasi volume harian per lantai, tenaga kerja &amp; alat, material masuk QC, inspeksi K3, dan dokumentasi foto.
             </p>
           </div>
 
@@ -407,7 +407,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
               className="px-4 py-2 rounded-xl bg-[#B85D38] hover:bg-[#9E4A2A] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Ekspor Excel (.xlsx)</span>
+              <span>Ekspor Excel</span>
               {!isSignedIn && <Lock className="w-3 h-3 opacity-80" />}
             </button>
           </div>
@@ -416,7 +416,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
         {/* Arsip Tanggal Laporan */}
         <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#E4DFD5]/80 dark:border-white/10">
           <span className="text-[11px] font-semibold text-[#515C55] dark:text-[#96A39B] inline-flex items-center gap-1">
-            <Calendar className="w-3.5 h-3.5" /> Arsip Laporan ({dailyReports.length}):
+            <Calendar className="w-3.5 h-3.5" /> Arsip Laporan · {dailyReports.length}:
           </span>
           {dailyReports.map((rep) => {
             const active = rep.id === activeReport.id;
@@ -431,7 +431,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
                     : 'bg-white/75 dark:bg-[#0D110F]/70 border border-[#D8D5CD] dark:border-white/15 text-[#424D46] dark:text-[#B9C4BD]'
                 }`}
               >
-                H-{rep.dayNumber} · M{rep.weekNumber} ({rep.reportDate})
+                H-{rep.dayNumber} · M{rep.weekNumber} · {rep.reportDate}
               </button>
             );
           })}
@@ -471,7 +471,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
           </div>
           <div>
             <label className="block text-[10.5px] font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-              Minggu Ke- (Kurva S)
+              Minggu Ke-
             </label>
             <input
               type="number"
@@ -570,7 +570,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
                 onClick={onLoadSample13Divisions}
                 className="px-3.5 py-2 rounded-xl bg-[#1E5643] text-white font-semibold cursor-pointer"
               >
-                Muat Paket Contoh 13 Divisi ke RAB
+                Muat Paket Contoh Pekerjaan ke RAB
               </button>
             )}
           </div>
@@ -586,7 +586,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
                   onChange={(e) => setFloorFilter(e.target.value)}
                   className="w-full px-3 py-2 rounded-xl bg-white/90 dark:bg-[#0D110F]/90 border border-[#D8D5CD] dark:border-white/15 text-xs"
                 >
-                  <option value="Semua">Semua Lantai ({items.length} item)</option>
+                  <option value="Semua">Semua Lantai · {items.length} item</option>
                   {floors.map((fl) => (
                     <option key={fl} value={fl}>
                       {fl}
@@ -605,7 +605,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
                 >
                   {filteredBoqForPicker.map((it) => (
                     <option key={it.id} value={it.id}>
-                      [{it.floor || 'Lantai 1'}] {it.code} — {it.name} (RAB: {it.volumeHps} {it.unit})
+                      [{it.floor || 'Lantai 1'}] {it.code} — {it.name} · RAB: {it.volumeHps} {it.unit}
                     </option>
                   ))}
                 </select>
@@ -790,7 +790,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
               type="text"
               value={newWfRole}
               onChange={(e) => setNewWfRole(e.target.value)}
-              placeholder="Tambah peran (misal: Tukang Las)"
+              placeholder="Tambah peran"
               className="flex-1 px-3 py-1.5 rounded-xl bg-white/85 dark:bg-[#0D110F]/85 border border-[#D8D5CD] dark:border-white/15 text-xs"
             />
             <input
@@ -907,7 +907,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
               type="text"
               value={newEqName}
               onChange={(e) => setNewEqName(e.target.value)}
-              placeholder="Tambah alat (misal: Concrete Pump / Molen)"
+              placeholder="Tambah alat"
               className="flex-1 px-3 py-1.5 rounded-xl bg-white/85 dark:bg-[#0D110F]/85 border border-[#D8D5CD] dark:border-white/15 text-xs"
             />
             <input
@@ -949,7 +949,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
         <div className="flex items-center gap-2">
           <Package className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
           <h3 className="font-serif-display text-lg font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-            4. Log Material Masuk &amp; Kontrol Mutu (QC)
+            4. Log Material Masuk &amp; Kontrol Mutu
           </h3>
         </div>
 
@@ -1013,7 +1013,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
               }
               className="w-full px-2.5 py-1.5 rounded-xl bg-white/90 dark:bg-[#0D110F]/90 border border-[#D8D5CD] dark:border-white/15"
             >
-              <option value="Diterima">Diterima (OK)</option>
+              <option value="Diterima">Diterima</option>
               <option value="Perlu Perbaikan">Perlu Perbaikan</option>
               <option value="Ditolak">Ditolak</option>
             </select>
@@ -1195,7 +1195,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
             <div className="flex items-center gap-2">
               <Camera className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
               <h3 className="font-serif-display text-lg font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                6. Foto Dokumentasi Lapangan ({activeReport.photos.length})
+                6. Foto Dokumentasi Lapangan · {activeReport.photos.length}
               </h3>
             </div>
             <CheckCircle2 className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />

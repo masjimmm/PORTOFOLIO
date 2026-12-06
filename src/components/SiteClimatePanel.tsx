@@ -422,7 +422,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
             <CloudSun className="w-4 h-4 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Peta Tapak Proyek &amp; Data Iklim Lokal (Google Maps + Open-Meteo)</span>
+            <span>Peta Tapak Proyek &amp; Data Iklim Lokal</span>
           </div>
           <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
             {compareMode
@@ -569,7 +569,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
                   {climate.country ? ` · ${climate.country}` : ''}
                 </span>
                 <span className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                  ({climate.latitude.toFixed(4)}°, {climate.longitude.toFixed(4)}°)
+                  {climate.latitude.toFixed(4)}°, {climate.longitude.toFixed(4)}°
                 </span>
                 {typeof climate.elevationM === 'number' && (
                   <span className="inline-flex items-center gap-1 font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
@@ -621,7 +621,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                   <Thermometer className="w-3.5 h-3.5" />
-                  <span>Suhu rata-rata (14 hari)</span>
+                  <span>Suhu rata-rata</span>
                 </div>
                 <p className="font-mono-data tabular-nums text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                   {toDisplayTemp(climate.avgTempC, unitSystem).toFixed(1)} {labels.temp}
@@ -662,7 +662,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
 
               <div className="space-y-0.5">
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                  Selisih suhu puncak (vs {refIndoorLabel})
+                  Selisih suhu puncak · vs {refIndoorLabel}
                 </p>
                 <p className="font-mono-data tabular-nums text-xl font-semibold text-[#1F5C46] dark:text-[#34D399]">
                   ΔT {toDisplayDeltaT(climate.deltaTFrom25, unitSystem).toFixed(1)} {labels.deltaT}

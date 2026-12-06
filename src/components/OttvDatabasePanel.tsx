@@ -345,7 +345,7 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono-data uppercase tracking-[0.14em] text-[#1E5643] dark:text-[#34D399]">
             <Database className="w-3.5 h-3.5" />
-            <span>Database OTTV · Excel (.xlsx) &amp; Google Apps Script</span>
+            <span>Database OTTV · Excel &amp; Google Apps Script</span>
           </div>
           <h3 className="text-lg sm:text-xl font-serif-editorial font-semibold text-[#171B18] dark:text-[#EEF1EF]">
             Arsip Proyek OTTV &amp; Sinkronisasi Spreadsheet
@@ -372,7 +372,7 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
             className="px-3.5 py-2.5 rounded-xl bg-[#1E5643] hover:bg-[#174636] dark:bg-[#2A785C] dark:hover:bg-[#34906F] text-white text-xs font-medium inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer whitespace-nowrap"
           >
             <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>Unduh Excel (.xlsx)</span>
+            <span>Unduh Excel</span>
             {!isSignedIn && <Lock className="w-3 h-3 opacity-75" aria-hidden="true" />}
           </button>
 
@@ -421,7 +421,7 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
             <strong className="text-[#171B18] dark:text-[#EEF1EF]">
               {activeSnapshot.ottvTotal.toFixed(2)} W/m²
             </strong>{' '}
-            ({activeSnapshot.activeRows.length} tampak)
+ · {activeSnapshot.activeRows.length} tampak
           </div>
           <div>
             {activeSnapshot.city} · {activeSnapshot.totalAreaM2.toFixed(0)} m² ·{' '}
@@ -457,7 +457,7 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
             <div className="space-y-1">
               <h4 className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] flex items-center gap-1.5">
                 <CloudUpload className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
-                <span>Jembatan Google Sheets (Apps Script Web App)</span>
+                <span>Jembatan Google Sheets</span>
               </h4>
               <p className="text-[11px] text-[#515C55] dark:text-[#A4B0A9] leading-relaxed">
                 Hubungkan langsung ke Google Sheets Anda tanpa server tambahan. Deploy skrip <code className="font-mono-data">Code.gs</code> sebagai Web App, lalu tempel URL <code className="font-mono-data">/exec</code> di bawah ini.
@@ -568,7 +568,7 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
               Belum ada proyek tersimpan di Database OTTV.
             </p>
             <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-              Klik <strong>Simpan ke Database</strong> untuk mengarsipkan konfigurasi fasad saat ini, atau klik <strong>Unduh Excel (.xlsx)</strong> untuk mengekspor perhitungan aktif langsung ke spreadsheet.
+              Klik <strong>Simpan ke Database</strong> untuk mengarsipkan konfigurasi fasad saat ini, atau klik <strong>Unduh Excel</strong> untuk mengekspor perhitungan aktif langsung ke spreadsheet.
             </p>
           </div>
         ) : (

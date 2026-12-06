@@ -248,7 +248,7 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
         </div>
 
         <div className="rounded-lg border border-[#D5CFC4] bg-[#FAF8F4] p-2.5">
-          <p className="text-[7.5pt] text-[#515C55]">IKE Tahunan (×12)</p>
+          <p className="text-[7.5pt] text-[#515C55]">IKE Tahunan</p>
           <p className="font-mono-data text-[13pt] font-bold text-[#171B18] mt-0.5">
             {toDisplayIke(ikeYearSi, unitSystem).toFixed(1)}{' '}
             <span className="text-[7.5pt] font-normal text-[#515C55]">{lbl.ikeYear}</span>
@@ -274,7 +274,7 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
             OTTV {toDisplayFlux(ottvAvgSi, unitSystem).toFixed(fluxDec)} {lbl.flux}
           </p>
           <p className="font-mono-data text-[7.5pt] text-[#515C55] mt-0.5">
-            RTTV {toDisplayFlux(rttvTotalSi, unitSystem).toFixed(fluxDec)} (≤{toDisplayFlux(rttvTargetSi, unitSystem).toFixed(0)}) · Target ≤{toDisplayFlux(ottvTargetSi, unitSystem).toFixed(0)}
+            RTTV {toDisplayFlux(rttvTotalSi, unitSystem).toFixed(fluxDec)} · ≤{toDisplayFlux(rttvTargetSi, unitSystem).toFixed(0)} · Target ≤{toDisplayFlux(ottvTargetSi, unitSystem).toFixed(0)}
           </p>
         </div>
       </div>
@@ -292,7 +292,7 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
                 <th className="py-1 text-left font-semibold">Pos Beban</th>
                 <th className="py-1 text-right font-semibold font-mono-data">kWh/bln</th>
                 <th className="py-1 text-right font-semibold font-mono-data">Porsi</th>
-                <th className="py-1 text-right font-semibold font-mono-data">IKE ({lbl.ikeMonth})</th>
+                <th className="py-1 text-right font-semibold font-mono-data">IKE · {lbl.ikeMonth}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ECE7DD]">
@@ -326,7 +326,7 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
           {/* Active What-If Energy-Saving Retrofit Summary */}
           <div className="mt-2.5 pt-2.5 border-t border-[#D5CFC4]">
             <p className="text-[8pt] font-bold text-[#1E5643] mb-1">
-              2. Hasil Simulasi Penghematan &ldquo;What-If&rdquo; (Cakupan {adoptionPct}%)
+              2. Hasil Simulasi Penghematan &ldquo;What-If&rdquo; Cakupan {adoptionPct}%
             </p>
             {selectedRetrofitIds.length > 0 && whatIf.delta.savedKwhMonth > 0.5 ? (
               <div className="space-y-1 text-[7.8pt]">
@@ -337,8 +337,8 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
                   <div className="rounded border border-[#D4E6DD] bg-[#EDF5F1] px-2 py-1">
                     <span className="block text-[6.8pt] text-[#515C55]">Proyeksi IKE</span>
                     <strong className="text-[#1E5643]">
-                      {toDisplayIke(whatIf.projected.ikeMonth, unitSystem).toFixed(2)} (−
-                      {whatIf.delta.savedPct.toFixed(1)}%)
+                      {toDisplayIke(whatIf.projected.ikeMonth, unitSystem).toFixed(2)} · −
+                      {whatIf.delta.savedPct.toFixed(1)}%
                     </strong>
                   </div>
                   <div className="rounded border border-[#D5CFC4] bg-[#FAF8F4] px-2 py-1">
@@ -356,7 +356,7 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
               </div>
             ) : (
               <p className="text-[7.8pt] text-[#515C55]">
-                Tidak ada skenario retrofit What-If yang diaktifkan pada saat pencetakan (menampilkan baseline aktual).
+                Tidak ada skenario retrofit What-If yang diaktifkan pada saat pencetakan.
               </p>
             )}
           </div>
@@ -367,10 +367,10 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
           <div>
             <div className="flex items-center justify-between gap-2 mb-1.5">
               <p className="text-[8.5pt] font-bold text-[#171B18]">
-                3. Tren Proyeksi IKE 12 Bulan (Fluktuasi Musiman Tropis)
+                3. Tren Proyeksi IKE 12 Bulan
               </p>
               <span className="font-mono-data text-[7pt] text-[#515C55]">
-                Puncak: {peakMonth.short} ({toDisplayIke(peakMonth.baseIke, unitSystem).toFixed(1)})
+                Puncak: {peakMonth.short} · {toDisplayIke(peakMonth.baseIke, unitSystem).toFixed(1)}
               </span>
             </div>
 
@@ -488,7 +488,7 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
               )}
             </div>
             <span className="font-mono-data">
-              Terendah: {lowMonth.short} ({toDisplayIke(lowMonth.baseIke, unitSystem).toFixed(1)})
+              Terendah: {lowMonth.short} · {toDisplayIke(lowMonth.baseIke, unitSystem).toFixed(1)}
             </span>
           </div>
         </div>
@@ -497,7 +497,7 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
       {/* Row 3: Full 6-Typology Permen ESDM 13/2012 Benchmark Matrix */}
       <div className="rounded-lg border border-[#D5CFC4] p-3 mb-3.5">
         <p className="text-[8.5pt] font-bold text-[#171B18] mb-2">
-          4. Matriks Perbandingan Benchmark 6 Tipologi — Permen ESDM No. 13 Tahun 2012 ({lbl.ikeMonth})
+          4. Matriks Perbandingan Benchmark 6 Tipologi — Permen ESDM No. 13 Tahun 2012 · {lbl.ikeMonth}
         </p>
         <table className="w-full text-[7.8pt] border-collapse">
           <thead>
@@ -559,19 +559,11 @@ export const IkePrintReport: React.FC<IkePrintReportProps> = ({
         </table>
       </div>
 
-      {/* Footer Sign-Off for Client & Technical Review (Sidang Teknis) */}
-      <div className="pt-2.5 border-t border-[#D5CFC4] flex items-end justify-between gap-4 text-[7.5pt] text-[#515C55]">
-        <div className="space-y-0.5 max-w-[65%]">
-          <p className="font-semibold text-[#171B18]">
-            Dasar Standar &amp; Metodologi Perhitungan
-          </p>
-          <p>
-            Permen ESDM No. 13 Tahun 2012 (Penghematan Pemakaian Tenaga Listrik) · SNI 6389:2020 (Konservasi Energi Selubung Bangunan) · Faktor Emisi Grid PLN {emissionFactorKgPerKwh.toFixed(2)} kgCO₂/kWh.
-          </p>
-        </div>
+      {/* Minimal Studio Sign-Off */}
+      <div className="pt-2.5 border-t border-[#D5CFC4] flex items-end justify-end gap-4 text-[7.5pt] text-[#515C55]">
         <div className="text-right">
           <p className="font-semibold text-[#171B18]">{consultantName}</p>
-          <p>Green Building Lab · Portofolio Arsitektur Berkelanjutan</p>
+          <p>Green Building Lab · Green Architecture &amp; Facility Management</p>
         </div>
       </div>
     </div>,

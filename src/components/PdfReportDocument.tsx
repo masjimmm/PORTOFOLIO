@@ -40,18 +40,18 @@ function buildRecommendations(data: PdfReportData): { title: string; body: strin
 
   if (!data.ottv.pass) {
     recs.push({
-      title: `Optimasi Selubung Fasad Kritis (${data.ottv.maxDir})`,
-      body: `OTTV terbobot (${toDisplayFlux(data.ottv.avg, u).toFixed(fluxDec)} ${lbl.flux}) melebihi target SNI 6389:2020 (${sni35} ${lbl.flux}${typoTag}), dengan beban tertinggi di tampak ${data.ottv.maxDir} (${toDisplayFlux(data.ottv.maxVal, u).toFixed(fluxDec)} ${lbl.flux}). Radiasi surya kaca menyumbang ±${radSharePct}% perolehan panas; turunkan WWR, gunakan kaca low-E ber-SC lebih rendah, atau tambah sirip peneduh eksternal.`,
+      title: `Optimasi Selubung Fasad Kritis · ${data.ottv.maxDir}`,
+      body: `OTTV terbobot · ${toDisplayFlux(data.ottv.avg, u).toFixed(fluxDec)} ${lbl.flux} melebihi target SNI 6389:2020 · ${sni35} ${lbl.flux}${typoTag}, dengan beban tertinggi di tampak ${data.ottv.maxDir} · ${toDisplayFlux(data.ottv.maxVal, u).toFixed(fluxDec)} ${lbl.flux}. Radiasi surya kaca menyumbang ±${radSharePct}% perolehan panas; turunkan WWR, gunakan kaca low-E ber-SC lebih rendah, atau tambah sirip peneduh eksternal.`,
     });
   } else if (data.ottv.passCount < data.ottv.activeCount) {
     recs.push({
       title: `Penyesuaian Lokal pada Tampak ${data.ottv.maxDir}`,
-      body: `OTTV keseluruhan lulus SNI (${toDisplayFlux(data.ottv.avg, u).toFixed(fluxDec)} ${lbl.flux}), namun ${data.ottv.activeCount - data.ottv.passCount} tampak masih di atas batas. Penambahan overhang atau pengurangan WWR pada tampak ${data.ottv.maxDir} akan menstabilkan kenyamanan termal ruang tepi.`,
+      body: `OTTV keseluruhan lulus SNI · ${toDisplayFlux(data.ottv.avg, u).toFixed(fluxDec)} ${lbl.flux}, namun ${data.ottv.activeCount - data.ottv.passCount} tampak masih di atas batas. Penambahan overhang atau pengurangan WWR pada tampak ${data.ottv.maxDir} akan menstabilkan kenyamanan termal ruang tepi.`,
     });
   } else {
     recs.push({
-      title: 'Kinerja Selubung Vertikal (OTTV) Optimal',
-      body: `Seluruh ${data.ottv.activeCount} tampak aktif memenuhi standar SNI 6389:2020 dengan rata-rata terbobot ${toDisplayFlux(data.ottv.avg, u).toFixed(fluxDec)} ${lbl.flux} (kontribusi radiasi kaca ${radSharePct}%). Pertahankan spesifikasi kaca & peneduh saat tahap DED.`,
+      title: 'Kinerja Selubung Vertikal Optimal',
+      body: `Seluruh ${data.ottv.activeCount} tampak aktif memenuhi standar SNI 6389:2020 dengan rata-rata terbobot ${toDisplayFlux(data.ottv.avg, u).toFixed(fluxDec)} ${lbl.flux} · kontribusi radiasi kaca ${radSharePct}%. Pertahankan spesifikasi kaca & peneduh saat tahap DED.`,
     });
   }
 
@@ -59,8 +59,8 @@ function buildRecommendations(data: PdfReportData): { title: string; body: strin
   const rttvLimDisp = toDisplayFlux(data.rttv.limit, u).toFixed(fluxDec);
   if (!data.rttv.pass) {
     recs.push({
-      title: 'Reduksi Beban Termal Atap & Skylight (RTTV)',
-      body: `Nilai RTTV (${toDisplayFlux(data.rttv.total, u).toFixed(fluxDec)} ${lbl.flux}) melampaui batas ${rttvLimDisp} ${lbl.flux}. Kurangi rasio skylight (saat ini ${data.rttv.srr.toFixed(1)}%), tambahkan insulasi atap untuk menurunkan Ur (${toDisplayU(data.rttv.ur, u).toFixed(2)} ${lbl.uVal}), atau terapkan pelapis atap reflektif (cool roof).`,
+      title: 'Reduksi Beban Termal Atap & Skylight',
+      body: `Nilai RTTV · ${toDisplayFlux(data.rttv.total, u).toFixed(fluxDec)} ${lbl.flux} melampaui batas ${rttvLimDisp} ${lbl.flux}. Kurangi rasio skylight · saat ini ${data.rttv.srr.toFixed(1)}%, tambahkan insulasi atap untuk menurunkan Ur · ${toDisplayU(data.rttv.ur, u).toFixed(2)} ${lbl.uVal}, atau terapkan pelapis atap reflektif.`,
     });
   } else {
     recs.push({
@@ -75,14 +75,14 @@ function buildRecommendations(data: PdfReportData): { title: string; body: strin
   const lightShare =
     data.ike.totalKwh > 0 ? Math.round((data.ike.light / data.ike.totalKwh) * 100) : 0;
   recs.push({
-    title: `Strategi Efisiensi Energi Operasional (${data.ike.status})`,
-    body: `IKE bulanan tercatat ${toDisplayIke(data.ike.ikeMonth, u).toFixed(2)} ${lbl.ikeMonth} untuk tipologi ${data.ike.typologyName}. Sistem tata udara (AC) menyumbang ${acShare}% dan pencahayaan ${lightShare}% dari total beban; optimalkan setpoint 25 °C, chiller/VRF ber-COP tinggi, serta integrasi sensor daylight & okupansi.`,
+    title: `Strategi Efisiensi Energi Operasional · ${data.ike.status}`,
+    body: `IKE bulanan tercatat ${toDisplayIke(data.ike.ikeMonth, u).toFixed(2)} ${lbl.ikeMonth} untuk tipologi ${data.ike.typologyName}. Sistem tata udara menyumbang ${acShare}% dan pencahayaan ${lightShare}% dari total beban; optimalkan setpoint 25 °C, chiller/VRF ber-COP tinggi, serta integrasi sensor daylight & okupansi.`,
   });
 
   // 4. Optional geocoded site climate insight
   if (data.siteClimate && data.branding?.includeSiteClimate !== false) {
     recs.push({
-      title: `Konteks Iklim Tapak (${data.siteClimate.locationName})`,
+      title: `Konteks Iklim Tapak · ${data.siteClimate.locationName}`,
       body: data.siteClimate.guidance,
     });
   }
@@ -382,7 +382,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                     style={{ backgroundColor: theme.surfaceHex }}
                   >
                     <p className="text-[9.5px] font-medium text-[#525E57]">
-                      IKE Bulanan (ESDM)
+                      IKE Bulanan
                     </p>
                     <div className="flex items-baseline gap-1.5">
                       <span className="font-mono-data text-[21px] font-bold text-[#171B18] leading-none">
@@ -421,7 +421,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                 {/* Active Facade Technical Spec Summary */}
                 <div className="grid grid-cols-4 gap-2.5 text-[9.5px] bg-[#FAF9F6] border border-[#E6E4DD] rounded-md px-3.5 py-2">
                   <div>
-                    <span className="block text-[#647068]">Tampak Acuan ({data.ottv.activeFacadeName})</span>
+                    <span className="block text-[#647068]">Tampak Acuan · {data.ottv.activeFacadeName}</span>
                     <span className="font-semibold text-[#171B18] block truncate">
                       {data.ottv.glassName}
                     </span>
@@ -439,7 +439,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                     </span>
                   </div>
                   <div>
-                    <span className="block text-[#647068]">Dinding Masif (α / TDEk)</span>
+                    <span className="block text-[#647068]">Dinding Masif</span>
                     <span className="font-mono-data font-semibold text-[#171B18]">
                       α {data.ottv.alphaEff.toFixed(2)} · {toDisplayDeltaT(data.ottv.tdek, u).toFixed(0)} {lbl.deltaT} · {toDisplayThickness(data.ottv.totalThick, u)} {lbl.thickness}
                     </span>
@@ -450,7 +450,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                 <div className="rounded-md border border-[#DFDDD6] bg-[#FFFFFF] px-3 pt-2.5 pb-1.5">
                   <div className="flex items-center justify-between mb-1 px-1">
                     <span className="text-[10px] font-semibold text-[#171B18]">
-                      Komposisi Perolehan Panas per Orientasi ({lbl.flux})
+                      Komposisi Perolehan Panas per Orientasi · {lbl.flux}
                     </span>
                     <div className="flex items-center gap-3.5 text-[9px] text-[#525E57]">
                       <span className="inline-flex items-center gap-1">
@@ -470,7 +470,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                       </span>
                       <span className="inline-flex items-center gap-1 text-[#9E4A2A] font-medium">
                         <span className="inline-block w-3 border-t border-dashed border-[#9E4A2A]" />
-                        Target SNI ({sni35.toFixed(fluxDec)})
+                        Target SNI · {sni35.toFixed(fluxDec)}
                       </span>
                     </div>
                   </div>
@@ -585,7 +585,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                   <thead>
                     <tr style={{ backgroundColor: theme.primaryHex, color: '#FFFFFF' }}>
                       <th className="text-left py-1.5 px-2.5 font-semibold">Tampak</th>
-                      <th className="text-right py-1.5 px-2 font-semibold">Luas ({areaUnit})</th>
+                      <th className="text-right py-1.5 px-2 font-semibold">Luas · {areaUnit}</th>
                       <th className="text-right py-1.5 px-2 font-semibold">WWR</th>
                       <th className="text-left py-1.5 px-2 font-semibold">Kusen</th>
                       <th className="text-right py-1.5 px-2 font-semibold">SF</th>
@@ -609,7 +609,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                           }}
                         >
                           <td className="py-1.5 px-2.5 font-medium">
-                            {row.name} ({row.short})
+                            {row.name} · {row.short}
                           </td>
                           <td className="py-1.5 px-2 text-right font-mono-data">
                             {active ? toDisplayArea(row.areaM2, u).toLocaleString('id-ID') : '0'}
@@ -662,12 +662,12 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                   <span>
                     Fasad kritis:{' '}
                     <strong className="text-[#171B18]">
-                      {data.ottv.maxDir} ({toDisplayFlux(data.ottv.maxVal, u).toFixed(fluxDec)} {lbl.flux})
+                      {data.ottv.maxDir} · {toDisplayFlux(data.ottv.maxVal, u).toFixed(fluxDec)} {lbl.flux}
                     </strong>
                     {' · '}
                     Terendah:{' '}
                     <strong className="text-[#171B18]">
-                      {data.ottv.minDir} ({toDisplayFlux(data.ottv.minVal, u).toFixed(fluxDec)} {lbl.flux})
+                      {data.ottv.minDir} · {toDisplayFlux(data.ottv.minVal, u).toFixed(fluxDec)} {lbl.flux}
                     </strong>
                   </span>
                   <span className="font-mono-data">
@@ -681,7 +681,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
           {/* Page 1 Footer */}
           <div className="px-11 pb-6 pt-3 border-t border-[#E6E4DD] flex items-center justify-between text-[9px] text-[#647068]">
             <span>
-              {authorLine} · SNI 6389:2020 (Konservasi Energi Selubung Bangunan)
+              {authorLine} SNI 6389:2020
             </span>
             <span className="font-mono-data">Halaman 1 dari 2</span>
           </div>
@@ -702,7 +702,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
               <div className="min-w-0">
                 <p className="text-[11px] font-bold text-[#171B18] truncate">{projectTitle}</p>
                 <p className="text-[9.5px] text-[#647068]">
-                  Analisis RTTV Selubung Atap, Intensitas Konsumsi Energi (IKE) &amp; Rekomendasi Teknis
+                  Analisis RTTV Selubung Atap, Intensitas Konsumsi Energi &amp; Rekomendasi Teknis
                 </p>
               </div>
               <div className="text-right shrink-0 text-[9.5px] text-[#647068] font-mono-data">
@@ -716,7 +716,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between border-b border-[#DFDDD6] pb-1.5">
                   <h2 className="text-[12px] font-bold tracking-tight text-[#171B18]">
-                    03. Analisis RTTV Selubung Atap (SNI 6389:2020 Pasal 4.4)
+                    03. Analisis RTTV Selubung Atap
                   </h2>
                   <span
                     className="text-[10px] font-semibold"
@@ -804,7 +804,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                   <div className="col-span-6 rounded-md border border-[#DFDDD6] bg-[#FFFFFF] p-3 flex flex-col justify-between">
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-[10px] font-semibold text-[#171B18]">
-                        Kurva Sensitivitas RTTV terhadap Rasio Skylight (0–30%)
+                        Kurva Sensitivitas RTTV terhadap Rasio Skylight
                       </span>
                     </div>
                     <svg
@@ -872,7 +872,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                         fill="#9E4A2A"
                         fontWeight="600"
                       >
-                        Batas SNI ({rttvLimDisp.toFixed(fluxDec)})
+                        Batas SNI · {rttvLimDisp.toFixed(fluxDec)}
                       </text>
 
                       {/* RTTV Curve */}
@@ -923,7 +923,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
               <div className="space-y-3">
                 <div className="flex items-baseline justify-between border-b border-[#DFDDD6] pb-1.5">
                   <h2 className="text-[12px] font-bold tracking-tight text-[#171B18]">
-                    04. Analisis Intensitas Konsumsi Energi — IKE (Permen ESDM No. 13/2012)
+                    04. Analisis Intensitas Konsumsi Energi — IKE
                   </h2>
                   <span
                     className="text-[10px] font-semibold"
@@ -1015,7 +1015,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
                     {/* ESDM Benchmark Linear Scale */}
                     <div className="pt-2 border-t border-[#ECEAE3] space-y-1.5">
                       <div className="flex items-center justify-between text-[9px] text-[#525E57]">
-                        <span>Skala Benchmark ESDM ({data.ike.typologyName})</span>
+                        <span>Skala Benchmark ESDM · {data.ike.typologyName}</span>
                         <span className="font-mono-data font-semibold text-[#171B18]">
                           {toDisplayIke(data.ike.ikeMonth, u).toFixed(2)} {lbl.ikeMonth}
                         </span>
@@ -1160,14 +1160,8 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
               )}
 
               {/* Verification / Sign-off Strip */}
-              <div className="pt-2 grid grid-cols-2 gap-6 text-[9.5px]">
-                <div className="rounded-md border border-[#E6E4DD] p-3 space-y-1">
-                  <p className="font-semibold text-[#171B18]">Dasar Perhitungan &amp; Regulasi</p>
-                  <p className="text-[8.5px] leading-relaxed text-[#525E57]">
-                    Perhitungan OTTV &amp; RTTV menggunakan metode SNI 6389:2020 (Konservasi Energi Selubung Bangunan pada Bangunan Gedung). Klasifikasi IKE mengacu pada Permen ESDM No. 13 Tahun 2012.
-                  </p>
-                </div>
-                <div className="rounded-md border border-[#E6E4DD] p-3 flex flex-col justify-between">
+              <div className="pt-2 flex justify-end text-[9.5px]">
+                <div className="w-1/2 rounded-md border border-[#E6E4DD] p-3 flex flex-col justify-between">
                   <p className="font-semibold text-[#171B18]">Disusun &amp; Diverifikasi Oleh</p>
                   <div className="pt-4 border-b border-dashed border-[#C9C6BC]" />
                   <div className="flex items-center justify-between text-[8.5px] text-[#525E57] pt-1">
@@ -1182,7 +1176,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
           {/* Page 2 Footer */}
           <div className="px-11 pb-6 pt-3 border-t border-[#E6E4DD] flex items-center justify-between text-[9px] text-[#647068]">
             <span>
-              Green Building Lab · Laporan Teknis OTTV, RTTV &amp; IKE ({lbl.systemName})
+              Green Building Lab · Laporan Teknis OTTV, RTTV &amp; IKE · {lbl.systemName}
             </span>
             <span className="font-mono-data">Halaman 2 dari 2</span>
           </div>

@@ -17,6 +17,7 @@ import {
   FileSpreadsheet,
   FileText,
   Hammer,
+  ImagePlus,
   Info,
   Layers,
   Leaf,
@@ -43,6 +44,8 @@ import {
 import { GlassyLiquidTabs, type GlassyTabItem } from './GlassyLiquidTabs';
 import { CurtainReveal } from './CurtainReveal';
 import { handleGlassSpecularMove, type CurtainDirection } from '../utils/curtainReveal';
+
+const RabCostDonutChartPanel = lazy(() => import('./RabCostDonutChartPanel'));
 import {
   Bar,
   BarChart,
@@ -94,7 +97,6 @@ import {
   type RabBoqLineItem,
   type RabProjectMasterData,
 } from '../utils/rabExcelExport';
-import { exportProject13DivisionsPdf } from '../utils/rabPdfExport';
 import {
   buildDefaultDivisionSchedule,
   createBlankDailyReport,
@@ -121,6 +123,9 @@ const RabKurvaSModule = lazy(() =>
 );
 const RabDailyReportModule = lazy(() =>
   import('./RabDailyReportModule').then((m) => ({ default: m.RabDailyReportModule }))
+);
+const RabExecutivePdfModal = lazy(() =>
+  import('./RabExecutivePdfModal').then((m) => ({ default: m.RabExecutivePdfModal }))
 );
 
 type RabSubModule =
@@ -912,9 +917,104 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
     setActiveFloorFilter('Semua');
     setFieldOpsSource('blank');
     onNotify(
-      'Paket Contoh 13 Divisi Dimuat',
-      `${built.length} item pekerjaan lengkap Divisi I–XIII, 5 Sub-Beton, & 5 Lantai/Zona siap dihitung dan dipantau di Kurva S.`
+      'Paket Contoh Pekerjaan Dimuat',
+      `${built.length} item pekerjaan lengkap Kelompok I–XIII, 5 Sub-Beton, & 5 Lantai/Zona siap dihitung dan dipantau di Kurva S.`
     );
+  };
+
+  // Compress & attach user-uploaded photo/sketch (PNG/JPG/WebP) to a specific RAB item for Section V PDF
+  const handleUploadItemSketch = (
+    targetList: 'blank' | 'green',
+    itemId: string,
+    file: File | undefined
+  ) => {
+    if (!file) return;
+    if (!/^image\/(png|jpeg|jpg|webp)$/i.test(file.type)) {
+      onNotify('Format Tidak Didukung', 'Unggah gambar berformat PNG, JPG, atau WebP.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      onNotify('Ukuran File Terlalu Besar', 'Maksimal ukuran foto atau sketsa adalah 5 MB.');
+      return;
+    }
+
+    const applyImage = (dataUrl: string) => {
+      if (targetList === 'blank') {
+        setBlankBoqItems((prev) =>
+          prev.map((it) =>
+            it.id === itemId
+              ? { ...it, customSketchImage: dataUrl, volSketchImageDataUrl: dataUrl }
+              : it
+          )
+        );
+      } else {
+        setGbAutoSync(false);
+        setGbBoqItems((prev) =>
+          prev.map((it) =>
+            it.id === itemId
+              ? { ...it, customSketchImage: dataUrl, volSketchImageDataUrl: dataUrl }
+              : it
+          )
+        );
+      }
+    };
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') return;
+      const rawUrl = reader.result;
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const maxDim = 720;
+          const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            applyImage(rawUrl);
+            return;
+          }
+          const isPng = file.type === 'image/png';
+          if (!isPng) {
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+          }
+          ctx.drawImage(img, 0, 0, w, h);
+          const outUrl = isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.86);
+          applyImage(outUrl);
+        } catch {
+          applyImage(rawUrl);
+        }
+      };
+      img.onerror = () => applyImage(rawUrl);
+      img.src = rawUrl;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleClearItemSketch = (targetList: 'blank' | 'green', itemId: string) => {
+    if (targetList === 'blank') {
+      setBlankBoqItems((prev) =>
+        prev.map((it) =>
+          it.id === itemId
+            ? { ...it, customSketchImage: undefined, volSketchImageDataUrl: undefined }
+            : it
+        )
+      );
+    } else {
+      setGbAutoSync(false);
+      setGbBoqItems((prev) =>
+        prev.map((it) =>
+          it.id === itemId
+            ? { ...it, customSketchImage: undefined, volSketchImageDataUrl: undefined }
+            : it
+        )
+      );
+    }
   };
 
   // Add custom manual row into RAB Kosongan (Dari Awal)
@@ -1202,11 +1302,12 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
     });
     onNotify(
       'Template RAB 10 Sheet Diunduh',
-      `File ${fileName} berhasil diekspor lengkap 10 sheet berumus aktif (M · V · D UBA · A · AnT · DA · R UBA · TKDN · RAB 13 Divisi · REKAP LANTAI) acuan AHSP ${activeCityProfile.city}.`
+      `File ${fileName} berhasil diekspor lengkap 10 sheet berumus aktif (M · V · D UBA · A · AnT · DA · R UBA · TKDN · RAB · REKAP LANTAI) acuan AHSP ${activeCityProfile.city}.`
     );
   };
 
   const [exportMenuOpen, setExportMenuOpen] = useState<'green' | 'blank' | null>(null);
+  const [pdfStudioMode, setPdfStudioMode] = useState<'green' | 'blank' | null>(null);
 
   useEffect(() => {
     if (!exportMenuOpen) return;
@@ -1237,7 +1338,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
     }
 
     if (format === 'xlsx') {
-      if (!onRequireAuthForExport('Ekspor Proyek 13 Divisi per Lantai (.xlsx)')) {
+      if (!onRequireAuthForExport('Ekspor Proyek Pekerjaan per Lantai (.xlsx)')) {
         return;
       }
       const pName =
@@ -1261,72 +1362,15 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
       });
       onNotify(
         'Ekspor Proyek Excel Berhasil',
-        `File ${fileName} berisi Ringkasan Proyek, Matriks 13 Divisi × Lantai, Detail 13 Divisi, dan lembar terpisah tiap lantai.`
+        `File ${fileName} berisi Ringkasan Proyek, Matriks Pekerjaan × Lantai, Detail Pekerjaan, dan lembar terpisah tiap lantai.`
       );
       return;
     }
 
-    // PDF format (.pdf)
-    const pName =
-      (isGreen ? gbProjectName : blankProjectName).trim() ||
-      (isGreen
-        ? `RAB Green Building — ${activeCityProfile.city}`
-        : `RAB Proyek Gedung — ${activeCityProfile.city}`);
-
-    const pdfFile = exportProject13DivisionsPdf({
-      projectName: pName,
-      cityLabel: activeCityProfile.city,
-      provinceLabel: activeCityProfile.province,
-      fiscalYear: masterData.tahunAnggaran || '2026',
-      ppkName: masterData.ppk || undefined,
-      contractorName: masterData.pelaksana || undefined,
-      overheadPct,
-      buildingAreaM2: areaM2,
-      floors: floors,
-      divisionSummaries: audit.divisionSummaries.map((d) => ({
-        id: d.division.id,
-        roman: d.division.roman,
-        label: d.division.label,
-        shortName: d.division.shortName,
-        itemCount: d.itemCount,
-        subtotal: d.subtotalHps,
-        weightPct: d.weightPctHps,
-      })),
-      floorSummaries: audit.floorSummaries.map((f) => ({
-        floor: f.floor,
-        itemCount: f.itemCount,
-        subtotal: f.subtotalHps,
-        weightPct: f.weightPctHps,
-      })),
-      items: audit.evaluatedLines.map((line) => {
-        const divMeta = getDivisionById(line.division);
-        const subLabel = line.concreteSubGroup
-          ? RAB_CONCRETE_SUBGROUPS.find((g) => g.id === line.concreteSubGroup)?.label
-          : undefined;
-        return {
-          code: line.code,
-          name: line.name,
-          division: line.division,
-          divisionRoman: divMeta.roman,
-          divisionLabel: divMeta.label,
-          concreteSubGroupLabel: subLabel,
-          floor: line.floor,
-          unit: line.unit,
-          volume: line.volumeHps,
-          unitPrice: line.unitPriceHps,
-          subtotal: line.totalHps,
-          weightPct: line.weightPctHps,
-        };
-      }),
-      totalNetto: audit.subtotalHps,
-      ppn11: audit.ppnHps,
-      totalBruto: audit.grandHps,
-      totalRounded: audit.roundedGrandHps,
-    });
-    onNotify(
-      'Ekspor Proyek PDF Berhasil',
-      `File ${pdfFile} berhasil diunduh lengkap dengan rekap per lantai, rekap 13 divisi, dan rincian pekerjaan.`
-    );
+    // PDF format (.pdf) — Open 10-Section Executive PDF Studio (M..REKAP LANTAI + 4 Vector SVG Charts + Kop Logo + WIB + Signature Toggle)
+    void audit;
+    void areaM2;
+    setPdfStudioMode(mode);
   };
 
   // Export Audit 3-Stage comparison Excel (gated by Google Sign-In)
@@ -1417,28 +1461,29 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
   }, [activeCityProfile]);
 
   return (
-    <section className="rab-ios-mesh-stage rounded-[32px] p-4 sm:p-6 lg:p-8 border border-[#E4DFD5]/90 dark:border-white/12 shadow-[0_20px_54px_rgba(23,27,24,0.08)]">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 overflow-x-hidden box-border">
+    <section className="rab-ios-mesh-stage w-full rounded-[32px] p-4 sm:p-6 lg:p-8 border border-[#E4DFD5]/90 dark:border-white/12 shadow-[0_20px_54px_rgba(23,27,24,0.08)] overflow-x-hidden box-border">
       {/* Subtle Editorial Tropical ambient orbs behind iOS glass panels */}
       <div
         aria-hidden="true"
-        className="rab-ambient-orb absolute -top-24 -left-16 w-80 h-80 rounded-full bg-[#1E5643]/16 dark:bg-[#34D399]/16 blur-3xl"
+        className="rab-ambient-orb absolute -top-24 -left-16 w-80 h-80 rounded-full bg-[#1E5643]/16 dark:bg-[#34D399]/16 blur-3xl pointer-events-none"
       />
       <div
         aria-hidden="true"
-        className="rab-ambient-orb-delayed absolute top-1/3 -right-20 w-96 h-96 rounded-full bg-[#C89B54]/16 dark:bg-[#C89B54]/12 blur-3xl"
+        className="rab-ambient-orb-delayed absolute top-1/3 -right-20 w-96 h-96 rounded-full bg-[#C89B54]/16 dark:bg-[#C89B54]/12 blur-3xl pointer-events-none"
       />
       <div
         aria-hidden="true"
-        className="rab-ambient-orb absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-[#B85D38]/14 dark:bg-[#B85D38]/14 blur-3xl"
+        className="rab-ambient-orb absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-[#B85D38]/14 dark:bg-[#B85D38]/14 blur-3xl pointer-events-none"
       />
 
-      <div className="relative z-10 space-y-6">
+      <div className="relative z-10 space-y-6 w-full min-w-0">
         {/* =================================================================
             TOP HEADER PANEL — UNIFIED EDITORIAL TROPICAL iOS GLASS BAR
            ================================================================= */}
-        <div className="rab-glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div className="space-y-1.5 max-w-3xl">
+        <div className="rab-glass-panel w-full min-w-0 rounded-3xl p-5 sm:p-6 space-y-5 overflow-hidden box-border">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className="lg:col-span-7 min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono-data text-[#1E5643] dark:text-[#34D399]">
                 <span>SIM-AHSP &amp; AUDIT GEDUNG NASIONAL</span>
                 <span aria-hidden="true">·</span>
@@ -1446,21 +1491,21 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <span aria-hidden="true">·</span>
                 <span>SE DJBK No. 47/SE/DK/2026</span>
               </div>
-              <h1 className="font-serif-display text-3xl sm:text-4xl font-semibold text-[#171B18] dark:text-[#EEF1EF] tracking-tight">
+              <h1 className="font-serif-display text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#171B18] dark:text-[#EEF1EF] tracking-tight leading-tight break-words">
                 Portal Estimasi RAB, Analisa AHSP &amp; Audit Konstruksi Gedung
               </h1>
               <p className="text-sm text-[#424D46] dark:text-[#B9C4BD] leading-relaxed">
                 Sistem terpadu Quantity Surveying &amp; Audit Kewajaran biaya bangunan gedung untuk{' '}
-                <strong>seluruh 38 Provinsi di Indonesia</strong> berbasis Indeks Kemahalan Konstruksi (IKK BPS).
+                <strong>seluruh 38 Provinsi di Indonesia</strong> berbasis Indeks Kemahalan Konstruksi.
               </p>
             </div>
 
             {/* Single Google Auth Indicator + Nationwide 38-Province Picker */}
-            <div className="flex flex-col sm:items-end gap-2.5 w-full sm:w-auto">
+            <div className="lg:col-span-5 min-w-0 flex flex-col lg:items-end gap-2.5 w-full">
               {/* Google Auth Status (Single Google Sign-In Only — NO Demo Mode) */}
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center lg:justify-end gap-2 w-full min-w-0">
                 {signedUser ? (
-                  <div className="px-3 py-1.5 rounded-2xl bg-white/80 dark:bg-[#141A17]/80 border border-[#E4DFD5] dark:border-white/15 inline-flex items-center gap-2.5 text-xs">
+                  <div className="px-3 py-1.5 rounded-2xl bg-white/80 dark:bg-[#141A17]/80 border border-[#E4DFD5] dark:border-white/15 inline-flex items-center gap-2.5 text-xs max-w-full min-w-0">
                     {signedUser.photoUrl ? (
                       <img
                         src={signedUser.photoUrl}
@@ -1468,14 +1513,14 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         loading="lazy"
                         decoding="async"
                         referrerPolicy="no-referrer"
-                        className="w-6 h-6 rounded-full object-cover"
+                        className="w-6 h-6 rounded-full object-cover shrink-0"
                       />
                     ) : (
-                      <span className="w-6 h-6 rounded-full bg-[#1E5643] dark:bg-[#34D399] text-white dark:text-[#0B1411] font-semibold flex items-center justify-center text-[11px]">
+                      <span className="w-6 h-6 rounded-full bg-[#1E5643] dark:bg-[#34D399] text-white dark:text-[#0B1411] font-semibold flex items-center justify-center text-[11px] shrink-0">
                         {signedUser.name.slice(0, 1).toUpperCase()}
                       </span>
                     )}
-                    <div className="leading-tight">
+                    <div className="leading-tight min-w-0">
                       <p className="font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate max-w-[180px]">
                         {signedUser.name}
                       </p>
@@ -1497,7 +1542,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               </div>
 
               {/* 38-Province & 65+ City/Kabupaten AHSP Selector */}
-              <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <div className="flex flex-wrap items-center lg:justify-end gap-2 w-full min-w-0">
                 <select
                   aria-label="Filter wilayah pulau Indonesia"
                   value={islandFilter}
@@ -1511,7 +1556,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       }
                     }
                   }}
-                  className="px-2.5 py-2 rounded-xl bg-white/85 dark:bg-[#141A17]/85 border border-[#E4DFD5] dark:border-white/15 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] cursor-pointer"
+                  className="px-2.5 py-2 rounded-xl bg-white/85 dark:bg-[#141A17]/85 border border-[#E4DFD5] dark:border-white/15 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] cursor-pointer max-w-full min-w-0"
                 >
                   <option value="Semua">Seluruh Indonesia</option>
                   {INDONESIA_ISLAND_GROUPS.map((island) => (
@@ -1521,13 +1566,13 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   ))}
                 </select>
 
-                <div className="relative flex-1 sm:flex-initial">
+                <div className="relative flex-1 sm:flex-initial min-w-0 max-w-full">
                   <MapPin className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <select
                     aria-label="Pilih provinsi acuan harga konstruksi"
                     value={region}
                     onChange={(e) => handleSwitchRegion(e.target.value as RabRegionKey)}
-                    className="w-full sm:w-56 pl-8 pr-2.5 py-2 rounded-xl bg-white/90 dark:bg-[#141A17]/90 border border-[#D8D5CD] dark:border-white/15 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] cursor-pointer"
+                    className="w-full sm:w-48 pl-8 pr-2.5 py-2 rounded-xl bg-white/90 dark:bg-[#141A17]/90 border border-[#D8D5CD] dark:border-white/15 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] cursor-pointer max-w-full"
                   >
                     {groupedRegions.map((grp) => (
                       <optgroup key={grp.island} label={grp.island}>
@@ -1545,11 +1590,11 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   aria-label="Pilih kota atau kabupaten acuan AHSP"
                   value={activeCityProfile.id}
                   onChange={(e) => handleSwitchCity(e.target.value)}
-                  className="flex-1 sm:flex-initial sm:w-60 px-3 py-2 rounded-xl bg-white/95 dark:bg-[#141A17]/95 border border-[#1E5643]/45 dark:border-[#34D399]/45 text-xs font-bold text-[#1E5643] dark:text-[#34D399] cursor-pointer"
+                  className="flex-1 sm:flex-initial sm:w-52 px-3 py-2 rounded-xl bg-white/95 dark:bg-[#141A17]/95 border border-[#1E5643]/45 dark:border-[#34D399]/45 text-xs font-bold text-[#1E5643] dark:text-[#34D399] cursor-pointer max-w-full min-w-0"
                 >
                   {provinceCities.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.city} (IKK {c.ikk.toFixed(2)})
+                      {c.city} · IKK {c.ikk.toFixed(2)}
                     </option>
                   ))}
                 </select>
@@ -1557,15 +1602,15 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
             </div>
           </div>
 
-          {/* Glassy Pill Module Navigation Tabs with Liquid Notch */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#10B981]/20 dark:border-[#34D399]/18">
+          {/* Wrapped Multi-Row Glassy Pill Module Navigation Tabs (100% Visible, Zero Clipping) */}
+          <div className="w-full min-w-0 space-y-3 pt-3 border-t border-[#10B981]/20 dark:border-[#34D399]/18">
             {(() => {
               const rabTabItems: GlassyTabItem<RabSubModule>[] = [
                 { id: 'rab_blank', label: '1. Rencana Anggaran Biaya', icon: FilePlus2 },
                 { id: 'kurva_s', label: '2. Kurva S', icon: TrendingUp },
                 { id: 'daily_report', label: '3. Laporan Harian', icon: ClipboardList },
                 { id: 'rab_green', label: '4. RAB Green Building', icon: Leaf },
-                { id: 'hspk', label: '5. Daftar AHSP (13 Divisi)', icon: Hammer },
+                { id: 'hspk', label: '5. Daftar AHSP (15 Pekerjaan)', icon: Hammer },
                 { id: 'hsd', label: '6. Harga Upah, Bahan & Alat', icon: Package },
                 { id: 'hsb', label: '7. Acuan HSB / m²', icon: Building2 },
                 ...(isVerifiedAdmin
@@ -1579,6 +1624,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   layoutGroupId="rab-sub-liquid-tabs"
                   ariaLabel="Modul SIM-AHSP & Audit Gedung"
                   size="sm"
+                  wrap
                   onSelect={(id, dir) => {
                     setRabCurtainDir(dir);
                     setSubTab(id);
@@ -1693,7 +1739,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       <div className="pt-3 border-t border-slate-300/60 dark:border-white/10 flex items-end justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                            Plafon HSBGN ({activeRegionMeta.province})
+                            Plafon HSBGN · {activeRegionMeta.province}
                           </p>
                           <p className="font-mono-data text-base font-bold text-[#1E5643] dark:text-[#34D399]">
                             {formatIdr(unitRate)}
@@ -1727,7 +1773,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     Tabel Komparasi HSBGN: {activeRegionMeta.province} vs Acuan Nasional
                   </h2>
                   <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-                    Klik baris prototipe untuk membuka simulasi Hitung Cepat 5 Kategori Pekerjaan (jumlah lantai &amp; luas bebas diatur di dalam kalkulator)
+                    Klik baris prototipe untuk membuka simulasi Hitung Cepat 5 Kategori Pekerjaan
                   </p>
                 </div>
                 <span className="font-mono-data text-xs text-[#1E5643] dark:text-[#34D399]">
@@ -1742,9 +1788,8 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       <th className="py-2.5 px-3 font-semibold">Tipologi Bangunan Gedung</th>
                       <th className="py-2.5 px-3 font-semibold">Klasifikasi</th>
                       <th className="py-2.5 px-3 font-semibold text-right">
-                        {activeRegionMeta.province} (/m²)
-                      </th>
-                      <th className="py-2.5 px-3 font-semibold text-right">Acuan IKK 1.00 (/m²)</th>
+                        {activeRegionMeta.province}</th>
+                      <th className="py-2.5 px-3 font-semibold text-right">Acuan IKK 1.00</th>
                       <th className="py-2.5 pl-3 font-semibold text-right">Aksi</th>
                     </tr>
                   </thead>
@@ -1797,10 +1842,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="font-serif-display text-2xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  Daftar AHSP &amp; Harga Satuan — {activeCityProfile.city} ({filteredHspk.length} Item)
+                  Daftar AHSP &amp; Harga Satuan — {activeCityProfile.city} · {filteredHspk.length} Item
                 </h2>
                 <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-                  Harga satuan otomatis mengikuti indeks <strong>{activeCityProfile.city}</strong> (Upah ×{activeCityProfile.wageIndex.toFixed(2)} · Bahan ×{activeCityProfile.materialIndex.toFixed(2)} · Alat ×{activeCityProfile.equipmentIndex.toFixed(2)} · Overhead {overheadPct}%). Klik baris untuk rincian AHSP &amp; perbandingan antar kota.
+                  Harga satuan otomatis mengikuti indeks <strong>{activeCityProfile.city}</strong> · Upah ×{activeCityProfile.wageIndex.toFixed(2)} · Bahan ×{activeCityProfile.materialIndex.toFixed(2)} · Alat ×{activeCityProfile.equipmentIndex.toFixed(2)} · Overhead {overheadPct}%. Klik baris untuk rincian AHSP &amp; perbandingan antar kota.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -1837,7 +1882,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     <th className="py-2.5 px-3 font-semibold">Kategori</th>
                     <th className="py-2.5 px-3 font-semibold text-center">Sat</th>
                     <th className="py-2.5 px-3 font-semibold text-right">
-                      Harga Satuan ({activeCityProfile.city})
+                      Harga Satuan · {activeCityProfile.city}
                     </th>
                     <th className="py-2.5 pl-3 font-semibold text-right">Aksi</th>
                   </tr>
@@ -1899,7 +1944,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                             <button
                               type="button"
                               onClick={() => handleAddHspkToBoq(item, 50, 'blank')}
-                              title="Tambahkan ke RAB Kosongan (Dari Awal)"
+                              title="Tambahkan ke RAB Kosongan"
                               className="px-2.5 py-1.5 rounded-lg bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
                             >
                               <Plus className="w-3 h-3" />
@@ -1908,7 +1953,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                             <button
                               type="button"
                               onClick={() => handleAddHspkToBoq(item, 50, 'green')}
-                              title="Tambahkan ke RAB Green Building (OTTV/RTTV)"
+                              title="Tambahkan ke RAB Green Building"
                               className="px-2 py-1.5 rounded-lg border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-[#EDF5F1] dark:bg-[#152821] hover:bg-[#1E5643] hover:text-white text-[#1E5643] dark:text-[#34D399] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
                             >
                               <Leaf className="w-3 h-3" />
@@ -2058,13 +2103,13 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="space-y-1.5 max-w-2xl">
                   <div className="flex flex-wrap items-center gap-2 text-xs font-mono-data text-[#1E5643] dark:text-[#34D399]">
                     <Leaf className="w-3.5 h-3.5" />
-                    <span>MODUL KHUSUS GREEN BUILDING · AUTO-SYNC OTTV &amp; RTTV (SNI 6389:2020)</span>
+                    <span>MODUL KHUSUS GREEN BUILDING · AUTO-SYNC OTTV &amp; RTTV</span>
                   </div>
                   <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                     RAB Material Selubung Bangunan Efisien Energi
                   </h2>
                   <p className="text-xs sm:text-sm text-[#424D46] dark:text-[#B9C4BD] leading-relaxed">
-                    Volume &amp; spesifikasi material selubung (dinding bata ringan AAC, insulasi termal, kaca Low-E/IGU, sirip peneduh, atap reflektif &amp; skylight) terisi otomatis dari kalkulator <strong>OTTV &amp; RTTV</strong> Anda. Terpisah sepenuhnya dari tab RAB Kosongan.
+                    Volume &amp; spesifikasi material selubung terisi otomatis dari kalkulator <strong>OTTV &amp; RTTV</strong> Anda. Terpisah sepenuhnya dari tab RAB Kosongan.
                   </p>
                 </div>
 
@@ -2084,13 +2129,13 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       handleSwitchRegion(mapped);
                       onNotify(
                         'Provinsi Disesuaikan',
-                        `Indeks IKK RAB disesuaikan ke ${RAB_REGIONS[mapped].province} mengikuti kota acuan SNI (${activeEnvelopeSync.city}).`
+                        `Indeks IKK RAB disesuaikan ke ${RAB_REGIONS[mapped].province} mengikuti kota acuan SNI · ${activeEnvelopeSync.city}.`
                       );
                     }}
                     className="px-3 py-2 rounded-xl border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-white/80 dark:bg-[#141A17]/80 text-[#1E5643] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <MapPin className="w-3.5 h-3.5" />
-                    <span>Samakan IKK ({activeEnvelopeSync.city})</span>
+                    <span>Samakan IKK · {activeEnvelopeSync.city}</span>
                   </button>
                   {onNavigateToLab && (
                     <>
@@ -2152,7 +2197,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 </div>
 
                 <div className="rounded-2xl p-3.5 bg-white/80 dark:bg-[#0D110F]/70 border border-[#E4DFD5] dark:border-white/12">
-                  <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Dinding Opak (OTTV)</p>
+                  <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Dinding Opak</p>
                   <p className="font-mono-data text-lg font-bold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
                     {activeEnvelopeSync.totalWallOpaqueAreaM2.toLocaleString('id-ID')} m²
                   </p>
@@ -2162,7 +2207,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 </div>
 
                 <div className="rounded-2xl p-3.5 bg-white/80 dark:bg-[#0D110F]/70 border border-[#E4DFD5] dark:border-white/12">
-                  <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Kaca &amp; WWR (OTTV)</p>
+                  <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Kaca &amp; WWR</p>
                   <p className="font-mono-data text-lg font-bold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
                     {activeEnvelopeSync.totalGlazingAreaM2.toLocaleString('id-ID')} m²
                   </p>
@@ -2184,7 +2229,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 </div>
 
                 <div className="rounded-2xl p-3.5 bg-white/80 dark:bg-[#0D110F]/70 border border-[#E4DFD5] dark:border-white/12">
-                  <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Atap &amp; Skylight (RTTV)</p>
+                  <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Atap &amp; Skylight</p>
                   <p className="font-mono-data text-lg font-bold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
                     {activeEnvelopeSync.totalRoofAreaM2.toLocaleString('id-ID')} m²
                   </p>
@@ -2209,7 +2254,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 </div>
                 <div className="lg:col-span-3">
                   <label className="block text-xs font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1.5">
-                    Overhead &amp; Profit (Sheet A)
+                    Overhead &amp; Profit
                   </label>
                   <div className="flex items-center gap-1.5">
                     {[0, 10, 15].map((pct) => (
@@ -2268,11 +2313,11 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                           <FileSpreadsheet className="w-4 h-4 text-[#1E5643] dark:text-[#34D399] mt-0.5 shrink-0" />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] flex items-center gap-1">
-                              <span>Laporan 13 Divisi per Lantai (.xlsx)</span>
+                              <span>Laporan Pekerjaan per Lantai</span>
                               {!isSignedIn && <Lock className="w-3 h-3 opacity-60" />}
                             </p>
                             <p className="text-[10.5px] text-[#515C55] dark:text-[#96A39B]">
-                              Ringkasan, Matriks Divisi × Lantai &amp; sheet tiap lantai
+                              Ringkasan, Matriks Pekerjaan × Lantai &amp; sheet tiap lantai
                             </p>
                           </div>
                         </button>
@@ -2284,10 +2329,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                           <FileText className="w-4 h-4 text-[#B85D38] mt-0.5 shrink-0" />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                              Laporan 13 Divisi per Lantai (.pdf)
+                              Dokumen RAB Lengkap
                             </p>
                             <p className="text-[10.5px] text-[#515C55] dark:text-[#96A39B]">
-                              Dokumen PDF A4 rapi siap cetak &amp; tanda tangan
+                              Format cetak A4 10 bagian dengan grafik &amp; pengesahan
                             </p>
                           </div>
                         </button>
@@ -2303,7 +2348,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                           <Download className="w-4 h-4 text-[#515C55] dark:text-[#96A39B] mt-0.5 shrink-0" />
                           <div className="min-w-0 flex-1">
                             <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] flex items-center gap-1">
-                              <span>Template Resmi RAB 10 Sheet (.xlsx)</span>
+                              <span>Template Resmi RAB 10 Sheet</span>
                               {!isSignedIn && <Lock className="w-3 h-3 opacity-60" />}
                             </p>
                             <p className="text-[10.5px] text-[#515C55] dark:text-[#96A39B]">
@@ -2393,7 +2438,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               </div>
               <div className="rab-glass-panel rounded-2xl p-4 border border-[#1E5643]/30 dark:border-[#34D399]/30">
                 <p className="text-[11px] text-[#1E5643] dark:text-[#34D399] font-semibold">
-                  Total + PPN (Dibulatkan)
+                  Total + PPN
                 </p>
                 <p className="font-mono-data text-xl font-bold text-[#1E5643] dark:text-[#34D399] mt-1">
                   {formatIdr(gbRabAudit.roundedGrandHps)}
@@ -2403,7 +2448,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 </p>
               </div>
               <div className="rab-glass-panel rounded-2xl p-4">
-                <p className="text-[11px] text-[#515C55] dark:text-[#96A39B]">Estimasi TKDN (Sheet TKDN)</p>
+                <p className="text-[11px] text-[#515C55] dark:text-[#96A39B]">Estimasi TKDN</p>
                 <p className="font-mono-data text-xl font-bold text-[#B85D38] dark:text-[#F09A79] mt-1">
                   {gbTkdnSummary.tkdnPct.toFixed(1)}%
                 </p>
@@ -2419,10 +2464,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="font-serif-display text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                      Komposisi Biaya Material Selubung Hijau ({activeCityProfile.city})
+                      Komposisi Biaya Material Selubung Hijau · {activeCityProfile.city}
                     </h3>
                     <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-                      Distribusi biaya per elemen selubung dalam Juta Rupiah (Rp Jt) · {gbAutoSync ? 'Sinkronisasi OTTV/RTTV Otomatis' : 'Diedit Manual'}
+                      Distribusi biaya per elemen selubung dalam Juta Rupiah {gbAutoSync ? 'Sinkronisasi OTTV/RTTV Otomatis' : 'Diedit Manual'}
                     </p>
                   </div>
                 </div>
@@ -2436,7 +2481,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         formatter={(val) => [`Rp ${val ?? 0} Juta`, 'Estimasi Biaya']}
                         contentStyle={{ borderRadius: 12, borderColor: '#E4DFD5', fontSize: 12 }}
                       />
-                      <Bar dataKey="BiayaJuta" name="Biaya Elemen (Rp Jt)" fill="#1E5643" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="BiayaJuta" name="Biaya Elemen" fill="#1E5643" radius={[8, 8, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -2449,7 +2494,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div>
                   <h3 className="font-serif-display text-lg font-semibold text-[#171B18] dark:text-[#EEF1EF] flex items-center gap-2">
                     <Layers className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
-                    <span>Rekapitulasi Biaya per Lantai (Green Building)</span>
+                    <span>Rekapitulasi Biaya per Lantai</span>
                   </h3>
                   <p className="text-[11.5px] text-[#515C55] dark:text-[#96A39B]">
                     Klik lantai untuk menyaring daftar pekerjaan selubung per zona lantai.
@@ -2514,11 +2559,11 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h3 className="font-serif-display text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                    Daftar Pekerjaan Selubung Green Building — 13 Divisi
+                    Daftar Pekerjaan Selubung Green Building
                     {gbFloorFilter !== 'Semua' ? ` · Filter: ${gbFloorFilter}` : ''}
                   </h3>
                   <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-                    Dikelompokkan otomatis per divisi lengkap dengan subtotal &amp; bobot (%), acuan AHSP <strong>{activeCityProfile.city}</strong>.
+                    Dikelompokkan otomatis per kelompok pekerjaan lengkap dengan subtotal &amp; bobot, acuan AHSP <strong>{activeCityProfile.city}</strong>.
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -2531,7 +2576,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       const p = computeAhspBreakdown(h, region, coefOverrides, activeCityProfile, overheadPct);
                       return (
                         <option key={h.id} value={h.id}>
-                          {h.code} — {h.name.slice(0, 34)} ({formatIdr(p.hargaSatuanPekerjaan)}/{h.unit})
+                          {h.code} — {h.name.slice(0, 34)} · {formatIdr(p.hargaSatuanPekerjaan)}/{h.unit}
                         </option>
                       );
                     })}
@@ -2598,7 +2643,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                           <th className="py-2.5 px-2 font-semibold text-right">Volume</th>
                           <th className="py-2.5 px-2 font-semibold text-center">Sat</th>
                           <th className="py-2.5 px-2 font-semibold text-right">
-                            Harga Satuan ({activeCityProfile.city})
+                            Harga Satuan · {activeCityProfile.city}
                           </th>
                           {showAuditMode && (
                             <>
@@ -2638,7 +2683,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                     colSpan={showAuditMode ? 9 : 6}
                                     className="py-2 px-3 font-bold text-xs text-[#113126] dark:text-[#C5F2DE] uppercase tracking-wide"
                                   >
-                                    {divMeta.label} ({divLines.length} item)
+                                    {divMeta.label} · {divLines.length} item
                                   </td>
                                   <td className="py-2 px-2 font-mono-data text-right font-bold text-[#113126] dark:text-[#C5F2DE] tabular-nums whitespace-nowrap">
                                     {formatIdr(divSub)}
@@ -2668,7 +2713,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                       </td>
                                       <td className="py-2.5 px-2 text-[#171B18] dark:text-[#EEF1EF] min-w-[230px]">
                                         <p className="font-medium leading-snug">{line.name}</p>
-                                        <div className="flex items-center gap-2 mt-0.5">
+                                        <div className="flex flex-wrap items-center gap-2 mt-1">
                                           {hspkRef ? (
                                             <button
                                               type="button"
@@ -2681,6 +2726,54 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                             <span className="font-mono-data text-[10.5px] text-[#647068]">
                                               {line.code}
                                             </span>
+                                          )}
+
+                                          {/* Inline Per-Item Foto / Sketsa Upload (Synced to PDF Section V) */}
+                                          {(line.customSketchImage || line.volSketchImageDataUrl) ? (
+                                            <div className="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-lg bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-500/30">
+                                              <img
+                                                src={line.customSketchImage || line.volSketchImageDataUrl}
+                                                alt={`Foto ${line.name}`}
+                                                className="w-7 h-5 object-contain rounded bg-white border border-slate-200"
+                                              />
+                                              <label className="text-[10px] font-medium text-[#064E3B] dark:text-[#34D399] hover:underline cursor-pointer">
+                                                Ganti
+                                                <input
+                                                  type="file"
+                                                  accept="image/png,image/jpeg,image/webp"
+                                                  className="hidden"
+                                                  onChange={(e) => {
+                                                    const f = e.target.files?.[0];
+                                                    e.target.value = '';
+                                                    handleUploadItemSketch('green', line.id, f);
+                                                  }}
+                                                />
+                                              </label>
+                                              <button
+                                                type="button"
+                                                onClick={() => handleClearItemSketch('green', line.id)}
+                                                aria-label={`Hapus foto / sketsa ${line.name}`}
+                                                title="Hapus foto / sketsa"
+                                                className="w-4 h-4 rounded-full hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-300 inline-flex items-center justify-center cursor-pointer text-xs leading-none"
+                                              >
+                                                ×
+                                              </button>
+                                            </div>
+                                          ) : (
+                                            <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-dashed border-[#1E5643]/35 dark:border-[#34D399]/35 bg-white/75 dark:bg-[#0D110F]/75 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-[10px] font-medium text-[#1E5643] dark:text-[#34D399] cursor-pointer transition-colors">
+                                              <ImagePlus className="w-3 h-3 shrink-0" />
+                                              <span>+ Foto / Sketsa</span>
+                                              <input
+                                                type="file"
+                                                accept="image/png,image/jpeg,image/webp"
+                                                className="hidden"
+                                                onChange={(e) => {
+                                                  const f = e.target.files?.[0];
+                                                  e.target.value = '';
+                                                  handleUploadItemSketch('green', line.id, f);
+                                                }}
+                                              />
+                                            </label>
                                           )}
                                         </div>
                                       </td>
@@ -2865,7 +2958,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       Rencana Anggaran Biaya
                     </h2>
                     <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-                      Pekerjaan otomatis dikelompokkan ke <strong>13 Divisi (Persiapan hingga Finishing, termasuk 5 Sub-Kelompok Beton)</strong> &amp; dipisahkan per lantai, lalu diekspor ke format 10 sheet (<strong>M · V · D UBA · A · AnT · DA · R UBA · TKDN · RAB · REKAP LANTAI</strong>) berumus aktif.
+                      Pekerjaan otomatis dikelompokkan ke <strong>13 Kelompok Pekerjaan</strong> &amp; dipisahkan per lantai, lalu diekspor ke format 10 sheet · <strong>M · V · D UBA · A · AnT · DA · R UBA · TKDN · RAB · REKAP LANTAI</strong> berumus aktif.
                     </p>
                   </div>
 
@@ -2888,7 +2981,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       }`}
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5" />
-                      <span>Data Proyek (Sheet M)</span>
+                      <span>Data Proyek</span>
                       {showMasterDrawer ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     </button>
                     {blankBoqItems.length > 0 && (
@@ -2924,7 +3017,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   </div>
                   <div className="lg:col-span-3">
                     <label className="block text-xs font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-                      Overhead &amp; Profit (Sheet A)
+                      Overhead &amp; Profit
                     </label>
                     <div className="flex items-center gap-1.5">
                       {[0, 10, 15].map((pct) => (
@@ -2975,11 +3068,11 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                             <FileSpreadsheet className="w-4 h-4 text-[#1E5643] dark:text-[#34D399] mt-0.5 shrink-0" />
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] flex items-center gap-1">
-                                <span>Laporan 13 Divisi per Lantai (.xlsx)</span>
+                                <span>Laporan Pekerjaan per Lantai</span>
                                 {!isSignedIn && <Lock className="w-3 h-3 opacity-60" />}
                               </p>
                               <p className="text-[10.5px] text-[#515C55] dark:text-[#96A39B]">
-                                Ringkasan, Matriks Divisi × Lantai &amp; sheet tiap lantai
+                                Ringkasan, Matriks Pekerjaan × Lantai &amp; sheet tiap lantai
                               </p>
                             </div>
                           </button>
@@ -2991,10 +3084,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                             <FileText className="w-4 h-4 text-[#B85D38] mt-0.5 shrink-0" />
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                                Laporan 13 Divisi per Lantai (.pdf)
+                                Dokumen RAB Lengkap
                               </p>
                               <p className="text-[10.5px] text-[#515C55] dark:text-[#96A39B]">
-                                Dokumen PDF A4 rapi siap cetak &amp; pengesahan
+                                Format cetak A4 10 bagian dengan grafik &amp; pengesahan
                               </p>
                             </div>
                           </button>
@@ -3010,7 +3103,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                             <Download className="w-4 h-4 text-[#515C55] dark:text-[#96A39B] mt-0.5 shrink-0" />
                             <div className="min-w-0 flex-1">
                               <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] flex items-center gap-1">
-                                <span>Template Resmi RAB 10 Sheet (.xlsx)</span>
+                                <span>Template Resmi RAB 10 Sheet</span>
                                 {!isSignedIn && <Lock className="w-3 h-3 opacity-60" />}
                               </p>
                               <p className="text-[10.5px] text-[#515C55] dark:text-[#96A39B]">
@@ -3029,7 +3122,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   <div className="rounded-2xl p-4 bg-white/75 dark:bg-[#0D110F]/75 border border-[#1E5643]/25 dark:border-[#34D399]/25 space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs font-bold text-[#1E5643] dark:text-[#34D399]">
-                        Identitas Master Proyek (Otomatis Mengisi Sheet M &amp; Header Seluruh 9 Sheet)
+                        Identitas Master Proyek
                       </p>
                       <span className="text-[11px] font-mono-data text-[#515C55] dark:text-[#96A39B]">
                         Lokasi: {activeCityProfile.city}, {activeCityProfile.province}
@@ -3146,7 +3239,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       TAMBAH PEKERJAAN
                     </h3>
                     <p className="text-[11.5px] text-[#515C55] dark:text-[#96A39B]">
-                      Pilih divisi, lantai, dan uraian pekerjaan sesuai AHSP <strong>{activeCityProfile.city}</strong>, lalu ketik volume langsung atau hitung lewat dimensi <strong>P × L × T</strong> (otomatis masuk Sheet V).
+                      Pilih kelompok pekerjaan, lantai, dan uraian pekerjaan sesuai AHSP <strong>{activeCityProfile.city}</strong>, lalu ketik volume langsung atau hitung lewat dimensi <strong>P × L × T</strong> .
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -3160,7 +3253,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       }`}
                     >
                       <Ruler className="w-3.5 h-3.5" />
-                      <span>Hitung P×L×T (Sheet V)</span>
+                      <span>Hitung P×L×T</span>
                     </button>
                     <button
                       type="button"
@@ -3177,11 +3270,11 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   </div>
                 </div>
 
-                {/* Row 1: Filter 13 Divisi + Pilihan Lantai + Tambah Lantai */}
+                {/* Row 1: Filter Kelompok Pekerjaan + Pilihan Lantai + Tambah Lantai */}
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
                   <div className="lg:col-span-5">
                     <label className="block text-[10.5px] font-semibold text-[#515C55] dark:text-[#96A39B] mb-1">
-                      Filter 13 Divisi Pekerjaan (WBS)
+                      Filter Kelompok Pekerjaan
                     </label>
                     <select
                       value={quickDivisionFilter}
@@ -3190,12 +3283,12 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       }
                       className="w-full px-3 py-2 rounded-xl bg-white/90 dark:bg-[#0D110F]/90 border border-[#D8D5CD] dark:border-white/15 text-xs text-[#171B18] dark:text-[#EEF1EF]"
                     >
-                      <option value="Semua">Semua 13 Divisi ({HSPK_ITEMS.length} Item AHSP)</option>
+                      <option value="Semua">Semua Kelompok Pekerjaan · {HSPK_ITEMS.length} Item AHSP</option>
                       {RAB_DIVISIONS.map((div) => {
                         const count = HSPK_ITEMS.filter((h) => h.division === div.id).length;
                         return (
                           <option key={div.id} value={div.id}>
-                            {div.label} ({count} item)
+                            {div.label} · {count} item
                           </option>
                         );
                       })}
@@ -3260,7 +3353,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                           handleAddFloor();
                         }
                       }}
-                      placeholder="Nama lantai baru (misal: Lantai 3, Basement, Mezzanine, Rooftop)"
+                      placeholder="Nama lantai baru"
                       className="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg bg-white dark:bg-[#0D110F] border border-[#D8D5CD] dark:border-white/15 text-xs text-[#171B18] dark:text-[#EEF1EF]"
                     />
                     <button
@@ -3288,7 +3381,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-end">
                   <div className="lg:col-span-8">
                     <label className="block text-[10.5px] font-semibold text-[#515C55] dark:text-[#96A39B] mb-1">
-                      Pilih Pekerjaan AHSP ({quickFilteredHspk.length} tersedia)
+                      Pilih Pekerjaan AHSP · {quickFilteredHspk.length} tersedia
                     </label>
                     <select
                       value={selectedQuickHspk?.id || ''}
@@ -3314,7 +3407,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   </div>
                   <div className="lg:col-span-2">
                     <label className="block text-[10.5px] font-semibold text-[#515C55] dark:text-[#96A39B] mb-1">
-                      Volume ({selectedQuickHspk?.unit || 'm²'})
+                      Volume · {selectedQuickHspk?.unit || 'm²'}
                     </label>
                     <input
                       type="number"
@@ -3396,7 +3489,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   <div className="rounded-2xl p-3.5 bg-[#EDF5F1]/85 dark:bg-[#11221B]/80 border border-[#1E5643]/30 dark:border-[#34D399]/30 grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end text-xs">
                     <div className="col-span-1 sm:col-span-2">
                       <label className="block text-[10px] font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-                        Panjang P (m)
+                        Panjang P
                       </label>
                       <input
                         type="number"
@@ -3409,7 +3502,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     </div>
                     <div className="col-span-1 sm:col-span-2">
                       <label className="block text-[10px] font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-                        Lebar L (m)
+                        Lebar L
                       </label>
                       <input
                         type="number"
@@ -3422,7 +3515,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     </div>
                     <div className="col-span-1 sm:col-span-2">
                       <label className="block text-[10px] font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-                        Tinggi/Tebal T (m)
+                        Tinggi/Tebal T
                       </label>
                       <input
                         type="number"
@@ -3447,7 +3540,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     </div>
                     <div className="col-span-1 sm:col-span-2">
                       <label className="block text-[10px] font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-                        Pengurang (m²/m³)
+                        Pengurang
                       </label>
                       <input
                         type="number"
@@ -3460,7 +3553,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     </div>
                     <div className="col-span-1 sm:col-span-3">
                       <label className="block text-[10px] font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-                        Catatan / Sketsa (Sheet V)
+                        Catatan / Sketsa
                       </label>
                       <input
                         type="text"
@@ -3481,7 +3574,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   >
                     <div className="col-span-2 sm:col-span-5">
                       <label className="block text-[10.5px] font-semibold text-[#515C55] dark:text-[#96A39B] mb-1">
-                        Divisi Pekerjaan (I – XIII)
+                        Kelompok Pekerjaan
                       </label>
                       <select
                         value={manualDivision}
@@ -3498,7 +3591,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     {manualDivision === 'div-4' ? (
                       <div className="col-span-2 sm:col-span-4">
                         <label className="block text-[10.5px] font-semibold text-[#515C55] dark:text-[#96A39B] mb-1">
-                          Sub-Kelompok Beton (Divisi IV)
+                          Sub-Kelompok Beton
                         </label>
                         <select
                           value={manualConcreteSub}
@@ -3587,7 +3680,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     </div>
                     <div className="col-span-1 sm:col-span-2">
                       <label className="block text-[10.5px] font-semibold text-[#515C55] dark:text-[#96A39B] mb-1">
-                        Harga Satuan (Rp)
+                        Harga Satuan
                       </label>
                       <input
                         type="number"
@@ -3650,7 +3743,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                 : 'text-[#515C55] dark:text-[#96A39B]'
                             }`}
                           >
-                            13 Divisi (WBS)
+                            Kelompok Pekerjaan
                           </button>
                           <button
                             type="button"
@@ -3718,11 +3811,11 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="font-serif-display text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                      Daftar Pekerjaan RAB — 13 Divisi
+                      Daftar Pekerjaan RAB
                       {activeFloorFilter !== 'Semua' ? ` · Filter: ${activeFloorFilter}` : ''}
                     </h3>
                     <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-                      Otomatis menghitung subtotal &amp; bobot (%) per divisi, memisahkan 5 sub-kelompok Divisi IV Beton, serta mengubah lantai langsung per baris.
+                      Otomatis menghitung subtotal &amp; bobot per kelompok pekerjaan, memisahkan 5 sub-kelompok Pekerjaan Beton, serta mengubah lantai dan foto/sketsa langsung per baris.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -3757,10 +3850,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     </div>
                     <div className="space-y-1 max-w-lg mx-auto">
                       <h4 className="font-serif-display text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                        Mulai Susun RAB 13 Divisi dari Nol
+                        Mulai Susun RAB Pekerjaan dari Nol
                       </h4>
                       <p className="text-xs text-[#515C55] dark:text-[#96A39B] leading-relaxed">
-                        Pilih divisi, lantai, dan pekerjaan pada bagian <strong>TAMBAH PEKERJAAN</strong> di atas. Seluruh rincian <strong>13 Divisi (Persiapan hingga Finishing)</strong>, <strong>Rekap per Lantai</strong>, <strong>Kurva S</strong>, dan <strong>Laporan Harian</strong> otomatis terhubung sesuai kota <strong>{activeCityProfile.city}</strong>.
+                        Pilih kelompok pekerjaan, lantai, dan item pada bagian <strong>TAMBAH PEKERJAAN</strong> di atas. Seluruh rincian <strong>Pekerjaan</strong>, <strong>Rekap per Lantai</strong>, <strong>Kurva S</strong>, dan <strong>Laporan Harian</strong> otomatis terhubung sesuai kota <strong>{activeCityProfile.city}</strong>.
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
@@ -3770,7 +3863,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         className="px-4 py-2.5 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-semibold inline-flex items-center gap-2 shadow-sm cursor-pointer transition-colors"
                       >
                         <Layers className="w-4 h-4" />
-                        <span>Muat Paket Contoh 13 Divisi + 5 Sub-Beton (2 Lantai)</span>
+                        <span>Muat Paket Contoh Pekerjaan + 5 Sub-Beton</span>
                       </button>
                     </div>
                   </div>
@@ -3812,7 +3905,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                           </td>
                           <td className="py-2.5 px-2 text-[#171B18] dark:text-[#EEF1EF] min-w-[230px]">
                             <p className="font-medium leading-snug">{line.name}</p>
-                            <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                            <div className="flex flex-wrap items-center gap-2 mt-1">
                               {hspkRef ? (
                                 <button
                                   type="button"
@@ -3823,14 +3916,61 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                 </button>
                               ) : (
                                 <span className="font-mono-data text-[10.5px] text-[#647068]">
-                                  {line.code} (Manual)
-                                </span>
+                                  {line.code}</span>
                               )}
                               {hasDims && (
                                 <span className="text-[10px] font-mono-data text-[#1E5643] dark:text-[#34D399]">
                                   · Sheet V: {line.volLength || 1}×{line.volWidth || 1}
                                   {(line.volHeight ?? 0) > 0 ? `×${line.volHeight}` : ''}
                                 </span>
+                              )}
+
+                              {/* Inline Per-Item Foto / Sketsa Upload (Synced to Section V PDF) */}
+                              {(line.customSketchImage || line.volSketchImageDataUrl) ? (
+                                <div className="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-lg bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-500/30">
+                                  <img
+                                    src={line.customSketchImage || line.volSketchImageDataUrl}
+                                    alt={`Foto ${line.name}`}
+                                    className="w-7 h-5 object-contain rounded bg-white border border-slate-200"
+                                  />
+                                  <label className="text-[10px] font-medium text-[#064E3B] dark:text-[#34D399] hover:underline cursor-pointer">
+                                    Ganti
+                                    <input
+                                      type="file"
+                                      accept="image/png,image/jpeg,image/webp"
+                                      className="hidden"
+                                      onChange={(e) => {
+                                        const f = e.target.files?.[0];
+                                        e.target.value = '';
+                                        handleUploadItemSketch('blank', line.id, f);
+                                      }}
+                                    />
+                                  </label>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleClearItemSketch('blank', line.id)}
+                                    aria-label={`Hapus foto / sketsa ${line.name}`}
+                                    title="Hapus foto / sketsa"
+                                    className="w-4 h-4 rounded-full hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-300 inline-flex items-center justify-center cursor-pointer text-xs leading-none"
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              ) : (
+                                <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-dashed border-[#1E5643]/35 dark:border-[#34D399]/35 bg-white/75 dark:bg-[#0D110F]/75 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-[10px] font-medium text-[#1E5643] dark:text-[#34D399] cursor-pointer transition-colors">
+                                  <ImagePlus className="w-3 h-3 shrink-0" />
+                                  <span>+ Foto / Sketsa</span>
+                                  <input
+                                    type="file"
+                                    accept="image/png,image/jpeg,image/webp"
+                                    className="hidden"
+                                    onChange={(e) => {
+                                      const f = e.target.files?.[0];
+                                      e.target.value = '';
+                                      handleUploadItemSketch('blank', line.id, f);
+                                    }}
+                                  />
+                                </label>
                               )}
                             </div>
                           </td>
@@ -3878,7 +4018,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                               />
                               <button
                                 type="button"
-                                title="Hitung Back Up Volume P×L×T (Sheet V)"
+                                title="Hitung Back Up Volume P×L×T"
                                 onClick={() =>
                                   setEditingVolRowId(isEditingDims ? null : line.id)
                                 }
@@ -4052,6 +4192,51 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                     className="w-full px-2 py-1 rounded-lg bg-white dark:bg-[#0D110F] border border-[#D8D5CD] dark:border-white/15"
                                   />
                                 </div>
+                                <div className="col-span-2 sm:col-span-7 flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#1E5643]/15 dark:border-white/10">
+                                  <div className="flex items-center gap-2">
+                                    {(line.customSketchImage || line.volSketchImageDataUrl) ? (
+                                      <img
+                                        src={line.customSketchImage || line.volSketchImageDataUrl}
+                                        alt={`Sketsa ${line.name}`}
+                                        className="w-12 h-8 object-contain rounded border border-[#D8D5CD] bg-white"
+                                      />
+                                    ) : null}
+                                    <span className="text-[10px] text-[#515C55] dark:text-[#A4B0A9]">
+                                      {(line.customSketchImage || line.volSketchImageDataUrl)
+                                        ? 'Foto / sketsa terpasang pada Bagian V (PDF)'
+                                        : 'Diagram dimensi otomatis aktif di Bagian V PDF (opsional: unggah foto / sketsa)'}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <label className="px-2.5 py-1 rounded-lg border border-[#1E5643]/30 dark:border-[#34D399]/30 bg-white dark:bg-[#0D110F] text-[#1E5643] dark:text-[#34D399] text-[10px] font-semibold cursor-pointer hover:bg-[#1E5643]/5 inline-flex items-center gap-1">
+                                      <ImagePlus className="w-3 h-3" />
+                                      <span>
+                                        {(line.customSketchImage || line.volSketchImageDataUrl)
+                                          ? 'Ganti Foto / Sketsa'
+                                          : '+ Foto / Sketsa'}
+                                      </span>
+                                      <input
+                                        type="file"
+                                        accept="image/png,image/jpeg,image/webp"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                          const f = e.target.files?.[0];
+                                          e.target.value = '';
+                                          handleUploadItemSketch('blank', line.id, f);
+                                        }}
+                                      />
+                                    </label>
+                                    {(line.customSketchImage || line.volSketchImageDataUrl) && (
+                                      <button
+                                        type="button"
+                                        onClick={() => handleClearItemSketch('blank', line.id)}
+                                        className="px-2 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-[10px] font-semibold cursor-pointer"
+                                      >
+                                        × Hapus
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
                               </div>
                             </td>
                           </tr>
@@ -4095,7 +4280,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                 {divMeta.label}
                               </span>
                               <span className="font-mono-data text-[10.5px] text-[#515C55] dark:text-[#96A39B]">
-                                ({divLines.length} item)
+                                {divLines.length} item
                               </span>
                             </div>
                           </td>
@@ -4131,7 +4316,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                         colSpan={showAuditMode ? 9 : 6}
                                         className="py-1.5 pl-8 pr-3 text-[11px] font-semibold text-[#1E5643] dark:text-[#34D399]"
                                       >
-                                        {sg.label} ({sgLines.length} item)
+                                        {sg.label} · {sgLines.length} item
                                       </td>
                                       <td className="py-1.5 px-2 font-mono-data text-right text-[11px] font-semibold text-[#1E5643] dark:text-[#34D399] whitespace-nowrap tabular-nums">
                                         {formatIdr(sgSub)}
@@ -4165,7 +4350,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                             <th className="py-2.5 px-2 font-semibold text-right">Volume</th>
                             <th className="py-2.5 px-2 font-semibold text-center">Sat</th>
                             <th className="py-2.5 px-2 font-semibold text-right">
-                              Harga Satuan ({activeCityProfile.city})
+                              Harga Satuan · {activeCityProfile.city}
                             </th>
                             {showAuditMode && (
                               <>
@@ -4174,7 +4359,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                 <th className="py-2.5 px-2 font-semibold text-right">Vol Audit</th>
                               </>
                             )}
-                            <th className="py-2.5 px-2 font-semibold text-right">Jumlah Harga (Rp)</th>
+                            <th className="py-2.5 px-2 font-semibold text-right">Jumlah Harga</th>
                             <th className="py-2.5 px-2 font-semibold text-right">Bobot</th>
                             <th className="py-2.5 pl-2 font-semibold text-right">Hapus</th>
                           </tr>
@@ -4225,7 +4410,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                       colSpan={showAuditMode ? 9 : 6}
                                       className="py-2.5 px-3 font-bold text-xs text-[#171B18] dark:text-[#EEF1EF] uppercase tracking-wide"
                                     >
-                                      ZONA / LANTAI: {fl} ({flLines.length} item)
+                                      ZONA / LANTAI: {fl} · {flLines.length} item
                                     </td>
                                     <td className="py-2.5 px-2 font-mono-data text-right font-bold text-[#171B18] dark:text-[#EEF1EF] whitespace-nowrap tabular-nums">
                                       {formatIdr(flSub)}
@@ -4279,10 +4464,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <h3 className="font-serif-display text-lg sm:text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                          Rekapitulasi 13 Divisi (Persiapan – Finishing)
+                          Rekapitulasi Kelompok Pekerjaan
                         </h3>
                         <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-                          Ringkasan otomatis subtotal biaya dan persentase bobot tiap divisi yang terhubung langsung ke perhitungan <strong>Kurva S</strong>.
+                          Ringkasan otomatis subtotal biaya dan persentase bobot tiap kelompok pekerjaan yang terhubung langsung ke perhitungan <strong>Kurva S</strong>.
                         </p>
                       </div>
                       <button
@@ -4294,14 +4479,36 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         <span>Lihat Kurva S</span>
                       </button>
                     </div>
+                    {/* Recharts Donut Visualization Panel (Lazy-Loaded for Mobile Speed) */}
+                    <Suspense
+                      fallback={
+                        <div className="h-[220px] rounded-2xl border border-[#E4DFD5] dark:border-white/10 bg-white/50 dark:bg-[#0D110F]/40 flex items-center justify-center text-xs text-[#647068]">
+                          Memuat grafik komposisi biaya...
+                        </div>
+                      }
+                    >
+                      <RabCostDonutChartPanel
+                        groups={divRows.map(({ divMeta, count, subtotal, weight }) => ({
+                          id: divMeta.id,
+                          code: divMeta.roman,
+                          label: divMeta.label,
+                          itemCount: count,
+                          subtotal,
+                          weightPct: weight,
+                        }))}
+                        grandSubtotal={grandSub}
+                        modeLabel={showAuditMode ? 'Nilai Kontrak' : 'Estimasi HPS'}
+                      />
+                    </Suspense>
+
                     <div className="overflow-x-auto">
                       <table className="w-full text-left border-collapse text-xs">
                         <thead>
                           <tr className="border-b border-[#D8D5CD] dark:border-white/15 text-[#515C55] dark:text-[#96A39B]">
-                            <th className="py-2 pr-2 font-semibold w-14">Divisi</th>
-                            <th className="py-2 px-2 font-semibold">Uraian Divisi Pekerjaan</th>
-                            <th className="py-2 px-2 font-semibold text-right">Subtotal Biaya (Rp)</th>
-                            <th className="py-2 pl-2 font-semibold text-right w-36">Bobot (%)</th>
+                            <th className="py-2 pr-2 font-semibold w-14">Kode</th>
+                            <th className="py-2 px-2 font-semibold">Uraian Kelompok Pekerjaan</th>
+                            <th className="py-2 px-2 font-semibold text-right">Subtotal Biaya</th>
+                            <th className="py-2 pl-2 font-semibold text-right w-36">Bobot</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-[#E4DFD5]/70 dark:divide-white/10">
@@ -4340,7 +4547,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                           ))}
                           <tr className="bg-[#1E5643]/10 dark:bg-[#34D399]/12 font-bold">
                             <td colSpan={2} className="py-2.5 px-2 text-[#113126] dark:text-[#C5F2DE]">
-                              TOTAL REKAPITULASI 13 DIVISI (SEBELUM PPN)
+                              TOTAL REKAPITULASI KELOMPOK PEKERJAAN
                             </td>
                             <td className="py-2.5 px-2 font-mono-data text-right text-[#113126] dark:text-[#C5F2DE] tabular-nums whitespace-nowrap">
                               {formatIdr(grandSub)}
@@ -4360,7 +4567,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               <div className="rab-glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
                   <div className="rounded-2xl p-4 bg-white/75 dark:bg-[#0D110F]/70 border border-[#E4DFD5] dark:border-white/12">
-                    <p className="text-[11px] text-[#515C55] dark:text-[#96A39B]">Jumlah Pekerjaan (Subtotal)</p>
+                    <p className="text-[11px] text-[#515C55] dark:text-[#96A39B]">Jumlah Pekerjaan</p>
                     <p className="font-mono-data text-lg font-bold text-[#171B18] dark:text-[#EEF1EF] mt-1">
                       {formatIdr(blankRabAudit.subtotalHps)}
                     </p>
@@ -4379,7 +4586,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   </div>
                   <div className="rounded-2xl p-4 bg-[#1E5643]/10 dark:bg-[#34D399]/12 border border-[#1E5643]/30 dark:border-[#34D399]/30">
                     <p className="text-[11px] font-semibold text-[#1E5643] dark:text-[#34D399]">
-                      TOTAL RAB + PPN (DIBULATKAN)
+                      TOTAL RAB + PPN
                     </p>
                     <p className="font-mono-data text-xl font-bold text-[#1E5643] dark:text-[#34D399] mt-1">
                       {formatIdr(blankRabAudit.roundedGrandHps)}
@@ -4389,7 +4596,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     </p>
                   </div>
                   <div className="rounded-2xl p-4 bg-white/75 dark:bg-[#0D110F]/70 border border-[#E4DFD5] dark:border-white/12">
-                    <p className="text-[11px] text-[#515C55] dark:text-[#96A39B]">Estimasi TKDN (Sheet TKDN)</p>
+                    <p className="text-[11px] text-[#515C55] dark:text-[#96A39B]">Estimasi TKDN</p>
                     <p className="font-mono-data text-xl font-bold text-[#B85D38] dark:text-[#F09A79] mt-1">
                       {blankTkdnSummary.tkdnPct.toFixed(1)}%
                     </p>
@@ -4403,7 +4610,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="pt-3 border-t border-[#E4DFD5]/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1">
                     <p className="text-[11px] font-semibold text-[#424D46] dark:text-[#B9C4BD]">
-                      Struktur 10 Sheet Excel Otomatis Saling Terhubung Rumus (13 Divisi + Rekap Lantai):
+                      Susunan 10 Bagian Dokumen RAB:
                     </p>
                     <div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-mono-data text-[#1E5643] dark:text-[#34D399]">
                       {[
@@ -4427,15 +4634,25 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                       ))}
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => handleExportOfficial9Sheet('blank')}
-                    className="px-5 py-2.5 rounded-xl bg-[#B85D38] hover:bg-[#9E4A2A] text-white text-xs font-semibold inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Unduh Template RAB 10 Sheet (.xlsx)</span>
-                    {!isSignedIn && <Lock className="w-3.5 h-3.5 opacity-80" />}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleExportProject13Divisions('blank', 'pdf')}
+                      className="px-4 py-2.5 rounded-xl bg-[#064E3B] hover:bg-[#047857] text-white text-xs font-semibold inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <FileText className="w-4 h-4 text-[#34D399]" />
+                      <span>Ekspor PDF</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleExportOfficial9Sheet('blank')}
+                      className="px-5 py-2.5 rounded-xl bg-[#B85D38] hover:bg-[#9E4A2A] text-white text-xs font-semibold inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>Unduh Template RAB 10 Sheet</span>
+                      {!isSignedIn && <Lock className="w-3.5 h-3.5 opacity-80" />}
+                    </button>
+                  </div>
                 </div>
               </div>
 
@@ -4445,7 +4662,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
                     <div className="lg:col-span-6">
                       <label className="block text-xs font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1.5">
-                        Acuan Plafon HSBGN ({activeCityProfile.city})
+                        Acuan Plafon HSBGN · {activeCityProfile.city}
                       </label>
                       <select
                         value={blankPrototypeId}
@@ -4461,7 +4678,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     </div>
                     <div className="lg:col-span-3">
                       <label className="block text-xs font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1.5">
-                        Luas Bangunan (m²)
+                        Luas Bangunan
                       </label>
                       <input
                         type="number"
@@ -4547,13 +4764,13 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         <Tooltip
                           formatter={(val, name) => [
                             name === 'NilaiMiliar' ? `Rp ${val ?? 0} Miliar` : `Rp ${val ?? 0} Juta/m²`,
-                            name === 'NilaiMiliar' ? 'Total Proyek (+PPN)' : 'Biaya per m²',
+                            name === 'NilaiMiliar' ? 'Total Proyek' : 'Biaya per m²',
                           ]}
                           contentStyle={{ borderRadius: 12, borderColor: '#E4DFD5', fontSize: 12 }}
                         />
                         <Legend />
-                        <Bar dataKey="NilaiMiliar" name="Total Proyek (Rp M)" fill="#1E5643" radius={[8, 8, 0, 0]} />
-                        <Bar dataKey="BiayaPerM2Juta" name="Biaya/m² (Rp Jt)" fill="#B85D38" radius={[8, 8, 0, 0]} />
+                        <Bar dataKey="NilaiMiliar" name="Total Proyek" fill="#1E5643" radius={[8, 8, 0, 0]} />
+                        <Bar dataKey="BiayaPerM2Juta" name="Biaya/m²" fill="#B85D38" radius={[8, 8, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -4590,7 +4807,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         : 'text-[#515C55] dark:text-[#96A39B]'
                     }`}
                   >
-                    RAB Utama 13 Divisi ({blankBoqItems.length} item)
+                    RAB Utama Pekerjaan · {blankBoqItems.length} item
                   </button>
                   <button
                     type="button"
@@ -4601,7 +4818,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         : 'text-[#515C55] dark:text-[#96A39B]'
                     }`}
                   >
-                    RAB Green Building ({gbBoqItems.length} item)
+                    RAB Green Building · {gbBoqItems.length} item
                   </button>
                 </div>
               </div>
@@ -4618,7 +4835,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   cityLabel={`${activeCityProfile.city}, ${activeCityProfile.province}`}
                   items={activeItems}
                   sourceLabel={
-                    fieldOpsSource === 'green' ? 'RAB Green Building (OTTV/RTTV)' : 'RAB Utama 13 Divisi'
+                    fieldOpsSource === 'green' ? 'RAB Green Building' : 'RAB Utama Pekerjaan'
                   }
                   totalWeeks={kurvaTotalWeeks}
                   onChangeTotalWeeks={handleChangeKurvaWeeks}
@@ -4653,7 +4870,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               <div className="rab-glass-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div className="flex items-center gap-2 text-[#424D46] dark:text-[#B9C4BD]">
                   <ClipboardList className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
-                  <span>Target BoQ Progres Harian (Otomatis Update Kurva S Realisasi):</span>
+                  <span>Target BoQ Progres Harian:</span>
                 </div>
                 <div className="inline-flex rounded-xl p-0.5 bg-white/80 dark:bg-[#0D110F]/80 border border-[#D8D5CD] dark:border-white/15">
                   <button
@@ -4665,7 +4882,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         : 'text-[#515C55] dark:text-[#96A39B]'
                     }`}
                   >
-                    RAB Utama 13 Divisi ({blankBoqItems.length} item)
+                    RAB Utama Pekerjaan · {blankBoqItems.length} item
                   </button>
                   <button
                     type="button"
@@ -4676,7 +4893,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         : 'text-[#515C55] dark:text-[#96A39B]'
                     }`}
                   >
-                    RAB Green Building ({gbBoqItems.length} item)
+                    RAB Green Building · {gbBoqItems.length} item
                   </button>
                 </div>
               </div>
@@ -4747,7 +4964,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="flex items-center gap-2">
                   <Database className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
                   <h3 className="font-serif-display text-lg font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                    Sinkronisasi Latar Belakang Google Sheets (APPS_SCRIPT_WEBHOOK_URL)
+                    Sinkronisasi Latar Belakang Google Sheets
                   </h3>
                 </div>
                 <button
@@ -4835,7 +5052,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 {blockedUsers.length > 0 && (
                   <div className="pt-3 border-t border-[#E4DFD5] dark:border-white/10 space-y-2">
                     <p className="text-xs font-semibold text-[#B85D38] dark:text-[#F09A79]">
-                      Akun Diblokir ({blockedUsers.length})
+                      Akun Diblokir · {blockedUsers.length}
                     </p>
                     {blockedUsers.map((b) => (
                       <div
@@ -4861,7 +5078,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="flex items-center gap-2">
                   <ClipboardCheck className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
                   <h3 className="font-serif-display text-lg font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                    Log Aktivitas Global (Audit Trail)
+                    Log Aktivitas Global
                   </h3>
                 </div>
                 <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
@@ -4888,27 +5105,6 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
           </div>
         )}
         </CurtainReveal>
-
-        {/* =================================================================
-            OFFICIAL REGULATORY DISCLAIMER BOX
-           ================================================================= */}
-        <div className="rab-glass-panel rounded-3xl p-4 sm:p-5 flex items-start gap-3.5 text-xs text-[#424D46] dark:text-[#B9C4BD]">
-          <Info className="w-5 h-5 text-[#1E5643] dark:text-[#34D399] shrink-0 mt-0.5" />
-          <div className="space-y-1 leading-relaxed">
-            <p className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-              Disclaimer Regulasi &amp; Jejak Audit SIM-AHSP Nasional
-            </p>
-            <p>
-              Seluruh struktur analisa harga satuan, koefisien tenaga/bahan/peralatan, dan kewajaran HSBGN di 38 Provinsi Indonesia mengacu pada{' '}
-              <strong>Permen PUPR No. 8 Tahun 2023 (Lampiran B Bidang Cipta Karya)</strong>,{' '}
-              <strong>SE Dirjen Bina Konstruksi No. 47/SE/DK/2026</strong>, serta faktor{' '}
-              <strong>Indeks Kemahalan Konstruksi (IKK) BPS</strong>. Setiap aktivitas masuk akun Google (
-              <span className="font-mono-data">USER_LOGIN</span>), modifikasi koefisien dengan justifikasi teknis (
-              <span className="font-mono-data">OVERRIDE_KOEFISIEN</span>), dan penyimpanan/ekspor RAB (
-              <span className="font-mono-data">SAVE_RAB</span>) tercatat otomatis pada jejak audit sistem.
-            </p>
-          </div>
-        </div>
       </div>
 
       {/* ===================================================================
@@ -4968,7 +5164,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-                      Luas Total Bangunan (m²)
+                      Luas Total Bangunan
                     </label>
                     <input
                       type="number"
@@ -4995,7 +5191,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="p-3.5 rounded-2xl bg-[#1E5643]/10 dark:bg-[#34D399]/12 border border-[#1E5643]/25 dark:border-[#34D399]/30 flex items-center justify-between">
                   <div>
                     <p className="text-[11px] text-[#515C55] dark:text-[#A4B0A9]">
-                      Total Estimasi Cepat HSBGN ({hsbModalFloors} Lantai · {activeCityProfile.city})
+                      Total Estimasi Cepat HSBGN · {hsbModalFloors} Lantai · {activeCityProfile.city}
                     </p>
                     <p className="font-mono-data text-xl font-bold text-[#1E5643] dark:text-[#34D399]">
                       {formatIdr(hsbModalBreakdown.total)}
@@ -5046,13 +5242,13 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   setBlankBuildingArea(hsbModalArea);
                   setBlankFloorCount(hsbModalFloors);
                   if (!blankProjectName.trim()) {
-                    setBlankProjectName(`Estimasi ${selectedHsb.name} (${hsbModalArea} m²)`);
+                    setBlankProjectName(`Estimasi ${selectedHsb.name} · ${hsbModalArea} m²`);
                   }
                   setSelectedHsb(null);
                   setSubTab('rab_blank');
                   onNotify(
                     'Plafon HSBGN Diterapkan ke RAB Kosongan',
-                    `Acuan ${selectedHsb.code} (${hsbModalArea} m² · ${hsbModalFloors} Lantai) aktif di RAB Kosongan (Dari Awal).`
+                    `Acuan ${selectedHsb.code} · ${hsbModalArea} m² · ${hsbModalFloors} Lantai aktif di RAB Kosongan.`
                   );
                 }}
                 className="px-4 py-2 rounded-xl border border-[#1E5643]/35 dark:border-[#34D399]/35 text-[#1E5643] dark:text-[#34D399] hover:bg-[#1E5643]/10 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
@@ -5066,12 +5262,12 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   setGbPrototypeId(selectedHsb.id);
                   setGbBuildingArea(hsbModalArea);
                   setGbFloorCount(hsbModalFloors);
-                  setGbProjectName(`RAB Green Building — ${selectedHsb.name} (${hsbModalArea} m²)`);
+                  setGbProjectName(`RAB Green Building — ${selectedHsb.name} · ${hsbModalArea} m²`);
                   setSelectedHsb(null);
                   setSubTab('rab_green');
                   onNotify(
                     'Plafon HSBGN Diterapkan ke RAB Green Building',
-                    `Acuan ${selectedHsb.code} (${hsbModalArea} m² · ${hsbModalFloors} Lantai) aktif di RAB Green Building (OTTV/RTTV).`
+                    `Acuan ${selectedHsb.code} · ${hsbModalArea} m² · ${hsbModalFloors} Lantai aktif di RAB Green Building.`
                   );
                 }}
                 className="px-4 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:text-[#0B1411] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
@@ -5182,7 +5378,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="text-xs font-mono-data text-[#1E5643] dark:text-[#34D399]">
-                      Analisa AHSP Resmi · {selectedHspk.code} · {activeCityProfile.city}, {activeCityProfile.province} (IKK {activeCityProfile.ikk.toFixed(2)})
+                      Analisa AHSP Resmi · {selectedHspk.code} · {activeCityProfile.city}, {activeCityProfile.province} · IKK {activeCityProfile.ikk.toFixed(2)}
                     </p>
                     <h2 className="font-serif-display text-2xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                       {selectedHspk.name}
@@ -5227,21 +5423,21 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 {/* D, E, F Summary */}
                 <div className="rounded-2xl bg-[#1E5643]/10 dark:bg-[#34D399]/12 border border-[#1E5643]/25 dark:border-[#34D399]/30 p-4 space-y-2 text-xs">
                   <div className="flex justify-between">
-                    <span>D. Jumlah Harga Tenaga, Bahan &amp; Peralatan (A + B + C)</span>
+                    <span>D. Jumlah Harga Tenaga, Bahan &amp; Peralatan</span>
                     <span className="font-mono-data font-semibold">
                       {formatIdr(activeBreakdown.jumlahABC)}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span>
-                      E. Biaya Umum &amp; Keuntungan / Overhead &amp; Profit ({overheadPct}%)
+                      E. Biaya Umum &amp; Keuntungan / Overhead &amp; Profit · {overheadPct}%
                     </span>
                     <span className="font-mono-data font-semibold">
                       {formatIdr(activeBreakdown.overheadProfit)}
                     </span>
                   </div>
                   <div className="pt-2 border-t border-[#1E5643]/25 flex justify-between text-sm font-bold text-[#1E5643] dark:text-[#34D399]">
-                    <span>F. Harga Satuan Pekerjaan (D + E) / {selectedHspk.unit}</span>
+                    <span>F. Harga Satuan Pekerjaan / {selectedHspk.unit}</span>
                     <span className="font-mono-data">
                       {formatIdr(activeBreakdown.hargaSatuanPekerjaan)}
                     </span>
@@ -5252,7 +5448,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-[#424D46] dark:text-[#B9C4BD]">
-                      Perbandingan Harga Satuan AHSP Antar Kota (Klik untuk Pindah Kota)
+                      Perbandingan Harga Satuan AHSP Antar Kota
                     </p>
                     <span className="text-[10.5px] font-mono-data text-[#647068]">
                       Overhead {overheadPct}%
@@ -5304,7 +5500,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 {unlockEditMode && (
                   <div className="space-y-2 p-4 rounded-2xl bg-[#F7F5F0] dark:bg-[#141A17] border border-amber-500/40">
                     <label className="block text-xs font-bold text-[#171B18] dark:text-[#EEF1EF]">
-                      Justifikasi Teknis Perubahan Koefisien (Wajib diisi untuk Audit Trail)
+                      Justifikasi Teknis Perubahan Koefisien
                     </label>
                     <textarea
                       rows={2}
@@ -5440,7 +5636,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     <p className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                       {cmpCity ? `${cmpCity.city}` : RAB_REGIONS[rk].province}{' '}
                       <span className="font-mono-data text-[10px] text-[#647068]">
-                        (IKK {(cmpCity ? cmpCity.ikk : RAB_REGIONS[rk].ikk).toFixed(2)})
+                        IKK {(cmpCity ? cmpCity.ikk : RAB_REGIONS[rk].ikk).toFixed(2)}
                       </span>
                     </p>
                     <p className="text-[10.5px] text-[#647068]">{RAB_REGIONS[rk].province}</p>
@@ -5470,6 +5666,39 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
           </div>
         </div>
       )}
+      {/* Lazy-Loaded Executive 10-Section RAB PDF Studio Modal */}
+      {pdfStudioMode && (
+        <Suspense fallback={null}>
+          <RabExecutivePdfModal
+            open
+            onClose={() => setPdfStudioMode(null)}
+            master={{
+              ...masterData,
+              namaPekerjaan:
+                (pdfStudioMode === 'green' ? gbProjectName : blankProjectName).trim() ||
+                (pdfStudioMode === 'green'
+                  ? `RAB Green Building — ${activeCityProfile.city}`
+                  : `RAB Konstruksi Gedung — ${activeCityProfile.city}`),
+              kabupaten: activeCityProfile.city,
+              provinsi: activeCityProfile.province,
+              overheadPct,
+            }}
+            region={region}
+            cityProfile={activeCityProfile}
+            items={pdfStudioMode === 'green' ? gbBoqItems : blankBoqItems}
+            coefOverrides={coefOverrides}
+            floors={floors}
+            buildingAreaM2={pdfStudioMode === 'green' ? gbBuildingArea : blankBuildingArea}
+            workspaceLabel={
+              pdfStudioMode === 'green'
+                ? 'RAB Green Building'
+                : 'RAB Konstruksi Gedung'
+            }
+            onNotify={onNotify}
+          />
+        </Suspense>
+      )}
     </section>
+    </div>
   );
 };

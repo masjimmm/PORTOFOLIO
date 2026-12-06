@@ -62,7 +62,7 @@ const TROPICAL_MONTH_PROFILE: {
   { short: 'Mar', full: 'Maret', phase: 'Peralihan Hujan–Kemarau', tempNote: 'Hangat moderat', acFactor: 0.98, lightFactor: 1.01, otherFactor: 1.00 },
   { short: 'Apr', full: 'April', phase: 'Pancaroba I', tempNote: 'Panas & lembap', acFactor: 1.06, lightFactor: 0.99, otherFactor: 1.01 },
   { short: 'Mei', full: 'Mei', phase: 'Awal Kemarau', tempNote: 'Radiasi surya tinggi', acFactor: 1.09, lightFactor: 0.98, otherFactor: 1.01 },
-  { short: 'Jun', full: 'Juni', phase: 'Kemarau (Solstis Utara)', tempNote: 'Kering · angin timur', acFactor: 1.02, lightFactor: 0.97, otherFactor: 1.00 },
+  { short: 'Jun', full: 'Juni', phase: 'Kemarau', tempNote: 'Kering · angin timur', acFactor: 1.02, lightFactor: 0.97, otherFactor: 1.00 },
   { short: 'Jul', full: 'Juli', phase: 'Kemarau Tengah', tempNote: 'Malam lebih sejuk', acFactor: 0.97, lightFactor: 0.97, otherFactor: 0.99 },
   { short: 'Agu', full: 'Agustus', phase: 'Kemarau Kering', tempNote: 'Terik siang hari', acFactor: 1.02, lightFactor: 0.98, otherFactor: 1.00 },
   { short: 'Sep', full: 'September', phase: 'Kemarau Puncak', tempNote: 'Suhu harian naik', acFactor: 1.09, lightFactor: 0.98, otherFactor: 1.01 },
@@ -86,21 +86,21 @@ const SCENARIO_META: Record<
     shortLabel: 'Normal',
     acMultiplier: 1.0,
     dryPeakBoost: 0,
-    note: 'Fluktuasi beban pendinginan standar iklim tropis lembap Indonesia (puncak Apr–Mei & Sep–Okt).',
+    note: 'Fluktuasi beban pendinginan standar iklim tropis lembap Indonesia.',
   },
   elNino: {
-    label: 'Kemarau Ekstrem (+10% AC)',
+    label: 'Kemarau Ekstrem',
     shortLabel: 'Kemarau Ekstrem',
     acMultiplier: 1.06,
     dryPeakBoost: 0.08,
-    note: 'Simulasi anomali suhu kemarau panjang / efek UHI (+6% AC rata-rata, +14% saat puncak kemarau).',
+    note: 'Simulasi anomali suhu kemarau panjang / efek UHI.',
   },
   sniOptimized: {
-    label: 'Optimasi SNI Selubung (−18% AC)',
+    label: 'Optimasi SNI Selubung',
     shortLabel: 'Optimasi SNI',
     acMultiplier: 0.82,
     dryPeakBoost: -0.04,
-    note: 'Proyeksi setelah optimasi selubung SNI 6389:2020 (kaca SC rendah, peneduh, atap dingin) & kontrol HVAC.',
+    note: 'Proyeksi setelah optimasi selubung SNI 6389:2020 & kontrol HVAC.',
   },
 };
 
@@ -305,7 +305,7 @@ export const IkeSeasonalProjectionChart: React.FC<IkeSeasonalProjectionChartProp
       <div className="px-5 py-3.5 bg-[#F7F6F3] dark:bg-[#0D110F] border-b border-[#ECEAE3] dark:border-[#222B26] grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="space-y-0.5">
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Puncak musiman ({summary.peak.monthFull})
+            Puncak musiman · {summary.peak.monthFull}
           </p>
           <p className="font-mono-data tabular-nums text-sm font-semibold text-[#9E4A2A] dark:text-[#F09A79]">
             {metric === 'ike'
@@ -320,7 +320,7 @@ export const IkeSeasonalProjectionChart: React.FC<IkeSeasonalProjectionChartProp
 
         <div className="space-y-0.5">
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Terendah ({summary.trough.monthFull}) · Rentang fluktuasi
+            Terendah · {summary.trough.monthFull} · Rentang fluktuasi
           </p>
           <p className="font-mono-data tabular-nums text-sm font-semibold text-[#1F5C46] dark:text-[#34D399]">
             {metric === 'ike'
@@ -369,11 +369,11 @@ export const IkeSeasonalProjectionChart: React.FC<IkeSeasonalProjectionChartProp
             <span className="inline-flex items-center gap-1.5">
               <span className="w-4 h-0 border-t-2 border-dashed border-[#9E4A2A]" />
               <span>
-                Batas Efisien (
+                Batas Efisien · 
                 {metric === 'ike'
                   ? `${targetEfDisp.toFixed(ikeDec)} ${lbl.ikeMonth}`
                   : `${Math.round(targetKwhMonth).toLocaleString('id-ID')} kWh`}
-                )
+                
               </span>
             </span>
           </div>
@@ -503,8 +503,8 @@ export const IkeSeasonalProjectionChart: React.FC<IkeSeasonalProjectionChartProp
                         }`}
                       >
                         {d.withinTarget
-                          ? `● Memenuhi batas Efisien (−${Math.abs(deltaEfIke).toFixed(ikeDec)} ${lbl.ikeMonth})`
-                          : `▲ Melebihi batas Efisien (+${deltaEfIke.toFixed(ikeDec)} ${lbl.ikeMonth})`}
+                          ? `● Memenuhi batas Efisien · −${Math.abs(deltaEfIke).toFixed(ikeDec)} ${lbl.ikeMonth}`
+                          : `▲ Melebihi batas Efisien · +${deltaEfIke.toFixed(ikeDec)} ${lbl.ikeMonth}`}
                       </p>
                     </div>
                   );

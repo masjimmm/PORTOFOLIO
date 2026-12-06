@@ -245,7 +245,7 @@ export const IkeRetrofitSimulator: React.FC<IkeRetrofitSimulatorProps> = ({
             <span className="font-mono-data text-[#171B18] dark:text-[#EEF1EF]">
               Efisien ≤ {toDisplayIke(criteria.ef, unitSystem).toFixed(2)} {lbl.ikeMonth}
             </span>{' '}
-            ({criteria.name}).
+ · {criteria.name}.
           </p>
         </div>
 
@@ -387,11 +387,11 @@ export const IkeRetrofitSimulator: React.FC<IkeRetrofitSimulatorProps> = ({
           <div className="flex items-center gap-3 font-mono-data">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full border-2 border-[#647068] dark:border-[#8E9B93] inline-block" />
-              Baseline ({toDisplayIke(sim.baseline.ikeMonth, unitSystem).toFixed(2)})
+              Baseline · {toDisplayIke(sim.baseline.ikeMonth, unitSystem).toFixed(2)}
             </span>
             <span className="inline-flex items-center gap-1.5 text-[#1F5C46] dark:text-[#34D399] font-medium">
               <span className="w-2.5 h-2.5 rounded-full bg-[#1F5C46] dark:bg-[#34D399] inline-block" />
-              What-If ({toDisplayIke(sim.projected.ikeMonth, unitSystem).toFixed(2)})
+              What-If · {toDisplayIke(sim.projected.ikeMonth, unitSystem).toFixed(2)}
             </span>
           </div>
         </div>
@@ -533,7 +533,7 @@ export const IkeRetrofitSimulator: React.FC<IkeRetrofitSimulatorProps> = ({
             fontSize="8.5"
             fontFamily="IBM Plex Mono, monospace"
           >
-            Boros (&gt; {toDisplayIke(criteria.ce, unitSystem).toFixed(1)} {lbl.ikeMonth})
+            Boros · &gt; {toDisplayIke(criteria.ce, unitSystem).toFixed(1)} {lbl.ikeMonth}
           </text>
         </svg>
       </div>
@@ -563,7 +563,7 @@ export const IkeRetrofitSimulator: React.FC<IkeRetrofitSimulatorProps> = ({
             className="w-full accent-[#1F5C46] dark:accent-[#34D399] cursor-pointer"
           />
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Uji implementasi bertahap (mis. 70% area lantai) sebelum retrofit penuh 100%.
+            Uji implementasi bertahap sebelum retrofit penuh 100%.
           </p>
         </div>
 
@@ -582,7 +582,7 @@ export const IkeRetrofitSimulator: React.FC<IkeRetrofitSimulatorProps> = ({
                     {Math.round(row.proj).toLocaleString('id-ID')} kWh
                     {saved > 10 && (
                       <span className="text-[#1F5C46] dark:text-[#34D399] ml-1.5">
-                        (−{Math.round(saved).toLocaleString('id-ID')})
+                        −{Math.round(saved).toLocaleString('id-ID')}
                       </span>
                     )}
                   </span>
@@ -662,8 +662,8 @@ export const IkeRetrofitSimulator: React.FC<IkeRetrofitSimulatorProps> = ({
 
               <div className="pt-1.5 border-t border-[#E6E4DC]/80 dark:border-[#222B26] flex items-center justify-between gap-2 text-[11px] font-mono-data tabular-nums">
                 <span className="text-[#1F5C46] dark:text-[#34D399] font-medium">
-                  −{toDisplayIke(impact.savedIkeMonth, unitSystem).toFixed(2)} {lbl.ikeMonth} (
-                  −{Math.round(impact.savedKwhMonth).toLocaleString('id-ID')} kWh/bln)
+                  −{toDisplayIke(impact.savedIkeMonth, unitSystem).toFixed(2)} {lbl.ikeMonth} · 
+                  −{Math.round(impact.savedKwhMonth).toLocaleString('id-ID')} kWh/bln
                 </span>
                 <span className="text-[#647068] dark:text-[#8E9B93]">{item.standardRef}</span>
               </div>
@@ -676,7 +676,7 @@ export const IkeRetrofitSimulator: React.FC<IkeRetrofitSimulatorProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#ECEAE3] dark:border-[#222B26]">
         <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
           Penghematan kombinasi dihitung secara multiplikatif per pos beban agar tidak terjadi
-          penghitungan ganda (double counting).
+  penghitungan ganda.
         </p>
         <button
           type="button"

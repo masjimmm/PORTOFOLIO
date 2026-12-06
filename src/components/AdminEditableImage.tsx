@@ -319,7 +319,7 @@ export const CustomImagesProvider: React.FC<CustomImagesProviderProps> = ({
                 <label className="block space-y-1.5 text-xs">
                   <span className="font-medium text-[#424D46] dark:text-[#B9C4BD] inline-flex items-center gap-1.5">
                     <Link2 className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
-                    <span>Atau tempel URL gambar HTTPS langsung (opsional)</span>
+                    <span>Atau tempel URL gambar HTTPS langsung</span>
                   </span>
                   <input
                     type="url"

@@ -205,7 +205,7 @@ export const IkeBenchmarkBarChart: React.FC<IkeBenchmarkBarChartProps> = ({
             Grafik batang IKE aktual vs acuan Permen ESDM 13/2012 — {criteria.name}
           </p>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Perbandingan intensitas konsumsi energi ({unitLabel}) dengan sorotan celah efisiensi terhadap ambang Efisien
+            Perbandingan intensitas konsumsi energi · {unitLabel} dengan sorotan celah efisiensi terhadap ambang Efisien
           </p>
         </div>
 
@@ -253,8 +253,8 @@ export const IkeBenchmarkBarChart: React.FC<IkeBenchmarkBarChartProps> = ({
               ? `+${deltaToEfDisp.toFixed(dec)}`
               : `−${Math.abs(deltaToEfDisp).toFixed(dec)}`}{' '}
             <span className="text-xs font-normal text-[#647068] dark:text-[#8E9B93]">
-              {unitLabel} ({hasEfficiencyGap ? '+' : ''}
-              {deltaToEfPct.toFixed(1)}%)
+              {unitLabel} · {hasEfficiencyGap ? '+' : ''}
+              {deltaToEfPct.toFixed(1)}%
             </span>
           </p>
           <p className={`text-[11px] font-medium ${statusToneClass}`}>{statusText}</p>
@@ -307,7 +307,7 @@ export const IkeBenchmarkBarChart: React.FC<IkeBenchmarkBarChartProps> = ({
               <p className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
                 {topLoadDriver.label}{' '}
                 <span className="font-mono-data tabular-nums text-xs font-normal text-[#647068] dark:text-[#8E9B93]">
-                  ({topLoadDriver.sharePct.toFixed(0)}% total)
+                  {topLoadDriver.sharePct.toFixed(0)}% total
                 </span>
               </p>
               <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
@@ -336,13 +336,13 @@ export const IkeBenchmarkBarChart: React.FC<IkeBenchmarkBarChartProps> = ({
             {hasEfficiencyGap && (
               <span className="inline-flex items-center gap-1.5 font-medium text-[#9E4A2A] dark:text-[#F09A79]">
                 <span className="w-2.5 h-2.5 rounded-xs shrink-0 bg-[#9E4A2A]" />
-                <span>Celah efisiensi (+{deltaToEfDisp.toFixed(dec)})</span>
+                <span>Celah efisiensi · +{deltaToEfDisp.toFixed(dec)}</span>
               </span>
             )}
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3.5 h-0 border-t-2 border-dashed border-[#0E7490]" />
               <span>
-                Target Efisien ({efDisp.toFixed(dec)} {unitLabel})
+                Target Efisien · {efDisp.toFixed(dec)} {unitLabel}
               </span>
             </span>
           </div>
@@ -443,8 +443,8 @@ export const IkeBenchmarkBarChart: React.FC<IkeBenchmarkBarChartProps> = ({
                           {datum.deltaToEf <= 0
                             ? `−${Math.abs(datum.deltaToEf).toFixed(dec)}`
                             : `+${datum.deltaToEf.toFixed(dec)}`}{' '}
-                          ({datum.deltaToEf <= 0 ? '' : '+'}
-                          {datum.deltaToEfPct.toFixed(1)}%)
+ · {datum.deltaToEf <= 0 ? '' : '+'}
+                          {datum.deltaToEfPct.toFixed(1)}%
                         </p>
                       )}
 
@@ -464,7 +464,7 @@ export const IkeBenchmarkBarChart: React.FC<IkeBenchmarkBarChartProps> = ({
                 strokeOpacity={0.6}
                 strokeWidth={1.2}
                 label={{
-                  value: `Sangat Efisien (${seDisp.toFixed(dec)})`,
+                  value: `Sangat Efisien · ${seDisp.toFixed(dec)}`,
                   position: 'insideBottomRight',
                   fill: '#1F5C46',
                   fontSize: 9.5,
@@ -479,7 +479,7 @@ export const IkeBenchmarkBarChart: React.FC<IkeBenchmarkBarChartProps> = ({
                 strokeDasharray="5 4"
                 strokeWidth={1.6}
                 label={{
-                  value: `Target Efisien (${efDisp.toFixed(dec)})`,
+                  value: `Target Efisien · ${efDisp.toFixed(dec)}`,
                   position: 'insideTopRight',
                   fill: '#0E7490',
                   fontSize: 10,
@@ -568,7 +568,7 @@ export const IkeBenchmarkBarChart: React.FC<IkeBenchmarkBarChartProps> = ({
                         fontWeight={700}
                         fill="#9E4A2A"
                       >
-                        {item.totalValue.toFixed(dec)} (+{item.gapValue.toFixed(dec)})
+                        {item.totalValue.toFixed(dec)} · +{item.gapValue.toFixed(dec)}
                       </text>
                     );
                   }}

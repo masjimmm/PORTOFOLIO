@@ -175,7 +175,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
     onChangeScheduleWindows(next);
     onNotify(
       'Distribusi Kurva S Otomatis Diterapkan',
-      `Jadwal 13 Divisi didistribusikan normal sepanjang ${totalWeeks} minggu.`
+      `Jadwal 13 kelompok pekerjaan didistribusikan normal sepanjang ${totalWeeks} minggu.`
     );
   };
 
@@ -275,10 +275,10 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
               Jadwal Pelaksanaan &amp; Pengendalian Progres · Sumber: {sourceLabel}
             </p>
             <h2 className="font-serif-display text-2xl sm:text-3xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-              Kurva S (Rencana vs Realisasi)
+              Kurva S
             </h2>
             <p className="text-xs text-[#515C55] dark:text-[#96A39B] max-w-2xl">
-              Bobot (%) setiap pekerjaan dan divisi dihitung otomatis dari total RAB netto, sedangkan Kurva Realisasi tersinkron langsung dari input volume pada tab <strong>Laporan Harian</strong>.
+              Bobot setiap item dan kelompok pekerjaan dihitung otomatis dari total RAB netto, sedangkan Kurva Realisasi tersinkron langsung dari input volume pada tab <strong>Laporan Harian</strong>.
             </p>
           </div>
 
@@ -305,7 +305,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
               className="px-4 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:text-[#0B1411] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Ekspor Kurva S (.xlsx)</span>
+              <span>Ekspor Kurva S</span>
               {!isSignedIn && <Lock className="w-3 h-3 opacity-80" />}
             </button>
           </div>
@@ -315,7 +315,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-3 border-t border-[#E4DFD5]/80 dark:border-white/10 items-end">
           <div className="sm:col-span-3">
             <label className="block text-[11px] font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-              Durasi Proyek (Minggu)
+              Durasi Proyek
             </label>
             <div className="flex items-center gap-2">
               <input
@@ -335,7 +335,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
 
           <div className="sm:col-span-4">
             <label className="block text-[11px] font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1">
-              Evaluasi Minggu Berjalan (M1 – M{totalWeeks})
+              Evaluasi Minggu Berjalan · M1 – M{totalWeeks}
             </label>
             <div className="flex items-center gap-2.5">
               <input
@@ -377,10 +377,10 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
             </div>
             <div>
               <p className="text-xs font-bold text-[#171B18] dark:text-[#EEF1EF]">
-                Pratinjau Baseline 13 Divisi — RAB Sumber Belum Memiliki Item
+                Pratinjau Baseline Pekerjaan — RAB Sumber Belum Memiliki Item
               </p>
               <p className="text-[11px] text-[#515C55] dark:text-[#96A39B]">
-                Grafik Recharts menampilkan distribusi bobot standar 13 divisi (100%). Tambahkan pekerjaan di tab <strong>Rencana Anggaran Biaya</strong> atau muat paket contoh untuk bobot proyek aktual.
+                Grafik Recharts menampilkan distribusi bobot standar 13 kelompok pekerjaan. Tambahkan pekerjaan di tab <strong>Rencana Anggaran Biaya</strong> atau muat paket contoh untuk bobot proyek aktual.
               </p>
             </div>
           </div>
@@ -390,7 +390,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
               onClick={onLoadSample13Divisions}
               className="px-3.5 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:text-[#0B1411] text-white text-xs font-semibold cursor-pointer whitespace-nowrap"
             >
-              Muat Paket Contoh 13 Divisi
+              Muat Paket Contoh Pekerjaan
             </button>
           )}
         </div>
@@ -401,7 +401,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
             <div className="rab-glass-panel rounded-2xl p-4">
               <p className="text-[11px] text-[#515C55] dark:text-[#96A39B]">
-                Rencana Kumulatif (Minggu {effectiveEvalWeek})
+                Rencana Kumulatif · Minggu {effectiveEvalWeek}
               </p>
               <p className="font-mono-data text-2xl font-bold text-[#171B18] dark:text-[#EEF1EF] mt-1 tabular-nums">
                 {kurva.currentPlanCumPct.toFixed(2)}%
@@ -427,7 +427,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
 
             <div className="rab-glass-panel rounded-2xl p-4">
               <p className="text-[11px] text-[#515C55] dark:text-[#96A39B]">
-                Deviasi Progres (+/- %)
+                Deviasi Progres
               </p>
               <p
                 className={`font-mono-data text-2xl font-bold mt-1 tabular-nums ${
@@ -487,7 +487,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                     : 'Grafik Deviasi Progres Kumulatif per Minggu (+/- %)'}
                 </h3>
                 <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
-                  Visualisasi interaktif Recharts — arahkan kursor ke tiap minggu untuk melihat bobot mingguan, kumulatif rencana, realisasi aktual, dan deviasi (+/- %).
+                  Visualisasi interaktif Recharts — arahkan kursor ke tiap minggu untuk melihat bobot mingguan, kumulatif rencana, realisasi aktual, dan deviasi.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -512,7 +512,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                         : 'text-[#515C55] dark:text-[#96A39B]'
                     }`}
                   >
-                    Deviasi (+/- %)
+                    Deviasi
                   </button>
                 </div>
                 <span className="text-[11px] font-mono-data text-[#515C55] dark:text-[#96A39B]">
@@ -589,7 +589,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                               </span>
                             </div>
                             <div className="flex justify-between font-mono-data text-[11px] pt-1 border-t border-[#E4DFD5]/70 dark:border-white/10">
-                              <span className="text-[#647068]">Bobot Mingguan (R / A)</span>
+                              <span className="text-[#647068]">Bobot Mingguan</span>
                               <span className="text-[#171B18] dark:text-[#EEF1EF]">
                                 {row.planWeeklyPct.toFixed(2)}% / {row.actualWeeklyPct.toFixed(2)}%
                               </span>
@@ -612,14 +612,14 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                     />
                     <Bar
                       dataKey="planWeeklyPct"
-                      name="Bobot Rencana Mingguan (%)"
+                      name="Bobot Rencana Mingguan"
                       fill="rgba(30,86,67,0.22)"
                       radius={[4, 4, 0, 0]}
                       barSize={14}
                     />
                     <Bar
                       dataKey="actualWeeklyPct"
-                      name="Bobot Realisasi Mingguan (%)"
+                      name="Bobot Realisasi Mingguan"
                       fill="rgba(184,93,56,0.35)"
                       radius={[4, 4, 0, 0]}
                       barSize={14}
@@ -627,7 +627,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                     <Area
                       type="monotone"
                       dataKey="planCumPct"
-                      name="Kurva S Rencana Kumulatif (%)"
+                      name="Kurva S Rencana Kumulatif"
                       stroke="#1E5643"
                       strokeWidth={2.6}
                       fill="url(#planCurveFill)"
@@ -636,7 +636,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                     <Line
                       type="monotone"
                       dataKey="actualCumPct"
-                      name="Kurva S Realisasi Aktual (%)"
+                      name="Kurva S Realisasi Aktual"
                       stroke="#B85D38"
                       strokeWidth={3}
                       dot={{ r: 4, fill: '#B85D38' }}
@@ -674,7 +674,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                       stroke="#B85D38"
                       strokeDasharray="4 4"
                       label={{
-                        value: 'Batas Kritis (-5%)',
+                        value: 'Batas Kritis',
                         position: 'insideBottomRight',
                         fill: '#B85D38',
                         fontSize: 10.5,
@@ -683,7 +683,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                     <ReferenceLine x={`M${effectiveEvalWeek}`} stroke="#1E5643" strokeDasharray="4 4" />
                     <Bar
                       dataKey="deviationPct"
-                      name="Deviasi Kumulatif (Realisasi - Rencana %)"
+                      name="Deviasi Kumulatif"
                       radius={[4, 4, 4, 4]}
                       barSize={22}
                     >
@@ -709,7 +709,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
             <div className="pt-3 border-t border-[#E4DFD5]/75 dark:border-white/10">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-[11px] font-semibold text-[#424D46] dark:text-[#B9C4BD]">
-                  Rincian Mingguan (Klik Minggu untuk Memindahkan Garis Evaluasi)
+                  Rincian Mingguan
                 </span>
                 <span className="text-[10.5px] font-mono-data text-[#647068]">
                   R = Rencana · A = Realisasi · Δ = Deviasi
@@ -765,12 +765,12 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
               <div>
                 <h3 className="font-serif-display text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                   {tableView === 'division'
-                    ? `Tabel Bobot & Jadwal Pelaksanaan per Divisi (${activeDivisions.length} Divisi Aktif)`
+                    ? `Tabel Bobot & Jadwal Pelaksanaan per Pekerjaan (${activeDivisions.length} Kelompok Aktif)`
                     : `Rincian Bobot (%) & Realisasi Setiap Pekerjaan (${itemWeightRows.length} Item)`}
                 </h3>
                 <p className="text-xs text-[#515C55] dark:text-[#96A39B]">
                   {tableView === 'division'
-                    ? 'Atur minggu mulai dan minggu selesai tiap divisi; grafik Kurva S langsung menyesuaikan secara real-time.'
+                    ? 'Atur minggu mulai dan minggu selesai tiap kelompok pekerjaan; grafik Kurva S langsung menyesuaikan secara real-time.'
                     : 'Bobot (%) tiap item dihitung otomatis terhadap Total RAB Netto dan realisasi volume diambil langsung dari Laporan Harian.'}
                 </p>
               </div>
@@ -785,7 +785,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                         : 'text-[#515C55] dark:text-[#96A39B]'
                     }`}
                   >
-                    Jadwal 13 Divisi
+                    Jadwal Pekerjaan
                   </button>
                   <button
                     type="button"
@@ -796,7 +796,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                         : 'text-[#515C55] dark:text-[#96A39B]'
                     }`}
                   >
-                    Bobot Per Pekerjaan
+                    Bobot Per Item
                   </button>
                 </div>
                 <span className="font-mono-data text-xs font-semibold text-[#1E5643] dark:text-[#34D399]">
@@ -810,13 +810,13 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-[#D8D5CD] dark:border-white/15 text-[#515C55] dark:text-[#96A39B]">
-                      <th className="py-2.5 pr-2 font-semibold">Divisi Pekerjaan</th>
-                      <th className="py-2.5 px-2 font-semibold text-right">Biaya (Rp)</th>
+                      <th className="py-2.5 pr-2 font-semibold">Kelompok Pekerjaan</th>
+                      <th className="py-2.5 px-2 font-semibold text-right">Biaya</th>
                       <th className="py-2.5 px-2 font-semibold text-right">Bobot</th>
                       <th className="py-2.5 px-2 font-semibold text-center">Mulai</th>
                       <th className="py-2.5 px-2 font-semibold text-center">Selesai</th>
                       <th className="py-2.5 px-2 font-semibold min-w-[200px]">
-                        Rentang Jadwal (M1 – M{totalWeeks})
+                        Rentang Jadwal · M1 – M{totalWeeks}
                       </th>
                       <th className="py-2.5 pl-2 font-semibold text-right">Realisasi</th>
                     </tr>
@@ -833,7 +833,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                             </span>
                             {div.shortName}
                             <span className="text-[10.5px] text-[#647068] ml-1.5">
-                              ({div.itemCount} item)
+                              {div.itemCount} item
                             </span>
                           </td>
                           <td className="py-2.5 px-2 text-right font-mono-data tabular-nums whitespace-nowrap">
@@ -884,7 +884,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                               {div.actualDivisionCompletionPct.toFixed(1)}%
                             </span>
                             <span className="block text-[10px] text-[#647068]">
-                              ({div.actualWeightPct.toFixed(2)}% bobot)
+                              {div.actualWeightPct.toFixed(2)}% bobot
                             </span>
                           </td>
                         </tr>
@@ -898,10 +898,10 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
                     <tr className="border-b border-[#D8D5CD] dark:border-white/15 text-[#515C55] dark:text-[#96A39B]">
-                      <th className="py-2.5 pr-2 font-semibold">Divisi</th>
+                      <th className="py-2.5 pr-2 font-semibold">Kelompok</th>
                       <th className="py-2.5 px-2 font-semibold">Uraian Pekerjaan</th>
                       <th className="py-2.5 px-2 font-semibold">Lantai</th>
-                      <th className="py-2.5 px-2 font-semibold text-right">Biaya (Rp)</th>
+                      <th className="py-2.5 px-2 font-semibold text-right">Biaya</th>
                       <th className="py-2.5 px-2 font-semibold text-right">Bobot RAB</th>
                       <th className="py-2.5 px-2 font-semibold text-right">Vol Realisasi / RAB</th>
                       <th className="py-2.5 pl-2 font-semibold text-right">Bobot Realisasi</th>
@@ -931,7 +931,7 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
                         <td className="py-2.5 px-2 font-mono-data text-right tabular-nums whitespace-nowrap">
                           {row.actualVolume.toFixed(1)} / {row.rabVolume.toFixed(1)} {row.unit}
                           <span className="block text-[10px] text-[#647068]">
-                            ({row.completionPct.toFixed(1)}% fisik)
+                            {row.completionPct.toFixed(1)}% fisik
                           </span>
                         </td>
                         <td className="py-2.5 pl-2 font-mono-data text-right font-semibold text-[#B85D38] dark:text-[#F09A79] tabular-nums">

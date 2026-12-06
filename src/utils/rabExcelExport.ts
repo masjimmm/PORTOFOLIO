@@ -42,6 +42,8 @@ export interface RabBoqLineItem {
   volFactor?: number;
   volDeduction?: number;
   volSketchNote?: string;
+  volSketchImageDataUrl?: string;
+  customSketchImage?: string;
 }
 
 export interface RabProjectMasterData {

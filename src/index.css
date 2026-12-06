@@ -470,10 +470,31 @@ input[type="range"] {
   background: rgba(255, 255, 255, 0.92) !important;
 }
 
-/* Dedicated A4 Lab Print Report Sheet (OTTV / RTTV / IKE — Hidden on Screen, Visible on Print) */
+/* Dedicated A4/F4/A3 Print Report Sheets (OTTV / RTTV / IKE / Executive 10-Section RAB — Hidden on Screen, Visible on Print) */
 .lab-print-sheet,
-.ike-print-sheet {
+.ike-print-sheet,
+.rab-executive-print-sheet {
   display: none;
+}
+
+/* Auto-fit portrait table scaling so wide RAB tables never clip horizontally in Vertikal (Portrait) mode */
+.rab-exec-doc-root.rab-doc-portrait table {
+  width: 100%;
+  table-layout: auto;
+  font-size: 8px;
+}
+
+.rab-exec-doc-root.rab-doc-portrait th,
+.rab-exec-doc-root.rab-doc-portrait td {
+  padding-left: 4px;
+  padding-right: 4px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.rab-exec-doc-root.rab-doc-landscape table {
+  width: 100%;
+  table-layout: auto;
 }
 
 /* ============================================================================
@@ -485,18 +506,77 @@ input[type="range"] {
     margin: 10mm 11mm;
   }
 
-  /* When printing a dedicated single-page A4 lab report, hide the interactive shell */
+  /* When printing a dedicated A4 report sheet or pressing Ctrl+P inside the PDF preview modal, hide the entire website shell & modal chrome */
   body.printing-lab-report #app-interactive-shell,
-  body.printing-ike-report #app-interactive-shell {
+  body.printing-ike-report #app-interactive-shell,
+  body.printing-rab-report #app-interactive-shell,
+  body.printing-rab-report > #root,
+  body.rab-pdf-modal-open > #root,
+  body.rab-pdf-modal-open #app-interactive-shell,
+  body.rab-pdf-modal-open .rab-pdf-modal-chrome,
+  body.printing-rab-report .rab-pdf-modal-chrome,
+  .rab-pdf-modal-chrome,
+  .pdf-export-modal-chrome {
     display: none !important;
   }
 
   body.printing-lab-report .lab-print-sheet,
-  body.printing-ike-report .ike-print-sheet {
+  body.printing-ike-report .ike-print-sheet,
+  body.printing-rab-report .rab-executive-print-sheet,
+  body.rab-pdf-modal-open .rab-executive-print-sheet {
     display: block !important;
     width: 100% !important;
     background: #ffffff !important;
-    color: #171B18 !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Executive 10-Section RAB Print Rules: exact colors, strict per-section page breaks, natural table pagination */
+  .rab-executive-print-sheet,
+  .rab-executive-print-sheet * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .rab-executive-print-sheet .rab-pdf-section-break {
+    break-before: page !important;
+    page-break-before: always !important;
+  }
+
+  .rab-executive-print-sheet table {
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  .rab-executive-print-sheet .rab-doc-portrait table {
+    font-size: 7.5pt !important;
+  }
+
+  .rab-executive-print-sheet .rab-doc-portrait th,
+  .rab-executive-print-sheet .rab-doc-portrait td {
+    padding: 3px 4px !important;
+  }
+
+  .rab-executive-print-sheet thead {
+    display: table-header-group !important;
+  }
+
+  .rab-executive-print-sheet tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .rab-executive-print-sheet .print-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .rab-executive-print-sheet thead tr,
+  .rab-executive-print-sheet thead th {
+    background-color: #064e3b !important;
+    color: #ffffff !important;
+    border-color: #064e3b !important;
   }
 
   /* Preserve semantic chart/status colors while keeping clean white paper */

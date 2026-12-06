@@ -435,7 +435,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
             EC<sub>A1–A3</sub> = Σ (Kuantitas<sub>i</sub> × Faktor Emisi<sub>i</sub>) · Intensitas = EC / GFA
           </div>
           <div className="text-[#647068] dark:text-[#8E9B93]">
-            EN 15978 (Modul A1–A3 Cradle-to-Gate) · Basis ICE Database v3 · Target RIBA 2030 ≤ {RIBA_BENCHMARK_INTENSITY_KG_M2} kgCO₂e/m²
+            EN 15978 · Basis ICE Database v3 · Target RIBA 2030 ≤ {RIBA_BENCHMARK_INTENSITY_KG_M2} kgCO₂e/m²
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -471,7 +471,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-5 space-y-1">
           <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-            Total Karbon Upfront (A1–A3)
+            Total Karbon Upfront
           </p>
           <p className="font-mono-data text-2xl font-semibold text-[#171B18] dark:text-[#EEF1EF] tabular-nums">
             {Math.round(calc.totalUpfrontKg).toLocaleString('id-ID')}{' '}
@@ -480,7 +480,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
             </span>
           </p>
           <p className="text-[11px] text-[#515C55] dark:text-[#A4B0A9]">
-            <span className="font-mono-data">{totalDispTons.toFixed(1)}</span> {lbl.co2Ton} · Netto (+ biogenik):{' '}
+            <span className="font-mono-data">{totalDispTons.toFixed(1)}</span> {lbl.co2Ton} Netto:{' '}
             <span className="font-mono-data">{netDispTons.toFixed(1)}</span> {lbl.co2Ton}
           </p>
         </div>
@@ -538,7 +538,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
             </span>
           </p>
           <p className="text-[11px] text-[#515C55] dark:text-[#A4B0A9]">
-            Tahunan ({designLifeYrs} thn):{' '}
+            Tahunan · {designLifeYrs} thn:{' '}
             <span className="font-mono-data">{calc.annualizedKgM2Yr.toFixed(1)}</span> kgCO₂e/m²/thn
           </p>
         </div>
@@ -551,7 +551,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                Daftar Kuantitas Material Konstruksi (Bill of Quantities)
+                Daftar Kuantitas Material Konstruksi
               </h2>
               <p className="text-xs text-[#647068] dark:text-[#8E9B93] mt-0.5">
                 Ubah material atau volume untuk melihat dampaknya secara langsung pada model 3D dan jejak karbon.
@@ -587,7 +587,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  Form Input Material Struktur Utama &amp; Nilai EPD Standar (ICE v3 · A1–A3)
+                  Form Input Material Struktur Utama &amp; Nilai EPD Standar
                 </p>
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
                   Ubah volume beton, berat baja, atau volume kayu di bawah untuk menghitung total kgCO₂e &amp; memperbarui grafik batang secara langsung.
@@ -616,7 +616,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
               <div className="rounded-xl bg-white dark:bg-[#141A17] border border-[#E4DFD5] dark:border-[#242D28] p-3 space-y-1.5">
                 <div className="flex items-center justify-between gap-1 text-[11px]">
                   <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                    Volume Beton (m³)
+                    Volume Beton
                   </span>
                   <span className="font-mono-data text-[10px] text-[#1E5643] dark:text-[#34D399]">
                     EPD {structuralFormMetrics.concreteMat.factorKgCo2PerUnit} kg/m³
@@ -646,7 +646,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
               <div className="rounded-xl bg-white dark:bg-[#141A17] border border-[#E4DFD5] dark:border-[#242D28] p-3 space-y-1.5">
                 <div className="flex items-center justify-between gap-1 text-[11px]">
                   <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                    Berat Baja (kg)
+                    Berat Baja
                   </span>
                   <span className="font-mono-data text-[10px] text-[#B85D38] dark:text-[#F09A79]">
                     EPD {(structuralFormMetrics.steelMat.factorKgCo2PerUnit / (structuralFormMetrics.steelMat.unit === 'ton' ? 1000 : 1)).toFixed(2)} kg/kg
@@ -676,7 +676,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
               <div className="rounded-xl bg-white dark:bg-[#141A17] border border-[#E4DFD5] dark:border-[#242D28] p-3 space-y-1.5">
                 <div className="flex items-center justify-between gap-1 text-[11px]">
                   <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                    Volume Kayu (m³)
+                    Volume Kayu
                   </span>
                   <span className="font-mono-data text-[10px] text-[#1E5643] dark:text-[#34D399]">
                     EPD {structuralFormMetrics.timberMat.factorKgCo2PerUnit} kg/m³
@@ -718,7 +718,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                   : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
               }`}
             >
-              Semua ({items.length})
+              Semua · {items.length}
             </button>
             {ASSEMBLY_ORDER.map((asm) => {
               const count = items.filter((i) => i.assembly === asm).length;
@@ -736,7 +736,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                       : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
                   }`}
                 >
-                  {ASSEMBLY_META[asm].shortLabel} ({count})
+                  {ASSEMBLY_META[asm].shortLabel} · {count}
                 </button>
               );
             })}
@@ -785,7 +785,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                         <span className="text-xs font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF] tabular-nums">
                           {Math.round(row.upfrontKg).toLocaleString('id-ID')} kgCO₂e{' '}
                           <span className="font-normal text-[#647068] dark:text-[#8E9B93]">
-                            ({rowTons.toFixed(1)} {lbl.co2Ton})
+                            {rowTons.toFixed(1)} {lbl.co2Ton}
                           </span>
                         </span>
                         {items.length > 1 && (
@@ -810,7 +810,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                       >
                         {options.map((opt) => (
                           <option key={opt.id} value={opt.id}>
-                            {opt.name} ({opt.factorKgCo2PerUnit} kgCO₂e/{opt.unit})
+                            {opt.name} · {opt.factorKgCo2PerUnit} kgCO₂e/{opt.unit}
                           </option>
                         ))}
                       </select>
@@ -874,7 +874,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                   htmlFor="ec-gfa"
                   className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                 >
-                  Luas GFA ({lbl.area})
+                  Luas GFA · {lbl.area}
                 </label>
                 <input
                   id="ec-gfa"
@@ -915,7 +915,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                   htmlFor="ec-life"
                   className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                 >
-                  Umur Desain (thn)
+                  Umur Desain
                 </label>
                 <input
                   id="ec-life"
@@ -1023,8 +1023,8 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                         _name: unknown,
                         props: { payload?: { sharePct?: number; tons?: number; intensity?: number } }
                       ) => [
-                        `${Number(value).toLocaleString('id-ID')} kgCO₂e (${props?.payload?.tons ?? 0} ${lbl.co2Ton} · ${props?.payload?.sharePct ?? 0}%)`,
-                        'Embodied Carbon (A1–A3)',
+                        `${Number(value).toLocaleString('id-ID')} kgCO₂e · ${props?.payload?.tons ?? 0} ${lbl.co2Ton} · ${props?.payload?.sharePct ?? 0}%`,
+                        'Embodied Carbon',
                       ]}
                       contentStyle={{
                         backgroundColor: '#171B18',
@@ -1084,7 +1084,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                         _name: unknown,
                         props: { payload?: { sharePct?: number; intensity?: number } }
                       ) => [
-                        `${Number(value).toFixed(1)} ${lbl.co2Ton} (${props?.payload?.sharePct ?? 0}% · ${props?.payload?.intensity ?? 0} kg/m²)`,
+                        `${Number(value).toFixed(1)} ${lbl.co2Ton} · ${props?.payload?.sharePct ?? 0}% · ${props?.payload?.intensity ?? 0} kg/m²`,
                         'Embodied Carbon',
                       ]}
                       contentStyle={{
@@ -1179,19 +1179,6 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                     </div>
                   ))}
             </div>
-          </div>
-
-          {/* Decarbonization Recommendation */}
-          <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-5 space-y-2">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#1F5C46] dark:text-[#34D399]">
-              <Leaf className="w-4 h-4 shrink-0" />
-              <span>Evaluasi Strategi Dekarbonisasi</span>
-            </div>
-            <p className="text-xs text-[#515C55] dark:text-[#A4B0A9] leading-relaxed">
-              {calc.rating.guidance} Bandingkan langsung skenario <strong>Baseline Konvensional</strong>,{' '}
-              <strong>Hibrida Rendah Karbon</strong>, dan <strong>Mass Timber CLT</strong> di bar preset atas, lalu aktifkan mode{' '}
-              <strong>Peta Karbon</strong> pada model 3D untuk mendeteksi elemen penyumbang emisi terbesar.
-            </p>
           </div>
         </div>
       </div>

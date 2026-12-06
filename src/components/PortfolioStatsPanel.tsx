@@ -189,7 +189,7 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
           <Activity className="w-4 h-4 text-[#1F5C46] dark:text-[#34D399] shrink-0" />
           <span>Ringkasan Tren Efisiensi Portofolio</span>
           <span className="text-[#647068] dark:text-[#8E9B93] font-normal">
-            · Agregasi seluruh snapshot tersimpan (batas SNI ≤ {sniLimitDisp} {lbl.flux})
+            · Agregasi seluruh snapshot tersimpan · batas SNI ≤ {sniLimitDisp} {lbl.flux}
           </span>
         </div>
 
@@ -212,7 +212,7 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
                 className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <FolderKanban className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                <span>Riwayat Snapshot ({stats.totalSnapshots})</span>
+                <span>Riwayat Snapshot · {stats.totalSnapshots}</span>
               </button>
             </>
           ) : (

@@ -233,7 +233,7 @@ const SiteCompareCard: React.FC<{
           {impact && (
             <div className="space-y-2">
               <p className="text-[11px] font-medium text-[#515C55] dark:text-[#96A39B]">
-                Dampak Parameter Dasar OTTV &amp; RTTV (Desain Aktif)
+                Dampak Parameter Dasar OTTV &amp; RTTV
               </p>
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
@@ -337,8 +337,8 @@ const SiteCompareCard: React.FC<{
               {isApplied && <Check className="w-3.5 h-3.5" />}
               <span>
                 {isApplied
-                  ? `Aktif di Kalkulator (${climate.matchedSniCity})`
-                  : `Terapkan Tapak ${slot} (${climate.matchedSniCity})`}
+                  ? `Aktif di Kalkulator · ${climate.matchedSniCity}`
+                  : `Terapkan Tapak ${slot} · ${climate.matchedSniCity}`}
               </span>
             </button>
           </div>
@@ -395,7 +395,7 @@ export const SiteClimateComparisonView: React.FC<SiteClimateComparisonViewProps>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-0.5">
           <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-            Perbandingan Iklim &amp; Dampak Parameter OTTV/RTTV (Tapak A vs Tapak B)
+            Perbandingan Iklim &amp; Dampak Parameter OTTV/RTTV
           </p>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
             Klik kartu Tapak A atau B lalu klik peta untuk membandingkan iklim kota vs pegunungan sebelum menetapkan input akhir.
@@ -451,7 +451,7 @@ export const SiteClimateComparisonView: React.FC<SiteClimateComparisonViewProps>
         <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-[#F7F6F3] dark:bg-[#0D110F] p-4 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-              Selisih Dampak Tapak B terhadap Tapak A (B − A)
+              Selisih Dampak Tapak B terhadap Tapak A
             </span>
             <span className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
               Nilai negatif pada suhu, OTTV &amp; RTTV berarti Tapak B lebih sejuk / beban termal lebih rendah.
@@ -482,7 +482,7 @@ export const SiteClimateComparisonView: React.FC<SiteClimateComparisonViewProps>
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Selisih Kelembapan (RH)</p>
+              <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Selisih Kelembapan</p>
               <p className="font-mono-data tabular-nums text-base font-semibold text-[#0E7490] dark:text-[#38BDF8]">
                 {rhDiff > 0 ? `+${rhDiff}%` : `${rhDiff}%`}
               </p>

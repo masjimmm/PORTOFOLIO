@@ -1339,7 +1339,7 @@ export const EmbodiedCarbonScene3D: React.FC<EmbodiedCarbonScene3DProps> = ({
                 {ASSEMBLY_META[activeInspect].label}
               </p>
               <p className="text-[11px] font-mono-data text-[#6EE7B7]">
-                {(activeStats.kgCo2 / 1000).toFixed(1)} {co2UnitLabel} ({activeStats.sharePct.toFixed(1)}%)
+                {(activeStats.kgCo2 / 1000).toFixed(1)} {co2UnitLabel} · {activeStats.sharePct.toFixed(1)}%
               </p>
               <p className="text-[10.5px] text-[#B8C4BC] truncate mt-0.5">
                 {activeStats.dominantName}
@@ -1390,12 +1390,12 @@ export const EmbodiedCarbonScene3D: React.FC<EmbodiedCarbonScene3DProps> = ({
           {dockCollapsed ? (
             <>
               <ChevronUp className="w-3 h-3" />
-              <span>Tampilkan Kontrol 3D (H)</span>
+              <span>Tampilkan Kontrol 3D</span>
             </>
           ) : (
             <>
               <ChevronDown className="w-3 h-3" />
-              <span>Sembunyikan Kontrol (H)</span>
+              <span>Sembunyikan Kontrol</span>
             </>
           )}
         </button>

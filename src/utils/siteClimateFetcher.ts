@@ -18,7 +18,7 @@ export interface SiteClimateSummary {
   matchedSniCity: string;
   nearestDistanceKm: number;
   guidance: string;
-  source: 'pin' | 'search';
+  source: 'pin' | 'search' | 'gps' | 'ip';
 }
 
 export function findDirectSniCityMatch(rawName?: string): string | null {
@@ -64,7 +64,7 @@ export async function fetchOpenMeteoClimate(opts: {
   localityHint?: string;
   adminRegion?: string;
   country?: string;
-  source: 'pin' | 'search';
+  source: 'pin' | 'search' | 'gps' | 'ip';
 }): Promise<SiteClimateSummary> {
   const weatherRes = await fetch(
     `https://api.open-meteo.com/v1/forecast?latitude=${opts.lat.toFixed(

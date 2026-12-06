@@ -185,7 +185,7 @@ export const ThermalHeatmapStrip: React.FC<ThermalHeatmapStripProps> = ({
               <button
                 key={item.id}
                 type="button"
-                aria-label={`${item.name} — U ${toDisplayU(heat.uSi, unitSystem).toFixed(2)} ${lbl.uVal} (${heat.tierLabel})`}
+                aria-label={`${item.name} — U ${toDisplayU(heat.uSi, unitSystem).toFixed(2)} ${lbl.uVal} · ${heat.tierLabel}`}
                 onMouseEnter={(e) =>
                   onHoverMarker(item, e.currentTarget.getBoundingClientRect())
                 }

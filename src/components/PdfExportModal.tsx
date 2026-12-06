@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Check,
   FileDown,
@@ -158,14 +159,19 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
     }
   }, [open]);
 
-  // Close on Escape (unless currently rendering PDF)
+  // Close on Escape and lock body scroll while fullscreen modal is open
   useEffect(() => {
-    if (!open) return;
+    if (!open || typeof document === 'undefined') return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !exporting) onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = prevOverflow;
+    };
   }, [open, exporting, onClose]);
 
   // Keep live A4 preview neatly scaled to fit the right preview column without horizontal clipping
@@ -278,9 +284,11 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
   const scaledW = Math.round(794 * previewScale);
   const scaledH = Math.round((pageCount * 1123 + (pageCount === 2 ? 24 : 0)) * previewScale);
 
-  return (
+  if (!open || typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-3 sm:p-5"
+      className="no-print pdf-export-modal-chrome fixed inset-0 z-[99999] w-screen h-screen overflow-hidden flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pdf-config-modal-title"
@@ -289,7 +297,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
       }}
     >
       <div
-        className="w-full max-w-6xl max-h-[92vh] rounded-2xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] shadow-2xl overflow-hidden flex flex-col"
+        className="w-full max-w-6xl max-h-[92vh] rounded-[28px] border border-white/60 dark:border-emerald-400/20 bg-white/90 dark:bg-[#141A17]/95 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -299,12 +307,12 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
             <div className="min-w-0">
               <h2
                 id="pdf-config-modal-title"
-                className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate"
+                className="font-serif-display text-base font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate"
               >
-                Ekspor Laporan Teknis PDF (OTTV, RTTV &amp; IKE)
+                Dokumen Analisis OTTV, RTTV &amp; IKE
               </h2>
               <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] truncate">
-                Format A4 2 halaman siap cetak · Sistem satuan aktif: {unitSystemLabel}
+                Format A4 · Satuan {unitSystemLabel}
               </p>
             </div>
           </div>
@@ -405,7 +413,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
                     htmlFor="pdf-project-title"
                     className="block text-[11px] font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1"
                   >
-                    Judul Proyek (Opsional)
+                    Judul Proyek
                   </label>
                   <input
                     id="pdf-project-title"
@@ -425,7 +433,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
                     htmlFor="pdf-client-name"
                     className="block text-[11px] font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1"
                   >
-                    Klien / Lokasi Bangunan (Opsional)
+                    Klien / Lokasi Bangunan
                   </label>
                   <input
                     id="pdf-client-name"
@@ -464,7 +472,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
               {/* 3. Studio / Project Logo Upload */}
               <div className="space-y-2">
                 <span className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  3. Logo Proyek / Biro (Opsional)
+                  3. Logo Proyek / Biro
                 </span>
                 <input
                   ref={fileInputRef}
@@ -497,7 +505,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
                         {branding.logoDataUrl ? 'Logo terpasang' : 'Unggah logo'}
                       </p>
                       <p className="text-[10px] text-[#647068] dark:text-[#8E9B93]">
-                        PNG, JPG, WebP, SVG (maks. 2 MB)
+                        PNG, JPG, WebP, SVG
                       </p>
                     </div>
                   </div>
@@ -568,7 +576,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
                       className="rounded border-[#D8D5CD] text-[#1F5C46] focus:ring-[#1F5C46]"
                     />
                     <span>
-                      Sertakan metadata iklim tapak ({reportData.siteClimate.locationName})
+                      Sertakan metadata iklim tapak · {reportData.siteClimate.locationName}
                     </span>
                   </label>
                 )}
@@ -613,7 +621,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
                   ) : (
                     <>
                       <FileDown className="w-3.5 h-3.5" />
-                      <span>Unduh Laporan PDF</span>
+                      <span>Unduh PDF</span>
                     </>
                   )}
                 </button>
@@ -626,14 +634,14 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
             {/* Preview Toolbar */}
             <div className="px-5 py-2.5 border-b border-[#DFDDD6] dark:border-[#202924] bg-[#F7F6F3] dark:bg-[#121815] flex flex-wrap items-center justify-between gap-2 shrink-0">
               <span className="text-[11px] font-medium text-[#515C55] dark:text-[#A4B0A9]">
-                Pratinjau Cetak A4 (210 × 297 mm)
+                Pratinjau Cetak A4
               </span>
               <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#E6E4DD] dark:bg-[#1A221E]">
                 {(
                   [
                     { key: 1, label: 'Hal. 1 · OTTV' },
                     { key: 2, label: 'Hal. 2 · RTTV & IKE' },
-                    { key: 'all', label: 'Semua (2 Hal.)' },
+                    { key: 'all', label: 'Semua Halaman' },
                   ] as const
                 ).map((tab) => (
                   <button
@@ -696,6 +704,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

@@ -51,28 +51,28 @@ interface DaylightAutonomyModuleProps {
 }
 
 const SHADING_OBSTRUCTION_OPTIONS = [
-  { id: 'none', label: 'Tanpa penghalang luar (1,00)', factor: 1.0, skyAngle: 68 },
-  { id: 'moderate', label: 'Overstek / sirip sedang (0,84)', factor: 0.84, skyAngle: 56 },
-  { id: 'dense', label: 'Selubung sekunder / kisi rapat (0,68)', factor: 0.68, skyAngle: 44 },
-  { id: 'urban', label: 'Terhalang bangunan sekitar (0,55)', factor: 0.55, skyAngle: 35 },
+  { id: 'none', label: 'Tanpa penghalang luar', factor: 1.0, skyAngle: 68 },
+  { id: 'moderate', label: 'Overstek / sirip sedang', factor: 0.84, skyAngle: 56 },
+  { id: 'dense', label: 'Selubung sekunder / kisi rapat', factor: 0.68, skyAngle: 44 },
+  { id: 'urban', label: 'Terhalang bangunan sekitar', factor: 0.55, skyAngle: 35 },
 ] as const;
 
 const CONTROL_STRATEGIES = [
   {
     id: 'continuous',
-    label: 'Fotokontrol peredupan kontinu (0,88)',
+    label: 'Fotokontrol peredupan kontinu',
     eff: 0.88,
     note: 'Sensor cahaya meredupkan LED secara proporsional mengikuti lux alami.',
   },
   {
     id: 'stepped',
-    label: 'Kontrol bertahap 2-zona / 50% (0,72)',
+    label: 'Kontrol bertahap 2-zona / 50%',
     eff: 0.72,
     note: 'Lampu zona jendela padam bertahap saat ambang lux tercapai.',
   },
   {
     id: 'manual',
-    label: 'Sakelar manual penghuni (0,45)',
+    label: 'Sakelar manual penghuni',
     eff: 0.45,
     note: 'Hanya memanfaatkan perilaku penghuni tanpa sensor otomatis.',
   },
@@ -80,14 +80,14 @@ const CONTROL_STRATEGIES = [
 
 const TARGET_LUX_OPTIONS = [
   { lux: 200, label: '200 lux — Residensial / Lobi' },
-  { lux: 300, label: '300 lux — Perkantoran / Ruang Kelas (SNI 6197)' },
+  { lux: 300, label: '300 lux — Perkantoran / Ruang Kelas' },
   { lux: 500, label: '500 lux — Studio Gambar / Laboratorium' },
 ] as const;
 
 const ORIENTATION_OPTIONS = [
-  { key: 'N', short: 'U', label: 'Utara', diffuseBoost: 0.96, directSunFactor: 0.30, note: 'Cahaya difus stabil · risiko silau (ASE) paling rendah' },
+  { key: 'N', short: 'U', label: 'Utara', diffuseBoost: 0.96, directSunFactor: 0.30, note: 'Cahaya difus stabil · risiko silau paling rendah' },
   { key: 'NE', short: 'TL', label: 'Timur Laut', diffuseBoost: 1.02, directSunFactor: 0.68, note: 'Matahari pagi miring · perlu sirip vertikal ringan' },
-  { key: 'E', short: 'T', label: 'Timur', diffuseBoost: 1.07, directSunFactor: 0.94, note: 'Radiasi pagi kuat · potensi silau (ASE) tinggi pukul 07–10' },
+  { key: 'E', short: 'T', label: 'Timur', diffuseBoost: 1.07, directSunFactor: 0.94, note: 'Radiasi pagi kuat · potensi silau tinggi pukul 07–10' },
   { key: 'SE', short: 'TGR', label: 'Tenggara', diffuseBoost: 1.01, directSunFactor: 0.64, note: 'Paparan pagi-siang moderat · seimbang untuk ruang kerja' },
   { key: 'S', short: 'S', label: 'Selatan', diffuseBoost: 0.95, directSunFactor: 0.34, note: 'Cahaya merata sepanjang hari · ideal untuk sDA tinggi & ASE rendah' },
   { key: 'SW', short: 'BD', label: 'Barat Daya', diffuseBoost: 1.04, directSunFactor: 0.78, note: 'Matahari sore cukup kuat · disarankan kisi luar atau Low-E' },
@@ -469,7 +469,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
             className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Sinkronkan dari OTTV ({Math.round(envelopeSync.wwrPct)}% WWR)</span>
+            <span>Sinkronkan dari OTTV · {Math.round(envelopeSync.wwrPct)}% WWR</span>
           </button>
 
           <button
@@ -491,7 +491,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#ECEAE3] dark:divide-[#202924]">
           <div className="p-5 space-y-1">
             <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-              Spatial Daylight Autonomy (sDA<sub>{targetLux}/50%</sub>)
+              Spatial Daylight Autonomy · sDA<sub>{targetLux}/50%</sub>
             </p>
             <p
               className={`font-mono-data text-3xl font-semibold tabular-nums ${
@@ -511,7 +511,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
 
           <div className="p-5 space-y-1">
             <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-              Annual Sunlight Exposure (ASE<sub>1000,250j</sub>)
+              Annual Sunlight Exposure · ASE<sub>1000,250j</sub>
             </p>
             <p
               className={`font-mono-data text-3xl font-semibold tabular-nums ${
@@ -547,7 +547,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
 
           <div className="p-5 space-y-1">
             <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-              Effective Aperture (EA) &amp; DF
+              Effective Aperture &amp; DF
             </p>
             <p className="font-mono-data text-3xl font-semibold tabular-nums text-[#171B18] dark:text-[#EEF1EF]">
               {calc.effectiveAperture.toFixed(2)}
@@ -568,7 +568,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                 <Sun className="w-4 h-4 text-[#C98A2C]" />
-                <span>1. Orientasi Fasad, Bukaan (WWR) &amp; Kaca (VLT)</span>
+                <span>1. Orientasi Fasad, Bukaan &amp; Kaca</span>
               </div>
               <span className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 EA {calc.effectiveAperture.toFixed(2)}
@@ -583,7 +583,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   <span>Orientasi Fasad Bangunan</span>
                 </span>
                 <span className="font-mono-data font-semibold text-[#1E5643] dark:text-[#34D399]">
-                  {orientationObj.label} ({orientationObj.short})
+                  {orientationObj.label} · {orientationObj.short}
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-1.5">
@@ -614,7 +614,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <label htmlFor="da-wwr" className="text-[#515C55] dark:text-[#A4B0A9]">
-                  Rasio Jendela terhadap Dinding (WWR)
+                  Rasio Jendela terhadap Dinding
                 </label>
                 <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                   {wwrPct}%
@@ -631,9 +631,9 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                 className="w-full accent-[#1F5C46] dark:accent-[#34D399]"
               />
               <div className="flex justify-between text-[10.5px] font-mono-data text-[#737F78]">
-                <span>5% (Masif)</span>
-                <span>30–40% (Ideal Tropis)</span>
-                <span>85% (Curtain Wall)</span>
+                <span>5%</span>
+                <span>30–40%</span>
+                <span>85%</span>
               </div>
             </div>
 
@@ -643,7 +643,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                 htmlFor="da-glass-preset"
                 className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
               >
-                Pilih jenis kaca cepat (katalog SNI / Asahimas)
+                Pilih jenis kaca cepat
               </label>
               <select
                 id="da-glass-preset"
@@ -651,7 +651,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                 onChange={(e) => handlePickGlassPreset(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs font-mono-data text-[#171B18] dark:text-[#EEF1EF]"
               >
-                <option value="custom">Kustom / Sinkron OTTV (VLT {vltPct}%)</option>
+                <option value="custom">Kustom / Sinkron OTTV · VLT {vltPct}%</option>
                 {GLASS_SPECS.map((g, idx) => (
                   <option key={g.name} value={String(idx)}>
                     {g.name} — VLT {g.lt}% · SC {g.sck.toFixed(2)}
@@ -664,7 +664,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
             <div className="space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <label htmlFor="da-vlt" className="text-[#515C55] dark:text-[#A4B0A9]">
-                  Visible Light Transmittance (VLT / LT)
+                  Visible Light Transmittance
                 </label>
                 <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                   {vltPct}%
@@ -684,9 +684,9 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                 className="w-full accent-[#1F5C46] dark:accent-[#34D399]"
               />
               <div className="flex justify-between text-[10.5px] font-mono-data text-[#737F78]">
-                <span>15% (Gelap / Reflektif)</span>
-                <span>45–65% (Low-E Selektif)</span>
-                <span>88% (Kaca Bening)</span>
+                <span>15%</span>
+                <span>45–65%</span>
+                <span>88%</span>
               </div>
             </div>
 
@@ -696,7 +696,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                 htmlFor="da-shading"
                 className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
               >
-                Peneduh luar &amp; halangan langit (obstruction)
+                Peneduh luar &amp; halangan langit
               </label>
               <select
                 id="da-shading"
@@ -743,7 +743,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   htmlFor="da-area"
                   className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                 >
-                  Luas zona pencahayaan ({lbl.area})
+                  Luas zona pencahayaan · {lbl.area}
                 </label>
                 <input
                   id="da-area"
@@ -761,7 +761,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   htmlFor="da-lpd"
                   className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                 >
-                  Daya lampu / LPD (W/m²)
+                  Daya lampu / LPD
                 </label>
                 <input
                   id="da-lpd"
@@ -780,7 +780,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   htmlFor="da-depth"
                   className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                 >
-                  Kedalaman ruang dari jendela (m)
+                  Kedalaman ruang dari jendela
                 </label>
                 <input
                   id="da-depth"
@@ -799,7 +799,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   htmlFor="da-head"
                   className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                 >
-                  Tinggi ambang atas jendela (m)
+                  Tinggi ambang atas jendela
                 </label>
                 <input
                   id="da-head"
@@ -859,7 +859,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                 htmlFor="da-lux"
                 className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
               >
-                Target iluminansi bidang kerja (SNI 6197:2020)
+                Target iluminansi bidang kerja
               </label>
               <select
                 id="da-lux"
@@ -926,7 +926,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                 </h2>
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
                   Zona cahaya efektif {calc.penetrationDepthM.toFixed(1)} m dari total kedalaman ruang{' '}
-                  {perimeterDepthM.toFixed(1)} m ({Math.round(calc.daylightZoneRatio * 100)}% zona perimeter)
+                  {perimeterDepthM.toFixed(1)} m · {Math.round(calc.daylightZoneRatio * 100)}% zona perimeter
                 </p>
               </div>
               <span className="font-mono-data text-[11px] text-[#1F5C46] dark:text-[#6EE7B7]">
@@ -1063,7 +1063,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   fill="#1F5C46"
                   fontWeight="600"
                 >
-                  Zona Cahaya Alami ({calc.penetrationDepthM.toFixed(1)} m)
+                  Zona Cahaya Alami · {calc.penetrationDepthM.toFixed(1)} m
                 </text>
 
                 <text
@@ -1074,7 +1074,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   fontFamily="JetBrains Mono"
                   fill="#647068"
                 >
-                  0 m (Fasad)
+                  0 m
                 </text>
                 <text
                   x={penX}
@@ -1094,7 +1094,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   fontFamily="JetBrains Mono"
                   fill="#647068"
                 >
-                  {perimeterDepthM.toFixed(1)} m (Dinding Dalam)
+                  {perimeterDepthM.toFixed(1)} m
                 </text>
               </svg>
             </div>
@@ -1108,11 +1108,11 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  Proyeksi Konsumsi &amp; Penghematan Lampu Bulanan (kWh/bln)
+                  Proyeksi Konsumsi &amp; Penghematan Lampu Bulanan
                 </h2>
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
                   Baseline {Math.round(calc.baselineAnnualKwh).toLocaleString('id-ID')} kWh/thn → Sisa listrik{' '}
-                  {Math.round(calc.residualAnnualKwh).toLocaleString('id-ID')} kWh/thn ({envelopeSync.city})
+                  {Math.round(calc.residualAnnualKwh).toLocaleString('id-ID')} kWh/thn · {envelopeSync.city}
                 </p>
               </div>
 
@@ -1161,7 +1161,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '6px' }} />
                   <Bar
                     dataKey="electricKwh"
-                    name="Listrik Lampu Tersisa (kWh)"
+                    name="Listrik Lampu Tersisa"
                     stackId="a"
                     fill="#1F5C46"
                     radius={[0, 0, 0, 0]}
@@ -1169,7 +1169,7 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   />
                   <Bar
                     dataKey="savedKwh"
-                    name="Dihemat Cahaya Alami (kWh)"
+                    name="Dihemat Cahaya Alami"
                     stackId="a"
                     fill="#D9A441"
                     radius={[4, 4, 0, 0]}
@@ -1177,16 +1177,6 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                   />
                 </BarChart>
               </ResponsiveContainer>
-            </div>
-
-            {/* Balance Guidance Footer */}
-            <div className="pt-3 border-t border-[#ECEAE3] dark:border-[#222B26] text-xs text-[#424D46] dark:text-[#B9C4BD] leading-relaxed">
-              <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                Keseimbangan Termal &amp; Pencahayaan:
-              </span>{' '}
-              Untuk bangunan tropis Indonesia, kombinasikan WWR 30–40% dengan kaca selektif spektral
-              (VLT ≥ 50%, SC ≤ 0,38) dan kontrol fotokontrol kontinu agar penghematan listrik lampu
-              maksimal tanpa menaikkan beban pendinginan AC (OTTV tetap ≤ 35 W/m²).
             </div>
           </div>
         </div>

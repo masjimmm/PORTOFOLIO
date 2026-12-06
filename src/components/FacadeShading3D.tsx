@@ -855,7 +855,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
             <span>Interactive 3D Solar Shading Lab · WebGL</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-serif-editorial font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-            Visualisasi 3D Fasad &amp; Peneduh Surya (SNI 6389:2020)
+            Visualisasi 3D Fasad &amp; Peneduh Surya
           </h2>
           <p className="text-xs text-[#647068] dark:text-[#96A39B] max-w-2xl leading-relaxed">
             Putar dan perbesar model 3D untuk mengamati jatuhnya bayangan real-time pada kaca fasad, uji sudut sirip horizontal/vertikal, lalu terapkan nilai <span className="font-mono-data">SC<sub>eff</sub></span> langsung ke Kalkulator OTTV.
@@ -894,7 +894,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
           <div className="px-5 py-3 bg-[#F7F5F0] dark:bg-[#141A17] border-t border-[#E4DFD5] dark:border-[#24302A] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono-data text-[#515C55] dark:text-[#96A39B]">
             <span>Seret untuk orbit 360° · Scroll untuk zoom</span>
             <span className="text-[#1E5643] dark:text-[#6EE7B7] font-semibold">
-              Tampak {activeDirObj.name} ({activeDirObj.short}) · {solarMetrics.timeLabel} · SF {solarMetrics.sfWm2} W/m²
+              Tampak {activeDirObj.name} · {activeDirObj.short} · {solarMetrics.timeLabel} · SF {solarMetrics.sfWm2} W/m²
             </span>
           </div>
         </div>
@@ -923,7 +923,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
 
             <div className="p-3 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#24302A]">
               <span className="block text-[10px] uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
-                Radiasi SF ({solarMetrics.cityName})
+                Radiasi SF · {solarMetrics.cityName}
               </span>
               <span className="text-sm font-semibold text-[#B85D38] dark:text-[#F09A79]">
                 {solarMetrics.sfWm2} W/m²
@@ -944,7 +944,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                Orientasi Fasad (Kompas U–T–S–B)
+                Orientasi Fasad
               </span>
               <span className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 Azimuth Surya {Math.round(solarMetrics.azimuthDeg)}°
@@ -976,7 +976,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
             <div className="flex items-center justify-between text-xs">
               <label htmlFor="facade-3d-hour" className="font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5">
                 <Sun className="w-3.5 h-3.5 text-[#B85D38]" />
-                <span>Posisi Matahari (Jam)</span>
+                <span>Posisi Matahari</span>
               </label>
               <span className="font-mono-data text-[11px] font-semibold text-[#B85D38] dark:text-[#F09A79]">
                 {solarMetrics.timeLabel}
@@ -1130,7 +1130,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
               className="w-full py-3 px-4 rounded-xl bg-[#1E5643] hover:bg-[#174636] dark:bg-[#2A785C] dark:hover:bg-[#34906F] text-white text-xs font-medium inline-flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
               <span>
-                Terapkan SCeff {solarMetrics.scEff.toFixed(2)} (Tampak {activeDirObj.name}) ke Kalkulator OTTV
+                Terapkan SCeff {solarMetrics.scEff.toFixed(2)} · Tampak {activeDirObj.name} ke Kalkulator OTTV
               </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>

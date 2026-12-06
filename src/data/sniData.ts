@@ -53,12 +53,12 @@ export function sanitizeLegacyAssetUrl(url: string | undefined | null, fallback:
 
 
 export const DEFAULT_PROFILE: SiteProfileData = {
-  brand: 'Jimmy Juan, S.Tr.T., IAI',
-  heroTitle: 'Sustainable Architecture & Engineering Design.',
+  brand: 'Jimmy Juan Rubino Lamia, S.Tr.T., IAI',
+  heroTitle: 'Green Architecture & Facility Management.',
   educationLine:
-    'Teknik Infrastruktur Sipil dan Perancangan Arsitektur (S.Tr.T.) · Universitas Diponegoro',
+    'Teknik Infrastruktur Sipil dan Perancangan Arsitektur · S.Tr.T. · Universitas Diponegoro',
   bioText:
-    'Profesional multidisiplin di bidang rekayasa bangunan, kinerja bangunan hijau, efisiensi energi, serta manajemen fasilitas rumah sakit. Pemegang Hak Kekayaan Intelektual (HKI) Kalkulator OTTV berbasis SNI 6389:2020 dengan kompetensi pada standar GBCI GREENSHIP dan EDGE, serta berpengalaman dalam pengelolaan infrastruktur dan utilitas klinis kritis rumah sakit sesuai prinsip K3RS.\n\nTersertifikasi BNSP sebagai Ahli Muda K3 Konstruksi (KKNI Level 7) dan Pelaksana Lapangan Pekerjaan Gedung (KKNI Level 6). Mengintegrasikan keahlian arsitektur, rekayasa sipil, teknologi bangunan, keselamatan konstruksi, dan manajemen fasilitas untuk menghadirkan bangunan yang cerdas, efisien, aman, berkelanjutan, dan berdaya tahan tinggi.',
+    'Berfokus pada perancangan arsitektur hijau dan evaluasi termal selubung bangunan mengacu SNI 6389:2020, serta pengelolaan operasional, keandalan utilitas, dan pemeliharaan infrastruktur gedung sesuai standar ISO 41001:2018.',
   portraitUrl: DEFAULT_PORTRAIT_URL,
   heroBgUrl: DEFAULT_HERO_BG_URL,
 };
@@ -69,6 +69,7 @@ export interface ProjectGalleryPhoto {
   id: string;
   url: string;
   phase: ProjectPhotoPhase;
+  categoryLabel?: string;
   stageLabel: string;
   stageLabelEn: string;
   caption: string;
@@ -76,24 +77,35 @@ export interface ProjectGalleryPhoto {
   takenDate: string;
 }
 
+export interface GreenPerformanceSpec {
+  id?: string;
+  label: string;
+  value: string;
+  note: string;
+}
+
+export interface PerformanceMetricItem {
+  id?: string;
+  label: string;
+  value: string;
+}
+
 export interface PortfolioProject {
   id: number;
   title: string;
-  category:
-    | 'Pendidikan'
-    | 'Publik'
-    | 'Komersial'
-    | 'Residensial'
-    | 'Interior'
-    | 'Masterplan';
+  category: string;
   location: string;
   year: string;
-  status: 'Sudah Terbangun' | 'Terbangun Sebagian' | 'Konsep / Skripsi' | 'Tidak Terbangun';
+  status: string;
   tools: string;
   desc: string;
   rev: string;
   image?: string;
   gallery: ProjectGalleryPhoto[];
+  greenSpecs?: GreenPerformanceSpec[];
+  performanceBadge?: string;
+  performanceMetrics?: PerformanceMetricItem[];
+  performanceNote?: string;
 }
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [

@@ -204,7 +204,7 @@ export const OttvRightInsightsPanel: React.FC<OttvRightInsightsPanelProps> = ({
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-medium text-[#1E5643] dark:text-[#34D399]">
               <ThermometerSun className="w-3.5 h-3.5" />
-              <span>Bedah Rumus SNI 6389:2020 · Tampak {activeRow.name} ({activeRow.short})</span>
+              <span>Bedah Rumus SNI 6389:2020 · Tampak {activeRow.name} · {activeRow.short}</span>
             </div>
             <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
               Substitusi numerik langsung komponen perpindahan panas dan keseimbangan pencahayaan kaca aktif.
@@ -269,7 +269,7 @@ export const OttvRightInsightsPanel: React.FC<OttvRightInsightsPanelProps> = ({
                     {term.value} {lbl.flux}
                   </span>
                   <span className="text-[11px] text-[#647068] dark:text-[#8E9B93] ml-1.5">
-                    ({Math.round(term.share)}%)
+                    {Math.round(term.share)}%
                   </span>
                 </div>
               </div>
@@ -296,7 +296,7 @@ export const OttvRightInsightsPanel: React.FC<OttvRightInsightsPanelProps> = ({
           </div>
 
           <div className="rounded-xl bg-[#FAF8F4] dark:bg-[#0F1412] border border-[#E4DFD5] dark:border-[#222B26] p-3">
-            <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Rasio LSG (VLT/SHGC)</p>
+            <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Rasio LSG</p>
             <p className={`font-mono-data tabular-nums text-base font-semibold mt-0.5 ${lsgStatus.tone}`}>
               {lsgRatio.toFixed(2)}
             </p>
@@ -542,12 +542,12 @@ export const OttvRightInsightsPanel: React.FC<OttvRightInsightsPanelProps> = ({
           <div className="rounded-xl bg-[#FAF8F4] dark:bg-[#0F1412] border border-[#E4DFD5] dark:border-[#222B26] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                Prioritas Orientasi Kritis: Tampak {maxRow.name} ({maxRow.short})
+                Prioritas Orientasi Kritis: Tampak {maxRow.name} · {maxRow.short}
               </p>
               <p className="text-xs text-[#515C55] dark:text-[#96A39B] leading-relaxed">
                 {canOptimizeCritical ? (
                   <>
-                    Menerapkan kisi peneduh kinerja tinggi (SCeff 0,34) dan WWR {nextCriticalWwr}% pada tampak{' '}
+                    Menerapkan kisi peneduh kinerja tinggi dan WWR {nextCriticalWwr}% pada tampak{' '}
                     {maxRow.name} diproyeksikan memangkas OTTV tampak ini sebesar{' '}
                     <span className="font-mono-data font-semibold text-[#1E5643] dark:text-[#34D399]">
                       −{toDisplayFlux(critDropSi, unitSystem).toFixed(fluxDec)} {lbl.flux}
@@ -556,7 +556,7 @@ export const OttvRightInsightsPanel: React.FC<OttvRightInsightsPanelProps> = ({
                   </>
                 ) : (
                   <>
-                    Tampak {maxRow.name} sudah menggunakan peneduh kinerja tinggi dan rasio bukaan terkendali ({maxRow.cfg.wwrPct}%). Pertimbangkan peningkatan spesifikasi kaca Low-E untuk margin tambahan.
+                    Tampak {maxRow.name} sudah menggunakan peneduh kinerja tinggi dan rasio bukaan terkendali · {maxRow.cfg.wwrPct}%. Pertimbangkan peningkatan spesifikasi kaca Low-E untuk margin tambahan.
                   </>
                 )}
               </p>
@@ -587,7 +587,7 @@ export const OttvRightInsightsPanel: React.FC<OttvRightInsightsPanelProps> = ({
               <p className="text-xs text-[#515C55] dark:text-[#96A39B] leading-relaxed">
                 {canOptimizeWall ? (
                   <>
-                    Beralih ke cat putih kilap reflektif (Tabel 2, α = 0,25) + lapisan SRI menurunkan komponen konduksi dinding tampak {activeRow.name} hingga{' '}
+                    Beralih ke cat putih kilap reflektif + lapisan SRI menurunkan komponen konduksi dinding tampak {activeRow.name} hingga{' '}
                     <span className="font-mono-data font-semibold text-[#1E5643] dark:text-[#34D399]">
                       −{toDisplayFlux(wallDropSi, unitSystem).toFixed(fluxDec)} {lbl.flux}
                     </span>
@@ -595,7 +595,7 @@ export const OttvRightInsightsPanel: React.FC<OttvRightInsightsPanelProps> = ({
                   </>
                 ) : (
                   <>
-                    Dinding tampak {activeRow.name} sudah memiliki absorptansi reflektif rendah (α efektif {activeRow.alphaEff.toFixed(2)}). Fokuskan efisiensi pada pengurangan Uw insulasi atau radiasi kaca.
+                    Dinding tampak {activeRow.name} sudah memiliki absorptansi reflektif rendah · α efektif {activeRow.alphaEff.toFixed(2)}. Fokuskan efisiensi pada pengurangan Uw insulasi atau radiasi kaca.
                   </>
                 )}
               </p>
@@ -606,7 +606,7 @@ export const OttvRightInsightsPanel: React.FC<OttvRightInsightsPanelProps> = ({
                 onClick={() => onApplyReflectiveWall(activeRow.key)}
                 className="px-3.5 py-2 rounded-xl border border-[#1E5643] dark:border-[#34D399] text-[#1E5643] dark:text-[#34D399] hover:bg-[#1E5643] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0B1411] text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer"
               >
-                Terapkan Cat SRI ({activeRow.short})
+                Terapkan Cat SRI · {activeRow.short}
               </button>
             )}
           </div>
@@ -620,7 +620,7 @@ export const OttvRightInsightsPanel: React.FC<OttvRightInsightsPanelProps> = ({
             >
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate">
-                  Uji Keseimbangan Daylight (sDA)
+                  Uji Keseimbangan Daylight
                 </p>
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] truncate mt-0.5">
                   Sinkron otomatis WWR {weightedWwrPct.toFixed(0)}% &amp; VLT {activeRow.glass.lt}%

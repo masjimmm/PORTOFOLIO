@@ -2120,8 +2120,8 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     });
                     onNotify?.(
                       'Sync to Database Berhasil',
-                      `${res.fileName} diunduh (template Google Sheet CSV) & sesi desain dicatat ke Firestore${
-                        res.firestoreSynced ? '.' : ' (verifikasi email untuk arsip cloud).'
+                      `${res.fileName} diunduh & sesi desain dicatat ke Firestore${
+                        res.firestoreSynced ? '.' : ' .'
                       }`
                     );
                   } finally {
@@ -2164,29 +2164,29 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             type="button"
             onClick={() => {
               if (!isSignedIn) {
-                onRequireAuthForExport?.('Laporan Excel (.xlsx)');
+                onRequireAuthForExport?.('Laporan Excel');
                 return;
               }
-              if (onRequireAuthForExport && !onRequireAuthForExport('Laporan Excel (.xlsx)')) {
+              if (onRequireAuthForExport && !onRequireAuthForExport('Laporan Excel')) {
                 return;
               }
               if (activeModule === 'ottv') {
                 const fileName = exportOttvDatabaseToExcelXlsx(ottvActiveExportSnapshot, []);
                 onNotify?.(
-                  'Workbook Excel (.xlsx) Diunduh',
+                  'Workbook Excel Diunduh',
                   `File ${fileName} siap dibuka di Excel & Google Sheets lengkap dengan rumus SNI 6389:2020.`
                 );
                 return;
               }
               const csvEsc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
               const lines: string[] = [
-                ['Green Building Lab — Jimmy Juan', 'Ekspor Excel (.csv)', new Date().toLocaleString('id-ID')].map(csvEsc).join(','),
+                ['Green Building Lab — Jimmy Juan', 'Ekspor Excel', new Date().toLocaleString('id-ID')].map(csvEsc).join(','),
                 '',
-                ['RINGKASAN OTTV (SNI 6389:2020)', `Kota: ${ottvCity}`, `Tipologi: ${activeTypology.shortName}`, `OTTV Total: ${ottvCalc.avg.toFixed(2)} W/m2`, `Target: <= ${ottvTargetSi.toFixed(1)} W/m2`, ottvCalc.avg <= ottvTargetSi ? 'LULUS SNI' : 'MELEBIHI TARGET'].map(csvEsc).join(','),
-                ['Arah', 'Luas (m2)', 'WWR (%)', 'Uw (W/m2K)', 'Uf (W/m2K)', 'SC Total', 'SF (W/m2)', 'Konduksi Dinding', 'Konduksi Kaca', 'Radiasi Kaca', 'OTTVi (W/m2)'].map(csvEsc).join(','),
+                ['RINGKASAN OTTV', `Kota: ${ottvCity}`, `Tipologi: ${activeTypology.shortName}`, `OTTV Total: ${ottvCalc.avg.toFixed(2)} W/m2`, `Target: <= ${ottvTargetSi.toFixed(1)} W/m2`, ottvCalc.avg <= ottvTargetSi ? 'LULUS SNI' : 'MELEBIHI TARGET'].map(csvEsc).join(','),
+                ['Arah', 'Luas', 'WWR', 'Uw', 'Uf', 'SC Total', 'SF', 'Konduksi Dinding', 'Konduksi Kaca', 'Radiasi Kaca', 'OTTVi'].map(csvEsc).join(','),
                 ...contributingOttvRows.map((r) =>
                   [
-                    `${r.name} (${r.key})`,
+                    `${r.name} · ${r.key}`,
                     r.cfg.areaM2,
                     r.cfg.wwrPct,
                     r.uw.toFixed(2),
@@ -2202,11 +2202,11 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     .join(',')
                 ),
                 '',
-                ['RINGKASAN RTTV (SNI 6389:2020)', `Kota: ${rttvCity}`, `Luas Atap Masif: ${rttvAr} m2`, `Luas Skylight: ${rttvAs} m2`, `Rasio Skylight: ${rttvCalc.srr.toFixed(1)}%`, `RTTV Total: ${rttvCalc.total.toFixed(2)} W/m2`, `Target: <= ${rttvCalc.limit.toFixed(1)} W/m2`, rttvCalc.pass ? 'LULUS SNI' : 'MELEBIHI TARGET'].map(csvEsc).join(','),
-                ['Komponen RTTV', 'Konduksi Atap Masif (W/m2)', 'Konduksi Skylight (W/m2)', 'Radiasi Skylight (W/m2)'].map(csvEsc).join(','),
+                ['RINGKASAN RTTV', `Kota: ${rttvCity}`, `Luas Atap Masif: ${rttvAr} m2`, `Luas Skylight: ${rttvAs} m2`, `Rasio Skylight: ${rttvCalc.srr.toFixed(1)}%`, `RTTV Total: ${rttvCalc.total.toFixed(2)} W/m2`, `Target: <= ${rttvCalc.limit.toFixed(1)} W/m2`, rttvCalc.pass ? 'LULUS SNI' : 'MELEBIHI TARGET'].map(csvEsc).join(','),
+                ['Komponen RTTV', 'Konduksi Atap Masif', 'Konduksi Skylight', 'Radiasi Skylight'].map(csvEsc).join(','),
                 ['Nilai', rttvCalc.termOpaque.toFixed(2), rttvCalc.termCond.toFixed(2), rttvCalc.termRad.toFixed(2)].map(csvEsc).join(','),
                 '',
-                ['RINGKASAN IKE (PERMEN ESDM 13/2012)', `Tipologi: ${ikeCalc.crit.name}`, `Luas Lantai: ${ikeArea} m2`, `Total Listrik: ${ikeCalc.totalKwh} kWh/bln`, `IKE Bulanan: ${ikeCalc.ikeMonth.toFixed(2)} kWh/m2/bln`, `Status: ${ikeCalc.status}`, `Estimasi Biaya/Thn: ${ikeCalc.costLabel}`].map(csvEsc).join(','),
+                ['RINGKASAN IKE', `Tipologi: ${ikeCalc.crit.name}`, `Luas Lantai: ${ikeArea} m2`, `Total Listrik: ${ikeCalc.totalKwh} kWh/bln`, `IKE Bulanan: ${ikeCalc.ikeMonth.toFixed(2)} kWh/m2/bln`, `Status: ${ikeCalc.status}`, `Estimasi Biaya/Thn: ${ikeCalc.costLabel}`].map(csvEsc).join(','),
               ];
               const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {
                 type: 'text/csv;charset=utf-8;',
@@ -2220,7 +2220,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               document.body.removeChild(a);
               URL.revokeObjectURL(url);
               onNotify?.(
-                'Laporan Excel (.csv) Diunduh',
+                'Laporan Excel Diunduh',
                 'Ringkasan lengkap OTTV tampak aktif, RTTV atap, dan audit IKE siap dibuka di Microsoft Excel.'
               );
             }}
@@ -2350,7 +2350,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <p className="text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                    Skenario Iklim OTTV (dari Simulator Pasif)
+                    Skenario Iklim OTTV
                   </p>
                   <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
                     Beralih antara kondisi standar SNI 6389:2020 dan hingga 3 skenario iklim tapak tersimpan untuk menguji sensitivitas OTTV.
@@ -2403,7 +2403,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       onClick={onSeedDefaultScenarios}
                       className="px-3 py-1.5 rounded-md text-xs font-medium text-[#1F5C46] dark:text-[#34D399] hover:bg-white/70 dark:hover:bg-[#1A221E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
-                      + Buat 3 Skenario (Optimis / Rata-rata / Pesimis)
+                      + Buat 3 Skenario
                     </button>
                   )}
                 </div>
@@ -2417,9 +2417,9 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>
-                      SF ×{activeOttvScenario.solarFactorMultiplier.toFixed(2)} (
+                      SF ×{activeOttvScenario.solarFactorMultiplier.toFixed(2)} · 
                       {activeOttvScenario.solarFactorMultiplier >= 1 ? '+' : ''}
-                      {Math.round((activeOttvScenario.solarFactorMultiplier - 1) * 100)}%)
+                      {Math.round((activeOttvScenario.solarFactorMultiplier - 1) * 100)}%
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>ΔT kaca {activeOttvScenario.deltaTGlassK.toFixed(1)} K</span>
@@ -2463,7 +2463,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                         className="inline-flex items-center gap-1.5 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]"
                       >
                         <Building2 className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                        <span>Tipologi bangunan (Target SNI 6389:2020)</span>
+                        <span>Tipologi bangunan</span>
                       </label>
                       <span className="text-[11px] font-mono-data tabular-nums text-[#1F5C46] dark:text-[#34D399]">
                         OTTV ≤ {ottvTargetDisp} {lbl.flux}
@@ -2520,7 +2520,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       htmlFor="ottv-city"
                       className="block text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1.5"
                     >
-                      1. Lokasi kota (Tabel 8 SNI · berlaku untuk seluruh tampak)
+                      1. Lokasi kota
                     </label>
                     <select
                       id="ottv-city"
@@ -2530,9 +2530,9 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     >
                       {SNI_CITIES.map((c) => (
                         <option key={c.city} value={c.city}>
-                          {c.city} (B: {toDisplayFlux(c.W, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)} · T:{' '}
+                          {c.city} · B: {toDisplayFlux(c.W, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)} · T:{' '}
                           {toDisplayFlux(c.E, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)} · Atap:{' '}
-                          {toDisplayFlux(c.roof, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)} {lbl.flux})
+                          {toDisplayFlux(c.roof, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)} {lbl.flux}
                         </option>
                       ))}
                     </select>
@@ -2565,7 +2565,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
                         <Compass className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                        <span>Tampak fasad aktif ({activeDirs.length}/8 arah)</span>
+                        <span>Tampak fasad aktif · {activeDirs.length}/8 arah</span>
                       </div>
                       <span className="text-[11px] font-mono-data text-[#647068] dark:text-[#8E9B93]">
                         Default 4 arah utama · tambah/hapus dinamis
@@ -2649,10 +2649,10 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             }}
                             className="w-full px-3 py-1.5 rounded-lg border border-dashed border-[#1E5643]/50 dark:border-[#34D399]/50 bg-[#EDF6F2]/60 dark:bg-[#152821]/60 text-[11px] font-medium text-[#1E5643] dark:text-[#6EE7B7] cursor-pointer"
                           >
-                            <option value="">+ Tambah Tampak / Orientasi ({inactiveDirs.length} tersedia)...</option>
+                            <option value="">+ Tambah Tampak / Orientasi · {inactiveDirs.length} tersedia...</option>
                             {inactiveDirs.map((d) => (
                               <option key={d.key} value={d.key}>
-                                + {d.name} ({d.short}) — SF {ottvCalc.cityObj[d.key]} W/m²
+                                + {d.name} · {d.short} — SF {ottvCalc.cityObj[d.key]} W/m²
                               </option>
                             ))}
                           </select>
@@ -2680,7 +2680,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#ECEAE3] dark:border-[#222B26]">
                     <div>
                       <p className="text-xs font-mono-data text-[#1F5C46] dark:text-[#34D399]">
-                        Tampak {activeDirMeta.name} ({activeDirMeta.short}) · SF{' '}
+                        Tampak {activeDirMeta.name} · {activeDirMeta.short} · SF{' '}
                         {toDisplayFlux(activeRow.sf, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)}{' '}
                         {lbl.flux}
                       </p>
@@ -2704,7 +2704,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       htmlFor="ottv-facade-area"
                       className="col-span-7 text-xs font-medium text-[#515C55] dark:text-[#A4B0A9]"
                     >
-                      Luas tampak {activeDirMeta.name} A<sub>{activeDirMeta.short}</sub> ({lbl.area})
+                      Luas tampak {activeDirMeta.name} A<sub>{activeDirMeta.short}</sub> · {lbl.area}
                       <span className="block text-[10px] font-normal text-[#647068] dark:text-[#8E9B93]">
                         Isi 0 jika bangunan tidak memiliki fasad arah ini
                       </span>
@@ -2730,7 +2730,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   <div className="space-y-2 pt-3 border-t border-[#ECEAE3] dark:border-[#222B26]">
                     <div className="flex justify-between text-xs">
                       <label htmlFor="ottv-wwr" className="font-medium text-[#515C55] dark:text-[#A4B0A9]">
-                        2. Rasio bukaan kaca (WWR) — {activeDirMeta.name}
+                        2. Rasio bukaan kaca {activeDirMeta.name}
                       </label>
                       <span className="font-mono-data font-semibold text-[#1F5C46] dark:text-[#34D399]">
                         {activeFacade.wwrPct}%
@@ -2802,9 +2802,9 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                         {activeFacade.customGlass && (
                           <optgroup label="Kaca Terpilih / Katalog Indonesia">
                             <option value="custom">
-                              {activeFacade.customGlass.name} (U{' '}
+                              {activeFacade.customGlass.name} · U{' '}
                               {toDisplayU(activeFacade.customGlass.uf, unitSystem).toFixed(2)} · SHGC{' '}
-                              {(activeFacade.customGlass.sfPct / 100).toFixed(2)})
+                              {(activeFacade.customGlass.sfPct / 100).toFixed(2)}
                             </option>
                           </optgroup>
                         )}
@@ -2812,7 +2812,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           <optgroup key={grp.label} label={grp.label}>
                             {grp.items.map((g) => (
                               <option key={g.idx} value={String(g.idx)}>
-                                {g.name} (U {toDisplayU(g.uf, unitSystem).toFixed(2)} · SC {g.sck})
+                                {g.name} · U {toDisplayU(g.uf, unitSystem).toFixed(2)} · SC {g.sck}
                               </option>
                             ))}
                           </optgroup>
@@ -2840,7 +2840,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                         htmlFor="ottv-shading"
                         className="block text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1.5"
                       >
-                        4. Peneduh luar (SC<sub>eff</sub>)
+                        4. Peneduh luar · SC<sub>eff</sub>
                       </label>
                       <select
                         id="ottv-shading"
@@ -2889,8 +2889,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   <div className="space-y-2 pt-3 border-t border-[#ECEAE3] dark:border-[#222B26]">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-[#515C55] dark:text-[#A4B0A9]">
-                        3b. Kusen jendela tampak {activeDirMeta.name} (Tabel 3)
-                      </span>
+                        3b. Kusen jendela tampak {activeDirMeta.name}</span>
                       <span className="font-mono-data text-[#1F5C46] dark:text-[#34D399]">
                         U<sub>f</sub> = {toDisplayU(activeRow.ufSys, unitSystem).toFixed(2)} {lbl.uVal}
                       </span>
@@ -2939,7 +2938,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   <div className="space-y-2.5 pt-3 border-t border-[#ECEAE3] dark:border-[#222B26]">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-medium text-[#515C55] dark:text-[#A4B0A9]">
-                        5. Absorptansi termal α (Tabel 1 &amp; 2)
+                        5. Absorptansi termal α
                       </span>
                       <span className="font-mono-data text-[#1F5C46] dark:text-[#34D399]">
                         α = {activeRow.alphaEff.toFixed(2)}
@@ -2959,7 +2958,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       >
                         {SNI_TABEL_1.map((m, i) => (
                           <option key={m.name} value={i}>
-                            {m.name} (α {m.alpha})
+                            {m.name} · α {m.alpha}
                           </option>
                         ))}
                       </select>
@@ -2991,7 +2990,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                         }
                         className="rounded"
                       />
-                      <span>Cat tersertifikasi SRI (gunakan nilai α cat saja)</span>
+                      <span>Cat tersertifikasi SRI</span>
                     </label>
                   </div>
 
@@ -3011,8 +3010,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <span className="text-xs font-medium text-[#515C55] dark:text-[#A4B0A9]">
-                          6. Lapisan dinding tampak {activeDirMeta.name} (Tabel 4–7)
-                        </span>
+                          6. Lapisan dinding tampak {activeDirMeta.name}</span>
                         {canAcceptZone('ottv-wall', draggingMaterial) && (
                           <p className="text-[11px] font-medium text-[#1F5C46] dark:text-[#34D399] mt-0.5">
                             Lepas material di sini untuk menambahkan lapisan dinding baru
@@ -3061,12 +3059,12 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           >
                             {l.matIdx === -1 && l.customName && (
                               <option value={-1}>
-                                {l.customName} (k={toDisplayK(l.customK || 0.04, unitSystem).toFixed(2)} · Kustom)
+                                {l.customName} · k={toDisplayK(l.customK || 0.04, unitSystem).toFixed(2)} · Kustom
                               </option>
                             )}
                             {SNI_TABEL_5.map((m, mi) => (
                               <option key={m.name} value={mi}>
-                                {m.name} (k={toDisplayK(m.k, unitSystem).toFixed(2)})
+                                {m.name} · k={toDisplayK(m.k, unitSystem).toFixed(2)}
                               </option>
                             ))}
                           </select>
@@ -3116,8 +3114,8 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           htmlFor="ottv-rup"
                           className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                         >
-                          Permukaan dalam R<sub>UP</sub> (R<sub>UL</sub>:{' '}
-                          {toDisplayR(0.044, unitSystem).toFixed(2)})
+                          Permukaan dalam R<sub>UP</sub> · R<sub>UL</sub>:{' '}
+                          {toDisplayR(0.044, unitSystem).toFixed(2)}
                         </label>
                         <select
                           id="ottv-rup"
@@ -3142,8 +3140,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           htmlFor="ottv-rru"
                           className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                         >
-                          Rongga udara R<sub>RU</sub> (Tabel 6)
-                        </label>
+                          Rongga udara R<sub>RU</sub></label>
                         <select
                           id="ottv-rru"
                           value={activeFacade.rruIdx}
@@ -3219,21 +3216,21 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             components={[
                               {
                                 symbol: 'Q_rad',
-                                label: 'Radiasi kaca (SC·WWR·SF)',
+                                label: 'Radiasi kaca',
                                 value: `${toDisplayFlux(ottvCalc.avgRg, unitSystem).toFixed(fluxDec)} ${lbl.flux}`,
                                 sharePct: radShare,
                                 tone: radShare > 55 ? 'bad' : 'warn',
                               },
                               {
                                 symbol: 'Q_dind',
-                                label: 'Konduksi dinding (α·Uw·TDEk)',
+                                label: 'Konduksi dinding',
                                 value: `${toDisplayFlux(ottvCalc.avgCw, unitSystem).toFixed(fluxDec)} ${lbl.flux}`,
                                 sharePct: wallShare,
                                 tone: 'good',
                               },
                               {
                                 symbol: 'Q_kaca',
-                                label: 'Konduksi kaca (Uf·WWR·5K)',
+                                label: 'Konduksi kaca',
                                 value: `${toDisplayFlux(ottvCalc.avgCg, unitSystem).toFixed(fluxDec)} ${lbl.flux}`,
                                 sharePct: glassCondShare,
                                 tone: 'info',
@@ -3242,14 +3239,14 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             optimizationTips={
                               ottvGapSi > 0
                                 ? [
-                                    `Turunkan OTTV sebesar ${toDisplayFlux(ottvGapSi, unitSystem).toFixed(fluxDec)} ${lbl.flux} untuk memenuhi target ${activeTypology.shortName} (≤ ${ottvTargetDisp} ${lbl.flux}).`,
+                                    `Turunkan OTTV sebesar ${toDisplayFlux(ottvGapSi, unitSystem).toFixed(fluxDec)} ${lbl.flux} untuk memenuhi target ${activeTypology.shortName} · ≤ ${ottvTargetDisp} ${lbl.flux}.`,
                                     radShare >= 50
-                                      ? `Radiasi kaca menyumbang ${Math.round(radShare)}% beban: ganti kaca ke SC lebih rendah (Low-E / Reflective SC ≤ 0,38), tambahkan overstek/sirip (SCeff ≤ 0,75), atau kurangi WWR.`
-                                      : `Konduksi dinding menyumbang ${Math.round(wallShare)}%: gunakan cat warna terang (α ≤ 0,45 sesuai Tabel 2) atau tambah insulasi dinding untuk menurunkan Uw.`,
+                                      ? `Radiasi kaca menyumbang ${Math.round(radShare)}% beban: ganti kaca ke SC lebih rendah, tambahkan overstek/sirip, atau kurangi WWR.`
+                                      : `Konduksi dinding menyumbang ${Math.round(wallShare)}%: gunakan cat warna terang atau tambah insulasi dinding untuk menurunkan Uw.`,
                                   ]
                                 : [
                                     `Selubung sudah memenuhi SNI 6389:2020 dengan margin aman ${toDisplayFlux(Math.abs(ottvGapSi), unitSystem).toFixed(fluxDec)} ${lbl.flux}.`,
-                                    'Pertahankan keseimbangan antara SC rendah dan VLT ≥ 40% agar pencahayaan alami (daylight) tetap optimal.',
+                                    'Pertahankan keseimbangan antara SC rendah dan VLT ≥ 40% agar pencahayaan alami tetap optimal.',
                                   ]
                             }
                           />
@@ -3258,30 +3255,30 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           {toDisplayFlux(ottvCalc.avg, unitSystem).toFixed(fluxDec)}
                         </p>
                         <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-                          {lbl.flux} ({ottvCalc.activeCount} tampak)
+                          {lbl.flux} · {ottvCalc.activeCount} tampak
                         </p>
                       </div>
 
                       <div>
                         <div className="flex items-center gap-1 text-xs text-[#647068] dark:text-[#8E9B93]">
-                          <span>Tertinggi (kritis)</span>
+                          <span>Tertinggi</span>
                           <FormulaInsightTooltip
                             align="center"
                             title={`Tampak Kritis — ${ottvCalc.maxR.name}`}
-                            standardRef="SNI 6389:2020 Tabel 8 (Faktor Surya)"
+                            standardRef="SNI 6389:2020 Tabel 8"
                             formula={`OTTV(${ottvCalc.maxR.short}) = ${toDisplayFlux(ottvCalc.maxR.cw, unitSystem).toFixed(fluxDec)} + ${toDisplayFlux(ottvCalc.maxR.cg, unitSystem).toFixed(fluxDec)} + ${toDisplayFlux(ottvCalc.maxR.rg, unitSystem).toFixed(fluxDec)}`}
-                            summary={`Orientasi ${ottvCalc.maxR.name} menerima beban termal terbesar karena kombinasi Faktor Surya (SF) dan konfigurasi bukaan (WWR ${ottvCalc.maxR.cfg.wwrPct}%).`}
+                            summary={`Orientasi ${ottvCalc.maxR.name} menerima beban termal terbesar karena kombinasi Faktor Surya dan konfigurasi bukaan · WWR ${ottvCalc.maxR.cfg.wwrPct}%.`}
                             components={[
                               {
                                 symbol: 'SF',
-                                label: `Faktor surya ${ottvCity} (${ottvCalc.maxR.short})`,
+                                label: `Faktor surya ${ottvCity} · ${ottvCalc.maxR.short}`,
                                 value: `${toDisplayFlux(ottvCalc.maxR.sf, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)} ${lbl.flux}`,
                                 tone: 'warn',
                               },
                               {
                                 symbol: 'SC',
-                                label: 'SC total (SCk × SCeff)',
-                                value: `${maxScTotal.toFixed(2)} (${ottvCalc.maxR.glass.sck.toFixed(2)} × ${ottvCalc.maxR.shading.sceff.toFixed(2)})`,
+                                label: 'SC total',
+                                value: `${maxScTotal.toFixed(2)} · ${ottvCalc.maxR.glass.sck.toFixed(2)} × ${ottvCalc.maxR.shading.sceff.toFixed(2)}`,
                                 tone: maxScTotal > 0.45 ? 'bad' : 'good',
                               },
                               {
@@ -3295,7 +3292,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             optimizationTips={[
                               `Klik baris "${ottvCalc.maxR.name}" pada tabel di bawah untuk langsung menyunting orientasi kritis ini.`,
                               ottvCalc.maxR.cfg.wwrPct > 30
-                                ? `Kurangi WWR pada tampak ${ottvCalc.maxR.name} dari ${ottvCalc.maxR.cfg.wwrPct}% menuju ≤ 30%, atau pasang peneduh luar (sirip vertikal/overstek) untuk menurunkan SCeff.`
+                                ? `Kurangi WWR pada tampak ${ottvCalc.maxR.name} dari ${ottvCalc.maxR.cfg.wwrPct}% menuju ≤ 30%, atau pasang peneduh luar untuk menurunkan SCeff.`
                                 : `Gunakan kaca berlapis Low-E / Double Glazing untuk menekan SCk < 0,40 dan Uf pada tampak ${ottvCalc.maxR.name}.`,
                             ]}
                           />
@@ -3304,13 +3301,13 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           {toDisplayFlux(ottvCalc.maxR.tot, unitSystem).toFixed(fluxDec)}
                         </p>
                         <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-                          {ottvCalc.maxR.name} (SF {toDisplayFlux(ottvCalc.maxR.sf, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)})
+                          {ottvCalc.maxR.name} · SF {toDisplayFlux(ottvCalc.maxR.sf, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)}
                         </p>
                       </div>
 
                       <div>
                         <div className="flex items-center gap-1 text-xs text-[#647068] dark:text-[#8E9B93]">
-                          <span>Terendah (aman)</span>
+                          <span>Terendah</span>
                           <FormulaInsightTooltip
                             align="center"
                             title={`Tampak Terendah — ${ottvCalc.minR.name}`}
@@ -3332,7 +3329,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                               },
                             ]}
                             optimizationTips={[
-                              `Prioritaskan bukaan pencahayaan alami (daylight) lebih lebar pada tampak ber-SF rendah seperti ${ottvCalc.minR.name}, sambil meminimalkan kaca pada sisi Timur/Barat.`,
+                              `Prioritaskan bukaan pencahayaan alami lebih lebar pada tampak ber-SF rendah seperti ${ottvCalc.minR.name}, sambil meminimalkan kaca pada sisi Timur/Barat.`,
                               'Dalam SNI 6389:2020, kinerja baik pada satu orientasi dapat mengompensasi tampak lain melalui pembobotan luas Aᵢ.',
                             ]}
                           />
@@ -3341,13 +3338,13 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           {toDisplayFlux(ottvCalc.minR.tot, unitSystem).toFixed(fluxDec)}
                         </p>
                         <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-                          {ottvCalc.minR.name} (SF {toDisplayFlux(ottvCalc.minR.sf, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)})
+                          {ottvCalc.minR.name} · SF {toDisplayFlux(ottvCalc.minR.sf, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)}
                         </p>
                       </div>
 
                       <div>
                         <div className="flex items-center gap-1 text-xs text-[#647068] dark:text-[#8E9B93]">
-                          <span>Status SNI ({activeTypology.shortName})</span>
+                          <span>Status SNI · {activeTypology.shortName}</span>
                           <FormulaInsightTooltip
                             align="right"
                             title={`Kepatuhan Target ${activeTypology.name}`}
@@ -3378,7 +3375,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                               ottvCalc.avg <= ottvTargetSi
                                 ? 'Bangunan lulus syarat selubung vertikal. Simpan sebagai Desain A/B di panel perbandingan untuk menguji varian penghematan biaya kaca.'
                                 : `Fokus pada ${ottvCalc.activeCount - ottvCalc.passCount} tampak yang masih kritis; menurunkan SC kaca sebesar 0,15 umumnya mengurangi OTTV 5–9 W/m².`,
-                              'Pastikan pemilihan kusen (Tabel 3: thermal break / uPVC) juga dioptimalkan jika WWR ≥ 40%.',
+                              'Pastikan pemilihan kusen juga dioptimalkan jika WWR ≥ 40%.',
                             ]}
                           />
                         </div>
@@ -3403,7 +3400,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-[#ECEAE3] dark:border-[#222B26] flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                      Rekapitulasi OTTV {ottvCalc.rows.length} tampak aktif (klik baris untuk ubah tampak)
+                      Rekapitulasi OTTV {ottvCalc.rows.length} tampak aktif
                     </span>
                     <span className="font-mono-data text-[#1F5C46] dark:text-[#34D399]">
                       {ottvCity} · ΣA {toDisplayArea(ottvCalc.totalAreaM2, unitSystem).toLocaleString('id-ID')}{' '}
@@ -3428,7 +3425,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                         >
                           <div className="flex items-center justify-between gap-1">
                             <span className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate">
-                              {r.name} ({r.short})
+                              {r.name} · {r.short}
                             </span>
                             <span
                               className={`text-[10px] font-mono-data font-semibold ${
@@ -3492,7 +3489,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                               } ${isOff ? 'opacity-50' : ''}`}
                             >
                               <td className="py-2.5 px-3.5 text-[#171B18] dark:text-[#EEF1EF] font-medium whitespace-nowrap">
-                                {r.name} ({r.short})
+                                {r.name} · {r.short}
                               </td>
                               <td className="py-2.5 px-2 text-right text-[#647068] dark:text-[#8E9B93]">
                                 {toDisplayArea(r.cfg.areaM2, unitSystem)}
@@ -3543,7 +3540,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                      Grafik dekomposisi OTTV {ottvCalc.rows.length} tampak aktif terhadap target {ottvTargetDisp} {lbl.flux} ({activeTypology.shortName})
+                      Grafik dekomposisi OTTV {ottvCalc.rows.length} tampak aktif terhadap target {ottvTargetDisp} {lbl.flux} · {activeTypology.shortName}
                     </span>
                     <div className="flex items-center gap-2">
                       <span className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
@@ -3557,13 +3554,13 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                         formula="OTTVᵢ = [α·Uw·(1−WWR)·TDEk] + [Uf·WWR·ΔT] + [SCk·SCeff·WWR·SF]"
                         summary="Setiap batang menunjukkan kontribusi 3 mekanisme perpindahan panas pada selubung vertikal agar optimasi tepat sasaran."
                         components={[
-                          { symbol: 'Hijau', label: 'Konduksi dinding masif (Tabel 1, 2, 5, 7)', value: 'α · Uw · (1−WWR) · TDEk', tone: 'good' },
-                          { symbol: 'Biru', label: 'Konduksi jendela + kusen (Tabel 3)', value: 'Uf · WWR · 5 K', tone: 'info' },
-                          { symbol: 'Terakota', label: 'Radiasi matahari langsung (Tabel 8)', value: 'SCk · SCeff · WWR · SF', tone: 'bad' },
+                          { symbol: 'Hijau', label: 'Konduksi dinding masif', value: 'α · Uw · (1−WWR) · TDEk', tone: 'good' },
+                          { symbol: 'Biru', label: 'Konduksi jendela + kusen', value: 'Uf · WWR · 5 K', tone: 'info' },
+                          { symbol: 'Terakota', label: 'Radiasi matahari langsung', value: 'SCk · SCeff · WWR · SF', tone: 'bad' },
                         ]}
                         optimizationTips={[
-                          'Porsi terakota (radiasi kaca) paling efektif diturunkan melalui kaca SC rendah + peneduh luar (SCeff) + pengurangan WWR.',
-                          'Porsi hijau (dinding) diturunkan dengan cat reflektif (α rendah) dan lapisan insulasi atau bata ringan AAC.',
+                          'Porsi terakota paling efektif diturunkan melalui kaca SC rendah + peneduh luar + pengurangan WWR.',
+                          'Porsi hijau diturunkan dengan cat reflektif dan lapisan insulasi atau bata ringan AAC.',
                         ]}
                       />
                     </div>
@@ -3605,7 +3602,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             return (
                               <div className="rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] px-3 py-2.5 shadow-sm text-xs space-y-1">
                                 <p className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                                  Tampak {d.nama} ({d.arah}) · WWR {d.wwr}% · {d.kusen}
+                                  Tampak {d.nama} · {d.arah} · WWR {d.wwr}% · {d.kusen}
                                 </p>
                                 <p className="font-mono-data text-[#1F5C46] dark:text-[#6EE7B7]">
                                   Konduksi dinding: {d.dinding.toFixed(fluxDec)} {lbl.flux}
@@ -3690,7 +3687,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     setSelectedDir(dirKey);
                     onNotify?.(
                       'Tampak Kritis Dioptimalkan',
-                      `WWR ${nextWwr}% dan kisi peneduh kinerja tinggi (SCeff 0,34) diterapkan pada tampak ${dirKey}.`
+                      `WWR ${nextWwr}% dan kisi peneduh kinerja tinggi diterapkan pada tampak ${dirKey}.`
                     );
                   }}
                   onApplyReflectiveWall={(dirKey) => {
@@ -3704,7 +3701,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     }));
                     onNotify?.(
                       'Cat Reflektif SRI Diterapkan',
-                      `Cat putih kilap (α = 0,25) + lapisan SRI aktif pada tampak ${dirKey}.`
+                      `Cat putih kilap + lapisan SRI aktif pada tampak ${dirKey}.`
                     );
                   }}
                   onNavigateModule={onChangeModule}
@@ -3715,7 +3712,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                        Potongan Lapisan Dinding — Tampak {activeDirMeta.name} ({activeDirMeta.short})
+                        Potongan Lapisan Dinding — Tampak {activeDirMeta.name} · {activeDirMeta.short}
                       </p>
                       <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
                         Profil penampang termal multi-lapis berdasarkan Tabel 5 SNI 6389:2020
@@ -3820,9 +3817,8 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               </div>
               <div className="text-[#647068] dark:text-[#8E9B93]">
                 {activeTypology.standardRef} · Tipologi {activeTypology.shortName} · Satuan aktif: {lbl.systemName} · Target ≤{' '}
-                {rttvTargetDisp} {lbl.flux} (dengan skylight) atau ≤{' '}
-                {rttvOpaqueTargetDisp} {lbl.flux} (tanpa skylight)
-              </div>
+                {rttvTargetDisp} {lbl.flux} atau ≤{' '}
+                {rttvOpaqueTargetDisp} {lbl.flux}</div>
             </div>
 
             <div data-tour="rttv-module" className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
@@ -3852,7 +3848,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       className="inline-flex items-center gap-1.5 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]"
                     >
                       <Building2 className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                      <span>Tipologi bangunan (Target SNI 6389:2020)</span>
+                      <span>Tipologi bangunan</span>
                     </label>
                     <span className="text-[11px] font-mono-data tabular-nums text-[#1F5C46] dark:text-[#34D399]">
                       RTTV ≤ {toDisplayFlux(rttvCalc.limit, unitSystem).toFixed(fluxDec)} {lbl.flux}
@@ -3909,7 +3905,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     htmlFor="rttv-city"
                     className="block text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1.5"
                   >
-                    Lokasi kota (SF atap Tabel 8)
+                    Lokasi kota
                   </label>
                   <select
                     id="rttv-city"
@@ -3924,8 +3920,8 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   >
                     {SNI_CITIES.map((c) => (
                       <option key={c.city} value={c.city}>
-                        {c.city} (SF Atap: {toDisplayFlux(c.roof, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)}{' '}
-                        {lbl.flux})
+                        {c.city} · SF Atap: {toDisplayFlux(c.roof, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)}{' '}
+                        {lbl.flux}
                       </option>
                     ))}
                   </select>
@@ -3956,7 +3952,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 <div className="grid grid-cols-2 gap-3.5">
                   <div>
                     <label htmlFor="rttv-ar" className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Luas atap Ar ({lbl.area})
+                      Luas atap Ar · {lbl.area}
                     </label>
                     <input
                       id="rttv-ar"
@@ -3969,7 +3965,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   </div>
                   <div>
                     <label htmlFor="rttv-as" className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Luas skylight As ({lbl.area})
+                      Luas skylight As · {lbl.area}
                     </label>
                     <input
                       id="rttv-as"
@@ -3982,7 +3978,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   </div>
                   <div>
                     <label htmlFor="rttv-alpha" className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Absorptansi (α)
+                      Absorptansi
                     </label>
                     <input
                       id="rttv-alpha"
@@ -3995,7 +3991,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   </div>
                   <div>
                     <label htmlFor="rttv-ur" className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Transmitansi Ur ({lbl.uVal})
+                      Transmitansi Ur · {lbl.uVal}
                     </label>
                     <input
                       id="rttv-ur"
@@ -4008,7 +4004,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   </div>
                   <div>
                     <label htmlFor="rttv-wr" className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Berat atap ({lbl.mass})
+                      Berat atap · {lbl.mass}
                     </label>
                     <input
                       id="rttv-wr"
@@ -4021,7 +4017,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   </div>
                   <div>
                     <label htmlFor="rttv-sf" className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      SF atap ({lbl.flux})
+                      SF atap · {lbl.flux}
                     </label>
                     <input
                       id="rttv-sf"
@@ -4034,7 +4030,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   </div>
                   <div>
                     <label htmlFor="rttv-us" className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                      Transmitansi Us ({lbl.uVal})
+                      Transmitansi Us · {lbl.uVal}
                     </label>
                     <input
                       id="rttv-us"
@@ -4061,7 +4057,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 </div>
 
                 <div className="pt-3 border-t border-[#ECEAE3] dark:border-[#222B26] flex justify-between text-xs font-mono-data">
-                  <span className="text-[#647068] dark:text-[#8E9B93]">TDEQ otomatis (Tabel 9)</span>
+                  <span className="text-[#647068] dark:text-[#8E9B93]">TDEQ otomatis</span>
                   <span className="font-semibold text-[#1F5C46] dark:text-[#34D399]">
                     {toDisplayDeltaT(rttvCalc.tdeq, unitSystem).toFixed(0)} {lbl.deltaT}
                   </span>
@@ -4089,21 +4085,21 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             components={[
                               {
                                 symbol: 'Q_atap',
-                                label: `Konduksi atap masif (TDEQ ${toDisplayDeltaT(rttvCalc.tdeq, unitSystem).toFixed(0)} ${lbl.deltaT})`,
+                                label: `Konduksi atap masif · TDEQ ${toDisplayDeltaT(rttvCalc.tdeq, unitSystem).toFixed(0)} ${lbl.deltaT}`,
                                 value: `${toDisplayFlux(rttvCalc.termOpaque, unitSystem).toFixed(fluxDec)} ${lbl.flux}`,
                                 sharePct: opaqueShare,
                                 tone: opaqueShare > 55 ? 'warn' : 'good',
                               },
                               {
                                 symbol: 'Q_rad',
-                                label: 'Radiasi skylight (As·SC·SF / Ao)',
+                                label: 'Radiasi skylight',
                                 value: `${toDisplayFlux(rttvCalc.termRad, unitSystem).toFixed(fluxDec)} ${lbl.flux}`,
                                 sharePct: radShare,
                                 tone: radShare > 45 ? 'bad' : 'info',
                               },
                               {
                                 symbol: 'Q_sky',
-                                label: 'Konduksi skylight (As·Us·5K / Ao)',
+                                label: 'Konduksi skylight',
                                 value: `${toDisplayFlux(rttvCalc.termCond, unitSystem).toFixed(fluxDec)} ${lbl.flux}`,
                                 sharePct: condShare,
                                 tone: 'info',
@@ -4112,14 +4108,14 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             optimizationTips={
                               opaqueShare >= radShare
                                 ? [
-                                    `Konduksi atap masif dominan (${Math.round(opaqueShare)}%): tambahkan insulasi glasswool/rockwool untuk menurunkan Ur ≤ 0,40 W/m²K atau gunakan pelapis Cool Roof (α ≤ 0,35).`,
+                                    `Konduksi atap masif dominan · ${Math.round(opaqueShare)}%: tambahkan insulasi glasswool/rockwool untuk menurunkan Ur ≤ 0,40 W/m²K atau gunakan pelapis Cool Roof.`,
                                     rttvWr <= 230
-                                      ? 'Menaikkan massa atap > 230 kg/m² (beton berinsulasi) menurunkan TDEQ dari 20–24 K menjadi 16 K sesuai Tabel 9 SNI.'
-                                      : 'Massa termal atap sudah pada kategori berat (TDEQ minimum 16 K); fokuskan optimasi pada absorptansi α dan insulasi Ur.',
+                                      ? 'Menaikkan massa atap > 230 kg/m² menurunkan TDEQ dari 20–24 K menjadi 16 K sesuai Tabel 9 SNI.'
+                                      : 'Massa termal atap sudah pada kategori berat; fokuskan optimasi pada absorptansi α dan insulasi Ur.',
                                   ]
                                 : [
-                                    `Radiasi skylight dominan (${Math.round(radShare)}%): turunkan SC skylight menuju ≤ 0,35 (kaca reflektif / fritted / louver) atau perkecil luas skylight As.`,
-                                    'Pertimbangkan skylight hadap utara (sawtooth clerestory) agar cahaya difus masuk tanpa radiasi zenit langsung.',
+                                    `Radiasi skylight dominan · ${Math.round(radShare)}%: turunkan SC skylight menuju ≤ 0,35 atau perkecil luas skylight As.`,
+                                    'Pertimbangkan skylight hadap utara agar cahaya difus masuk tanpa radiasi zenit langsung.',
                                   ]
                             }
                           />
@@ -4137,7 +4133,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           <span>Rasio skylight</span>
                           <FormulaInsightTooltip
                             align="center"
-                            title="Skylight Roof Ratio (SRR)"
+                            title="Skylight Roof Ratio"
                             standardRef="SNI 6389:2020 Pasal 4.4 & Tabel 8"
                             formula="SRR = [As / (Ar + As)] × 100%"
                             summary="Persentase bukaan transparan atap terhadap total luas atap. Bidang horizontal menerima radiasi matahari 2×–3× lebih kuat daripada dinding vertikal."
@@ -4165,7 +4161,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                               rttvCalc.srr > 10
                                 ? `Rasio skylight ${rttvCalc.srr.toFixed(1)}% tergolong tinggi untuk iklim tropis: jaga SRR di kisaran 3%–8% atau turunkan SC ≤ 0,30.`
                                 : rttvAs === 0
-                                ? 'Atap masif (SRR 0%) mengikuti ambang lebih ketat tanpa skylight; pastikan Ur dan α atap sangat rendah.'
+                                ? 'Atap masif mengikuti ambang lebih ketat tanpa skylight; pastikan Ur dan α atap sangat rendah.'
                                 : `Rasio skylight ${rttvCalc.srr.toFixed(1)}% berada pada rentang terkendali untuk pencahayaan atrium tropis.`,
                             ]}
                           />
@@ -4184,15 +4180,15 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             title="Suku Radiasi Surya Skylight"
                             standardRef="SNI 6389:2020 Pasal 4.4"
                             formula="Q_rad = (As × SC × SF_atap) / (Ar + As)"
-                            summary="Beban panas radiasi matahari langsung yang menembus skylight; paling sensitif terhadap koefisien peneduh (SC) dan luas skylight."
+                            summary="Beban panas radiasi matahari langsung yang menembus skylight; paling sensitif terhadap koefisien peneduh dan luas skylight."
                             components={[
                               { symbol: 'SC', label: 'Shading Coefficient skylight', value: rttvSc.toFixed(2), tone: rttvSc > 0.45 ? 'bad' : 'good' },
                               { symbol: 'SF', label: 'Faktor surya horizontal', value: `${toDisplayFlux(rttvSf, unitSystem).toFixed(unitSystem === 'metric' ? 0 : 1)} ${lbl.flux}`, tone: 'warn' },
                               { symbol: 'Porsi', label: 'Kontribusi terhadap RTTV', value: `${Math.round(radShare)}%`, tone: radShare > 50 ? 'bad' : 'info' },
                             ]}
                             optimizationTips={[
-                              'Menurunkan SC skylight sebesar 50% (misal dari 0,60 ke 0,30 dengan kisi-kisi/kaca Low-E) langsung memangkas suku radiasi ini sebesar 50%.',
-                              'Pasang kanopi pelindung eksternal atau baffle interior di bawah skylight untuk meredam panas sekaligus mencegah silau (glare).',
+                              'Menurunkan SC skylight sebesar 50% langsung memangkas suku radiasi ini sebesar 50%.',
+                              'Pasang kanopi pelindung eksternal atau baffle interior di bawah skylight untuk meredam panas sekaligus mencegah silau.',
                             ]}
                           />
                         </div>
@@ -4204,7 +4200,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
 
                       <div>
                         <div className="flex items-center gap-1 text-xs text-[#647068] dark:text-[#8E9B93]">
-                          <span>Status SNI ({activeTypology.shortName})</span>
+                          <span>Status SNI · {activeTypology.shortName}</span>
                           <FormulaInsightTooltip
                             align="right"
                             title={`Ambang RTTV Tipologi ${activeTypology.name}`}
@@ -4232,7 +4228,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             optimizationTips={[
                               rttvCalc.pass
                                 ? 'Desain atap memenuhi SNI 6389:2020. Gunakan kurva sensitivitas di bawah untuk melihat batas maksimum penambahan skylight.'
-                                : `Kurangi RTTV minimal ${toDisplayFlux(rttvGapSi, unitSystem).toFixed(fluxDec)} ${lbl.flux} dengan menurunkan SC skylight, mengecilkan As, atau menambah insulasi atap (Ur).`,
+                                : `Kurangi RTTV minimal ${toDisplayFlux(rttvGapSi, unitSystem).toFixed(fluxDec)} ${lbl.flux} dengan menurunkan SC skylight, mengecilkan As, atau menambah insulasi atap.`,
                             ]}
                           />
                         </div>
@@ -4258,7 +4254,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                      Kurva sensitivitas rasio skylight (0%–30%) terhadap target {activeTypology.shortName} ({lbl.flux})
+                      Kurva sensitivitas rasio skylight terhadap target {activeTypology.shortName} · {lbl.flux}
                     </p>
                     <FormulaInsightTooltip
                       align="right"
@@ -4266,7 +4262,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       title="Membaca Kurva Sensitivitas SRR"
                       standardRef="SNI 6389:2020 Pasal 4.4"
                       formula="Kemiringan garis ∝ (Us·ΔT + SC·SF) − (α·Ur·TDEQ)"
-                      summary="Garis menunjukkan kenaikan RTTV ketika rasio skylight (As/Ao) ditingkatkan dari 0% hingga 30% dengan material atap & kaca saat ini."
+                      summary="Garis menunjukkan kenaikan RTTV ketika rasio skylight ditingkatkan dari 0% hingga 30% dengan material atap & kaca saat ini."
                       optimizationTips={[
                         'Titik potong garis hijau terhadap garis putus-putus merah adalah rasio skylight maksimum yang masih lulus SNI.',
                         'Untuk melandaikan kurva agar skylight bisa lebih luas, turunkan nilai SC skylight atau pilih kaca Low-E di basis data material.',
@@ -4388,32 +4384,32 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           type="button"
                           onClick={() => {
                             setRttvAlpha(0.25);
-                            onNotify?.('Cool Roof Diterapkan', 'Absorptansi surya atap diturunkan ke α = 0,25 (Cat Reflektif Putih).');
+                            onNotify?.('Cool Roof Diterapkan', 'Absorptansi surya atap diturunkan ke α = 0,25.');
                           }}
                           className="px-3 py-1.5 rounded-xl border border-[#1E5643]/30 dark:border-[#34D399]/30 bg-[#EDF5F1] dark:bg-[#152821] hover:bg-[#1E5643] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0B1411] text-[11px] font-semibold text-[#1E5643] dark:text-[#34D399] transition-colors cursor-pointer"
                         >
-                          Terapkan Cool Roof (α = 0,25)
+                          Terapkan Cool Roof
                         </button>
                         <button
                           type="button"
                           onClick={() => {
                             setRttvUr(0.35);
-                            onNotify?.('Insulasi Atap Diterapkan', 'Transmitansi atap dioptimalkan menjadi Ur = 0,35 W/m²K (Rockwool 50mm).');
+                            onNotify?.('Insulasi Atap Diterapkan', 'Transmitansi atap dioptimalkan menjadi Ur = 0,35 W/m²K.');
                           }}
                           className="px-3 py-1.5 rounded-xl border border-[#E4DFD5] dark:border-[#2A352F] bg-white/80 dark:bg-[#0D110F] hover:border-[#1E5643] dark:hover:border-[#34D399] text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] transition-colors cursor-pointer"
                         >
-                          Insulasi Rockwool (Ur 0,35)
+                          Insulasi Rockwool
                         </button>
                         <button
                           type="button"
                           onClick={() => {
                             setRttvSc(0.32);
                             setRttvUs(1.8);
-                            onNotify?.('Skylight Low-E Diterapkan', 'Kaca skylight dioptimalkan ke Low-E Double Glazed (SC 0,32 · Us 1,8 W/m²K).');
+                            onNotify?.('Skylight Low-E Diterapkan', 'Kaca skylight dioptimalkan ke Low-E Double Glazed.');
                           }}
                           className="px-3 py-1.5 rounded-xl border border-[#E4DFD5] dark:border-[#2A352F] bg-white/80 dark:bg-[#0D110F] hover:border-[#1E5643] dark:hover:border-[#34D399] text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] transition-colors cursor-pointer"
                         >
-                          Skylight Low-E (SC 0,32)
+                          Skylight Low-E
                         </button>
                       </div>
                     </div>
@@ -4453,7 +4449,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       htmlFor="ike-type"
                       className="block text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1.5"
                     >
-                      Tipologi bangunan (Permen ESDM 13/2012)
+                      Tipologi bangunan
                     </label>
                     <select
                       id="ike-type"
@@ -4472,7 +4468,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   <div className="grid grid-cols-2 gap-3.5">
                     <div>
                       <label htmlFor="ike-area" className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1">
-                        Luas lantai ({lbl.area})
+                        Luas lantai · {lbl.area}
                       </label>
                       <input
                         id="ike-area"
@@ -4517,7 +4513,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       htmlFor="ike-ef"
                       className="block text-[11px] text-[#647068] dark:text-[#8E9B93] mb-1"
                     >
-                      Faktor emisi jaringan listrik ({lbl.ef})
+                      Faktor emisi jaringan listrik · {lbl.ef}
                     </label>
                     <input
                       id="ike-ef"
@@ -4565,7 +4561,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     >
                       {dbItemsForCurrent.map((it, i) => (
                         <option key={it.name} value={i}>
-                          {it.name} ({it.watt} W)
+                          {it.name} · {it.watt} W
                         </option>
                       ))}
                     </select>
@@ -4753,7 +4749,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <p className="text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                        Posisi pita regulasi ESDM ({lbl.ikeMonth})
+                        Posisi pita regulasi ESDM · {lbl.ikeMonth}
                       </p>
                       <FormulaInsightTooltip
                         align="right"
@@ -4761,7 +4757,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                         title="Sinergi Selubung SNI 6389:2020 & IKE"
                         standardRef="SNI 6389:2020 × Permen ESDM 13/2012"
                         formula="ΔE_AC ≈ f(ΔOTTV, ΔRTTV, COP_HVAC)"
-                        summary="Selubung bangunan dengan OTTV dan RTTV rendah mengurangi beban pendinginan puncak yang harus ditangani sistem tata udara (AC)."
+                        summary="Selubung bangunan dengan OTTV dan RTTV rendah mengurangi beban pendinginan puncak yang harus ditangani sistem tata udara."
                         components={[
                           { symbol: 'OTTV', label: 'Kinerja dinding & kaca aktif', value: `${toDisplayFlux(ottvCalc.avg, unitSystem).toFixed(fluxDec)} ${lbl.flux}`, tone: ottvCalc.avg <= ottvTargetSi ? 'good' : 'bad' },
                           { symbol: 'RTTV', label: 'Kinerja atap aktif', value: `${toDisplayFlux(rttvCalc.total, unitSystem).toFixed(fluxDec)} ${lbl.flux}`, tone: rttvCalc.pass ? 'good' : 'bad' },
@@ -4769,7 +4765,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                         ]}
                         optimizationTips={[
                           'Setiap penurunan 5 W/m² pada OTTV umumnya menurunkan konsumsi energi AC sebesar 3%–6% pada gedung perkantoran tropis.',
-                          'Kombinasikan peneduh eksternal (SCeff rendah), kaca Low-E, dan sensor pencahayaan daylight agar beban panas internal lampu ikut turun.',
+                          'Kombinasikan peneduh eksternal, kaca Low-E, dan sensor pencahayaan daylight agar beban panas internal lampu ikut turun.',
                         ]}
                       />
                     </div>
@@ -4828,10 +4824,10 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     <ul className="space-y-1.5 text-[11.5px] leading-relaxed text-[#515C55] dark:text-[#A4B0A9]">
                       <li>
                         <strong className="text-[#171B18] dark:text-[#EEF1EF]">Selubung SNI 6389:2020:</strong>{' '}
-                        OTTV {toDisplayFlux(ottvCalc.avg, unitSystem).toFixed(fluxDec)} {lbl.flux} (
-                        {ottvCalc.avg <= ottvTargetSi ? 'lulus' : 'perlu optimasi SC/WWR'}) · RTTV{' '}
-                        {toDisplayFlux(rttvCalc.total, unitSystem).toFixed(fluxDec)} {lbl.flux} (
-                        {rttvCalc.pass ? 'lulus' : 'perlu insulasi/cool roof'}).
+                        OTTV {toDisplayFlux(ottvCalc.avg, unitSystem).toFixed(fluxDec)} {lbl.flux} · 
+                        {ottvCalc.avg <= ottvTargetSi ? 'lulus' : 'perlu optimasi SC/WWR'} · RTTV{' '}
+                        {toDisplayFlux(rttvCalc.total, unitSystem).toFixed(fluxDec)} {lbl.flux} · 
+                        {rttvCalc.pass ? 'lulus' : 'perlu insulasi/cool roof'}.
                       </li>
                       <li>
                         <strong className="text-[#171B18] dark:text-[#EEF1EF]">Target operasi:</strong>{' '}
@@ -4863,14 +4859,14 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           <span>IKE bulanan</span>
                           <FormulaInsightTooltip
                             align="left"
-                            title="Intensitas Konsumsi Energi (IKE) Bulanan"
+                            title="Intensitas Konsumsi Energi Bulanan"
                             standardRef="Permen ESDM 13/2012 · Integrasi SNI 6389:2020"
                             formula="IKE_bln = (E_AC + E_Lampu + E_Alat + E_Util) / A_bruto"
                             summary="Mengukur rata-rata konsumsi energi listrik per satuan luas lantai bruto tiap bulan untuk mengevaluasi efisiensi operasional bangunan."
                             components={[
                               {
                                 symbol: 'AC',
-                                label: 'Tata udara (HVAC)',
+                                label: 'Tata udara',
                                 value: `${toDisplayIke(ikeAc / safeArea, unitSystem).toFixed(2)} ${lbl.ikeMonth}`,
                                 sharePct: acSharePct,
                                 tone: acSharePct > 55 ? 'bad' : 'good',
@@ -4891,7 +4887,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                               },
                               {
                                 symbol: 'Util',
-                                label: 'Utilitas (lift/pompa)',
+                                label: 'Utilitas',
                                 value: `${toDisplayIke(ikeUtil / safeArea, unitSystem).toFixed(2)} ${lbl.ikeMonth}`,
                                 sharePct: utilSharePct,
                                 tone: 'neutral',
@@ -4899,10 +4895,10 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             ]}
                             optimizationTips={[
                               acSharePct >= 45
-                                ? `Beban AC mendominasi (${Math.round(acSharePct)}%): optimasi selubung SNI 6389:2020 (OTTV ≤ ${ottvTargetDisp}, RTTV ≤ ${rttvTargetDisp} ${lbl.flux}) menurunkan beban pendinginan 12%–22%.`
+                                ? `Beban AC mendominasi · ${Math.round(acSharePct)}%: optimasi selubung SNI 6389:2020 · OTTV ≤ ${ottvTargetDisp}, RTTV ≤ ${rttvTargetDisp} ${lbl.flux} menurunkan beban pendinginan 12%–22%.`
                                 : 'Proporsi AC terkendali; optimalkan penjadwalan peralatan kantor dan otomasi pencahayaan.',
                               lightSharePct >= 18
-                                ? 'Gunakan estimator Daylight Autonomy (sDA) di lab ini untuk menerapkan sensor peredup cahaya alami & LED efisiensi tinggi.'
+                                ? 'Gunakan estimator Daylight Autonomy di lab ini untuk menerapkan sensor peredup cahaya alami & LED efisiensi tinggi.'
                                 : 'Pertahankan setpoint termostat AC di 25 °C ± 1 °C sesuai SNI 6390:2020.',
                             ]}
                           />
@@ -4918,7 +4914,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           <span>IKE tahunan</span>
                           <FormulaInsightTooltip
                             align="center"
-                            title="IKE Tahunan (Energy Use Intensity / EUI)"
+                            title="IKE Tahunan"
                             standardRef="Permen ESDM 13/2012 · BGH PUPR"
                             formula="IKE_thn = IKE_bln × 12 = (ΣkWh_bln × 12) / A_bruto"
                             summary="Akumulasi intensitas energi setahun penuh yang digunakan dalam audit energi, sertifikasi Greenship, dan pelaporan Bangunan Gedung Hijau."
@@ -4943,7 +4939,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                               },
                             ]}
                             optimizationTips={[
-                              'Bandingkan profil tahunan terhadap kurva proyeksi 12 bulan di bawah untuk mengantisipasi lonjakan beban AC saat puncak kemarau (Sep–Okt).',
+                              'Bandingkan profil tahunan terhadap kurva proyeksi 12 bulan di bawah untuk mengantisipasi lonjakan beban AC saat puncak kemarau.',
                               'Pasang sub-metering terpisah pada panel chiller/VRF dan pencahayaan untuk memantau penyimpangan bulanan.',
                             ]}
                           />
@@ -4992,7 +4988,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             optimizationTips={[
                               potentialKwhYear > 0
                                 ? `Menurunkan IKE ke batas Efisien menghemat ~${Math.round(potentialKwhYear).toLocaleString('id-ID')} kWh/thn dan menekan emisi ${potentialCo2Year.toFixed(1)} ton CO₂e/thn.`
-                                : 'Evaluasi integrasi PLTS atap (rooftop PV) untuk memangkas biaya operasional dan emisi Scope 2 lebih lanjut.',
+                                : 'Evaluasi integrasi PLTS atap untuk memangkas biaya operasional dan emisi Scope 2 lebih lanjut.',
                             ]}
                           />
                         </div>
@@ -5022,7 +5018,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                             ]}
                             optimizationTips={[
                               deltaEfSi > 0
-                                ? `Pangkas IKE minimal ${toDisplayIke(deltaEfSi, unitSystem).toFixed(2)} ${lbl.ikeMonth} melalui retrofit selubung (SNI 6389:2020), chiller/VRF COP tinggi, dan kontrol pencahayaan.`
+                                ? `Pangkas IKE minimal ${toDisplayIke(deltaEfSi, unitSystem).toFixed(2)} ${lbl.ikeMonth} melalui retrofit selubung, chiller/VRF COP tinggi, dan kontrol pencahayaan.`
                                 : 'Bangunan berada di zona patuh regulasi; klik baris tipologi lain pada tabel matriks di bawah untuk uji lintas fungsi.',
                             ]}
                           />
@@ -5111,7 +5107,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 setIkeUtil(utilKwh);
                 onNotify?.(
                   'Simulasi Retrofit Diterapkan',
-                  `Beban IKE diperbarui (${appliedNames.join(', ')}).`
+                  `Beban IKE diperbarui · ${appliedNames.join(', ')}.`
                 );
               }}
             />
@@ -5155,7 +5151,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   onChangeModule('ike');
                   onNotify?.(
                     'Offset PLTS Diterapkan ke IKE',
-                    `Produksi surya rata-rata ${monthlyPvKwh.toLocaleString('id-ID')} kWh/bln (offset ${offsetPct.toFixed(1)}%) diterapkan pada beban bersih grid PLN.`
+                    `Produksi surya rata-rata ${monthlyPvKwh.toLocaleString('id-ID')} kWh/bln · offset ${offsetPct.toFixed(1)}% diterapkan pada beban bersih grid PLN.`
                   );
                 }}
                 onNotify={onNotify}

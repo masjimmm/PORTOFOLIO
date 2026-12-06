@@ -1013,13 +1013,13 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-[#1F5C46] dark:text-[#34D399]">
             <Compass className="w-4 h-4 shrink-0" />
-            <span>Diagram Lintasan Matahari Tahunan (D3 Stereographic · Lintang Tropis 0°–10°)</span>
+            <span>Diagram Lintasan Matahari Tahunan</span>
           </div>
           <h3 className="font-serif-display text-2xl font-semibold text-[#171B18] dark:text-[#EEF1EF] tracking-tight">
             Analisis Sudut Surya &amp; Kebutuhan Peneduh Fasad
           </h3>
           <p className="text-xs text-[#647068] dark:text-[#8E9B93] max-w-2xl">
-            Visualisasi proyeksi stereografis lintasan matahari tahunan (Solstis Juni, Ekuinoks, Solstis Desember) serta masker bayangan overstek dan sirip vertikal untuk menentukan kebutuhan peneduh di wilayah tropis khatulistiwa.
+            Visualisasi proyeksi stereografis lintasan matahari tahunan serta masker bayangan overstek dan sirip vertikal untuk menentukan kebutuhan peneduh di wilayah tropis khatulistiwa.
           </p>
         </div>
 
@@ -1049,7 +1049,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
             }`}
           >
             <Sun className="w-3.5 h-3.5" />
-            <span>Garis Jam (Analemma)</span>
+            <span>Garis Jam</span>
           </button>
         </div>
       </div>
@@ -1063,7 +1063,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
               htmlFor="tropical-lat-range"
               className="text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]"
             >
-              Lintang Tropis (0°–10°)
+              Lintang Tropis
             </label>
             <div className="flex items-center gap-1.5">
               <span className="font-mono-data tabular-nums text-xs font-semibold text-[#1F5C46] dark:text-[#34D399]">
@@ -1139,7 +1139,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">Orientasi Fasad</span>
               <span className="font-mono-data tabular-nums text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                {activeFacade.label} ({activeFacade.azimuthDeg}°)
+                {activeFacade.label} · {activeFacade.azimuthDeg}°
               </span>
             </div>
             <div className="grid grid-cols-8 gap-1">
@@ -1189,7 +1189,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
               <button
                 type="button"
                 onClick={() => onChangeMonthIndex(5)}
-                title="Solstis Juni (21 Jun)"
+                title="Solstis Juni"
                 className={`px-2 py-1.5 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer ${
                   monthIndex === 5
                     ? 'border-[#0284C7] text-[#0284C7] dark:text-[#38BDF8] bg-white dark:bg-[#141A17]'
@@ -1201,7 +1201,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
               <button
                 type="button"
                 onClick={() => onChangeMonthIndex(2)}
-                title="Ekuinoks Maret (21 Mar)"
+                title="Ekuinoks Maret"
                 className={`px-2 py-1.5 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer ${
                   monthIndex === 2 || monthIndex === 8
                     ? 'border-[#1F5C46] text-[#1F5C46] dark:text-[#34D399] bg-white dark:bg-[#141A17]'
@@ -1213,7 +1213,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
               <button
                 type="button"
                 onClick={() => onChangeMonthIndex(11)}
-                title="Solstis Desember (21 Des)"
+                title="Solstis Desember"
                 className={`px-2 py-1.5 rounded-md border text-[11px] font-medium whitespace-nowrap cursor-pointer ${
                   monthIndex === 11
                     ? 'border-[#C2591A] text-[#C2591A] dark:text-[#F59E0B] bg-white dark:bg-[#141A17]'
@@ -1234,7 +1234,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
                 htmlFor="overhang-ratio-range"
                 className="font-medium text-[#171B18] dark:text-[#EEF1EF]"
               >
-                Overstek (P/H)
+                Overstek
               </label>
               <span className="font-mono-data tabular-nums text-[11px] text-[#1F5C46] dark:text-[#34D399] font-semibold">
                 {overhangRatio.toFixed(2)} · VSA {activeShading.overhangCutOffDeg.toFixed(0)}°
@@ -1258,7 +1258,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
                 htmlFor="fin-ratio-range"
                 className="font-medium text-[#171B18] dark:text-[#EEF1EF]"
               >
-                Sirip Vertikal (P/W)
+                Sirip Vertikal
               </label>
               <span className="font-mono-data tabular-nums text-[11px] text-[#1F5C46] dark:text-[#34D399] font-semibold">
                 {finRatio.toFixed(2)} · HSA ±{activeShading.finCutOffDeg.toFixed(0)}°
@@ -1282,7 +1282,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-3 border-y border-[#ECEAE3] dark:border-[#202924]">
         <div>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            {hoveredSample ? 'Inspeksi Titik' : 'Posisi Surya Aktif'} ({readout.monthDateLabel} · {formatHourLabel(readout.hour)})
+            {hoveredSample ? 'Inspeksi Titik' : 'Posisi Surya Aktif'} · {readout.monthDateLabel} · {formatHourLabel(readout.hour)}
           </p>
           <p className="font-mono-data tabular-nums text-base font-semibold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
             α {Math.max(0, readout.altitudeDeg).toFixed(1)}° · γ {readout.azimuthDeg.toFixed(0)}°
@@ -1291,7 +1291,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
 
         <div>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Sudut Bayangan Fasad ({activeFacade.label})
+            Sudut Bayangan Fasad · {activeFacade.label}
           </p>
           <p className="font-mono-data tabular-nums text-base font-semibold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
             {readout.vsaDeg !== null && readout.hsaDeg !== null
@@ -1315,12 +1315,12 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
 
         <div>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Efektivitas Peneduh Tahunan ({activeFacade.short})
+            Efektivitas Peneduh Tahunan · {activeFacade.short}
           </p>
           <p className="font-mono-data tabular-nums text-base font-semibold text-[#1F5C46] dark:text-[#34D399] mt-0.5">
             {annualSummary.shadingEffectivenessPct}%{' '}
             <span className="text-[11px] font-normal text-[#647068] dark:text-[#8E9B93]">
-              ({annualSummary.annualShadedHours}/{annualSummary.annualFacadeSunHours} jam/thn)
+              {annualSummary.annualShadedHours}/{annualSummary.annualFacadeSunHours} jam/thn
             </span>
           </p>
         </div>
@@ -1353,15 +1353,15 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#515C55] dark:text-[#A4B0A9] px-1">
             <span className="inline-flex items-center gap-1.5">
               <span className="w-4 h-0.5 border-t-2 border-dashed border-[#0284C7] dark:border-[#38BDF8]" />
-              <span>21 Jun (Solstis Utara)</span>
+              <span>21 Jun</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-4 h-0.5 bg-[#1F5C46] dark:bg-[#34D399]" />
-              <span>21 Mar / 23 Sep (Ekuinoks)</span>
+              <span>21 Mar / 23 Sep</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-4 h-0.5 border-t-2 border-dashed border-[#C2591A] dark:border-[#F59E0B]" />
-              <span>21 Des (Solstis Selatan)</span>
+              <span>21 Des</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-xs bg-[#1F5C46]/25 dark:bg-[#34D399]/25 border border-[#1F5C46] dark:border-[#34D399]" />
@@ -1375,7 +1375,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                Profil Elevasi Matahari (α) &amp; Sudut VSA Fasad {activeFacade.label}
+                Profil Elevasi Matahari &amp; Sudut VSA Fasad {activeFacade.label}
               </span>
               <span className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 Klik grafik untuk ubah jam
@@ -1395,7 +1395,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#515C55] dark:text-[#A4B0A9] px-1">
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-4 h-0.5 bg-[#B45309] dark:bg-[#FBBF24]" />
-                <span>Elevasi α ({activeMonth.short})</span>
+                <span>Elevasi α · {activeMonth.short}</span>
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-4 h-0.5 border-t-2 border-dotted border-[#B91C1C] dark:border-[#F87171]" />
@@ -1412,7 +1412,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
           <div className="rounded-lg border border-[#E6E4DD] dark:border-[#222B26] bg-[#F7F6F3] dark:bg-[#0D110F] p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                Ringkasan Kebutuhan Peneduh Tropis ({latAbs.toFixed(1)}° {hemisphere === 'S' ? 'LS' : 'LU'})
+                Ringkasan Kebutuhan Peneduh Tropis · {latAbs.toFixed(1)}° {hemisphere === 'S' ? 'LS' : 'LU'}
               </span>
               <span className="font-mono-data tabular-nums text-[11px] text-[#1F5C46] dark:text-[#34D399]">
                 Kulminasi Zenit: {annualSummary.zenithDatesLabel}
@@ -1425,7 +1425,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
 
             <div className="grid grid-cols-3 gap-3 pt-2 border-t border-[#E6E4DD] dark:border-[#202924] text-[11px]">
               <div>
-                <span className="block text-[#647068] dark:text-[#8E9B93]">VSA Kritis (09–15h)</span>
+                <span className="block text-[#647068] dark:text-[#8E9B93]">VSA Kritis</span>
                 <span className="font-mono-data tabular-nums font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                   {annualSummary.peakExposedVsaDeg !== null
                     ? `${annualSummary.peakExposedVsaDeg.toFixed(1)}°`

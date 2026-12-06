@@ -237,7 +237,7 @@ export const EnvelopePrintReport: React.FC<EnvelopePrintReportProps> = ({
             <thead>
               <tr className="border-b border-[#D5CFC4] bg-[#FAF8F4] text-[#515C55]">
                 <th className="py-1.5 px-2 text-left font-semibold font-sans">Orientasi</th>
-                <th className="py-1.5 px-2 text-right font-semibold">Luas ({lbl.area})</th>
+                <th className="py-1.5 px-2 text-right font-semibold">Luas · {lbl.area}</th>
                 <th className="py-1.5 px-2 text-right font-semibold">WWR</th>
                 <th className="py-1.5 px-2 text-left font-semibold font-sans">Kusen</th>
                 <th className="py-1.5 px-2 text-right font-semibold">Dinding</th>
@@ -251,7 +251,7 @@ export const EnvelopePrintReport: React.FC<EnvelopePrintReportProps> = ({
               {ottvRows.map((r) => (
                 <tr key={r.short}>
                   <td className="py-1.5 px-2 font-sans font-medium text-[#171B18]">
-                    {r.name} ({r.short})
+                    {r.name} · {r.short}
                   </td>
                   <td className="py-1.5 px-2 text-right">
                     {Math.round(toDisplayArea(r.areaM2, unitSystem)).toLocaleString('id-ID')}
@@ -287,14 +287,14 @@ export const EnvelopePrintReport: React.FC<EnvelopePrintReportProps> = ({
                 <th className="py-1.5 px-2 text-left font-semibold">Komponen Selubung Atap</th>
                 <th className="py-1.5 px-2 text-left font-semibold">Parameter Desain</th>
                 <th className="py-1.5 px-2 text-right font-semibold font-mono-data">
-                  Kontribusi ({lbl.flux})
+                  Kontribusi · {lbl.flux}
                 </th>
                 <th className="py-1.5 px-2 text-right font-semibold font-mono-data">Porsi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ECE7DD]">
               <tr>
-                <td className="py-1.5 px-2 font-medium">Konduksi Atap Masif (Ar)</td>
+                <td className="py-1.5 px-2 font-medium">Konduksi Atap Masif</td>
                 <td className="py-1.5 px-2 font-mono-data text-[#515C55]">
                   Ar={Math.round(rttvArM2)} m² · α={rttvAlpha.toFixed(2)} · Ur={rttvUr.toFixed(2)} · TDEQ={rttvTdeq} K
                 </td>
@@ -306,9 +306,9 @@ export const EnvelopePrintReport: React.FC<EnvelopePrintReportProps> = ({
                 </td>
               </tr>
               <tr>
-                <td className="py-1.5 px-2 font-medium">Konduksi Skylight (As)</td>
+                <td className="py-1.5 px-2 font-medium">Konduksi Skylight</td>
                 <td className="py-1.5 px-2 font-mono-data text-[#515C55]">
-                  As={Math.round(rttvAsM2)} m² (SRR {rttvSrrPct.toFixed(1)}%) · Us={rttvUs.toFixed(2)} · ΔT=5 K
+                  As={Math.round(rttvAsM2)} m² · SRR {rttvSrrPct.toFixed(1)}% · Us={rttvUs.toFixed(2)} · ΔT=5 K
                 </td>
                 <td className="py-1.5 px-2 text-right font-mono-data text-[#0E7490] font-semibold">
                   {toDisplayFlux(rttvTermCond, unitSystem).toFixed(fluxDec)}
@@ -480,19 +480,11 @@ export const EnvelopePrintReport: React.FC<EnvelopePrintReportProps> = ({
         </svg>
       </div>
 
-      {/* Technical Sign-off Footer */}
-      <div className="pt-2.5 border-t border-[#D5CFC4] flex items-end justify-between gap-4 text-[7.5pt] text-[#515C55]">
-        <div className="space-y-0.5 max-w-[66%]">
-          <p className="font-semibold text-[#171B18]">Dasar Standar &amp; Rumus Acuan</p>
-          <p>
-            {isOttv
-              ? 'OTTVi = α[Uw(1−WWR)TDEk] + (Uf·WWR·ΔT) + (SC·WWR·SF) · SNI 6389:2020 Konservasi Energi Selubung Bangunan & Permen ESDM No. 13/2012.'
-              : 'RTTV = [α(Ar·Ur·TDEQ) + (As·Us·ΔT) + (As·SC·SF)] / (Ar+As) · SNI 6389:2020 Pasal 4.4 & Permen ESDM No. 13/2012.'}
-          </p>
-        </div>
+      {/* Minimal Studio Sign-off */}
+      <div className="pt-2.5 border-t border-[#D5CFC4] flex items-end justify-end gap-4 text-[7.5pt] text-[#515C55]">
         <div className="text-right">
-          <p className="font-semibold text-[#171B18]">GREEN BUILDING LAB — JIMMY JUAN, S.Tr.T., IAI</p>
-          <p>Portofolio Arsitektur Berkelanjutan &amp; Audit Selubung</p>
+          <p className="font-semibold text-[#171B18]">GREEN BUILDING LAB — JIMMY JUAN RUBINO LAMIA, S.Tr.T., IAI</p>
+          <p>Green Architecture &amp; Facility Management</p>
         </div>
       </div>
     </div>,

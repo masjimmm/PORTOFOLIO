@@ -48,7 +48,7 @@ import {
   loadLocalHiddenProjectIds,
   loadLocalPortfolioProjects,
   makeProjectDocId,
-  PORTFOLIO_CATEGORIES,
+  PORTFOLIO_CATEGORY_SUGGESTIONS,
   PORTFOLIO_STATUSES,
   restoreCloudBuiltInProject,
   saveCloudPortfolioProject,
@@ -60,13 +60,21 @@ import {
   type PortfolioProjectRecord,
   type PortfolioStatus,
 } from '../utils/portfolioProjectStore';
+import {
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { ProjectPhotoGalleryModal } from './ProjectPhotoGalleryModal';
 import { AdminImageEditTrigger, useCustomImages } from './AdminEditableImage';
 import { GlassyLiquidTabs } from './GlassyLiquidTabs';
-import { CurtainReveal } from './CurtainReveal';
-import { handleGlassSpecularMove, type CurtainDirection } from '../utils/curtainReveal';
+import { handleGlassSpecularMove } from '../utils/curtainReveal';
 
-const CATEGORIES = [
+const BASE_CATEGORIES: string[] = [
   'Semua',
   'Pendidikan',
   'Publik',
@@ -74,10 +82,69 @@ const CATEGORIES = [
   'Residensial',
   'Interior',
   'Masterplan',
-] as const;
+];
 
 const BUILTIN_PROJECT_IDS = new Set(PORTFOLIO_PROJECTS.map((p) => p.id));
 const ADMIN_EMAIL = 'jimmyjuan0305@gmail.com';
+
+interface PortfolioTiltCardProps {
+  enabled: boolean;
+  className?: string;
+  children: React.ReactNode;
+}
+
+/**
+ * Lightweight 3D perspective tilt wrapper using Framer Motion rotateX & rotateY.
+ * Automatically becomes a zero-overhead pass-through on touch/mobile or reduced-motion devices.
+ */
+const PortfolioTiltCard: React.FC<PortfolioTiltCardProps> = ({
+  enabled,
+  className = '',
+  children,
+}) => {
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [5.5, -5.5]), {
+    stiffness: 240,
+    damping: 22,
+    mass: 0.6,
+  });
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-5.5, 5.5]), {
+    stiffness: 240,
+    damping: 22,
+    mass: 0.6,
+  });
+
+  if (!enabled) {
+    return <div className={className}>{children}</div>;
+  }
+
+  return (
+    <motion.div
+      style={{
+        rotateX,
+        rotateY,
+        transformPerspective: 1000,
+        transformStyle: 'preserve-3d',
+      }}
+      onMouseMove={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const xNorm = (e.clientX - rect.left) / rect.width - 0.5;
+        const yNorm = (e.clientY - rect.top) / rect.height - 0.5;
+        mx.set(xNorm);
+        my.set(yNorm);
+      }}
+      onMouseLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
 
 interface PortfolioViewProps {
   lang: 'id' | 'en';
@@ -89,16 +156,16 @@ interface PortfolioViewProps {
 
 function getStatusPillStyle(status: string): string {
   const lower = status.toLowerCase();
-  if (lower.includes('sudah terbangun')) {
-    return 'bg-[#1E5643]/85 text-white border-white/25';
+  if (lower.includes('tidak terbangun') || lower.includes('konsep') || lower.includes('skripsi')) {
+    return 'bg-[#424D46]/88 text-white border-white/20';
   }
-  if (lower.includes('sebagian') || lower.includes('konstruksi')) {
-    return 'bg-[#B85D38]/88 text-white border-white/25';
+  if (lower.includes('sebagian') || lower.includes('konstruksi') || lower.includes('progres')) {
+    return 'bg-[#B85D38]/90 text-white border-white/25';
   }
-  if (lower.includes('tidak terbangun')) {
-    return 'bg-[#424D46]/85 text-white border-white/20';
+  if (lower.includes('terbangun') || lower.includes('selesai')) {
+    return 'bg-[#1E5643]/88 text-white border-white/25';
   }
-  return 'bg-[#171B18]/78 text-white border-white/20';
+  return 'bg-[#171B18]/80 text-white border-white/20';
 }
 
 export const PortfolioView: React.FC<PortfolioViewProps> = ({
@@ -109,11 +176,21 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   onNotify,
 }) => {
   const { resolveImage } = useCustomImages();
-  const [activeCat, setActiveCat] = useState<(typeof CATEGORIES)[number]>('Semua');
-  const [curtainDir, setCurtainDir] = useState<CurtainDirection>('center');
-  const [filterTick, setFilterTick] = useState(0);
+  const prefersReducedMotion = useReducedMotion();
+  const [canHoverPointer, setCanHoverPointer] = useState(false);
+  const [activeCat, setActiveCat] = useState<string>('Semua');
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [modalStartInEditMode, setModalStartInEditMode] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const sync = () => setCanHoverPointer(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
 
   // Portfolio Project CRUD State (Add, Edit Status/Details, Delete)
   const [localProjectRecords, setLocalProjectRecords] = useState<PortfolioProjectRecord[]>(() =>
@@ -253,15 +330,17 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       if (!override) return proj;
       const overrideCover = override.coverImageUrl.trim();
       const updatedGallery =
-        overrideCover && proj.gallery?.length
-          ? [
-              {
-                ...proj.gallery[0],
-                url: overrideCover,
-              },
-              ...proj.gallery.slice(1),
-            ]
-          : proj.gallery;
+        override.gallery && override.gallery.length > 0
+          ? override.gallery
+          : overrideCover && proj.gallery?.length
+            ? [
+                {
+                  ...proj.gallery[0],
+                  url: overrideCover,
+                },
+                ...proj.gallery.slice(1),
+              ]
+            : proj.gallery;
       return {
         ...proj,
         title: override.title,
@@ -271,9 +350,19 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         status: override.status,
         tools: override.tools,
         desc: override.desc,
-        rev: override.rev || proj.rev,
-        image: overrideCover || proj.image,
+        rev: override.rev !== undefined ? override.rev : proj.rev,
+        image: overrideCover || updatedGallery?.[0]?.url || proj.image,
         gallery: updatedGallery,
+        ...(override.greenSpecs !== undefined ? { greenSpecs: override.greenSpecs } : {}),
+        ...(override.performanceBadge !== undefined
+          ? { performanceBadge: override.performanceBadge }
+          : {}),
+        ...(override.performanceMetrics !== undefined
+          ? { performanceMetrics: override.performanceMetrics }
+          : {}),
+        ...(override.performanceNote !== undefined
+          ? { performanceNote: override.performanceNote }
+          : {}),
       };
     });
 
@@ -317,15 +406,27 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     }
   }, [mergedProjects, draftProjectId]);
 
+  // Dynamic category tabs: standard presets + any custom categories added by Admin
+  const dynamicCategories = useMemo(() => {
+    const list = [...BASE_CATEGORIES];
+    for (const p of mergedProjects) {
+      const cat = p.category.trim();
+      if (cat && !list.includes(cat)) {
+        list.push(cat);
+      }
+    }
+    return list;
+  }, [mergedProjects]);
+
   // Live project counts per category
   const categoryCounts = useMemo(() => {
     const counts: Record<string, number> = { Semua: mergedProjects.length };
-    for (const cat of CATEGORIES) {
+    for (const cat of dynamicCategories) {
       if (cat === 'Semua') continue;
       counts[cat] = mergedProjects.filter((p) => p.category === cat).length;
     }
     return counts;
-  }, [mergedProjects]);
+  }, [mergedProjects, dynamicCategories]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -375,42 +476,6 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   const openCreateProjectForm = () => {
     if (!canManagePortfolio) return;
     resetProjectForm();
-    setUploadPanelOpen(false);
-    setProjectFormOpen(true);
-    setTimeout(() => {
-      projectFormAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 50);
-  };
-
-  const openEditProjectForm = (project: PortfolioProject) => {
-    if (!canManagePortfolio) return;
-    const existingRecord = combinedProjectRecords.get(project.id);
-    setEditingProjectId(project.id);
-    setProjTitle(project.title);
-    setProjCategory(project.category);
-    setProjLocation(project.location);
-    setProjYear(project.year);
-    setProjStatus(project.status);
-    setProjTools(project.tools);
-    setProjDesc(project.desc);
-    setProjRev(project.rev || '');
-
-    const storedCover = existingRecord?.coverImageUrl || '';
-    if (storedCover.startsWith('data:image/')) {
-      setProjCoverDataUrl(storedCover);
-      setProjCoverUrl('');
-      setProjCoverFileName('Sampul tersimpan');
-    } else if (storedCover.startsWith('https://')) {
-      setProjCoverDataUrl(null);
-      setProjCoverUrl(storedCover);
-      setProjCoverFileName('');
-    } else {
-      setProjCoverDataUrl(null);
-      setProjCoverUrl('');
-      setProjCoverFileName('');
-    }
-
-    setProjectFormError(null);
     setUploadPanelOpen(false);
     setProjectFormOpen(true);
     setTimeout(() => {
@@ -498,23 +563,35 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     const projectId = isEditing ? editingProjectId : Date.now();
     const isBuiltInOverride = BUILTIN_PROJECT_IDS.has(projectId);
 
+    const existingRec = combinedProjectRecords.get(projectId);
     const record: PortfolioProjectRecord = {
       docId: makeProjectDocId(projectId),
       projectId,
       userId: user?.uid || 'local_owner',
       title: trimmedTitle.slice(0, 160),
-      category: projCategory,
+      category: projCategory.trim() || 'Publik',
       location: (projLocation.trim() || 'Indonesia').slice(0, 120),
       year: (projYear.trim() || String(new Date().getFullYear())).slice(0, 20),
-      status: projStatus,
-      tools: (projTools.trim() || 'Revit · SketchUp · Lumion').slice(0, 180),
+      status: projStatus.trim() || 'Tidak Terbangun / Konsep',
+      tools: (projTools.trim() || 'Revit · SketchUp · Lumion').slice(0, 240),
       desc: (
         projDesc.trim() ||
         `Proyek ${projCategory.toLowerCase()} berlokasi di ${projLocation.trim() || 'Indonesia'}.`
-      ).slice(0, 1500),
-      rev: projRev.trim().slice(0, 1000),
+      ).slice(0, 2500),
+      rev: projRev.trim().slice(0, 1200),
       coverImageUrl: coverCandidate,
       isBuiltInOverride,
+      ...(existingRec?.gallery ? { gallery: existingRec.gallery } : {}),
+      ...(existingRec?.greenSpecs ? { greenSpecs: existingRec.greenSpecs } : {}),
+      ...(existingRec?.performanceBadge !== undefined
+        ? { performanceBadge: existingRec.performanceBadge }
+        : {}),
+      ...(existingRec?.performanceMetrics
+        ? { performanceMetrics: existingRec.performanceMetrics }
+        : {}),
+      ...(existingRec?.performanceNote !== undefined
+        ? { performanceNote: existingRec.performanceNote }
+        : {}),
       updatedAtMs: Date.now(),
     };
 
@@ -533,6 +610,46 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       setSavingProject(false);
     }
   };
+
+  const handleSaveModalProject = useCallback(
+    async (updated: PortfolioProject) => {
+      if (!canManagePortfolio || !user) return;
+      const existingRec = combinedProjectRecords.get(updated.id);
+      const firstSlideUrl = updated.gallery?.[0]?.url || updated.image || '';
+      const coverCandidate = isValidCoverImageInput(firstSlideUrl)
+        ? firstSlideUrl
+        : existingRec?.coverImageUrl || '';
+
+      const record: PortfolioProjectRecord = {
+        docId: makeProjectDocId(updated.id),
+        projectId: updated.id,
+        userId: user.uid,
+        title: updated.title.trim().slice(0, 160),
+        category: updated.category.trim().slice(0, 48) || 'Publik',
+        location: updated.location.trim().slice(0, 120) || 'Indonesia',
+        year: updated.year.trim().slice(0, 20) || String(new Date().getFullYear()),
+        status: updated.status.trim().slice(0, 48) || 'Tidak Terbangun / Konsep',
+        tools: updated.tools.trim().slice(0, 240) || 'Arsitektur',
+        desc: updated.desc.trim().slice(0, 2500),
+        rev: updated.rev.trim().slice(0, 1200),
+        coverImageUrl: coverCandidate,
+        isBuiltInOverride: BUILTIN_PROJECT_IDS.has(updated.id),
+        gallery: updated.gallery,
+        greenSpecs: updated.greenSpecs,
+        performanceBadge: updated.performanceBadge,
+        performanceMetrics: updated.performanceMetrics,
+        performanceNote: updated.performanceNote,
+        updatedAtMs: Date.now(),
+      };
+
+      await persistProjectRecord(
+        record,
+        'Detail Proyek Diperbarui',
+        `Seluruh perubahan pada "${record.title}" telah disimpan.`
+      );
+    },
+    [canManagePortfolio, user, combinedProjectRecords, persistProjectRecord]
+  );
 
   const handleQuickStatusChange = useCallback(
     async (project: PortfolioProject, newStatus: PortfolioStatus) => {
@@ -553,6 +670,17 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         rev: project.rev || '',
         coverImageUrl: existingRec?.coverImageUrl || '',
         isBuiltInOverride: BUILTIN_PROJECT_IDS.has(project.id),
+        ...(existingRec?.gallery ? { gallery: existingRec.gallery } : {}),
+        ...(existingRec?.greenSpecs ? { greenSpecs: existingRec.greenSpecs } : {}),
+        ...(existingRec?.performanceBadge !== undefined
+          ? { performanceBadge: existingRec.performanceBadge }
+          : {}),
+        ...(existingRec?.performanceMetrics
+          ? { performanceMetrics: existingRec.performanceMetrics }
+          : {}),
+        ...(existingRec?.performanceNote !== undefined
+          ? { performanceNote: existingRec.performanceNote }
+          : {}),
         updatedAtMs: Date.now(),
       };
 
@@ -888,7 +1016,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
               }`}
             >
               <Plus className="w-4 h-4" />
-              <span>{isEn ? 'Add Project' : 'Tambah Proyek'}</span>
+              <span>{isEn ? 'Add New Project' : 'Tambah Proyek Baru'}</span>
             </button>
           )}
 
@@ -1067,7 +1195,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 <label className="block space-y-1.5 text-xs">
                   <span className="font-medium text-[#39433D] dark:text-[#C5D0C9] inline-flex items-center gap-1">
                     <Link2 className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
-                    <span>Atau URL Gambar Sampul (HTTPS, Opsional)</span>
+                    <span>Atau URL Gambar Sampul</span>
                   </span>
                   <div className="flex items-center gap-2">
                     <input
@@ -1126,34 +1254,40 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                     <span className="font-medium text-[#39433D] dark:text-[#C5D0C9]">
                       Status Realisasi
                     </span>
-                    <select
+                    <input
+                      type="text"
+                      list="portfolio-form-status-list"
+                      maxLength={48}
                       value={projStatus}
-                      onChange={(e) => setProjStatus(e.target.value as PortfolioStatus)}
+                      onChange={(e) => setProjStatus(e.target.value)}
+                      placeholder="Sudah Terbangun / Terbangun Sebagian / Konsep"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#2A352F] text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]"
-                    >
+                    />
+                    <datalist id="portfolio-form-status-list">
                       {PORTFOLIO_STATUSES.map((st) => (
-                        <option key={st} value={st}>
-                          {st}
-                        </option>
+                        <option key={st} value={st} />
                       ))}
-                    </select>
+                    </datalist>
                   </label>
 
                   <label className="space-y-1.5 text-xs">
                     <span className="font-medium text-[#39433D] dark:text-[#C5D0C9]">
                       Kategori Proyek
                     </span>
-                    <select
+                    <input
+                      type="text"
+                      list="portfolio-form-cat-list"
+                      maxLength={48}
                       value={projCategory}
-                      onChange={(e) => setProjCategory(e.target.value as PortfolioCategory)}
+                      onChange={(e) => setProjCategory(e.target.value)}
+                      placeholder="Pendidikan / Publik / Komersial / Hunian"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#2A352F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
-                    >
-                      {PORTFOLIO_CATEGORIES.map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
+                    />
+                    <datalist id="portfolio-form-cat-list">
+                      {PORTFOLIO_CATEGORY_SUGGESTIONS.map((cat) => (
+                        <option key={cat} value={cat} />
                       ))}
-                    </select>
+                    </datalist>
                   </label>
                 </div>
 
@@ -1217,7 +1351,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
                 <label className="block space-y-1.5 text-xs">
                   <span className="font-medium text-[#39433D] dark:text-[#C5D0C9]">
-                    Catatan Teknis / Revisi Desain (Opsional)
+                    Catatan Teknis / Revisi Desain
                   </span>
                   <textarea
                     rows={2}
@@ -1288,7 +1422,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 </span>
               </div>
               <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-                Hanya Anda (Admin) yang dapat menambah atau menghapus dokumentasi foto proyek. Perubahan langsung tampil untuk seluruh pengunjung.
+                Hanya Anda yang dapat menambah atau menghapus dokumentasi foto proyek. Perubahan langsung tampil untuk seluruh pengunjung.
               </p>
             </div>
 
@@ -1392,7 +1526,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                         Seret &amp; lepas foto proyek di sini, atau klik untuk memilih
                       </p>
                       <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] mt-1">
-                        Format JPG, PNG, WebP (maks. 12 MB) · Otomatis dikompresi untuk pratinjau cepat
+                        Format JPG, PNG, WebP · Otomatis dikompresi untuk pratinjau cepat
                       </p>
                     </div>
                   </div>
@@ -1414,7 +1548,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                   >
                     {mergedProjects.map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.title} ({p.year})
+                        {p.title} · {p.year}
                       </option>
                     ))}
                   </select>
@@ -1452,7 +1586,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 <label className="space-y-1.5 text-xs">
                   <span className="font-medium text-[#39433D] dark:text-[#C5D0C9] inline-flex items-center gap-1">
                     <Link2 className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
-                    <span>URL Database Gambar (Opsional, HTTPS)</span>
+                    <span>URL Database Gambar</span>
                   </span>
                   <input
                     type="url"
@@ -1516,7 +1650,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
           {customRecords.length > 0 && (
             <div className="pt-4 border-t border-[#E4DFD5] dark:border-[#222B26] space-y-2.5">
               <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                Foto Kustom Tersimpan ({customRecords.length})
+                Foto Kustom Tersimpan · {customRecords.length}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {customRecords.map((rec) => {
@@ -1572,75 +1706,116 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       )}
 
       {/* Glassy Pill Category Filter Bar with Liquid Notch & Project Count Indicators */}
-      <div className="flex items-center">
-        <GlassyLiquidTabs
-          items={CATEGORIES.map((cat) => ({
-            id: cat,
-            label: cat,
-            count: categoryCounts[cat] ?? 0,
-          }))}
-          activeId={activeCat}
-          layoutGroupId="portfolio-cat-liquid-tabs"
-          ariaLabel="Filter kategori portofolio"
-          size="md"
-          onSelect={(cat, dir) => {
-            setCurtainDir(dir);
-            setActiveCat(cat);
-            setFilterTick((t) => t + 1);
-          }}
-        />
-      </div>
-
-      {/* Editorial 16:10 Project Grid */}
-      {filtered.length === 0 ? (
-        <div className="py-16 text-center rounded-2xl border border-dashed border-[#10B981]/30 dark:border-[#34D399]/25 ios-glass-card text-sm text-[#647068] dark:text-[#8E9B93] space-y-3">
-          <p>
-            {isEn
-              ? 'No projects match your search criteria.'
-              : 'Tidak ada karya yang cocok dengan pencarian Anda.'}
-          </p>
-          {canManagePortfolio && (
-            <button
-              type="button"
-              onClick={openCreateProjectForm}
-              className="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] dark:bg-[#34D399] text-white dark:text-[#041A12] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{isEn ? 'Add New Project' : 'Tambah Proyek Baru'}</span>
-            </button>
-          )}
+      <LayoutGroup id="portfolio-category-motion-group">
+        <div className="flex items-center">
+          <GlassyLiquidTabs
+            items={dynamicCategories.map((cat) => ({
+              id: cat,
+              label: cat,
+              count: categoryCounts[cat] ?? 0,
+            }))}
+            activeId={activeCat}
+            layoutGroupId="portfolio-cat-liquid-tabs"
+            ariaLabel="Filter kategori portofolio"
+            size="md"
+            onSelect={(cat) => {
+              setActiveCat(cat);
+            }}
+          />
         </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((project, idx) => {
-            const photoCount = project.gallery?.length || (project.image ? 1 : 0);
-            const coverSrc = project.gallery?.[0]?.url || project.image;
-            const coverSlotId = `portfolio-cover-${project.id}`;
-            const resolvedCoverSrc = coverSrc ? resolveImage(coverSlotId, coverSrc) : undefined;
-            const isConfirmingDelete = confirmDeleteId === project.id;
 
-            return (
-              <CurtainReveal
-                key={`${activeCat}-${filterTick}-${project.id}`}
-                direction={curtainDir}
-                delayMs={Math.min(idx * 35, 420)}
-                className="h-full"
-              >
+        {/* Editorial 16:10 Project Grid with Smooth AnimatePresence + layoutId Transitions */}
+        <AnimatePresence mode="wait" initial={false}>
+          {filtered.length === 0 ? (
+            <motion.div
+              key="portfolio-empty-state"
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+              className="py-16 text-center rounded-2xl border border-dashed border-[#10B981]/30 dark:border-[#34D399]/25 ios-glass-card text-sm text-[#647068] dark:text-[#8E9B93] space-y-3"
+            >
+              <p>
+                {isEn
+                  ? 'No projects match your search criteria.'
+                  : 'Tidak ada karya yang cocok dengan pencarian Anda.'}
+              </p>
+              {canManagePortfolio && (
+                <button
+                  type="button"
+                  onClick={openCreateProjectForm}
+                  className="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] dark:bg-[#34D399] text-white dark:text-[#041A12] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>{isEn ? 'Add New Project' : 'Tambah Proyek Baru'}</span>
+                </button>
+              )}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="portfolio-grid"
+              layout={!prefersReducedMotion}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              <AnimatePresence mode="popLayout" initial={false}>
+                {filtered.map((project, idx) => {
+                  const photoCount = project.gallery?.length || (project.image ? 1 : 0);
+                  const coverSrc = project.gallery?.[0]?.url || project.image;
+                  const coverSlotId = `portfolio-cover-${project.id}`;
+                  const resolvedCoverSrc = coverSrc ? resolveImage(coverSlotId, coverSrc) : undefined;
+                  const isConfirmingDelete = confirmDeleteId === project.id;
+
+                  return (
+                    <motion.div
+                      key={project.id}
+                      layout={prefersReducedMotion ? false : 'position'}
+                      layoutId={`portfolio-card-${project.id}`}
+                      initial={
+                        prefersReducedMotion
+                          ? { opacity: 1 }
+                          : { opacity: 0, scale: 0.94, y: 12 }
+                      }
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={
+                        prefersReducedMotion
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.94, y: 8 }
+                      }
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0.01 }
+                          : {
+                              layout: { type: 'spring', stiffness: 360, damping: 32, mass: 0.85 },
+                              opacity: { duration: 0.22, ease: 'easeOut' },
+                              scale: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                              y: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
+                            }
+                      }
+                      className="h-full"
+                    >
+                      <PortfolioTiltCard
+                        enabled={canHoverPointer && !prefersReducedMotion}
+                        className="h-full"
+                      >
               <article
                 role="button"
                 tabIndex={0}
                 onMouseMove={handleGlassSpecularMove}
-                onClick={() => setSelectedId(project.id)}
+                onClick={() => {
+                  setModalStartInEditMode(false);
+                  setSelectedId(project.id);
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
+                    setModalStartInEditMode(false);
                     setSelectedId(project.id);
                   }
                 }}
                 aria-label={`${project.title} — ${
                   isEn
-                    ? `Open project detail & gallery (${photoCount} photos)`
-                    : `Buka detail proyek & galeri (${photoCount} foto)`
+                    ? `Open project detail & gallery · ${photoCount} photos`
+                    : `Buka detail proyek & galeri · ${photoCount} foto`
                 }`}
                 className="group ios-glass-card glass-specular-sweep h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/60 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
               >
@@ -1683,15 +1858,17 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                               }
                               className="appearance-none bg-transparent pl-2.5 pr-6 py-1 text-[11px] font-medium text-white cursor-pointer focus:outline-none"
                             >
-                              {PORTFOLIO_STATUSES.map((st) => (
-                                <option
-                                  key={st}
-                                  value={st}
-                                  className="bg-[#171B18] text-white"
-                                >
-                                  {st}
-                                </option>
-                              ))}
+                              {Array.from(new Set([project.status, ...PORTFOLIO_STATUSES])).map(
+                                (st) => (
+                                  <option
+                                    key={st}
+                                    value={st}
+                                    className="bg-[#171B18] text-white"
+                                  >
+                                    {st}
+                                  </option>
+                                )
+                              )}
                             </select>
                             <ChevronDown className="w-3 h-3 text-white/85 pointer-events-none absolute right-2" />
                           </div>
@@ -1782,8 +1959,11 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                           <>
                             <button
                               type="button"
-                              onClick={() => openEditProjectForm(project)}
-                              title={isEn ? 'Edit project details' : 'Edit detail & status proyek'}
+                              onClick={() => {
+                                setModalStartInEditMode(true);
+                                setSelectedId(project.id);
+                              }}
+                              title={isEn ? 'Edit project details' : 'Edit penuh detail proyek'}
                               aria-label={`Edit proyek ${project.title}`}
                               className="p-1.5 rounded-lg border border-transparent hover:border-[#E4DFD5] dark:hover:border-[#2A352F] hover:bg-white/80 dark:hover:bg-[#1A221E] text-[#647068] hover:text-[#1E5643] dark:hover:text-[#34D399] transition-colors cursor-pointer"
                             >
@@ -1802,10 +1982,13 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                         )}
                         <button
                           type="button"
-                          onClick={() => setSelectedId(project.id)}
+                          onClick={() => {
+                            setModalStartInEditMode(false);
+                            setSelectedId(project.id);
+                          }}
                           className="ml-1 inline-flex items-center gap-1 font-medium text-[#1E5643] dark:text-[#34D399] whitespace-nowrap cursor-pointer"
                         >
-                          <span>Detail ({photoCount})</span>
+                          <span>Detail · {photoCount}</span>
                           <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                         </button>
                       </>
@@ -1813,17 +1996,28 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                   </div>
                 </div>
               </article>
-              </CurtainReveal>
-            );
-          })}
-        </div>
-      )}
+                      </PortfolioTiltCard>
+                    </motion.div>
+                  );
+                })}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </LayoutGroup>
 
-      {/* Large 2-Column Project Detail & Interactive Photo Gallery Modal */}
+      {/* Large 2-Column Project Detail & Interactive Photo Gallery Modal (Admin-Only Full Edit Mode) */}
       <ProjectPhotoGalleryModal
         project={selectedProject}
         lang={lang}
-        onClose={() => setSelectedId(null)}
+        onClose={() => {
+          setSelectedId(null);
+          setModalStartInEditMode(false);
+        }}
+        canEdit={canManagePortfolio}
+        startInEditMode={modalStartInEditMode}
+        onSaveProject={canManagePortfolio ? handleSaveModalProject : undefined}
+        onDeleteProject={canManagePortfolio ? handleDeleteProject : undefined}
         customPhotoIds={canManagePortfolio ? customPhotoIdSet : undefined}
         onDeleteCustomPhoto={
           canManagePortfolio ? (mediaId) => void handleDeleteCustomPhoto(mediaId) : undefined

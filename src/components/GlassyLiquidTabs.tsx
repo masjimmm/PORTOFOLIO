@@ -21,6 +21,7 @@ interface GlassyLiquidTabsProps<T extends string = string> {
   ariaLabel: string;
   onSelect: (id: T, direction: CurtainDirection) => void;
   size?: 'sm' | 'md';
+  wrap?: boolean;
   className?: string;
 }
 
@@ -38,6 +39,7 @@ export function GlassyLiquidTabs<T extends string = string>({
   ariaLabel,
   onSelect,
   size = 'md',
+  wrap = false,
   className = '',
 }: GlassyLiquidTabsProps<T>) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -46,6 +48,7 @@ export function GlassyLiquidTabs<T extends string = string>({
 
   // Auto-center active tab smoothly inside horizontally scrollable capsule
   useEffect(() => {
+    if (wrap) return;
     const activeEl = tabRefs.current[activeId];
     if (activeEl && typeof activeEl.scrollIntoView === 'function') {
       activeEl.scrollIntoView({
@@ -54,7 +57,7 @@ export function GlassyLiquidTabs<T extends string = string>({
         block: 'nearest',
       });
     }
-  }, [activeId, prefersReducedMotion]);
+  }, [activeId, prefersReducedMotion, wrap]);
 
   const paddingClass =
     size === 'sm' ? 'px-3 py-1.5 text-[11.5px] gap-1.5' : 'px-3.5 py-2 text-xs sm:text-[13px] gap-1.5';
@@ -64,7 +67,11 @@ export function GlassyLiquidTabs<T extends string = string>({
       ref={containerRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`glassy-pill-capsule relative flex items-center gap-0.5 sm:gap-1 p-1 rounded-full overflow-x-auto no-scrollbar scroll-smooth max-w-full ${className}`}
+      className={`glassy-pill-capsule relative w-full max-w-full ${
+        wrap
+          ? 'flex flex-wrap items-center gap-2 p-2 rounded-2xl'
+          : 'flex items-center gap-0.5 sm:gap-1 p-1 rounded-full overflow-x-auto no-scrollbar scroll-smooth'
+      } ${className}`}
     >
       {items.map((item) => {
         const active = item.id === activeId;

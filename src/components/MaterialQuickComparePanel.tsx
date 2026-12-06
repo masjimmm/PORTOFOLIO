@@ -92,7 +92,7 @@ function computeThermalMetrics(
       shgc,
       solarRejectionPct: Math.max(0, (1 - shgc) * 100),
       solarHeatGainSi,
-      solarHeatGainNote: `SC × SF (${Math.round(facadeSfSi)} W/m²)`,
+      solarHeatGainNote: `SC × SF · ${Math.round(facadeSfSi)} W/m²`,
       conductionGainSi,
       totalUnitGainSi: solarHeatGainSi + conductionGainSi,
       vlt: item.vlt,
@@ -118,7 +118,7 @@ function computeThermalMetrics(
         shgc,
         solarRejectionPct: Math.max(0, (1 - shgc) * 100),
         solarHeatGainSi,
-        solarHeatGainNote: `SC × SF Atap (${Math.round(roofSfSi)} W/m²)`,
+        solarHeatGainNote: `SC × SF Atap · ${Math.round(roofSfSi)} W/m²`,
         conductionGainSi,
         totalUnitGainSi: solarHeatGainSi + conductionGainSi,
         vlt: null,
@@ -142,7 +142,7 @@ function computeThermalMetrics(
       shgc: null,
       solarRejectionPct: Math.max(0, (1 - alpha) * 100),
       solarHeatGainSi,
-      solarHeatGainNote: `α × Ur × TDEq (${tdeqK} K)`,
+      solarHeatGainNote: `α × Ur × TDEq · ${tdeqK} K`,
       conductionGainSi: solarHeatGainSi,
       totalUnitGainSi: solarHeatGainSi,
       vlt: null,
@@ -692,18 +692,18 @@ export const MaterialQuickComparePanel: React.FC<MaterialQuickComparePanelProps>
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
             <Scale className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Perbandingan Cepat Material (A vs B)</span>
+            <span>Perbandingan Cepat Material</span>
           </div>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Acuan radiasi surya: {activeCityName} · Tampak {activeFacadeName} (SF{' '}
+            Acuan radiasi surya: {activeCityName} · Tampak {activeFacadeName} · SF{' '}
             <span className="font-mono-data tabular-nums">
               {toDisplayFlux(activeFacadeSfSi, unitSystem).toFixed(0)} {lbl.flux}
             </span>
-            ) · Atap (SF{' '}
+             · Atap · SF{' '}
             <span className="font-mono-data tabular-nums">
               {toDisplayFlux(activeRoofSfSi, unitSystem).toFixed(0)} {lbl.flux}
             </span>
-            )
+            
           </p>
         </div>
 
@@ -756,13 +756,6 @@ export const MaterialQuickComparePanel: React.FC<MaterialQuickComparePanelProps>
         {renderSlotHeader('B', itemB, heatB)}
       </div>
 
-      {/* Cross-Category Clarification */}
-      {isCrossCategory && (
-        <p className="text-[11px] text-[#647068] dark:text-[#96A39B] px-1">
-          Catatan: Material A dan B berasal dari kategori berbeda. Parameter spesifik kategori (seperti SC pada kaca atau k/R pada dinding) ditampilkan sebagai &ldquo;—&rdquo; jika tidak berlaku.
-        </p>
-      )}
-
       {/* Side-by-Side Comparative Properties Table */}
       {itemA && itemB && metricsA && metricsB ? (
         <div className="space-y-3">
@@ -777,7 +770,7 @@ export const MaterialQuickComparePanel: React.FC<MaterialQuickComparePanelProps>
                   <th className="py-2.5 px-3 text-right w-[21%] text-[#B45309] dark:text-[#FBBF24]">
                     Material B
                   </th>
-                  <th className="py-2.5 px-3.5 text-right w-[22%]">Selisih (B − A)</th>
+                  <th className="py-2.5 px-3.5 text-right w-[22%]">Selisih</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#ECEAE3] dark:divide-[#1F2722] text-xs">
@@ -891,7 +884,7 @@ export const MaterialQuickComparePanel: React.FC<MaterialQuickComparePanelProps>
                           {evalRes.pctDiff !== null && Math.abs(evalRes.pctDiff) >= 0.5 && (
                             <span className="text-[#647068] dark:text-[#8E9B93]">
                               {' '}
-                              ({formatSigned(evalRes.pctDiff, 0)}%)
+ · {formatSigned(evalRes.pctDiff, 0)}%
                             </span>
                           )}
                         </div>
@@ -925,7 +918,7 @@ export const MaterialQuickComparePanel: React.FC<MaterialQuickComparePanelProps>
                   {designVerdict.betterItem ? (
                     <>
                       <strong className="text-[#171B18] dark:text-[#EEF1EF]">
-                        Material {designVerdict.betterItem.slot} ({designVerdict.betterItem.item.name})
+                        Material {designVerdict.betterItem.slot} · {designVerdict.betterItem.item.name}
                       </strong>{' '}
                       menurunkan beban panas unit sebesar{' '}
                       <span className="font-mono-data tabular-nums font-semibold text-[#1F5C46] dark:text-[#34D399]">
@@ -934,11 +927,11 @@ export const MaterialQuickComparePanel: React.FC<MaterialQuickComparePanelProps>
                       {designVerdict.fluxSavingPct >= 1 && (
                         <>
                           {' '}
-                          (hemat{' '}
+ · hemat{' '}
                           <span className="font-mono-data tabular-nums font-semibold">
                             {Math.round(designVerdict.fluxSavingPct)}%
                           </span>
-                          )
+                          
                         </>
                       )}{' '}
                       dibanding alternatifnya.

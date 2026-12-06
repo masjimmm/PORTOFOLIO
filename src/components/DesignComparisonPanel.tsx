@@ -263,7 +263,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
           {/* Slot A */}
           <div className="p-4 rounded-lg bg-[#F7F6F3] dark:bg-[#0D110F] border border-[#ECEAE3] dark:border-[#222B26] space-y-1.5">
             <p className="text-[11px] font-mono-data text-[#647068] dark:text-[#8E9B93]">
-              Desain A · Baseline (Lama)
+              Desain A · Baseline
             </p>
             {a ? (
               <>
@@ -271,7 +271,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
                   {toDisplayFlux(a.avg, unitSystem).toFixed(fluxDec)} {lbl.flux}
                 </p>
                 <p className="text-xs text-[#515C55] dark:text-[#A4B0A9]">
-                  {a.city} · {a.pass ? 'Lulus SNI' : 'Tidak Lulus'} ({a.passCount}/{a.activeCount})
+                  {a.city} · {a.pass ? 'Lulus SNI' : 'Tidak Lulus'} · {a.passCount}/{a.activeCount}
                 </p>
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] truncate">
                   {a.glassName} · {a.shadingName}
@@ -287,7 +287,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
           {/* Slot B */}
           <div className="p-4 rounded-lg bg-[#F7F6F3] dark:bg-[#0D110F] border border-[#ECEAE3] dark:border-[#222B26] space-y-1.5">
             <p className="text-[11px] font-mono-data text-[#1F5C46] dark:text-[#34D399]">
-              Desain B · Optimasi (Baru)
+              Desain B · Optimasi
             </p>
             {b ? (
               <>
@@ -295,7 +295,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
                   {toDisplayFlux(b.avg, unitSystem).toFixed(fluxDec)} {lbl.flux}
                 </p>
                 <p className="text-xs text-[#515C55] dark:text-[#A4B0A9]">
-                  {b.city} · {b.pass ? 'Lulus SNI' : 'Tidak Lulus'} ({b.passCount}/{b.activeCount})
+                  {b.city} · {b.pass ? 'Lulus SNI' : 'Tidak Lulus'} · {b.passCount}/{b.activeCount}
                 </p>
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] truncate">
                   {b.glassName} · {b.shadingName}
@@ -351,7 +351,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
           <div className="space-y-2.5 pt-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                Grafik perbandingan OTTV 8 mata angin ({lbl.flux}) — Recharts
+                Grafik perbandingan OTTV 8 mata angin · {lbl.flux} — Recharts
               </span>
               <span className="font-mono-data text-[11px] text-[#9E4A2A] dark:text-[#F09A79]">
                 Target SNI{(b?.typologyName || a?.typologyName) ? ` (${b?.typologyName || a?.typologyName})` : ''}: ≤ {sniLimitDisp} {lbl.flux}
@@ -394,7 +394,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
                       return (
                         <div className="rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] px-3 py-2.5 shadow-sm text-xs space-y-1">
                           <p className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                            Tampak {row.nama} ({row.arah})
+                            Tampak {row.nama} · {row.arah}
                           </p>
                           <p className="font-mono-data text-[#9E4A2A] dark:text-[#F09A79]">
                             Desain A: {row.desainA.toFixed(fluxDec)} {lbl.flux}
@@ -404,7 +404,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
                           </p>
                           <p className="font-mono-data text-[11px] text-[#515C55] dark:text-[#A4B0A9] pt-0.5 border-t border-[#ECEAE3] dark:border-[#222B26]">
                             {diff >= 0
-                              ? `Hemat ${diff.toFixed(fluxDec)} ${lbl.flux} (${pct.toFixed(1)}%)`
+                              ? `Hemat ${diff.toFixed(fluxDec)} ${lbl.flux} · ${pct.toFixed(1)}%`
                               : `Naik +${Math.abs(diff).toFixed(fluxDec)} ${lbl.flux}`}
                           </p>
                         </div>
@@ -429,7 +429,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
                   />
                   <Bar
                     dataKey="desainA"
-                    name="Desain A (Lama)"
+                    name="Desain A"
                     fill="#9E4A2A"
                     fillOpacity={0.78}
                     radius={[3, 3, 0, 0]}
@@ -437,7 +437,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
                   />
                   <Bar
                     dataKey="desainB"
-                    name="Desain B (Baru)"
+                    name="Desain B"
                     fill="#1F5C46"
                     radius={[3, 3, 0, 0]}
                     maxBarSize={26}
@@ -557,7 +557,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
           <div className="space-y-2 pt-1">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                Grafik perbandingan RTTV ({lbl.flux}) — Recharts
+                Grafik perbandingan RTTV · {lbl.flux} — Recharts
               </span>
               <span className="font-mono-data text-[11px] text-[#9E4A2A] dark:text-[#F09A79]">
                 Batas SNI: {rttvLimitDisp} {lbl.flux}
@@ -742,7 +742,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
           <div className="space-y-2 pt-1">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                Grafik perbandingan IKE bulanan ({lbl.ikeMonth}) — Recharts
+                Grafik perbandingan IKE bulanan · {lbl.ikeMonth} — Recharts
               </span>
               <span className="font-mono-data text-[11px] text-[#1F5C46] dark:text-[#34D399]">
                 Batas Efisien ESDM: {efLimitDisp} {lbl.ikeMonth}
@@ -824,7 +824,7 @@ export const DesignComparisonPanel: React.FC<DesignComparisonPanelProps> = ({
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
             <GitCompareArrows className="w-4 h-4 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Perbandingan Desain {moduleTitle} (Desain Lama vs Desain Baru)</span>
+            <span>Perbandingan Desain {moduleTitle}</span>
           </div>
           <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
             Rekam konfigurasi awal sebagai Desain A, ubah parameter material/beban, lalu rekam sebagai Desain B untuk melihat grafik efisiensi secara interaktif.

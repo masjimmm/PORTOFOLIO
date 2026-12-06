@@ -427,8 +427,8 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
       const res = await exportSiteClimateToCsv(activeClimate, 'metric');
       setCsvFeedback(
         res.includedMonthlyArchive
-          ? `Diunduh: ${res.fileName} (metadata + suhu 12 bulan ${res.archiveYear} + SF SNI)`
-          : `Diunduh: ${res.fileName} (metadata + SF SNI)`
+          ? `Diunduh: ${res.fileName} · metadata + suhu 12 bulan ${res.archiveYear} + SF SNI`
+          : `Diunduh: ${res.fileName}`
       );
       window.setTimeout(() => setCsvFeedback(null), 5000);
     } catch (err: unknown) {
@@ -448,7 +448,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
             <MapPin className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399] shrink-0" />
-            <span>Pencarian Lokasi Tapak (Google Maps Geocoding &amp; Metadata Iklim)</span>
+            <span>Pencarian Lokasi Tapak</span>
           </div>
           <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
             Cari alamat proyek, kampus, atau masukkan koordinat untuk menyelaraskan lintang matahari simulator serta mengisi otomatis parameter kota SNI 6389:2020 untuk OTTV &amp; RTTV.
@@ -483,7 +483,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
                 setInputValue(e.target.value);
                 setDropdownOpen(true);
               }}
-              placeholder="Cari lokasi tapak via Google Maps (cth. Universitas Diponegoro, SCBD Jakarta, Ubud Bali)..."
+              placeholder="Cari lokasi tapak via Google Maps..."
               aria-label="Cari alamat atau lokasi tapak proyek dengan Google Maps"
               autoComplete="off"
               className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs sm:text-sm text-[#171B18] dark:text-[#EEF1EF] placeholder:text-[#7E8A83] focus:outline-none focus:border-[#1F5C46] dark:focus:border-[#34D399]"
@@ -661,7 +661,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
               <p className="font-mono-data tabular-nums text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                 {activeClimate.avgTempC.toFixed(1)} °C{' '}
                 <span className="text-[11px] font-normal text-[#647068] dark:text-[#8E9B93]">
-                  (maks {activeClimate.maxTempC.toFixed(1)} °C · ΔT {activeClimate.deltaTFrom25.toFixed(1)} K)
+                  maks {activeClimate.maxTempC.toFixed(1)} °C · ΔT {activeClimate.deltaTFrom25.toFixed(1)} K
                 </span>
               </p>
             </div>
@@ -669,7 +669,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 <Droplets className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#38BDF8]" />
-                <span>Kelembapan Relatif (RH)</span>
+                <span>Kelembapan Relatif</span>
               </div>
               <p className="font-mono-data tabular-nums text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                 {Math.round(activeClimate.avgHumidityPct)}%
@@ -705,7 +705,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
             {Math.abs(activeClimate.latitude) > 10 && (
               <span className="text-[#647068] dark:text-[#8E9B93]">
                 {' '}
-                (Lintang tapak {Math.abs(activeClimate.latitude).toFixed(1)}° berada di luar rentang tropis 0°–10°; diagram lintasan matahari di bawah disesuaikan ke batas 10,0°).
+ · Lintang tapak {Math.abs(activeClimate.latitude).toFixed(1)}° berada di luar rentang tropis 0°–10°; diagram lintasan matahari di bawah disesuaikan ke batas 10,0°.
               </span>
             )}
           </p>

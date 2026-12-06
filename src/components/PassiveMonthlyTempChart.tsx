@@ -76,7 +76,7 @@ const TROPICAL_COMFORT_BANDS: ComfortBandDef[] = [
     color: '#C98A2C',
     fill: '#C98A2C',
     significance:
-      'Beban radiasi meningkat; overstek ≥ 1,1 m, sirip vertikal, dan kaca Low-E (SHGC ≤ 0,40) sangat efektif.',
+      'Beban radiasi meningkat; overstek ≥ 1,1 m, sirip vertikal, dan kaca Low-E sangat efektif.',
   },
   {
     key: 'hot',
@@ -271,7 +271,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
             <strong className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
               {locationName}
             </strong>{' '}
-            (Acuan SNI: {sniCity}). Klik titik bulan untuk menyinkronkan potongan pasif.
+ · Acuan SNI: {sniCity}. Klik titik bulan untuk menyinkronkan potongan pasif.
           </p>
         </div>
 
@@ -289,7 +289,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
           ) : (
             <>
               <Download className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
-              <span>Ekspor CSV (12 Bln + SNI)</span>
+              <span>Ekspor CSV</span>
             </>
           )}
         </button>
@@ -301,7 +301,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
           <div className="rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#222B26] px-3.5 py-2.5">
             <span className="text-[11px] text-[#647068] dark:text-[#8E9B93] flex items-center gap-1">
               <Calendar className="w-3 h-3 text-[#1E5643] dark:text-[#34D399]" />
-              Bulan Aktif ({activeMonthRow.monthShort})
+              Bulan Aktif · {activeMonthRow.monthShort}
             </span>
             <p className="font-mono-data tabular-nums text-base font-semibold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
               {activeScenario ? activeMonthRow.scenarioMeanC.toFixed(1) : activeMonthRow.meanTempC.toFixed(1)} °C
@@ -449,11 +449,11 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
                       </div>
                       <div className="space-y-1 font-mono-data tabular-nums text-[11px]">
                         <div className="flex justify-between gap-4">
-                          <span className="text-[#647068] dark:text-[#8E9B93]">Maksimum (Tmax)</span>
+                          <span className="text-[#647068] dark:text-[#8E9B93]">Maksimum</span>
                           <span className="font-semibold text-[#B85D38]">{row.maxTempC.toFixed(1)} °C</span>
                         </div>
                         <div className="flex justify-between gap-4">
-                          <span className="text-[#647068] dark:text-[#8E9B93]">Rata-rata (Tmean)</span>
+                          <span className="text-[#647068] dark:text-[#8E9B93]">Rata-rata</span>
                           <span className="font-semibold text-[#1E5643] dark:text-[#34D399]">
                             {row.meanTempC.toFixed(1)} °C
                           </span>
@@ -461,7 +461,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
                         {activeScenario && (
                           <div className="flex justify-between gap-4">
                             <span className="text-[#0E7490] dark:text-[#38BDF8]">
-                              Skenario ({activeScenario.name})
+                              Skenario · {activeScenario.name}
                             </span>
                             <span className="font-semibold text-[#0E7490] dark:text-[#38BDF8]">
                               {row.scenarioMeanC.toFixed(1)} °C
@@ -469,7 +469,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
                           </div>
                         )}
                         <div className="flex justify-between gap-4">
-                          <span className="text-[#647068] dark:text-[#8E9B93]">Minimum (Tmin)</span>
+                          <span className="text-[#647068] dark:text-[#8E9B93]">Minimum</span>
                           <span className="font-semibold text-[#0E7490]">{row.minTempC.toFixed(1)} °C</span>
                         </div>
                         {row.humidityPct !== null && (
@@ -536,15 +536,15 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
         <div className="flex flex-wrap items-center gap-4">
           <span className="inline-flex items-center gap-1.5">
             <span className="w-4 h-0.5 bg-[#B85D38] rounded-full inline-block" />
-            <span>Tmax (Puncak Siang)</span>
+            <span>Tmax</span>
           </span>
           <span className="inline-flex items-center gap-1.5 font-medium text-[#171B18] dark:text-[#EEF1EF]">
             <span className="w-4 h-0.5 bg-[#1E5643] rounded-full inline-block" />
-            <span>Tmean (Rata-Rata Bulanan)</span>
+            <span>Tmean</span>
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span className="w-4 h-0.5 border-t-2 border-dashed border-[#0E7490] inline-block" />
-            <span>Tmin (Dini Hari)</span>
+            <span>Tmin</span>
           </span>
           {activeScenario && (
             <span className="inline-flex items-center gap-1.5 font-medium text-[#C98A2C]">
@@ -562,7 +562,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
       <div className="space-y-2.5 pt-2 border-t border-[#E4DFD5] dark:border-[#222B26]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-            Legenda Dinamis Zona Kenyamanan Termal Tropis (Acuan SNI 6390:2020)
+            Legenda Dinamis Zona Kenyamanan Termal Tropis
           </p>
           {highlightedBand && (
             <button

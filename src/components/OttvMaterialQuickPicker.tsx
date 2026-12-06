@@ -84,10 +84,10 @@ export const OttvMaterialQuickPicker: React.FC<OttvMaterialQuickPickerProps> = (
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-            Pencarian Cepat Material Bangunan Indonesia (U-Value &amp; SHGC)
+            Pencarian Cepat Material Bangunan Indonesia
           </span>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Pilih material untuk mengisi otomatis parameter kaca (poin 3) atau dinding &amp; α (poin 5–6) tampak{' '}
+            Pilih material untuk mengisi otomatis parameter kaca atau dinding &amp; α tampak{' '}
             {activeFacadeName}.
           </p>
         </div>

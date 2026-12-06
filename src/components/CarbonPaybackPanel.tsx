@@ -98,13 +98,13 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono-data uppercase tracking-[0.15em] text-[#1E5643] dark:text-[#34D399]">
             <TrendingDown className="w-3.5 h-3.5" />
-            <span>Whole-Life Carbon (EN 15978) · Carbon Payback 0–25 Tahun</span>
+            <span>Whole-Life Carbon · Carbon Payback 0–25 Tahun</span>
           </div>
           <h3 className="text-lg sm:text-xl font-serif-editorial font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-            Alur Siklus Hidup Karbon &amp; Grafik Titik Impas (Carbon Payback)
+            Alur Siklus Hidup Karbon &amp; Grafik Titik Impas
           </h3>
           <p className="text-xs text-[#647068] dark:text-[#96A39B] max-w-3xl leading-relaxed">
-            Memetakan keseimbangan antara <strong>Embodied Carbon</strong> (utang karbon awal material A1–A5) dengan penghematan <strong>Operational Carbon (B6)</strong> selama 25 tahun operasional bangunan.
+            Memetakan keseimbangan antara <strong>Embodied Carbon</strong> dengan penghematan <strong>Operational Carbon</strong> selama 25 tahun operasional bangunan.
           </p>
         </div>
 
@@ -116,7 +116,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
           }`}
         >
           <span className="block text-[10px] uppercase tracking-wider opacity-80">
-            Titik Impas Karbon (Carbon Payback)
+            Titik Impas Karbon
           </span>
           <span className="text-base font-bold">
             {analysis.paybackWithin25
@@ -141,7 +141,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
             {analysis.baseA1A3Tons.toFixed(0)} tCO₂e
           </p>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
-            Ekstraksi bahan baku, fabrikasi beton/baja/kaca Low-E di pabrik (cradle-to-gate).
+            Ekstraksi bahan baku, fabrikasi beton/baja/kaca Low-E di pabrik.
           </p>
         </div>
 
@@ -159,7 +159,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
             Transportasi &amp; Konstruksi
           </p>
           <p className="font-mono-data text-sm font-bold text-[#171B18] dark:text-[#EEF1EF]">
-            +{analysis.baseA4A5Tons.toFixed(0)} tCO₂e (+{analysis.premiumTons.toFixed(0)} t opsi hijau)
+            +{analysis.baseA4A5Tons.toFixed(0)} tCO₂e · +{analysis.premiumTons.toFixed(0)} t opsi hijau
           </p>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-snug">
             Distribusi ke tapak &amp; instalasi fasad/struktur membentuk utang karbon Tahun ke-0.
@@ -173,7 +173,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
         {/* Stage B6 Operational */}
         <div className="md:col-span-3 rounded-xl border border-[#C6E1D5] dark:border-[#244739] bg-[#EDF6F2]/85 dark:bg-[#13251E]/85 p-3.5 space-y-1.5">
           <div className="flex items-center justify-between text-[10px] font-mono-data uppercase tracking-wider text-[#1E5643] dark:text-[#34D399]">
-            <span>Tahap B6 (Th 1–25)</span>
+            <span>Tahap B6</span>
             <span>Operational</span>
           </div>
           <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
@@ -194,7 +194,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
               <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                Intensitas Energi Baseline (B6)
+                Intensitas Energi Baseline
               </span>
               <span className="font-mono-data font-semibold text-[#B85D38] dark:text-[#F09A79]">
                 {baselineIkeKwhM2Yr} kWh/m²/thn
@@ -234,7 +234,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs">
               <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                Selisih Utang Karbon Awal (Low-E + Sirip)
+                Selisih Utang Karbon Awal
               </span>
               <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                 +{upfrontPremiumKgM2} kgCO₂e/m²
@@ -254,7 +254,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
           {/* Summary Box */}
           <div className="pt-3 border-t border-[#E4DFD5] dark:border-[#24302A] space-y-2 text-xs">
             <div className="flex items-center justify-between">
-              <span className="text-[#647068] dark:text-[#8E9B93]">Penghematan Bersih (25 Thn)</span>
+              <span className="text-[#647068] dark:text-[#8E9B93]">Penghematan Bersih</span>
               <span className="font-mono-data font-bold text-[#1E5643] dark:text-[#34D399]">
                 {analysis.total25YrSavingTons >= 0 ? '−' : '+'}
                 {Math.abs(analysis.total25YrSavingTons).toFixed(0)} tCO₂e
@@ -280,7 +280,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5">
               <Leaf className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
-              <span>Akumulasi Emisi Whole-Life Carbon (Tahun 0 – 25, tCO₂e)</span>
+              <span>Akumulasi Emisi Whole-Life Carbon</span>
             </span>
             <span className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
               Luas lantai {gfaM2.toLocaleString('id-ID')} m² · Grid 0,87 kgCO₂e/kWh
@@ -323,10 +323,10 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
                           Tahun Operasional ke-{pt.year}
                         </p>
                         <p className="text-[#B85D38] dark:text-[#F09A79]">
-                          Standar (Baseline): {pt.baseline.toLocaleString('id-ID')} tCO₂e
+                          Standar: {pt.baseline.toLocaleString('id-ID')} tCO₂e
                         </p>
                         <p className="text-[#1E5643] dark:text-[#34D399]">
-                          Performa Tinggi (Low-E): {pt.highPerf.toLocaleString('id-ID')} tCO₂e
+                          Performa Tinggi: {pt.highPerf.toLocaleString('id-ID')} tCO₂e
                         </p>
                         <p className="pt-1 border-t border-[#ECEAE3] dark:border-[#242D28] font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                           {pt.netSaving >= 0
@@ -366,7 +366,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
                 <Line
                   type="monotone"
                   dataKey="baseline"
-                  name="Selubung / Material Standar (Baseline)"
+                  name="Selubung / Material Standar"
                   stroke="#B85D38"
                   strokeWidth={2.5}
                   dot={false}
@@ -374,7 +374,7 @@ export const CarbonPaybackPanel: React.FC<CarbonPaybackPanelProps> = ({
                 <Line
                   type="monotone"
                   dataKey="highPerf"
-                  name="Performa Tinggi (Low-E / Green Certified)"
+                  name="Performa Tinggi"
                   stroke="#1E5643"
                   strokeWidth={2.8}
                   dot={false}

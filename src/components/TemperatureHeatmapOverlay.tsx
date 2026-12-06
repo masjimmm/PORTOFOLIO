@@ -243,7 +243,7 @@ export const TemperatureHeatmapLegendBar: React.FC<TemperatureHeatmapLegendBarPr
           </span>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate">
-              Lapisan Peta Suhu Historis &amp; Urban Heat Island (UHI)
+              Lapisan Peta Suhu Historis &amp; Urban Heat Island
             </p>
             <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
               {slice
@@ -331,12 +331,12 @@ export const TemperatureHeatmapLegendBar: React.FC<TemperatureHeatmapLegendBarPr
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
             <div className="lg:col-span-6 space-y-1.5">
               <div className="flex items-center justify-between text-[10.5px] text-[#647068] dark:text-[#8E9B93] gap-2">
-                <span>Sejuk (Vegetasi)</span>
+                <span>Sejuk</span>
                 <span className="font-mono-data text-[#1E5643] dark:text-[#34D399] font-medium text-center">
-                  Aktif: {slice.monthLabel} ({toDisplayTemp(slice.siteTempC, unitSystem).toFixed(1)}{' '}
-                  {lbl.temp})
+                  Aktif: {slice.monthLabel} · {toDisplayTemp(slice.siteTempC, unitSystem).toFixed(1)}{' '}
+                  {lbl.temp}
                 </span>
-                <span>Panas (UHI)</span>
+                <span>Panas</span>
               </div>
 
               <div className="relative pt-5 pb-1">
@@ -391,7 +391,7 @@ export const TemperatureHeatmapLegendBar: React.FC<TemperatureHeatmapLegendBarPr
               </div>
               <div>
                 <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                  Rentang (±13 km)
+                  Rentang
                 </p>
                 <p className="font-mono-data tabular-nums text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
                   {toDisplayTemp(slice.minTempC, unitSystem).toFixed(1)}–

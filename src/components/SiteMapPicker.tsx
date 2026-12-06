@@ -561,7 +561,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                   });
                 }}
                 aria-pressed={heatmapEnabled}
-                title="Aktifkan lapisan heatmap suhu historis bulanan (Urban Heat Island)"
+                title="Aktifkan lapisan heatmap suhu historis bulanan"
                 className={`px-2.5 py-1.5 rounded-lg border shadow-md text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   heatmapEnabled
                     ? 'bg-[#EA580C] border-[#C2410C] text-white'
@@ -627,7 +627,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
               onChangeActiveSlot?.('A');
               setOpenInfoSlot((prev) => (prev === 'A' ? null : 'A'));
             }}
-            title="Pin Tapak A (seret untuk menyesuaikan)"
+            title="Pin Tapak A"
           >
             <Pin
               background="#1F5C46"
@@ -672,7 +672,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                     {activeThermalSlice && (
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-[#647068]">
-                          Suhu ({activeThermalSlice.monthLabel})
+                          Suhu · {activeThermalSlice.monthLabel}
                         </span>
                         <span className="font-mono-data font-semibold text-[#B85D38]">
                           {activeThermalSlice.siteTempC.toFixed(1)} °C
@@ -724,7 +724,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                   onChangeActiveSlot?.('B');
                   setOpenInfoSlot((prev) => (prev === 'B' ? null : 'B'));
                 }}
-                title="Pin Tapak B Pembanding (seret untuk menyesuaikan)"
+                title="Pin Tapak B Pembanding"
               >
                 <Pin
                   background="#B45309"

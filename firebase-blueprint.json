@@ -738,9 +738,9 @@
         },
         "category": {
           "type": "string",
-          "enum": ["Pendidikan", "Publik", "Komersial", "Residensial", "Interior", "Masterplan"],
-          "maxLength": 32,
-          "description": "Architectural project category."
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Architectural project category (preset or custom)."
         },
         "location": {
           "type": "string",
@@ -756,25 +756,25 @@
         },
         "status": {
           "type": "string",
-          "enum": ["Sudah Terbangun", "Terbangun Sebagian", "Konsep / Skripsi", "Tidak Terbangun"],
-          "maxLength": 40,
-          "description": "Realization status of the project."
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Realization status of the project (preset or custom)."
         },
         "tools": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 180,
+          "maxLength": 240,
           "description": "Design and engineering software tools used."
         },
         "desc": {
           "type": "string",
           "minLength": 1,
-          "maxLength": 1500,
+          "maxLength": 2500,
           "description": "Project narrative and architectural summary."
         },
         "rev": {
           "type": "string",
-          "maxLength": 1000,
+          "maxLength": 1200,
           "description": "Technical revision notes or design strategies."
         },
         "coverImageUrl": {
@@ -782,6 +782,31 @@
           "maxLength": 350000,
           "pattern": "^($|(https://|data:image/(jpeg|jpg|png|webp);base64,).+)$",
           "description": "Optional HTTPS image URL or compressed WebP/JPEG/PNG data URI for the project cover."
+        },
+        "gallery": {
+          "type": "array",
+          "maxItems": 12,
+          "description": "Optional editable multi-slide gallery metadata and image references."
+        },
+        "greenSpecs": {
+          "type": "array",
+          "maxItems": 12,
+          "description": "Optional custom green building performance specification cards."
+        },
+        "performanceBadge": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional header badge label for post-design performance evaluation."
+        },
+        "performanceMetrics": {
+          "type": "array",
+          "maxItems": 12,
+          "description": "Optional custom post-design performance metric rows."
+        },
+        "performanceNote": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Optional post-design performance evaluation narrative note."
         },
         "isBuiltInOverride": {
           "type": "boolean",

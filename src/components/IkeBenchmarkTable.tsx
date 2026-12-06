@@ -254,7 +254,7 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
       <div className="px-6 py-3.5 bg-[#FAF8F4] dark:bg-[#101613] border-b border-[#E4DFD5] dark:border-[#222B26] space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <span className="font-medium text-[#515C55] dark:text-[#A4B0A9]">
-            Bandingkan Tipologi Permen ESDM 13/2012 ({comparedKeys.length}/6 tampil)
+            Bandingkan Tipologi Permen ESDM 13/2012 · {comparedKeys.length}/6 tampil
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -311,7 +311,7 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
       <div className="px-6 py-4 bg-[#F7F5F0] dark:bg-[#0D110F] border-b border-[#E4DFD5] dark:border-[#222B26] grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="space-y-0.5">
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Kinerja aktual vs target Efisien ({activeEval.crit.name.replace(' (Ber-AC)', '')})
+            Kinerja aktual vs target Efisien · {activeEval.crit.name.replace(' (Ber-AC)', '')}
           </p>
           <p className="font-mono-data tabular-nums text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
             {currentDisp.toFixed(currentDec)}{' '}
@@ -338,8 +338,8 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
             {activeEval.deltaToEfSi <= 0
               ? `−${Math.abs(activeDeltaDisp).toFixed(currentDec)}`
               : `+${activeDeltaDisp.toFixed(currentDec)}`}{' '}
-            {unitLabel} ({activeEval.deltaToEfSi <= 0 ? '' : '+'}
-            {activeEval.deltaPct.toFixed(1)}%)
+            {unitLabel} · {activeEval.deltaToEfSi <= 0 ? '' : '+'}
+            {activeEval.deltaPct.toFixed(1)}%
           </p>
           <p className={`text-[11px] font-medium ${getToneTextClass(activeEval.tone)}`}>
             Klasifikasi: {activeEval.status}
@@ -458,8 +458,8 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
                       {deltaToEfSi <= 0
                         ? `−${Math.abs(deltaDisp).toFixed(dec)}`
                         : `+${deltaDisp.toFixed(dec)}`}{' '}
-                      ({deltaToEfSi <= 0 ? '' : '+'}
-                      {deltaPct.toFixed(0)}%)
+ · {deltaToEfSi <= 0 ? '' : '+'}
+                      {deltaPct.toFixed(0)}%
                     </span>
                   </div>
                   <div
@@ -532,7 +532,7 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
                       {deltaToEfSi <= 0
                         ? `−${Math.abs(deltaDisp).toFixed(dec)}`
                         : `+${deltaDisp.toFixed(dec)}`}{' '}
-                      ({deltaToEfSi <= 0 ? '' : '+'}{deltaPct.toFixed(0)}%)
+ · {deltaToEfSi <= 0 ? '' : '+'}{deltaPct.toFixed(0)}%
                     </span>
                   </div>
                   <div className="relative h-1.5 w-full rounded-full overflow-visible flex bg-[#ECE7DD] dark:bg-[#1E2722]">
