@@ -20,7 +20,7 @@
   }
 
   body {
-    @apply bg-[#EDF5F1] text-[#0D1F18] dark:bg-[#07110D] dark:text-[#EEF5F1] antialiased transition-colors duration-200;
+    @apply bg-[#e6efe9] text-slate-900 dark:bg-[#07110D] dark:text-[#EEF5F1] antialiased transition-colors duration-200;
     line-height: 1.7;
     overflow-x: hidden;
   }
@@ -65,99 +65,92 @@
 }
 
 /* =========================================================================
-   GLOBAL FROSTED GLASSMORPHISM THEME — TROPICAL GREEN BUILDING LAB
-   Safari iOS GPU/VRAM Optimized:
-   - backdrop-filter: blur(10px) strictly limited to floating Header & Dock
-   - Content cards/modals use high-fidelity semi-transparent RGBA + luminous
-     1px specular borders & layered shadows (zero excess GPU blur layers)
-   - Zero will-change / zero background-attachment: fixed
+   UNIFIED CURVED GLASSMORPHISM DESIGN SYSTEM — GLOBAL TOKENS
    ========================================================================= */
 .ios-glass-shell {
   position: relative;
-  background:
-    radial-gradient(circle at 12% 16%, rgba(16, 185, 129, 0.2) 0%, transparent 44%),
-    radial-gradient(circle at 86% 24%, rgba(52, 211, 153, 0.22) 0%, transparent 46%),
-    radial-gradient(circle at 48% 86%, rgba(6, 78, 59, 0.12) 0%, transparent 52%),
-    linear-gradient(155deg, #ecf7f2 0%, #f3faf6 48%, #e6f4ed 100%);
+  background: linear-gradient(135deg, #e6efe9 0%, #eef2f6 50%, #e4ece8 100%);
 }
 
 .dark .ios-glass-shell {
-  background:
-    radial-gradient(circle at 14% 18%, rgba(16, 185, 129, 0.22) 0%, transparent 46%),
-    radial-gradient(circle at 86% 26%, rgba(52, 211, 153, 0.16) 0%, transparent 46%),
-    radial-gradient(circle at 52% 84%, rgba(6, 78, 59, 0.34) 0%, transparent 54%),
-    linear-gradient(155deg, #06100c 0%, #091812 52%, #050d0a 100%);
+  background: linear-gradient(135deg, #07120e 0%, #0b161a 50%, #07120e 100%);
 }
 
-/* Main Floating Top Header — capped at blur(10px) */
+/* Main Floating Top Header */
 .ios-glass-header {
-  background: rgba(248, 252, 250, 0.84) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(16, 185, 129, 0.24) !important;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.85),
-    0 10px 26px -10px rgba(6, 78, 59, 0.1);
+  background: rgba(255, 255, 255, 0.78) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08);
 }
 
 .dark .ios-glass-header {
-  background: rgba(11, 23, 18, 0.84) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(52, 211, 153, 0.24) !important;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    0 10px 28px -10px rgba(0, 0, 0, 0.45);
+  background: rgba(11, 23, 18, 0.82) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(52, 211, 153, 0.2) !important;
+  box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
 }
 
-/* Main Floating Bottom Navigation Bar — capped at blur(10px) */
+/* Main Floating Bottom Navigation Bar */
 .ios-glass-dock {
-  background: rgba(248, 252, 250, 0.88) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(16, 185, 129, 0.24) !important;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.85),
-    0 -8px 24px -8px rgba(6, 78, 59, 0.12);
+  background: rgba(255, 255, 255, 0.82) !important;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 -10px 30px -10px rgba(15, 23, 42, 0.1);
 }
 
 .dark .ios-glass-dock {
   background: rgba(11, 23, 18, 0.88) !important;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(52, 211, 153, 0.24) !important;
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    0 -10px 26px -8px rgba(0, 0, 0, 0.52);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(52, 211, 153, 0.22) !important;
+  box-shadow: 0 -10px 28px -8px rgba(0, 0, 0, 0.52);
 }
 
-/* Modals — luminous semi-transparent glass surface without VRAM-heavy backdrop blur */
-.ios-glass-modal {
-  background: rgba(250, 253, 251, 0.96);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
-    0 0 0 1px rgba(16, 185, 129, 0.2),
-    0 20px 52px -12px rgba(6, 78, 59, 0.2);
+/* Main Containers & Modals — Unified Curved Glassmorphism */
+.ios-glass-modal,
+.glass-surface-main {
+  border-radius: 28px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.1);
 }
 
-.dark .ios-glass-modal {
-  background: rgba(12, 24, 19, 0.95);
-  border: 1px solid rgba(52, 211, 153, 0.28);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
-    0 24px 56px -12px rgba(0, 0, 0, 0.65);
+.dark .ios-glass-modal,
+.dark .glass-surface-main {
+  background: rgba(13, 25, 20, 0.88);
+  border: 1px solid rgba(52, 211, 153, 0.22);
+  box-shadow: 0 24px 56px -14px rgba(0, 0, 0, 0.62);
 }
 
-/* Content Cards, Panels & Surfaces — translucent glass look via RGBA + specular border + soft shadow (zero backdrop-filter) */
+/* Sub-Cards & Settings Panels */
+.glass-surface-sub {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 232, 240, 0.65);
+  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.06);
+}
+
+.dark .glass-surface-sub {
+  background: rgba(17, 31, 25, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.42);
+}
+
+/* Content Cards, Panels & Surfaces — Uniform Curved Frosted Glass */
 .ios-glass-shell :is(div, article, section, footer, aside).bg-white:not(.no-glass),
 .ios-glass-shell :is(div, article, section, footer, aside)[class*="bg-white/"]:not(.no-glass),
 .ios-glass-shell :is(div, article, section, footer, aside)[class*="bg-[#F7F5F0]"]:not(.no-glass) {
-  background: rgba(255, 255, 255, 0.84);
-  border-color: rgba(16, 185, 129, 0.22);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.9),
-    0 10px 28px -10px rgba(6, 78, 59, 0.09);
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.08);
 }
 
 .dark .ios-glass-shell :is(div, article, section, footer, aside).bg-white:not(.no-glass),
@@ -165,11 +158,9 @@
 .dark .ios-glass-shell :is(div, article, section, footer, aside)[class*="dark:bg-[#141A17]"]:not(.no-glass),
 .dark .ios-glass-shell :is(div, article, section, footer, aside)[class*="dark:bg-[#111614]"]:not(.no-glass),
 .dark .ios-glass-shell :is(div, article, section, footer, aside)[class*="dark:bg-[#0D110F]"]:not(.no-glass) {
-  background: rgba(15, 28, 22, 0.84);
-  border-color: rgba(52, 211, 153, 0.24);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
-    0 10px 28px -10px rgba(0, 0, 0, 0.48);
+  background: rgba(15, 28, 22, 0.8);
+  border-color: rgba(52, 211, 153, 0.2);
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.48);
 }
 
 /* Soft Tropical Emerald Frosted Hover & Press Polish (lightweight transform/opacity focus) */
@@ -257,29 +248,18 @@
 .rab-ios-mesh-stage {
   position: relative;
   overflow: hidden;
-  background:
-    radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.18) 0%, transparent 45%),
-    radial-gradient(circle at 85% 30%, rgba(52, 211, 153, 0.2) 0%, transparent 45%),
-    radial-gradient(circle at 50% 85%, rgba(6, 78, 59, 0.12) 0%, transparent 50%),
-    #edf7f2;
+  background: linear-gradient(135deg, #e6efe9 0%, #eef2f6 50%, #e4ece8 100%);
 }
 
 .dark .rab-ios-mesh-stage {
-  background:
-    radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.18) 0%, transparent 45%),
-    radial-gradient(circle at 85% 30%, rgba(52, 211, 153, 0.16) 0%, transparent 45%),
-    radial-gradient(circle at 50% 85%, rgba(6, 78, 59, 0.3) 0%, transparent 52%),
-    #07120e;
+  background: linear-gradient(135deg, #07120e 0%, #0b161a 50%, #07120e 100%);
 }
 
 .rab-glass-panel,
 .ios-glass-card {
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.55);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
-    0 0 0 1px rgba(16, 185, 129, 0.18),
-    0 10px 28px -8px rgba(6, 78, 59, 0.09);
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.1);
 }
 
 .dark .rab-glass-panel,
@@ -470,10 +450,11 @@ input[type="range"] {
   background: rgba(255, 255, 255, 0.92) !important;
 }
 
-/* Dedicated A4/F4/A3 Print Report Sheets (OTTV / RTTV / IKE / Executive 10-Section RAB — Hidden on Screen, Visible on Print) */
+/* Dedicated A4/F4/A3 Print Report Sheets (Hidden on Screen, Visible on Print) */
 .lab-print-sheet,
 .ike-print-sheet,
-.rab-executive-print-sheet {
+.rab-executive-print-sheet,
+.unified-export-print-sheet {
   display: none;
 }
 
@@ -506,7 +487,7 @@ input[type="range"] {
     margin: 10mm 11mm;
   }
 
-  /* When printing a dedicated A4 report sheet or pressing Ctrl+P inside the PDF preview modal, hide the entire website shell & modal chrome */
+  /* When printing a dedicated A4 report sheet or pressing Ctrl+P inside any Unified Export PDF modal, hide ALL website chrome, navbars, footers & left settings sidebars */
   body.printing-lab-report #app-interactive-shell,
   body.printing-ike-report #app-interactive-shell,
   body.printing-rab-report #app-interactive-shell,
@@ -515,6 +496,10 @@ input[type="range"] {
   body.rab-pdf-modal-open #app-interactive-shell,
   body.rab-pdf-modal-open .rab-pdf-modal-chrome,
   body.printing-rab-report .rab-pdf-modal-chrome,
+  body.unified-export-modal-open > #root,
+  body.unified-export-modal-open #app-interactive-shell,
+  body.unified-export-modal-open .unified-export-modal-chrome,
+  .unified-export-modal-chrome,
   .rab-pdf-modal-chrome,
   .pdf-export-modal-chrome {
     display: none !important;
@@ -523,7 +508,8 @@ input[type="range"] {
   body.printing-lab-report .lab-print-sheet,
   body.printing-ike-report .ike-print-sheet,
   body.printing-rab-report .rab-executive-print-sheet,
-  body.rab-pdf-modal-open .rab-executive-print-sheet {
+  body.rab-pdf-modal-open .rab-executive-print-sheet,
+  body.unified-export-modal-open .unified-export-print-sheet {
     display: block !important;
     width: 100% !important;
     background: #ffffff !important;
@@ -629,6 +615,7 @@ input[type="range"] {
   header,
   nav,
   footer,
+  .ios-glass-dock,
   button,
   [role="dialog"],
   [aria-modal="true"],

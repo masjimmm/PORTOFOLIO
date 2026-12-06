@@ -1,16 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   Building2,
   Check,
   Clock,
-  Download,
-  FileText,
   ImagePlus,
   LayoutTemplate,
-  Loader2,
   PenTool,
-  Printer,
   RectangleHorizontal,
   RectangleVertical,
   RotateCcw,
@@ -27,12 +22,14 @@ import {
   type RabExecutiveReportData,
 } from '../utils/rabReportBuilder';
 import {
+  DivisionBudgetDonutSvg,
   DivisionDistributionBarSvg,
   FloorComparisonBarSvg,
   TkdnProgressVisualSvg,
   UbaCompositionDonutSvg,
   VolumeSketchPreviewSvg,
 } from './RabPdfChartsSvg';
+import { UnifiedExportModal } from './UnifiedExportModal';
 
 export type SignatureMode = 'individual' | 'company';
 export type RabPaperSize = 'a4' | 'f4' | 'a3';
@@ -1380,9 +1377,13 @@ const RabExecutiveDocument: React.FC<{
           </div>
         </div>
 
-        {/* VECTOR CHARTS #1 & #2 ON RAB PAGE */}
+        {/* VECTOR CHARTS ON RAB PAGE (BAR + DIVISION DONUT + UBA DONUT) */}
         <div className="space-y-3 mb-4">
           <DivisionDistributionBarSvg divisions={report.rab.sortedActiveDivisions} />
+          <DivisionBudgetDonutSvg
+            divisions={report.rab.sortedActiveDivisions}
+            grandSubtotal={report.rab.totalNetto}
+          />
           <UbaCompositionDonutSvg ruba={report.ruba} />
         </div>
 
@@ -1817,27 +1818,6 @@ export const RabExecutivePdfModal: React.FC<RabExecutivePdfModalProps> = ({
     }
   }, [open]);
 
-  // Escape key, fullscreen body scroll lock & Ctrl+P print isolation class
-  useEffect(() => {
-    if (!open || typeof document === 'undefined') return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.body.classList.add('rab-pdf-modal-open');
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !downloadingPdf) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = prevOverflow;
-      document.body.classList.remove('rab-pdf-modal-open');
-      document.body.classList.remove('printing-rab-report');
-    };
-  }, [open, onClose, downloadingPdf]);
-
   // Build read-only 10-section report data (100% identical to Excel 10-sheet math)
   const report = useMemo<RabExecutiveReportData>(
     () =>
@@ -1853,28 +1833,6 @@ export const RabExecutivePdfModal: React.FC<RabExecutivePdfModalProps> = ({
       }),
     [master, region, cityProfile, items, coefOverrides, floors, buildingAreaM2, workspaceLabel]
   );
-
-  // Trigger crisp native vector Print via @media print portal (synced with paper size & orientation)
-  const handleVectorPrint = useCallback(() => {
-    setPrintedAtWib(formatJakartaPrintTimestamp());
-    document.body.classList.add('printing-rab-report');
-
-    let cleaned = false;
-    const cleanup = () => {
-      if (cleaned) return;
-      cleaned = true;
-      document.body.classList.remove('printing-rab-report');
-      window.removeEventListener('afterprint', cleanup);
-    };
-
-    window.addEventListener('afterprint', cleanup);
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        window.print();
-        setTimeout(cleanup, 1200);
-      }, 90);
-    });
-  }, []);
 
   // Primary Action: Automatic .PDF file download matching selected paper size, orientation & sections
   const handleDirectPdfDownload = useCallback(async () => {
@@ -2077,90 +2035,33 @@ export const RabExecutivePdfModal: React.FC<RabExecutivePdfModalProps> = ({
     setUploadError(null);
   };
 
-  if (!open || typeof document === 'undefined') return null;
-
-  return createPortal(
-    <>
-      {/* CURVED GLASSMORPHISM RAB PDF PREVIEW & EXPORT MODAL — FULLSCREEN PORTAL */}
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Pratinjau dan Ekspor Dokumen RAB"
-        onClick={() => {
-          if (!downloadingPdf) onClose();
-        }}
-        className="no-print rab-pdf-modal-chrome fixed inset-0 z-[99999] w-screen h-screen overflow-hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5"
-      >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-[1440px] h-[94vh] rounded-[28px] bg-white/85 dark:bg-[#0F1C16]/90 backdrop-blur-2xl border border-white/60 dark:border-emerald-400/20 shadow-[0_24px_60px_-15px_rgba(6,78,59,0.18)] flex flex-col overflow-hidden"
-        >
-          {/* Translucent Glass Modal Header */}
-          <div className="px-6 sm:px-7 py-4 bg-white/60 dark:bg-[#0C1712]/70 border-b border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 shrink-0">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-10 h-10 rounded-2xl bg-emerald-800/10 dark:bg-emerald-400/15 border border-emerald-700/15 dark:border-emerald-400/20 flex items-center justify-center shrink-0">
-                <FileText className="w-5 h-5 text-emerald-800 dark:text-emerald-300" strokeWidth={1.75} />
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-serif-display text-lg sm:text-xl font-semibold tracking-tight text-slate-900 dark:text-emerald-50 truncate">
-                  Dokumen Rencana Anggaran Biaya
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 truncate flex items-center gap-2 mt-0.5">
-                  <span className="truncate">{report.master.namaPekerjaan}</span>
-                  <span>·</span>
-                  <span className="shrink-0">{report.master.kabupaten}</span>
-                  <span className="hidden sm:inline">·</span>
-                  <span className="hidden sm:inline-flex items-center gap-1 font-mono-data text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
-                    <Clock className="w-3 h-3" />
-                    {printedAtWib}
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {/* Unified Primary Action Pill ("Ekspor PDF") + Discreet "Cetak Langsung" + Close X */}
-            <div className="flex items-center gap-3">
-              <div className="flex flex-col items-end gap-1">
-                <button
-                  type="button"
-                  onClick={handleDirectPdfDownload}
-                  disabled={downloadingPdf || selectedSections.length === 0}
-                  className="rounded-full bg-emerald-800 hover:bg-emerald-900 text-white font-medium px-6 py-2.5 shadow-sm text-xs inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
-                >
-                  {downloadingPdf ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Download className="w-4 h-4" />
-                  )}
-                  <span>{downloadingPdf ? downloadProgress || 'Menyiapkan PDF...' : 'Ekspor PDF'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleVectorPrint}
-                  disabled={downloadingPdf || selectedSections.length === 0}
-                  className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 hover:text-emerald-800 dark:text-slate-400 dark:hover:text-emerald-300 transition-colors cursor-pointer disabled:opacity-50 pr-1.5"
-                >
-                  <Printer className="w-3 h-3" />
-                  <span>Cetak Langsung</span>
-                </button>
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={downloadingPdf}
-                aria-label="Tutup jendela pratinjau"
-                className="w-9 h-9 rounded-full bg-slate-100/80 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/15 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          {/* Main 2-Column Body: Glass Control Sidebar + Live Dynamic-Paper Preview */}
-          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-            {/* LEFT SIDEBAR: PAPER FORMAT, LOGO & SIGNATURE CONTROLS */}
-            <aside className="lg:col-span-4 xl:col-span-3 border-b lg:border-b-0 lg:border-r border-slate-200/70 dark:border-white/10 bg-white/45 dark:bg-[#0D1813]/55 overflow-y-auto p-5 space-y-4">
-              {uploadError && (
+  return (
+    <UnifiedExportModal
+      open={open}
+      title="Dokumen Rencana Anggaran Biaya"
+      ariaLabel="Pratinjau dan Ekspor Dokumen RAB"
+      bodyClassName="rab-pdf-modal-open"
+      subtitle={
+        <>
+          <span className="truncate">{report.master.namaPekerjaan}</span>
+          <span>·</span>
+          <span className="shrink-0">{report.master.kabupaten}</span>
+          <span className="hidden sm:inline">·</span>
+          <span className="hidden sm:inline-flex items-center gap-1 font-mono-data text-[11px] text-slate-400 dark:text-slate-500 shrink-0">
+            <Clock className="w-3 h-3" />
+            {printedAtWib}
+          </span>
+        </>
+      }
+      exporting={downloadingPdf}
+      exportLabel="Ekspor PDF"
+      exportProgressLabel={downloadProgress || 'Menyiapkan PDF...'}
+      exportDisabled={selectedSections.length === 0}
+      onExport={handleDirectPdfDownload}
+      onClose={onClose}
+      sidebarContent={
+        <>
+          {uploadError && (
                 <div className="p-3 rounded-2xl bg-rose-50/90 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-500/40 text-xs text-rose-700 dark:text-rose-200 flex items-start justify-between gap-2">
                   <span>{uploadError}</span>
                   <button
@@ -2663,137 +2564,131 @@ export const RabExecutivePdfModal: React.FC<RabExecutivePdfModalProps> = ({
                   </button>
                 </div>
               </div>
-            </aside>
-
-            {/* RIGHT MAIN AREA: SECTION FILTER PILLS + LIVE PROPORTIONAL PAPER PREVIEW */}
-            <div className="lg:col-span-8 xl:col-span-9 flex flex-col min-h-0 bg-slate-100/70 dark:bg-[#09110E]">
-              {/* Section Filter & Navigation Bar */}
-              <div className="px-5 py-3 bg-white/55 dark:bg-[#0E1914]/70 border-b border-slate-200/60 dark:border-white/10 space-y-2.5 shrink-0">
-                {/* Quick Scope Toggles + Active Paper Badge */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={selectAllSections}
-                      className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
-                        isAllSelected
-                          ? 'bg-emerald-800 dark:bg-emerald-500 text-white dark:text-[#041A12] shadow-xs'
-                          : 'bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10 hover:text-emerald-900'
-                      }`}
-                    >
-                      Semua Bagian
-                    </button>
-                    <button
-                      type="button"
-                      onClick={selectSummarySections}
-                      className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
-                        isSummarySelected
-                          ? 'bg-emerald-800 dark:bg-emerald-500 text-white dark:text-[#041A12] shadow-xs'
-                          : 'bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10 hover:text-emerald-900'
-                      }`}
-                    >
-                      Ringkasan RAB
-                    </button>
-                    <span className="text-[11px] font-mono-data text-slate-500 dark:text-slate-400 pl-1">
-                      {selectedSections.length}/10 dipilih
-                    </span>
-                  </div>
-
-                  <span className="text-[11px] font-mono-data text-slate-500 dark:text-slate-400">
-                    {paperGeo.spec.shortLabel} · {paperGeo.pageWidthMm}×{paperGeo.pageHeightMm} mm ·{' '}
-                    {custom.paperOrientation === 'portrait' ? 'Vertikal' : 'Horizontal'}
-                  </span>
-                </div>
-
-                {/* Per-Section Checkable Pills */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {SECTION_ANCHORS.map((sec) => {
-                    const included = includedSectionIds.has(sec.id);
-                    const isActive = activeAnchor === sec.id && included;
-                    return (
-                      <div
-                        key={sec.id}
-                        className={`inline-flex items-center rounded-full border transition-colors ${
-                          isActive
-                            ? 'bg-emerald-800 dark:bg-emerald-500 border-emerald-800 dark:border-emerald-500 text-white dark:text-[#041A12] shadow-xs'
-                            : included
-                              ? 'bg-white/85 dark:bg-white/10 border-slate-200/80 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:border-emerald-700/40'
-                              : 'bg-slate-100/70 dark:bg-white/5 border-dashed border-slate-300/80 dark:border-white/10 text-slate-400 dark:text-slate-500'
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          role="checkbox"
-                          aria-checked={included}
-                          aria-label={`${included ? 'Kecualikan' : 'Sertakan'} bagian ${sec.code}`}
-                          title={
-                            included
-                              ? `Klik untuk mengecualikan bagian ${sec.code}`
-                              : `Klik untuk menyertakan bagian ${sec.code}`
-                          }
-                          onClick={() => toggleSectionIncluded(sec.id)}
-                          className="pl-2 pr-1 py-1.5 flex items-center justify-center cursor-pointer"
-                        >
-                          <span
-                            className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${
-                              included
-                                ? isActive
-                                  ? 'bg-white/20 border-white/60 text-white dark:bg-[#041A12]/20 dark:border-[#041A12]/50 dark:text-[#041A12]'
-                                  : 'bg-emerald-700 border-emerald-700 dark:bg-emerald-400 dark:border-emerald-400 text-white dark:text-[#041A12]'
-                                : 'border-slate-300 dark:border-slate-600 bg-transparent'
-                            }`}
-                          >
-                            {included && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => jumpToSection(sec.id)}
-                          className={`pl-0.5 pr-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap cursor-pointer ${
-                            included ? '' : 'line-through'
-                          }`}
-                        >
-                          {sec.code}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Scrollable Live Proportional Paper Sheet Preview */}
-              <div ref={previewScrollRef} className="flex-1 overflow-auto p-4 sm:p-7">
-                <div
-                  ref={captureContainerRef}
-                  className="mx-auto transition-[max-width] duration-300"
-                  style={{ maxWidth: `${paperGeo.previewMaxWidthPx}px` }}
-                >
-                  <RabExecutiveDocument
-                    report={report}
-                    custom={custom}
-                    printedAtWib={printedAtWib}
-                    includedSectionIds={includedSectionIds}
-                    previewMinHeightPx={paperGeo.previewMinHeightPx}
-                  />
-                </div>
-              </div>
+        </>
+      }
+      previewToolbar={
+        <div className="space-y-2.5">
+          {/* Quick Scope Toggles + Active Paper Badge */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={selectAllSections}
+                className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                  isAllSelected
+                    ? 'bg-emerald-800 dark:bg-emerald-500 text-white dark:text-[#041A12] shadow-xs'
+                    : 'bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10 hover:text-emerald-900'
+                }`}
+              >
+                Semua Bagian
+              </button>
+              <button
+                type="button"
+                onClick={selectSummarySections}
+                className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                  isSummarySelected
+                    ? 'bg-emerald-800 dark:bg-emerald-500 text-white dark:text-[#041A12] shadow-xs'
+                    : 'bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10 hover:text-emerald-900'
+                }`}
+              >
+                Ringkasan RAB
+              </button>
+              <span className="text-[11px] font-mono-data text-slate-500 dark:text-slate-400 pl-1">
+                {selectedSections.length}/10 dipilih
+              </span>
             </div>
+
+            <span className="text-[11px] font-mono-data text-slate-500 dark:text-slate-400">
+              {paperGeo.spec.shortLabel} · {paperGeo.pageWidthMm}×{paperGeo.pageHeightMm} mm ·{' '}
+              {custom.paperOrientation === 'portrait' ? 'Vertikal' : 'Horizontal'}
+            </span>
+          </div>
+
+          {/* Per-Section Checkable Pills */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {SECTION_ANCHORS.map((sec) => {
+              const included = includedSectionIds.has(sec.id);
+              const isActive = activeAnchor === sec.id && included;
+              return (
+                <div
+                  key={sec.id}
+                  className={`inline-flex items-center rounded-full border transition-colors ${
+                    isActive
+                      ? 'bg-emerald-800 dark:bg-emerald-500 border-emerald-800 dark:border-emerald-500 text-white dark:text-[#041A12] shadow-xs'
+                      : included
+                        ? 'bg-white/85 dark:bg-white/10 border-slate-200/80 dark:border-white/15 text-slate-700 dark:text-slate-200 hover:border-emerald-700/40'
+                        : 'bg-slate-100/70 dark:bg-white/5 border-dashed border-slate-300/80 dark:border-white/10 text-slate-400 dark:text-slate-500'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={included}
+                    aria-label={`${included ? 'Kecualikan' : 'Sertakan'} bagian ${sec.code}`}
+                    title={
+                      included
+                        ? `Klik untuk mengecualikan bagian ${sec.code}`
+                        : `Klik untuk menyertakan bagian ${sec.code}`
+                    }
+                    onClick={() => toggleSectionIncluded(sec.id)}
+                    className="pl-2 pr-1 py-1.5 flex items-center justify-center cursor-pointer"
+                  >
+                    <span
+                      className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${
+                        included
+                          ? isActive
+                            ? 'bg-white/20 border-white/60 text-white dark:bg-[#041A12]/20 dark:border-[#041A12]/50 dark:text-[#041A12]'
+                            : 'bg-emerald-700 border-emerald-700 dark:bg-emerald-400 dark:border-emerald-400 text-white dark:text-[#041A12]'
+                          : 'border-slate-300 dark:border-slate-600 bg-transparent'
+                      }`}
+                    >
+                      {included && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => jumpToSection(sec.id)}
+                    className={`pl-0.5 pr-2.5 py-1.5 text-[11px] font-medium whitespace-nowrap cursor-pointer ${
+                      included ? '' : 'line-through'
+                    }`}
+                  >
+                    {sec.code}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
-      </div>
-
-      {/* DEDICATED PORTAL FOR RAZOR-SHARP NATIVE @MEDIA PRINT VECTOR PDF */}
-      <div className="rab-executive-print-sheet" aria-hidden="true">
-        <RabExecutiveDocument
-          report={report}
-          custom={custom}
-          printedAtWib={printedAtWib}
-          includedSectionIds={includedSectionIds}
-          isPrintPortal
-        />
-      </div>
-    </>,
-    document.body
+      }
+      previewContent={
+        <div ref={previewScrollRef} className="flex-1 overflow-auto p-4 sm:p-7">
+          <div
+            ref={captureContainerRef}
+            className="mx-auto transition-[max-width] duration-300"
+            style={{ maxWidth: `${paperGeo.previewMaxWidthPx}px` }}
+          >
+            <RabExecutiveDocument
+              report={report}
+              custom={custom}
+              printedAtWib={printedAtWib}
+              includedSectionIds={includedSectionIds}
+              previewMinHeightPx={paperGeo.previewMinHeightPx}
+            />
+          </div>
+        </div>
+      }
+      printPortalContent={
+        <div className="rab-executive-print-sheet unified-export-print-sheet" aria-hidden="true">
+          <RabExecutiveDocument
+            report={report}
+            custom={custom}
+            printedAtWib={printedAtWib}
+            includedSectionIds={includedSectionIds}
+            isPrintPortal
+          />
+        </div>
+      }
+    />
   );
 };
 

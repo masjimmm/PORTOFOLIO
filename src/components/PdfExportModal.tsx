@@ -1,24 +1,30 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
+  Building2,
   Check,
-  FileDown,
   FileText,
   ImagePlus,
-  Loader2,
+  LayoutTemplate,
+  Palette,
+  RectangleHorizontal,
+  RectangleVertical,
   RotateCcw,
+  SlidersHorizontal,
   Trash2,
-  X,
 } from 'lucide-react';
 import {
   exportGreenBuildingPdfFallback,
   exportReportElementToPdf,
   PDF_THEME_PRESETS,
+  REPORT_PAPER_MM,
   type PdfReportBranding,
   type PdfReportData,
   type PdfThemeId,
+  type ReportPaperOrientation,
+  type ReportPaperSize,
 } from '../utils/exportPdfReport';
 import { PdfReportDocument } from './PdfReportDocument';
+import { UnifiedExportModal } from './UnifiedExportModal';
 
 const PDF_BRANDING_STORAGE_KEY = 'gbl_pdf_branding_v2';
 
@@ -42,6 +48,8 @@ function loadSavedBranding(defaultAuthor: string): PdfReportBranding {
     logoAspectRatio: 1,
     includeRecommendations: true,
     includeSiteClimate: true,
+    paperSize: 'a4',
+    paperOrientation: 'portrait',
   };
   if (typeof window === 'undefined') return fallback;
   try {
@@ -50,6 +58,10 @@ function loadSavedBranding(defaultAuthor: string): PdfReportBranding {
       window.localStorage.getItem('gbl_pdf_branding_v1');
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<PdfReportBranding>;
+    const paperSize: ReportPaperSize =
+      parsed.paperSize === 'f4' || parsed.paperSize === 'a3' ? parsed.paperSize : 'a4';
+    const paperOrientation: ReportPaperOrientation =
+      parsed.paperOrientation === 'landscape' ? 'landscape' : 'portrait';
     return {
       themeId: parsed.themeId || 'emerald',
       customPrimaryHex: parsed.customPrimaryHex || '#1F5C46',
@@ -66,6 +78,8 @@ function loadSavedBranding(defaultAuthor: string): PdfReportBranding {
           : 1,
       includeRecommendations: parsed.includeRecommendations !== false,
       includeSiteClimate: parsed.includeSiteClimate !== false,
+      paperSize,
+      paperOrientation,
     };
   } catch {
     return fallback;
@@ -144,12 +158,18 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const [previewPage, setPreviewPage] = useState<1 | 2 | 'all'>(1);
-  const [previewScale, setPreviewScale] = useState(0.62);
+  const [previewScale, setPreviewScale] = useState(0.66);
   const [snapshotDate, setSnapshotDate] = useState<Date>(() => new Date());
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const previewContainerRef = useRef<HTMLDivElement | null>(null);
   const captureStageRef = useRef<HTMLDivElement | null>(null);
+
+  const activePaperKey: ReportPaperSize = branding.paperSize || 'a4';
+  const activeOrientation: ReportPaperOrientation = branding.paperOrientation || 'portrait';
+  const paperSpec = REPORT_PAPER_MM[activePaperKey] || REPORT_PAPER_MM.a4;
+  const pageWidthMm = activeOrientation === 'landscape' ? paperSpec.height : paperSpec.width;
+  const pageHeightMm = activeOrientation === 'landscape' ? paperSpec.width : paperSpec.height;
 
   // Refresh report timestamp when modal opens
   useEffect(() => {
@@ -159,30 +179,32 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
     }
   }, [open]);
 
-  // Close on Escape and lock body scroll while fullscreen modal is open
+  // Synchronize dynamic @page size & orientation for native browser print
   useEffect(() => {
     if (!open || typeof document === 'undefined') return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !exporting) onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
+    const styleId = 'gbl-dynamic-page-style';
+    let styleEl = document.getElementById(styleId) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = styleId;
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `@media print { @page { size: ${pageWidthMm}mm ${pageHeightMm}mm; margin: 8mm; } }`;
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = prevOverflow;
+      const existing = document.getElementById(styleId);
+      if (existing) existing.remove();
     };
-  }, [open, exporting, onClose]);
+  }, [open, pageWidthMm, pageHeightMm]);
 
-  // Keep live A4 preview neatly scaled to fit the right preview column without horizontal clipping
+  // Keep live technical report preview neatly scaled to fit the right preview column
   useEffect(() => {
     if (!open) return;
     const el = previewContainerRef.current;
     if (!el) return;
 
     const updateScale = () => {
-      const availW = Math.max(260, el.clientWidth - 36);
-      const next = Math.min(0.82, Math.max(0.32, availW / 794));
+      const availW = Math.max(260, el.clientWidth - 40);
+      const next = Math.min(0.86, Math.max(0.32, availW / 794));
       setPreviewScale(next);
     };
 
@@ -199,8 +221,6 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
     }),
     [reportData, branding]
   );
-
-  if (!open) return null;
 
   const handleSelectTheme = (themeId: PdfThemeId) => {
     setBranding((prev) => ({ ...prev, themeId }));
@@ -241,11 +261,12 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
       logoAspectRatio: 1,
       includeRecommendations: true,
       includeSiteClimate: true,
+      paperSize: 'a4',
+      paperOrientation: 'portrait',
     });
   };
 
-  const handleExportPdf = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleExportPdf = async () => {
     if (exporting || logoProcessing) return;
 
     saveBrandingLocally(branding);
@@ -263,7 +284,6 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
       onExportSuccess(fileName);
       onClose();
     } catch (err) {
-      // Resilient fallback to vector jsPDF if canvas capture encounters browser security/memory issues
       try {
         const fallbackName = exportGreenBuildingPdfFallback(fullReportData);
         onExportSuccess(fallbackName);
@@ -284,427 +304,506 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
   const scaledW = Math.round(794 * previewScale);
   const scaledH = Math.round((pageCount * 1123 + (pageCount === 2 ? 24 : 0)) * previewScale);
 
-  if (!open || typeof document === 'undefined') return null;
-
-  return createPortal(
-    <div
-      className="no-print pdf-export-modal-chrome fixed inset-0 z-[99999] w-screen h-screen overflow-hidden flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-5"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="pdf-config-modal-title"
-      onClick={() => {
-        if (!exporting) onClose();
+  return (
+    <UnifiedExportModal
+      open={open}
+      title="Dokumen Analisis OTTV, RTTV & IKE"
+      ariaLabel="Pratinjau dan Ekspor Dokumen Analisis Bangunan Hijau"
+      subtitle={
+        <>
+          <span>{paperSpec.label}</span>
+          <span>·</span>
+          <span>{activeOrientation === 'portrait' ? 'Vertikal' : 'Horizontal'}</span>
+          <span>·</span>
+          <span>Satuan {unitSystemLabel}</span>
+        </>
+      }
+      exporting={exporting}
+      exportLabel="Ekspor PDF"
+      exportProgressLabel="Merender PDF..."
+      exportDisabled={logoProcessing}
+      onExport={() => {
+        void handleExportPdf();
       }}
-    >
-      <div
-        className="w-full max-w-6xl max-h-[92vh] rounded-[28px] border border-white/60 dark:border-emerald-400/20 bg-white/90 dark:bg-[#141A17]/95 backdrop-blur-2xl shadow-2xl overflow-hidden flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-[#ECEAE3] dark:border-[#222B26] flex items-center justify-between gap-4 shrink-0">
-          <div className="flex items-center gap-3 min-w-0">
-            <FileText className="w-4 h-4 text-[#1F5C46] dark:text-[#34D399] shrink-0" />
-            <div className="min-w-0">
-              <h2
-                id="pdf-config-modal-title"
-                className="font-serif-display text-base font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate"
-              >
-                Dokumen Analisis OTTV, RTTV &amp; IKE
-              </h2>
-              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] truncate">
-                Format A4 · Satuan {unitSystemLabel}
+      onClose={onClose}
+      sidebarContent={
+        <>
+          {exportError && (
+            <div className="p-3 rounded-2xl bg-rose-50/90 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-500/40 text-xs text-rose-700 dark:text-rose-200">
+              {exportError}
+            </div>
+          )}
+
+          {/* 1. Format Kertas (Orientasi & Ukuran Kertas) */}
+          <div className="rounded-2xl bg-white/75 dark:bg-[#13221B]/75 border border-slate-200/60 dark:border-white/10 p-4 shadow-xs space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <LayoutTemplate
+                  className="w-4 h-4 text-emerald-800 dark:text-emerald-300"
+                  strokeWidth={1.75}
+                />
+                <span className="text-xs font-semibold text-slate-900 dark:text-emerald-50">
+                  Format Kertas
+                </span>
+              </div>
+              <span className="font-mono-data text-[10px] font-medium text-emerald-800 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/50 px-2 py-0.5 rounded-full border border-emerald-700/15 dark:border-emerald-400/20">
+                {pageWidthMm} × {pageHeightMm} mm
+              </span>
+            </div>
+
+            {/* Orientasi */}
+            <div className="space-y-1.5">
+              <p className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300">
+                Orientasi Kertas
               </p>
+              <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100/90 dark:bg-black/30 border border-slate-200/60 dark:border-white/10">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setBranding((prev) => ({ ...prev, paperOrientation: 'portrait' }))
+                  }
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    activeOrientation === 'portrait'
+                      ? 'bg-emerald-800 dark:bg-emerald-500 text-white dark:text-[#041A12] shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <RectangleVertical className="w-3.5 h-3.5 shrink-0" />
+                  <span>Vertikal</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setBranding((prev) => ({ ...prev, paperOrientation: 'landscape' }))
+                  }
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
+                    activeOrientation === 'landscape'
+                      ? 'bg-emerald-800 dark:bg-emerald-500 text-white dark:text-[#041A12] shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <RectangleHorizontal className="w-3.5 h-3.5 shrink-0" />
+                  <span>Horizontal</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Ukuran Kertas */}
+            <div className="space-y-1.5">
+              <p className="text-[10.5px] font-medium text-slate-600 dark:text-slate-300">
+                Ukuran Kertas
+              </p>
+              <div className="space-y-1.5">
+                {(['a4', 'f4', 'a3'] as ReportPaperSize[]).map((sizeKey) => {
+                  const spec = REPORT_PAPER_MM[sizeKey];
+                  const active = activePaperKey === sizeKey;
+                  return (
+                    <button
+                      key={sizeKey}
+                      type="button"
+                      onClick={() => setBranding((prev) => ({ ...prev, paperSize: sizeKey }))}
+                      className={`w-full text-left px-3 py-2 rounded-xl border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                        active
+                          ? 'bg-emerald-50/90 dark:bg-emerald-950/50 border-emerald-700/50 dark:border-emerald-400/50 text-emerald-950 dark:text-emerald-100 shadow-xs'
+                          : 'bg-white/80 dark:bg-[#0F1B16]/70 border-slate-200/70 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-emerald-600/35'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-[11.5px] font-semibold leading-tight">{spec.label}</p>
+                        <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                          {spec.desc}
+                        </p>
+                      </div>
+                      <span
+                        className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                          active
+                            ? 'bg-emerald-800 border-emerald-800 dark:bg-emerald-500 dark:border-emerald-500 text-white dark:text-[#041A12]'
+                            : 'border-slate-300 dark:border-slate-600'
+                        }`}
+                      >
+                        {active && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
-          <button
-            type="button"
-            disabled={exporting}
-            onClick={onClose}
-            aria-label="Tutup konfigurasi PDF"
-            className="w-8 h-8 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] flex items-center justify-center text-[#515C55] dark:text-[#A4B0A9] hover:text-[#171B18] dark:hover:text-white cursor-pointer disabled:opacity-50 shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+          {/* 2. Tema Warna Laporan */}
+          <div className="rounded-2xl bg-white/75 dark:bg-[#13221B]/75 border border-slate-200/60 dark:border-white/10 p-4 shadow-xs space-y-3">
+            <div className="flex items-center gap-2">
+              <Palette
+                className="w-4 h-4 text-emerald-800 dark:text-emerald-300"
+                strokeWidth={1.75}
+              />
+              <span className="text-xs font-semibold text-slate-900 dark:text-emerald-50">
+                Tema Warna Laporan
+              </span>
+            </div>
 
-        {/* Main 2-Column Body: Left Controls + Right Live A4 Preview */}
-        <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
-          {/* LEFT: CONFIGURATION FORM */}
-          <form
-            onSubmit={handleExportPdf}
-            className="w-full lg:w-[375px] shrink-0 border-b lg:border-b-0 lg:border-r border-[#ECEAE3] dark:border-[#222B26] flex flex-col min-h-0"
-          >
-            <div className="flex-1 overflow-y-auto p-5 space-y-5">
-              {/* 1. Theme Color Presets */}
-              <div className="space-y-2">
-                <span className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  1. Tema Warna Laporan
-                </span>
-                <div className="grid grid-cols-2 gap-2">
-                  {PDF_THEME_PRESETS.map((preset) => {
-                    const selected = branding.themeId === preset.id;
-                    return (
-                      <button
-                        key={preset.id}
-                        type="button"
-                        onClick={() => handleSelectTheme(preset.id)}
-                        className={`px-2.5 py-2 rounded-lg border text-left flex items-center gap-2 transition-colors cursor-pointer ${
-                          selected
-                            ? 'border-[#1F5C46] dark:border-[#34D399] bg-[#EDF6F2] dark:bg-[#152821]'
-                            : 'border-[#DFDDD6] dark:border-[#242D28] bg-[#F7F6F3] dark:bg-[#0D110F] hover:border-[#1F5C46]/50'
-                        }`}
-                      >
-                        <span
-                          className="w-4 h-4 rounded-sm shrink-0 flex items-center justify-center border border-black/10"
-                          style={{ backgroundColor: preset.hex }}
-                        >
-                          {selected && <Check className="w-2.5 h-2.5 text-white" />}
-                        </span>
-                        <span className="text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] truncate">
-                          {preset.name}
-                        </span>
-                      </button>
-                    );
-                  })}
-
-                  {/* Custom Hex Picker */}
-                  <div
-                    onClick={() => handleSelectTheme('custom')}
-                    className={`px-2.5 py-1.5 rounded-lg border flex items-center gap-2 transition-colors cursor-pointer ${
-                      branding.themeId === 'custom'
-                        ? 'border-[#1F5C46] dark:border-[#34D399] bg-[#EDF6F2] dark:bg-[#152821]'
-                        : 'border-[#DFDDD6] dark:border-[#242D28] bg-[#F7F6F3] dark:bg-[#0D110F] hover:border-[#1F5C46]/50'
+            <div className="grid grid-cols-2 gap-2">
+              {PDF_THEME_PRESETS.map((preset) => {
+                const selected = branding.themeId === preset.id;
+                return (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => handleSelectTheme(preset.id)}
+                    className={`px-2.5 py-2 rounded-xl border text-left flex items-center gap-2 transition-colors cursor-pointer ${
+                      selected
+                        ? 'border-emerald-700/60 dark:border-emerald-400/60 bg-emerald-50/90 dark:bg-emerald-950/45'
+                        : 'border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-[#0F1B16]/70 hover:border-emerald-600/40'
                     }`}
                   >
-                    <input
-                      type="color"
-                      aria-label="Pilih warna kustom PDF"
-                      value={branding.customPrimaryHex || '#1F5C46'}
-                      onChange={(e) =>
-                        setBranding((prev) => ({
-                          ...prev,
-                          themeId: 'custom',
-                          customPrimaryHex: e.target.value.toUpperCase(),
-                        }))
-                      }
-                      className="w-5 h-5 rounded border-0 bg-transparent p-0 cursor-pointer shrink-0"
-                    />
-                    <div className="min-w-0">
-                      <span className="block text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] leading-tight">
-                        Kustom
-                      </span>
-                      <span className="block text-[9.5px] font-mono-data text-[#647068] dark:text-[#8E9B93]">
-                        {(branding.customPrimaryHex || '#1F5C46').toUpperCase()}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* 2. Project Identity */}
-              <div className="space-y-3">
-                <span className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  2. Identitas Proyek &amp; Penyusun
-                </span>
-
-                <div>
-                  <label
-                    htmlFor="pdf-project-title"
-                    className="block text-[11px] font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1"
-                  >
-                    Judul Proyek
-                  </label>
-                  <input
-                    id="pdf-project-title"
-                    type="text"
-                    maxLength={90}
-                    value={branding.projectTitle || ''}
-                    onChange={(e) =>
-                      setBranding((prev) => ({ ...prev, projectTitle: e.target.value }))
-                    }
-                    placeholder="cth. Menara Perkantoran Hijau Semarang"
-                    className="w-full px-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="pdf-client-name"
-                    className="block text-[11px] font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1"
-                  >
-                    Klien / Lokasi Bangunan
-                  </label>
-                  <input
-                    id="pdf-client-name"
-                    type="text"
-                    maxLength={80}
-                    value={branding.clientName || ''}
-                    onChange={(e) =>
-                      setBranding((prev) => ({ ...prev, clientName: e.target.value }))
-                    }
-                    placeholder="cth. PT Nusantara Properti · Jawa Tengah"
-                    className="w-full px-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="pdf-prepared-by"
-                    className="block text-[11px] font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1"
-                  >
-                    Disusun Oleh / Studio
-                  </label>
-                  <input
-                    id="pdf-prepared-by"
-                    type="text"
-                    maxLength={80}
-                    value={branding.preparedBy || ''}
-                    onChange={(e) =>
-                      setBranding((prev) => ({ ...prev, preparedBy: e.target.value }))
-                    }
-                    placeholder={defaultAuthor}
-                    className="w-full px-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
-                  />
-                </div>
-              </div>
-
-              {/* 3. Studio / Project Logo Upload */}
-              <div className="space-y-2">
-                <span className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  3. Logo Proyek / Biro
-                </span>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                  onChange={(e) => {
-                    void handleLogoFile(e.target.files?.[0]);
-                    e.target.value = '';
-                  }}
-                  className="hidden"
-                />
-
-                <div className="flex items-center justify-between gap-2.5 p-3 rounded-xl border border-dashed border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F]">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-10 h-10 rounded-lg border border-[#DFDDD6] dark:border-[#242D28] bg-white flex items-center justify-center p-1 shrink-0">
-                      {branding.logoDataUrl ? (
-                        <img
-                          src={branding.logoDataUrl}
-                          alt="Logo terunggah"
-                          loading="lazy"
-                          decoding="async"
-                          className="max-w-full max-h-full object-contain"
-                        />
-                      ) : (
-                        <ImagePlus className="w-4 h-4 text-[#8A948D]" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] truncate">
-                        {branding.logoDataUrl ? 'Logo terpasang' : 'Unggah logo'}
-                      </p>
-                      <p className="text-[10px] text-[#647068] dark:text-[#8E9B93]">
-                        PNG, JPG, WebP, SVG
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      disabled={logoProcessing || exporting}
-                      onClick={() => fileInputRef.current?.click()}
-                      className="px-2.5 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                    <span
+                      className="w-4 h-4 rounded-full shrink-0 flex items-center justify-center border border-black/10"
+                      style={{ backgroundColor: preset.hex }}
                     >
-                      {logoProcessing ? 'Memproses...' : branding.logoDataUrl ? 'Ganti' : 'Pilih'}
-                    </button>
-                    {branding.logoDataUrl && (
-                      <button
-                        type="button"
-                        disabled={exporting}
-                        onClick={() =>
-                          setBranding((prev) => ({
-                            ...prev,
-                            logoDataUrl: null,
-                            logoAspectRatio: 1,
-                          }))
-                        }
-                        aria-label="Hapus logo proyek"
-                        className="p-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] text-[#9E4A2A] dark:text-[#F09A79] hover:border-[#9E4A2A] cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    )}
-                  </div>
-                </div>
-                {logoError && (
-                  <p className="text-[11px] text-[#9E4A2A] dark:text-[#F09A79]">{logoError}</p>
-                )}
-              </div>
-
-              {/* 4. Report Sections */}
-              <div className="space-y-2">
-                <span className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  4. Bagian Tambahan Laporan
-                </span>
-                <label className="flex items-center gap-2.5 text-xs text-[#39433D] dark:text-[#C5D0C9] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={branding.includeRecommendations !== false}
-                    onChange={(e) =>
-                      setBranding((prev) => ({
-                        ...prev,
-                        includeRecommendations: e.target.checked,
-                      }))
-                    }
-                    className="rounded border-[#D8D5CD] text-[#1F5C46] focus:ring-[#1F5C46]"
-                  />
-                  <span>Sertakan catatan &amp; rekomendasi optimasi desain</span>
-                </label>
-                {reportData.siteClimate && (
-                  <label className="flex items-center gap-2.5 text-xs text-[#39433D] dark:text-[#C5D0C9] cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={branding.includeSiteClimate !== false}
-                      onChange={(e) =>
-                        setBranding((prev) => ({
-                          ...prev,
-                          includeSiteClimate: e.target.checked,
-                        }))
-                      }
-                      className="rounded border-[#D8D5CD] text-[#1F5C46] focus:ring-[#1F5C46]"
-                    />
-                    <span>
-                      Sertakan metadata iklim tapak · {reportData.siteClimate.locationName}
+                      {selected && <Check className="w-2.5 h-2.5 text-white" />}
                     </span>
-                  </label>
-                )}
-              </div>
+                    <span className="text-[11px] font-medium text-slate-800 dark:text-emerald-50 truncate">
+                      {preset.name}
+                    </span>
+                  </button>
+                );
+              })}
 
-              {exportError && (
-                <p className="text-xs text-[#9E4A2A] dark:text-[#F09A79]">{exportError}</p>
+              {/* Custom Color */}
+              <div
+                onClick={() => handleSelectTheme('custom')}
+                className={`px-2.5 py-1.5 rounded-xl border flex items-center gap-2 transition-colors cursor-pointer ${
+                  branding.themeId === 'custom'
+                    ? 'border-emerald-700/60 dark:border-emerald-400/60 bg-emerald-50/90 dark:bg-emerald-950/45'
+                    : 'border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-[#0F1B16]/70 hover:border-emerald-600/40'
+                }`}
+              >
+                <input
+                  type="color"
+                  aria-label="Pilih warna kustom PDF"
+                  value={branding.customPrimaryHex || '#1F5C46'}
+                  onChange={(e) =>
+                    setBranding((prev) => ({
+                      ...prev,
+                      themeId: 'custom',
+                      customPrimaryHex: e.target.value.toUpperCase(),
+                    }))
+                  }
+                  className="w-5 h-5 rounded-full border-0 bg-transparent p-0 cursor-pointer shrink-0"
+                />
+                <div className="min-w-0">
+                  <span className="block text-[11px] font-medium text-slate-800 dark:text-emerald-50 leading-tight">
+                    Kustom
+                  </span>
+                  <span className="block text-[9.5px] font-mono-data text-slate-500 dark:text-slate-400">
+                    {(branding.customPrimaryHex || '#1F5C46').toUpperCase()}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Identitas Proyek & Penyusun */}
+          <div className="rounded-2xl bg-white/75 dark:bg-[#13221B]/75 border border-slate-200/60 dark:border-white/10 p-4 shadow-xs space-y-3">
+            <div className="flex items-center gap-2">
+              <FileText
+                className="w-4 h-4 text-emerald-800 dark:text-emerald-300"
+                strokeWidth={1.75}
+              />
+              <span className="text-xs font-semibold text-slate-900 dark:text-emerald-50">
+                Identitas Proyek &amp; Penyusun
+              </span>
+            </div>
+
+            <div>
+              <label
+                htmlFor="pdf-project-title"
+                className="block text-[10.5px] font-medium text-slate-600 dark:text-slate-300 mb-1"
+              >
+                Judul Proyek
+              </label>
+              <input
+                id="pdf-project-title"
+                type="text"
+                maxLength={90}
+                value={branding.projectTitle || ''}
+                onChange={(e) =>
+                  setBranding((prev) => ({ ...prev, projectTitle: e.target.value }))
+                }
+                placeholder="Menara Perkantoran Hijau Semarang"
+                className="w-full px-3 py-1.5 rounded-xl bg-white/90 dark:bg-[#0F1B16] border border-slate-200/80 dark:border-white/15 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-700"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="pdf-client-name"
+                className="block text-[10.5px] font-medium text-slate-600 dark:text-slate-300 mb-1"
+              >
+                Klien / Lokasi Bangunan
+              </label>
+              <input
+                id="pdf-client-name"
+                type="text"
+                maxLength={80}
+                value={branding.clientName || ''}
+                onChange={(e) =>
+                  setBranding((prev) => ({ ...prev, clientName: e.target.value }))
+                }
+                placeholder="PT Nusantara Properti · Jawa Tengah"
+                className="w-full px-3 py-1.5 rounded-xl bg-white/90 dark:bg-[#0F1B16] border border-slate-200/80 dark:border-white/15 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-700"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="pdf-prepared-by"
+                className="block text-[10.5px] font-medium text-slate-600 dark:text-slate-300 mb-1"
+              >
+                Disusun Oleh / Studio
+              </label>
+              <input
+                id="pdf-prepared-by"
+                type="text"
+                maxLength={80}
+                value={branding.preparedBy || ''}
+                onChange={(e) =>
+                  setBranding((prev) => ({ ...prev, preparedBy: e.target.value }))
+                }
+                placeholder={defaultAuthor}
+                className="w-full px-3 py-1.5 rounded-xl bg-white/90 dark:bg-[#0F1B16] border border-slate-200/80 dark:border-white/15 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-700"
+              />
+            </div>
+          </div>
+
+          {/* 4. Logo Proyek / Biro */}
+          <div className="rounded-2xl bg-white/75 dark:bg-[#13221B]/75 border border-slate-200/60 dark:border-white/10 p-4 shadow-xs space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Building2
+                  className="w-4 h-4 text-emerald-800 dark:text-emerald-300"
+                  strokeWidth={1.75}
+                />
+                <span className="text-xs font-semibold text-slate-900 dark:text-emerald-50">
+                  Logo Proyek / Biro
+                </span>
+              </div>
+              {branding.logoDataUrl && (
+                <button
+                  type="button"
+                  disabled={exporting}
+                  onClick={() =>
+                    setBranding((prev) => ({
+                      ...prev,
+                      logoDataUrl: null,
+                      logoAspectRatio: 1,
+                    }))
+                  }
+                  className="text-[11px] font-medium text-rose-600 dark:text-rose-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  Hapus
+                </button>
               )}
             </div>
 
-            {/* Left Footer Actions */}
-            <div className="px-5 py-3.5 border-t border-[#ECEAE3] dark:border-[#222B26] flex items-center justify-between gap-2 shrink-0 bg-[#FAF9F6] dark:bg-[#101613]">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              onChange={(e) => {
+                void handleLogoFile(e.target.files?.[0]);
+                e.target.value = '';
+              }}
+              className="hidden"
+            />
+
+            {branding.logoDataUrl ? (
+              <div className="p-2.5 rounded-xl bg-white dark:bg-[#0F1B16] border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
+                <img
+                  src={branding.logoDataUrl}
+                  alt="Logo terunggah"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-11 h-11 object-contain rounded-lg border border-slate-100 dark:border-white/10"
+                />
+                <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                  <p className="font-semibold text-emerald-800 dark:text-emerald-300">
+                    Logo terpasang
+                  </p>
+                  <p className="text-slate-500 dark:text-slate-400">
+                    Tampil pada kop laporan.
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                Format PNG, JPG, WebP, atau SVG
+              </p>
+            )}
+
+            <button
+              type="button"
+              disabled={logoProcessing || exporting}
+              onClick={() => fileInputRef.current?.click()}
+              className="w-full px-3.5 py-2 rounded-xl border border-dashed border-emerald-700/35 dark:border-emerald-400/35 bg-emerald-50/50 dark:bg-emerald-950/30 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 text-xs font-medium flex items-center justify-center gap-2 cursor-pointer transition-colors disabled:opacity-50"
+            >
+              <ImagePlus className="w-4 h-4" />
+              <span>
+                {logoProcessing
+                  ? 'Memproses...'
+                  : branding.logoDataUrl
+                    ? 'Ganti Logo'
+                    : 'Unggah Logo'}
+              </span>
+            </button>
+
+            {logoError && (
+              <p className="text-[11px] text-rose-600 dark:text-rose-400">{logoError}</p>
+            )}
+          </div>
+
+          {/* 5. Bagian Tambahan Laporan & Reset */}
+          <div className="rounded-2xl bg-white/75 dark:bg-[#13221B]/75 border border-slate-200/60 dark:border-white/10 p-4 shadow-xs space-y-3">
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal
+                className="w-4 h-4 text-emerald-800 dark:text-emerald-300"
+                strokeWidth={1.75}
+              />
+              <span className="text-xs font-semibold text-slate-900 dark:text-emerald-50">
+                Bagian Laporan
+              </span>
+            </div>
+
+            <label className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={branding.includeRecommendations !== false}
+                onChange={(e) =>
+                  setBranding((prev) => ({
+                    ...prev,
+                    includeRecommendations: e.target.checked,
+                  }))
+                }
+                className="rounded border-slate-300 text-emerald-800 focus:ring-emerald-700"
+              />
+              <span>Sertakan rekomendasi optimasi desain</span>
+            </label>
+
+            {reportData.siteClimate && (
+              <label className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={branding.includeSiteClimate !== false}
+                  onChange={(e) =>
+                    setBranding((prev) => ({
+                      ...prev,
+                      includeSiteClimate: e.target.checked,
+                    }))
+                  }
+                  className="rounded border-slate-300 text-emerald-800 focus:ring-emerald-700"
+                />
+                <span>Metadata iklim tapak · {reportData.siteClimate.locationName}</span>
+              </label>
+            )}
+
+            <div className="pt-2 border-t border-slate-200/60 dark:border-white/10 flex items-center justify-between gap-2 text-[10.5px] text-slate-500 dark:text-slate-400">
+              <span>Pengaturan tersimpan otomatis</span>
               <button
                 type="button"
                 disabled={exporting}
                 onClick={handleResetDefaults}
-                className="px-2.5 py-2 rounded-lg text-xs font-medium text-[#647068] dark:text-[#8E9B93] hover:text-[#171B18] dark:hover:text-[#EEF1EF] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1 text-slate-500 hover:text-emerald-800 dark:hover:text-emerald-300 transition-colors cursor-pointer disabled:opacity-50"
               >
-                <RotateCcw className="w-3.5 h-3.5" />
+                <RotateCcw className="w-3 h-3" />
                 <span>Reset</span>
               </button>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={exporting}
-                  onClick={onClose}
-                  className="px-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] cursor-pointer disabled:opacity-50 whitespace-nowrap"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={logoProcessing || exporting}
-                  className="px-4 py-2 rounded-lg bg-[#1F5C46] hover:bg-[#174836] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60 whitespace-nowrap"
-                >
-                  {exporting ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Merender PDF...</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileDown className="w-3.5 h-3.5" />
-                      <span>Unduh PDF</span>
-                    </>
-                  )}
-                </button>
-              </div>
             </div>
-          </form>
-
-          {/* RIGHT: LIVE SCALED A4 TECHNICAL REPORT PREVIEW */}
-          <div className="flex-1 min-w-0 flex flex-col bg-[#EAE8E1] dark:bg-[#0B0F0D] min-h-[340px]">
-            {/* Preview Toolbar */}
-            <div className="px-5 py-2.5 border-b border-[#DFDDD6] dark:border-[#202924] bg-[#F7F6F3] dark:bg-[#121815] flex flex-wrap items-center justify-between gap-2 shrink-0">
-              <span className="text-[11px] font-medium text-[#515C55] dark:text-[#A4B0A9]">
-                Pratinjau Cetak A4
-              </span>
-              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-[#E6E4DD] dark:bg-[#1A221E]">
-                {(
-                  [
-                    { key: 1, label: 'Hal. 1 · OTTV' },
-                    { key: 2, label: 'Hal. 2 · RTTV & IKE' },
-                    { key: 'all', label: 'Semua Halaman' },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={String(tab.key)}
-                    type="button"
-                    onClick={() => setPreviewPage(tab.key)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                      previewPage === tab.key
-                        ? 'bg-white dark:bg-[#141A17] text-[#171B18] dark:text-[#EEF1EF] shadow-xs'
-                        : 'text-[#647068] dark:text-[#8E9B93] hover:text-[#171B18] dark:hover:text-white'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Scrollable Drafting Table Surface */}
-            <div
-              ref={previewContainerRef}
-              className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 flex justify-center items-start"
-            >
-              <div
-                style={{
-                  width: `${scaledW}px`,
-                  height: `${scaledH}px`,
-                  position: 'relative',
-                }}
+          </div>
+        </>
+      }
+      previewToolbar={
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {(
+              [
+                { key: 1, label: 'Hal. 1 · OTTV' },
+                { key: 2, label: 'Hal. 2 · RTTV & IKE' },
+                { key: 'all', label: 'Semua Halaman' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={String(tab.key)}
+                type="button"
+                onClick={() => setPreviewPage(tab.key)}
+                className={`px-3 py-1 rounded-full text-[11px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                  previewPage === tab.key
+                    ? 'bg-emerald-800 dark:bg-emerald-500 text-white dark:text-[#041A12] shadow-xs'
+                    : 'bg-white/80 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-white/10 hover:text-emerald-900'
+                }`}
               >
-                <div
-                  className="origin-top-left shadow-lg"
-                  style={{
-                    width: '794px',
-                    transform: `scale(${previewScale})`,
-                  }}
-                >
-                  <PdfReportDocument
-                    data={fullReportData}
-                    visiblePages={previewPage}
-                    generatedAt={snapshotDate}
-                  />
-                </div>
-              </div>
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <span className="text-[11px] font-mono-data text-slate-500 dark:text-slate-400">
+            {paperSpec.label} · {pageWidthMm}×{pageHeightMm} mm ·{' '}
+            {activeOrientation === 'portrait' ? 'Vertikal' : 'Horizontal'}
+          </span>
+        </div>
+      }
+      previewContent={
+        <div
+          ref={previewContainerRef}
+          className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-7 flex justify-center items-start"
+        >
+          <div
+            style={{
+              width: `${scaledW}px`,
+              height: `${scaledH}px`,
+              position: 'relative',
+            }}
+          >
+            <div
+              className="origin-top-left shadow-[0_20px_50px_-15px_rgba(15,23,42,0.16)] rounded-sm overflow-hidden"
+              style={{
+                width: '794px',
+                transform: `scale(${previewScale})`,
+              }}
+            >
+              <PdfReportDocument
+                data={fullReportData}
+                visiblePages={previewPage}
+                generatedAt={snapshotDate}
+              />
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Off-screen native 1:1 (794px A4) capture stage for crisp 2x html2canvas -> jsPDF export */}
-      <div
-        aria-hidden="true"
-        className="fixed -left-[12000px] top-0 pointer-events-none select-none"
-      >
-        <div ref={captureStageRef}>
+      }
+      extraPortalContent={
+        <div
+          aria-hidden="true"
+          className="no-print fixed -left-[12000px] top-0 pointer-events-none select-none"
+        >
+          <div ref={captureStageRef}>
+            <PdfReportDocument
+              data={fullReportData}
+              visiblePages="all"
+              generatedAt={snapshotDate}
+            />
+          </div>
+        </div>
+      }
+      printPortalContent={
+        <div className="unified-export-print-sheet" aria-hidden="true">
           <PdfReportDocument
             data={fullReportData}
             visiblePages="all"
             generatedAt={snapshotDate}
           />
         </div>
-      </div>
-    </div>,
-    document.body
+      }
+    />
   );
 };

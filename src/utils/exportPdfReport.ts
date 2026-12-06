@@ -68,6 +68,15 @@ export const PDF_THEME_PRESETS: PdfThemePreset[] = [
   },
 ];
 
+export type ReportPaperSize = 'a4' | 'f4' | 'a3';
+export type ReportPaperOrientation = 'portrait' | 'landscape';
+
+export const REPORT_PAPER_MM: Record<ReportPaperSize, { width: number; height: number; label: string; desc: string }> = {
+  a4: { width: 210, height: 297, label: 'A4', desc: 'Standar dokumen umum' },
+  f4: { width: 215, height: 330, label: 'F4 / Folio', desc: 'Standar dokumen proyek Indonesia' },
+  a3: { width: 297, height: 420, label: 'A3', desc: 'Format lembar lebar teknis' },
+};
+
 export interface PdfReportBranding {
   themeId: PdfThemeId;
   customPrimaryHex?: string;
@@ -78,6 +87,8 @@ export interface PdfReportBranding {
   logoAspectRatio?: number; // width / height
   includeRecommendations?: boolean;
   includeSiteClimate?: boolean;
+  paperSize?: ReportPaperSize;
+  paperOrientation?: ReportPaperOrientation;
 }
 
 export interface OttvDirectionRow {
@@ -436,15 +447,23 @@ export async function exportReportElementToPdf(
   const pageNodes = Array.from(containerEl.querySelectorAll<HTMLElement>('[data-pdf-page]'));
   const targets = pageNodes.length > 0 ? pageNodes : [containerEl];
 
+  const paperKey: ReportPaperSize = data.branding?.paperSize || 'a4';
+  const orientation: ReportPaperOrientation = data.branding?.paperOrientation || 'portrait';
+  const basePaper = REPORT_PAPER_MM[paperKey] || REPORT_PAPER_MM.a4;
+  const formatTuple: [number, number] =
+    orientation === 'landscape'
+      ? [basePaper.height, basePaper.width]
+      : [basePaper.width, basePaper.height];
+
   const doc = new jsPDF({
-    orientation: 'portrait',
+    orientation,
     unit: 'mm',
-    format: 'a4',
+    format: formatTuple,
     compress: true,
   });
 
-  const pageW = doc.internal.pageSize.getWidth(); // 210mm
-  const pageH = doc.internal.pageSize.getHeight(); // 297mm
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
 
   for (let i = 0; i < targets.length; i += 1) {
     const pageEl = targets[i];
@@ -469,7 +488,7 @@ export async function exportReportElementToPdf(
     });
 
     if (i > 0) {
-      doc.addPage('a4', 'portrait');
+      doc.addPage(formatTuple, orientation);
     }
 
     const imgData = canvas.toDataURL('image/png', 1.0);

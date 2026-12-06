@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -877,15 +878,23 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
     'w-full px-3 py-2 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#DDD7CB] dark:border-[#2A352F] text-xs text-[#171B18] dark:text-[#EEF1EF] focus:outline-none focus:border-[#1E5643] dark:focus:border-[#34D399] transition-colors';
 
   return createPortal(
-    <div
-      className="no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0D110F]/78 p-1.5 sm:p-5"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      className="no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-md p-2 sm:p-5"
       role="dialog"
       aria-modal="true"
       aria-labelledby="proj-gallery-title"
       onClick={onClose}
     >
-      <div
-        className="w-[96vw] sm:w-full max-w-6xl max-h-[92vh] rounded-t-[28px] sm:rounded-[28px] bg-[#F7F5F0] dark:bg-[#111613] border border-white/60 dark:border-[#242D28] shadow-2xl flex flex-col overflow-hidden"
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 10 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="w-[96vw] sm:w-full max-w-6xl max-h-[92vh] rounded-t-[28px] sm:rounded-[28px] bg-white/80 dark:bg-[#0F1C16]/90 backdrop-blur-2xl border border-white/80 dark:border-emerald-400/20 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.18)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Hidden file inputs for Admin multi-slide upload / replace */}
@@ -1996,8 +2005,8 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
             </div>
           </div>
         </div>
-      </div>
-    </div>,
+      </motion.div>
+    </motion.div>,
     document.body
   );
 };

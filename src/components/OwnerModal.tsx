@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Activity,
   Ban,
@@ -296,13 +297,25 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#0B120F]/72 p-2 sm:p-4"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      onClick={onClose}
+      className="no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-md p-2 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="owner-modal-title"
     >
-      <div className="ios-glass-modal w-[96vw] sm:w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl shadow-2xl">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 10 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        onClick={(e) => e.stopPropagation()}
+        className="ios-glass-modal w-[96vw] sm:w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-t-[28px] sm:rounded-[28px]"
+      >
         {/* Header */}
         <div className="px-6 py-5 border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-4 shrink-0">
           <div>
@@ -1432,7 +1445,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-5 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-semibold cursor-pointer disabled:opacity-60"
+                      className="px-5 py-2.5 rounded-full bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#041A12] text-xs font-medium shadow-sm cursor-pointer disabled:opacity-60 transition-colors"
                     >
                       {saving ? 'Menyimpan...' : 'Simpan Permanen ke Cloud'}
                     </button>
@@ -1442,7 +1455,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
             </div>
           </>
         )}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };

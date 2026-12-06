@@ -1610,7 +1610,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 { id: 'kurva_s', label: '2. Kurva S', icon: TrendingUp },
                 { id: 'daily_report', label: '3. Laporan Harian', icon: ClipboardList },
                 { id: 'rab_green', label: '4. RAB Green Building', icon: Leaf },
-                { id: 'hspk', label: '5. Daftar AHSP (15 Pekerjaan)', icon: Hammer },
+                { id: 'hspk', label: '5. Daftar AHSP', icon: Hammer },
                 { id: 'hsd', label: '6. Harga Upah, Bahan & Alat', icon: Package },
                 { id: 'hsb', label: '7. Acuan HSB / m²', icon: Building2 },
                 ...(isVerifiedAdmin

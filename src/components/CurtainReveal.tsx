@@ -38,20 +38,15 @@ export const CurtainReveal: React.FC<CurtainRevealProps> = ({
     );
   }
 
-  const initialTransform =
-    direction === 'left'
-      ? { opacity: 0, x: -16, y: 0, scale: 1 }
-      : direction === 'right'
-      ? { opacity: 0, x: 16, y: 0, scale: 1 }
-      : { opacity: 0, x: 0, y: 8, scale: 0.985 };
-
   return (
     <motion.div
-      initial={initialTransform}
-      animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+      initial={{ opacity: 0, scale: 0.97, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{
         opacity: 0,
-        transition: { duration: 0.14, ease: CURTAIN_EASE },
+        scale: 0.97,
+        y: 10,
+        transition: { duration: 0.16, ease: CURTAIN_EASE },
       }}
       transition={{
         duration: durationSec,

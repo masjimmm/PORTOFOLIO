@@ -177,6 +177,157 @@ export const DivisionDistributionBarSvg: React.FC<{
 };
 
 /* ============================================================================
+   1B. VECTOR DONUT CHART — PERBANDINGAN TOTAL ANGGARAN ANTAR-PEKERJAAN (SHEET RAB)
+   Zero-animation pure SVG vector donut synced 100% with RAB table divisions
+   ============================================================================ */
+export const DivisionBudgetDonutSvg: React.FC<{
+  divisions: RabExecutiveReportData['rab']['sortedActiveDivisions'];
+  grandSubtotal: number;
+}> = ({ divisions, grandSubtotal }) => {
+  if (divisions.length === 0 || grandSubtotal <= 0) {
+    return null;
+  }
+
+  const palette = [
+    '#064E3B',
+    '#047857',
+    '#10B981',
+    '#0F766E',
+    '#14B8A6',
+    '#0284C7',
+    '#3B82F6',
+    '#D97706',
+    '#EA580C',
+    '#64748B',
+    '#475569',
+    '#0D9488',
+    '#059669',
+  ];
+
+  const radius = 58;
+  const cx = 82;
+  const cy = 82;
+  const circumference = 2 * Math.PI * radius;
+
+  let cumulative = 0;
+  const arcs = divisions.map((div, idx) => {
+    const frac = Math.max(0, div.subtotal / grandSubtotal);
+    const dashLen = frac * circumference;
+    const dashOffset = -cumulative * circumference;
+    cumulative += frac;
+    return {
+      ...div,
+      color: palette[idx % palette.length],
+      dashLen,
+      dashOffset,
+    };
+  });
+
+  const topDiv = arcs[0];
+
+  return (
+    <div
+      className="print-avoid-break rounded-xl border border-[#D1FAE5] bg-white p-3.5"
+      style={{ breakInside: 'avoid', pageBreakInside: 'avoid' }}
+    >
+      <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b border-slate-200">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-wider text-[#064E3B]">
+            Diagram Donat · Perbandingan Anggaran Antar-Pekerjaan
+          </p>
+          <p className="text-[9.5px] text-slate-500">
+            Dominan: {topDiv.roman}. {topDiv.shortName} · {topDiv.weightPct.toFixed(1)}%
+          </p>
+        </div>
+        <span className="px-2 py-0.5 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[9.5px] font-mono-data font-bold text-[#064E3B] tabular-nums">
+          {arcs.length} Kelompok
+        </span>
+      </div>
+
+      <div className="grid grid-cols-12 gap-3 items-center">
+        <div className="col-span-4 flex items-center justify-center">
+          <svg
+            viewBox="0 0 164 164"
+            className="w-36 h-36 block"
+            role="img"
+            aria-label="Diagram Donat Perbandingan Total Anggaran Antar-Pekerjaan"
+          >
+            <circle
+              cx={cx}
+              cy={cy}
+              r={radius}
+              fill="none"
+              stroke="#F1F5F9"
+              strokeWidth={22}
+            />
+            {arcs.map((arc) => (
+              <circle
+                key={arc.id}
+                cx={cx}
+                cy={cy}
+                r={radius}
+                fill="none"
+                stroke={arc.color}
+                strokeWidth={22}
+                strokeDasharray={`${arc.dashLen} ${circumference}`}
+                strokeDashoffset={arc.dashOffset}
+                transform={`rotate(-90 ${cx} ${cy})`}
+              />
+            ))}
+            <text
+              x={cx}
+              y={cy - 6}
+              textAnchor="middle"
+              fontSize={7.5}
+              fontWeight={600}
+              fill="#64748B"
+              fontFamily="system-ui, -apple-system, sans-serif"
+            >
+              SUBTOTAL RAB
+            </text>
+            <text
+              x={cx}
+              y={cy + 9}
+              textAnchor="middle"
+              fontSize={10.5}
+              fontWeight={800}
+              fill="#064E3B"
+              fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+            >
+              {formatCompactRp(grandSubtotal)}
+            </text>
+          </svg>
+        </div>
+
+        <div className="col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+          {arcs.map((arc) => (
+            <div
+              key={arc.id}
+              className="flex items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-1.5"
+            >
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span
+                  className="w-2.5 h-2.5 rounded-full shrink-0"
+                  style={{ backgroundColor: arc.color }}
+                />
+                <span className="text-[8.8px] font-semibold text-slate-800 truncate">
+                  {arc.roman}. {arc.shortName}
+                </span>
+              </div>
+              <div className="text-right shrink-0">
+                <span className="font-mono-data text-[8.8px] font-bold text-[#064E3B] tabular-nums">
+                  {arc.weightPct.toFixed(1)}%
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ============================================================================
    2. DONUT CHART — KOMPOSISI UPAH, BAHAN & ALAT (DARI R UBA, TAMPIL DI RAB)
    ============================================================================ */
 export const UbaCompositionDonutSvg: React.FC<{

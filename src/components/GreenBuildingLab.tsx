@@ -2048,7 +2048,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     : 'text-[#4B6358] dark:text-[#98B4A7] hover:text-[#064E3B] dark:hover:text-white'
                 }`}
               >
-                {sys === 'metric' ? 'Metrik (SI)' : 'Imperial (IP)'}
+                {sys === 'metric' ? 'Metrik · SI' : 'Imperial · IP'}
               </button>
             ))}
           </div>
@@ -2056,7 +2056,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
           <button
             type="button"
             onClick={() => setTourOpen(true)}
-            className="px-3.5 py-2 rounded-xl border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-[#EDF5F1] dark:bg-[#152821] hover:border-[#1E5643] dark:hover:border-[#34D399] text-[#1E5643] dark:text-[#34D399] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+            className="px-4 py-2 rounded-full border border-emerald-700/25 dark:border-emerald-400/30 bg-white/75 dark:bg-white/10 backdrop-blur-md hover:border-emerald-700 dark:hover:border-emerald-400 text-emerald-900 dark:text-emerald-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
           >
             <HelpCircle className="w-3.5 h-3.5" />
             <span>Tur Panduan</span>
@@ -2066,7 +2066,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             <button
               type="button"
               onClick={onOpenGreenRab}
-              className="px-3.5 py-2 rounded-xl border border-[#B85D38]/40 bg-[#FDF0EB] dark:bg-[#2A1913] hover:bg-[#B85D38] hover:text-white text-[#9E4A2A] dark:text-[#F09A79] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              className="px-4 py-2 rounded-full border border-[#B85D38]/35 bg-[#FDF0EB]/90 dark:bg-[#2A1913]/90 hover:bg-[#B85D38] hover:text-white text-[#9E4A2A] dark:text-[#F09A79] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
             >
               <Calculator className="w-3.5 h-3.5" />
               <span>Hitung RAB Selubung</span>
@@ -2224,11 +2224,11 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 'Ringkasan lengkap OTTV tampak aktif, RTTV atap, dan audit IKE siap dibuka di Microsoft Excel.'
               );
             }}
-            className="px-3.5 py-2 rounded-xl border border-[#E4DFD5] dark:border-[#2A352F] bg-white dark:bg-[#141A17] hover:border-[#1E5643] dark:hover:border-[#34D399] text-[#171B18] dark:text-[#EEF1EF] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+            className="px-4 py-2 rounded-full border border-slate-200/80 dark:border-white/15 bg-white/80 dark:bg-white/10 backdrop-blur-md hover:border-emerald-700/50 dark:hover:border-emerald-400/50 text-slate-800 dark:text-emerald-50 text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
+            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" />
             <span>Ekspor Excel</span>
-            {!isSignedIn && <Lock className="w-3 h-3 text-[#647068] dark:text-[#8E9B93]" aria-hidden="true" />}
+            {!isSignedIn && <Lock className="w-3 h-3 text-slate-400 dark:text-slate-400" aria-hidden="true" />}
           </button>
 
           <button
@@ -2239,18 +2239,18 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               }
               setPdfModalOpen(true);
             }}
-            className="px-3.5 py-2 rounded-xl border border-[#E4DFD5] dark:border-[#2A352F] bg-white dark:bg-[#141A17] hover:border-[#1E5643] dark:hover:border-[#34D399] text-[#171B18] dark:text-[#EEF1EF] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+            className="px-5 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#041A12] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-sm"
           >
-            <FileDown className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
+            <FileDown className="w-3.5 h-3.5" />
             <span>Ekspor PDF</span>
-            {!isSignedIn && <Lock className="w-3 h-3 text-[#647068] dark:text-[#8E9B93]" aria-hidden="true" />}
+            {!isSignedIn && <Lock className="w-3 h-3 opacity-80" aria-hidden="true" />}
           </button>
 
           {(activeModule === 'ottv' || activeModule === 'rttv' || activeModule === 'ike') && (
             <button
               type="button"
               onClick={() => onRequestSave(activeModule.toUpperCase() as 'OTTV' | 'RTTV' | 'IKE')}
-              className="px-3.5 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
+              className="px-4 py-2 rounded-full border border-emerald-700/25 dark:border-emerald-400/30 bg-white/80 dark:bg-white/10 backdrop-blur-md hover:border-emerald-700 dark:hover:border-emerald-400 text-emerald-900 dark:text-emerald-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
             >
               <BookmarkPlus className="w-3.5 h-3.5" />
               <span>Simpan ke Cloud</span>

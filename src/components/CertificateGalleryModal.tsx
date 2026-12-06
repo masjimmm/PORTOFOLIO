@@ -209,19 +209,24 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
   };
 
   return createPortal(
-    <div
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       role="dialog"
       aria-modal="true"
       aria-label="Pratinjau & Pengelolaan Bukti Sertifikat Resmi"
       onClick={onClose}
-      className="fixed inset-0 z-[115] bg-[#040C09]/82 flex items-center justify-center p-2.5 sm:p-5"
+      className="no-print fixed inset-0 z-[115] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5"
     >
       <motion.div
-        initial={{ opacity: 0, y: 14, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, scale: 0.97, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.97, y: 10 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-5xl max-h-[92vh] rounded-3xl bg-white dark:bg-[#0F1B16] border border-[#10B981]/30 dark:border-[#34D399]/28 shadow-2xl flex flex-col overflow-hidden text-[#171B18] dark:text-[#EEF1EF]"
+        className="w-full max-w-5xl max-h-[92vh] rounded-[28px] bg-white/80 dark:bg-[#0F1C16]/90 backdrop-blur-2xl border border-white/80 dark:border-emerald-400/20 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.18)] flex flex-col overflow-hidden text-[#171B18] dark:text-[#EEF1EF]"
       >
         {/* Modal Header */}
         <div className="px-5 sm:px-6 py-4 border-b border-[#10B981]/18 dark:border-[#34D399]/18 bg-[#F4FAF7] dark:bg-[#0A1410] flex flex-wrap items-center justify-between gap-3 shrink-0">
@@ -653,7 +658,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
           </div>
         )}
       </motion.div>
-    </div>,
+    </motion.div>,
     document.body
   );
 };
