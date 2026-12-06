@@ -551,7 +551,7 @@
         },
         "calcType": {
           "type": "string",
-          "enum": ["OTTV", "RTTV", "IKE", "COMFORT", "RAB"],
+          "enum": ["OTTV", "RTTV", "IKE", "COMFORT", "SOLAR", "CARBON", "DAYLIGHT", "RAB"],
           "maxLength": 16,
           "description": "Calculator module identifier."
         },
@@ -872,6 +872,166 @@
       },
       "required": ["docId", "projectId", "userId", "hiddenAt"]
     },
+    "ActivityAuditLog": {
+      "title": "ActivityAuditLog",
+      "description": "Write-only silent visitor activity audit log capturing calculations, A/B comparisons, and PDF/Excel exports across all 8 modules; readable and manageable strictly by verified admin.",
+      "type": "object",
+      "properties": {
+        "logId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique audit log identifier matching the document ID."
+        },
+        "visitorId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 64,
+          "pattern": "^vis_[a-zA-Z0-9_\\-]+$",
+          "description": "Pseudonymous browser visitor identifier."
+        },
+        "sessionStatus": {
+          "type": "string",
+          "enum": ["guest", "authenticated", "admin"],
+          "maxLength": 16,
+          "description": "Session authentication state at the time of the action."
+        },
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID if signed in, or empty string for guest visitors."
+        },
+        "userName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Visitor display label or signed-in user name."
+        },
+        "userEmail": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Signed-in user email or empty string for guests."
+        },
+        "actionType": {
+          "type": "string",
+          "enum": ["CALC_UPDATE", "COMPARE_AB", "EXPORT_PDF", "EXPORT_EXCEL", "EXPORT_CSV", "SAVE_PROJECT"],
+          "maxLength": 24,
+          "description": "Type of silent audited user action."
+        },
+        "calcType": {
+          "type": "string",
+          "enum": ["OTTV", "RTTV", "IKE", "COMFORT", "SOLAR", "CARBON", "DAYLIGHT", "RAB"],
+          "maxLength": 16,
+          "description": "Calculator or lab module where the action occurred."
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Active city or site location parameter."
+        },
+        "typologyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Active building typology or project category."
+        },
+        "areaM2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000000,
+          "description": "Evaluated facade, roof, or building floor area in m2."
+        },
+        "primaryMetric": {
+          "type": "number",
+          "minimum": -1000,
+          "maximum": 10000000000000,
+          "description": "Primary calculated value (OTTV, RTTV, IKE, PMV, kWp, CO2, sDA, or RAB total)."
+        },
+        "metricLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Formatted metric value and unit string."
+        },
+        "pass": {
+          "type": "boolean",
+          "description": "Whether the evaluated result passes standard criteria."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 260,
+          "description": "Human-readable audit summary."
+        },
+        "parametersPayload": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 12000,
+          "description": "Serialized JSON snapshot of building inputs for admin audit reload."
+        },
+        "deviceType": {
+          "type": "string",
+          "enum": ["Mobile", "Tablet", "Desktop"],
+          "maxLength": 16,
+          "description": "Detected hardware category."
+        },
+        "os": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Detected operating system."
+        },
+        "browser": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Detected web browser."
+        },
+        "deviceLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Combined device and browser summary."
+        },
+        "createdAtIso": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 40,
+          "description": "Client ISO timestamp string."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the audit log was recorded."
+        }
+      },
+      "required": [
+        "logId",
+        "visitorId",
+        "sessionStatus",
+        "userId",
+        "userName",
+        "userEmail",
+        "actionType",
+        "calcType",
+        "city",
+        "typologyName",
+        "areaM2",
+        "primaryMetric",
+        "metricLabel",
+        "pass",
+        "summary",
+        "parametersPayload",
+        "deviceType",
+        "os",
+        "browser",
+        "deviceLabel",
+        "createdAtIso",
+        "createdAt"
+      ]
+    },
     "AdminMarker": {
       "title": "AdminMarker",
       "description": "Trusted server-managed admin membership marker.",
@@ -931,9 +1091,13 @@
       "schema": { "$ref": "#/entities/CalculatorSubmission" },
       "description": "Centralized calculator design audit database readable and manageable strictly by verified admin."
     },
+    "/activityAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityAuditLog" },
+      "description": "Write-only silent visitor activity audit log stream readable and manageable strictly by verified admin."
+    },
     "/siteSettings/{settingId}": {
       "schema": { "$ref": "#/entities/SiteProfile" },
-      "description": "Site configuration documents ('profile' public read, 'syncConfig' verified user read), writable exclusively by verified admin."
+      "description": "Site configuration documents ('profile' public read, 'syncConfig' strictly admin-only read/write), writable exclusively by verified admin."
     },
     "/customImages/{slotId}": {
       "schema": { "$ref": "#/entities/CustomImageOverride" },

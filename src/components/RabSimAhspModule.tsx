@@ -110,6 +110,10 @@ import {
   type CalculatorSubmissionRecord,
   type GoogleSheetAuditEventType,
 } from '../utils/ottvSync';
+import {
+  recordSilentActivityAudit,
+  type ActivityAuditLogRecord,
+} from '../utils/silentAuditLog';
 import type { ActiveSessionRecord, BlockedUserRecord } from '../utils/sessionPresence';
 import {
   buildGreenBuildingEnvelopeBoq,
@@ -175,6 +179,8 @@ interface RabSimAhspModuleProps {
   onUnblockUser: (blocked: BlockedUserRecord) => Promise<void>;
   onOpenOwnerModal: () => void;
   onNotify: (title: string, msg: string) => void;
+  pendingAuditLoad?: ActivityAuditLogRecord | null;
+  onConsumeAuditLoad?: () => void;
 }
 
 export const GOOGLE_CLIENT_ID =
@@ -334,6 +340,8 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
   onUnblockUser,
   onOpenOwnerModal,
   onNotify,
+  pendingAuditLoad = null,
+  onConsumeAuditLoad,
 }) => {
   const { resolveImage } = useCustomImages();
   const activeEnvelopeSync = useMemo(
@@ -1241,6 +1249,28 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
         });
       }
 
+      void recordSilentActivityAudit({
+        actionType: 'SAVE_PROJECT',
+        calcType: 'RAB',
+        city: activeCityProfile.city,
+        typologyName: `${isGreen ? 'RAB Selubung Hijau' : 'RAB Gedung'} · ${proto.name}`,
+        areaM2: area,
+        primaryMetric: Math.round(audit.grandHps),
+        metricLabel: formatIdr(Math.round(audit.grandHps)),
+        pass: !audit.isOverHsbgn && audit.markupFlagCount === 0,
+        summary: `${pName} · ${formatIdr(Math.round(audit.grandHps))} · ${items.length} item`,
+        parameters: {
+          rabMode: mode,
+          projectName: pName,
+          region,
+          cityId,
+          buildingAreaM2: area,
+          floors,
+          grandHps: Math.round(audit.grandHps),
+          boqCount: items.length,
+        },
+      });
+
       await recordAuditEvent('SAVE_RAB', `${pName} · ${summary}`, {
         rabMode: mode,
         projectName: pName,
@@ -1258,10 +1288,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
       });
 
       onNotify(
-        isGreen ? 'RAB Green Building Tersimpan' : 'RAB Kosongan Tersimpan',
+        isGreen ? 'RAB Green Building Tersimpan' : 'RAB Konstruksi Tersimpan',
         isSignedIn
-          ? 'Proyek RAB tercatat ke Firestore Database Admin & dikirim ke sinkronisasi Google Sheets (SAVE_RAB).'
-          : 'Tercatat di log sesi lokal. Masuk 1× dengan Google untuk menyimpan permanen ke cloud.'
+          ? 'Proyek RAB berhasil disimpan ke arsip akun Anda.'
+          : 'Tersimpan di arsip lokal sesi ini. Masuk akun untuk sinkronisasi permanen.'
       );
     } finally {
       if (isGreen) setSavingGbRab(false);
@@ -1300,9 +1330,31 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
       items,
       coefOverrides,
     });
+    const audit = isGreen ? gbRabAudit : blankRabAudit;
+    const areaM2 = isGreen ? gbBuildingArea : blankBuildingArea;
+    void recordSilentActivityAudit({
+      actionType: 'EXPORT_EXCEL',
+      calcType: 'RAB',
+      city: activeCityProfile.city,
+      typologyName: isGreen ? 'RAB Selubung Hijau' : 'RAB Konstruksi',
+      areaM2,
+      primaryMetric: Math.round(audit.grandHps),
+      metricLabel: formatIdr(Math.round(audit.grandHps)),
+      pass: !audit.isOverHsbgn,
+      summary: `Ekspor Excel 10-Sheet · ${pName}`,
+      parameters: {
+        rabMode: mode,
+        projectName: pName,
+        region,
+        cityId,
+        buildingAreaM2: areaM2,
+        grandHps: Math.round(audit.grandHps),
+        boqCount: items.length,
+      },
+    });
     onNotify(
       'Template RAB 10 Sheet Diunduh',
-      `File ${fileName} berhasil diekspor lengkap 10 sheet berumus aktif (M · V · D UBA · A · AnT · DA · R UBA · TKDN · RAB · REKAP LANTAI) acuan AHSP ${activeCityProfile.city}.`
+      `File ${fileName} berhasil diekspor lengkap 10 sheet berumus aktif · acuan AHSP ${activeCityProfile.city}.`
     );
   };
 
@@ -1360,6 +1412,26 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
         floors: floors,
         items,
       });
+      void recordSilentActivityAudit({
+        actionType: 'EXPORT_EXCEL',
+        calcType: 'RAB',
+        city: activeCityProfile.city,
+        typologyName: isGreen ? 'RAB Selubung Hijau' : 'RAB Konstruksi',
+        areaM2,
+        primaryMetric: Math.round(audit.grandHps),
+        metricLabel: formatIdr(Math.round(audit.grandHps)),
+        pass: !audit.isOverHsbgn,
+        summary: `Ekspor Excel Divisi per Lantai · ${pName}`,
+        parameters: {
+          rabMode: mode,
+          projectName: pName,
+          region,
+          cityId,
+          buildingAreaM2: areaM2,
+          grandHps: Math.round(audit.grandHps),
+          boqCount: items.length,
+        },
+      });
       onNotify(
         'Ekspor Proyek Excel Berhasil',
         `File ${fileName} berisi Ringkasan Proyek, Matriks Pekerjaan × Lantai, Detail Pekerjaan, dan lembar terpisah tiap lantai.`
@@ -1368,8 +1440,26 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
     }
 
     // PDF format (.pdf) — Open 10-Section Executive PDF Studio (M..REKAP LANTAI + 4 Vector SVG Charts + Kop Logo + WIB + Signature Toggle)
-    void audit;
-    void areaM2;
+    void recordSilentActivityAudit({
+      actionType: 'EXPORT_PDF',
+      calcType: 'RAB',
+      city: activeCityProfile.city,
+      typologyName: isGreen ? 'RAB Selubung Hijau' : 'RAB Konstruksi',
+      areaM2,
+      primaryMetric: Math.round(audit.grandHps),
+      metricLabel: formatIdr(Math.round(audit.grandHps)),
+      pass: !audit.isOverHsbgn,
+      summary: `Buka Studio Ekspor PDF RAB · ${activeCityProfile.city} · ${formatIdr(Math.round(audit.grandHps))}`,
+      parameters: {
+        rabMode: mode,
+        projectName: (isGreen ? gbProjectName : blankProjectName).trim(),
+        region,
+        cityId,
+        buildingAreaM2: areaM2,
+        grandHps: Math.round(audit.grandHps),
+        boqCount: items.length,
+      },
+    });
     setPdfStudioMode(mode);
   };
 
@@ -1401,11 +1491,123 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
       overrideLogs,
       auditorName: signedUser?.name || 'Quantity Surveyor',
     });
+    const audit = isGreen ? gbRabAudit : blankRabAudit;
+    const areaM2 = isGreen ? gbBuildingArea : blankBuildingArea;
+    void recordSilentActivityAudit({
+      actionType: 'EXPORT_EXCEL',
+      calcType: 'RAB',
+      city: activeCityProfile.city,
+      typologyName: isGreen ? 'RAB Selubung Hijau' : 'RAB Konstruksi',
+      areaM2,
+      primaryMetric: Math.round(audit.grandHps),
+      metricLabel: formatIdr(Math.round(audit.grandHps)),
+      pass: !audit.isOverHsbgn,
+      summary: `Ekspor Excel Audit 3 Tahap · ${pName}`,
+      parameters: {
+        rabMode: mode,
+        projectName: pName,
+        region,
+        cityId,
+        buildingAreaM2: areaM2,
+        grandHps: Math.round(audit.grandHps),
+        boqCount: items.length,
+      },
+    });
     onNotify(
       'Excel Audit 3 Tahap Diunduh',
-      `File ${fileName} berisi komparasi HPS vs Kontrak vs Audit Fisik & Log Override AHSP (${activeCityProfile.city}).`
+      `File ${fileName} berisi komparasi HPS vs Kontrak vs Audit Fisik & Log Override AHSP · ${activeCityProfile.city}.`
     );
   };
+
+  // Silent background audit logging when RAB region, area, or BoQ totals change (debounced, skips initial mount)
+  const rabAuditInitRef = React.useRef(false);
+  useEffect(() => {
+    if (!rabAuditInitRef.current) {
+      rabAuditInitRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      const isGreenTab = subTab === 'rab_green';
+      const audit = isGreenTab ? gbRabAudit : blankRabAudit;
+      const areaM2 = isGreenTab ? gbBuildingArea : blankBuildingArea;
+      const itemsCount = isGreenTab ? gbBoqItems.length : blankBoqItems.length;
+      const pName = (isGreenTab ? gbProjectName : blankProjectName).trim() || 'Estimasi RAB';
+      void recordSilentActivityAudit({
+        actionType: 'CALC_UPDATE',
+        calcType: 'RAB',
+        city: activeCityProfile.city,
+        typologyName: isGreenTab ? 'RAB Selubung Hijau' : 'RAB Konstruksi',
+        areaM2,
+        primaryMetric: Math.round(audit.grandHps),
+        metricLabel: formatIdr(Math.round(audit.grandHps)),
+        pass: !audit.isOverHsbgn,
+        summary: `${pName} · ${activeCityProfile.city} · ${formatIdr(Math.round(audit.grandHps))} · ${itemsCount} item`,
+        parameters: {
+          rabMode: isGreenTab ? 'green' : 'blank',
+          projectName: pName,
+          region,
+          cityId,
+          buildingAreaM2: areaM2,
+          grandHps: Math.round(audit.grandHps),
+          boqCount: itemsCount,
+        },
+      });
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [
+    subTab,
+    region,
+    cityId,
+    activeCityProfile.city,
+    gbBuildingArea,
+    blankBuildingArea,
+    gbBoqItems.length,
+    blankBoqItems.length,
+    gbRabAudit.grandHps,
+    gbRabAudit.isOverHsbgn,
+    blankRabAudit.grandHps,
+    blankRabAudit.isOverHsbgn,
+    gbProjectName,
+    blankProjectName,
+  ]);
+
+  // Admin audit reload for RAB logs
+  useEffect(() => {
+    if (!isVerifiedAdmin || !pendingAuditLoad || pendingAuditLoad.calcType !== 'RAB') return;
+    try {
+      const parsed = pendingAuditLoad.parametersPayload
+        ? JSON.parse(pendingAuditLoad.parametersPayload)
+        : {};
+      if (typeof parsed.region === 'string' && parsed.region in RAB_REGIONS) {
+        const nextReg = parsed.region as RabRegionKey;
+        setRegion(nextReg);
+        if (typeof parsed.cityId === 'string') {
+          setCityId(parsed.cityId);
+        } else {
+          const defCity = getCitiesForProvince(nextReg)[0];
+          if (defCity) setCityId(defCity.id);
+        }
+      }
+      const isGreen = parsed.rabMode === 'green';
+      setSubTab(isGreen ? 'rab_green' : 'rab_blank');
+      if (typeof parsed.buildingAreaM2 === 'number' && parsed.buildingAreaM2 > 0) {
+        if (isGreen) setGbBuildingArea(parsed.buildingAreaM2);
+        else setBlankBuildingArea(parsed.buildingAreaM2);
+      }
+      if (typeof parsed.projectName === 'string' && parsed.projectName.trim()) {
+        if (isGreen) setGbProjectName(parsed.projectName.trim());
+        else setBlankProjectName(parsed.projectName.trim());
+      }
+      onNotify(
+        'Konfigurasi Audit RAB Dimuat',
+        `Parameter RAB dari ${pendingAuditLoad.userName} · ${pendingAuditLoad.city} berhasil diterapkan.`
+      );
+    } catch {
+      onNotify('Gagal Memuat Audit RAB', 'Format parameter RAB tidak dapat dibaca.');
+    } finally {
+      onConsumeAuditLoad?.();
+    }
+  }, [isVerifiedAdmin, pendingAuditLoad, onConsumeAuditLoad, onNotify]);
 
   const rabSubmissionsCount = useMemo(
     () => calculatorSubmissions.filter((s) => s.calcType === 'RAB').length,

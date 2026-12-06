@@ -41,6 +41,7 @@ import {
   toDisplayIke,
   type UnitSystem,
 } from '../utils/units';
+import { recordSilentActivityAudit } from '../utils/silentAuditLog';
 
 interface SolarPvPotentialModuleProps {
   unitSystem: UnitSystem;
@@ -183,6 +184,56 @@ export const SolarPvPotentialModule: React.FC<SolarPvPotentialModuleProps> = ({
   const selectedTech =
     PV_TECHNOLOGIES.find((t) => t.id === panelTechId) || PV_TECHNOLOGIES[0];
   const meetsEfAfterPv = result.netIkeMonthAfterPv <= ikeCriteria.ef;
+
+  const solarAuditInitRef = React.useRef(false);
+  useEffect(() => {
+    if (!solarAuditInitRef.current) {
+      solarAuditInitRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void recordSilentActivityAudit({
+        actionType: 'CALC_UPDATE',
+        calcType: 'SOLAR',
+        city: passiveShadingSync?.siteName || siteCityName,
+        typologyName: `${selectedTech.name} · ${mountingType}`,
+        areaM2: arrayAreaM2,
+        primaryMetric: result.annualPvKwh,
+        metricLabel: `${Math.round(result.annualPvKwh).toLocaleString('id-ID')} kWh/thn`,
+        pass: meetsEfAfterPv,
+        summary: `PLTS ${result.capacityKwp.toFixed(1)} kWp · ${Math.round(result.annualPvKwh).toLocaleString('id-ID')} kWh/thn · Offset ${result.solarOffsetPct.toFixed(1)}%`,
+        parameters: {
+          latInput,
+          lngInput,
+          mountingType,
+          orientation,
+          tiltDeg,
+          arrayAreaM2,
+          panelTechId,
+          panelEfficiencyPct,
+          performanceRatio,
+        },
+      });
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [
+    passiveShadingSync?.siteName,
+    siteCityName,
+    selectedTech.name,
+    mountingType,
+    arrayAreaM2,
+    result.annualPvKwh,
+    result.capacityKwp,
+    result.solarOffsetPct,
+    meetsEfAfterPv,
+    latInput,
+    lngInput,
+    orientation,
+    tiltDeg,
+    panelTechId,
+    panelEfficiencyPct,
+    performanceRatio,
+  ]);
 
   return (
     <div className="space-y-6">

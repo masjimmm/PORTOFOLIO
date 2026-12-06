@@ -74,6 +74,12 @@ import {
   type CalculatorSubmissionRecord,
 } from './utils/ottvSync';
 import {
+  deleteAdminActivityAuditLog,
+  recordSilentActivityAudit,
+  subscribeAdminActivityAuditLogs,
+  type ActivityAuditLogRecord,
+} from './utils/silentAuditLog';
+import {
   AdminImageEditTrigger,
   CustomImagesProvider,
   useCustomImages,
@@ -253,10 +259,12 @@ function MainApp() {
   const [authModalTab, setAuthModalTab] = useState<AuthTab>('login');
   const [accountModalOpen, setAccountModalOpen] = useState(false);
 
-  // Admin Real-Time Presence, Visitor Analytics & Moderation State
+  // Admin Real-Time Presence, Visitor Analytics, Audit Logs & Moderation State
   const [adminSessions, setAdminSessions] = useState<ActiveSessionRecord[]>([]);
   const [adminBlockedUsers, setAdminBlockedUsers] = useState<BlockedUserRecord[]>([]);
   const [adminSubmissions, setAdminSubmissions] = useState<CalculatorSubmissionRecord[]>([]);
+  const [adminAuditLogs, setAdminAuditLogs] = useState<ActivityAuditLogRecord[]>([]);
+  const [pendingAuditLoad, setPendingAuditLoad] = useState<ActivityAuditLogRecord | null>(null);
   const [visitorAnalytics, setVisitorAnalytics] = useState<VisitorAnalyticsSummary>({
     totalVisitors: 0,
     activeVisitorsNow: 0,
@@ -586,17 +594,20 @@ function MainApp() {
       setAdminSessions([]);
       setAdminBlockedUsers([]);
       setAdminSubmissions([]);
+      setAdminAuditLogs([]);
       return;
     }
     const unsubSessions = subscribeAdminActiveSessions(setAdminSessions);
     const unsubBlocked = subscribeAdminBlockedUsers(setAdminBlockedUsers);
     const unsubVisitors = subscribeAdminVisitorAnalytics(setVisitorAnalytics);
     const unsubSubmissions = subscribeAdminCalculatorSubmissions(setAdminSubmissions);
+    const unsubAuditLogs = subscribeAdminActivityAuditLogs(setAdminAuditLogs);
     return () => {
       unsubSessions();
       unsubBlocked();
       unsubVisitors();
       unsubSubmissions();
+      unsubAuditLogs();
     };
   }, [isVerifiedAdmin]);
 
@@ -765,6 +776,18 @@ function MainApp() {
         summary: `${active.summary} · ${fullDetail}`,
         facadesPayload: active.facadesPayload || '{}',
       });
+      void recordSilentActivityAudit({
+        actionType: 'SAVE_PROJECT',
+        calcType: type,
+        city: active.city || 'Indonesia',
+        typologyName: active.typologyName || 'Bangunan Gedung',
+        areaM2: active.totalAreaM2 ?? 0,
+        primaryMetric: active.primaryMetric ?? 0,
+        metricLabel: active.summary,
+        pass: active.pass ?? true,
+        summary: `Simpan ${cleanProject || type} · ${active.summary}`,
+        parameters: active.facadesPayload || '{}',
+      });
       showToast(
         'Tersimpan di Cloud',
         `${cleanProject ? `${cleanProject} — ` : ''}${active.summary} berhasil disimpan ke akun Anda.`
@@ -884,6 +907,36 @@ function MainApp() {
       showToast('Data Dihapus', 'Catatan desain pengguna telah dihapus dari database admin.');
     },
     [isVerifiedAdmin, showToast]
+  );
+
+  const handleAdminDeleteAuditLog = useCallback(
+    async (logId: string) => {
+      if (!isVerifiedAdmin) return;
+      await deleteAdminActivityAuditLog(logId);
+      showToast('Log Dihapus', 'Entri log aktivitas pengunjung telah dihapus.');
+    },
+    [isVerifiedAdmin, showToast]
+  );
+
+  const handleAdminLoadAuditConfig = useCallback(
+    (log: ActivityAuditLogRecord) => {
+      if (!isVerifiedAdmin) return;
+      const tabMap: Record<ActivityAuditLogRecord['calcType'], PageKey> = {
+        OTTV: 'ottv',
+        RTTV: 'rttv',
+        IKE: 'ike',
+        COMFORT: 'comfort',
+        SOLAR: 'solar',
+        CARBON: 'carbon',
+        DAYLIGHT: 'daylight',
+        RAB: 'rab',
+      };
+      const targetTab = tabMap[log.calcType] || 'ottv';
+      setPendingAuditLoad(log);
+      setOwnerModalOpen(false);
+      handleNavigate(targetTab, 'center');
+    },
+    [isVerifiedAdmin, handleNavigate]
   );
 
   const isEn = lang === 'en';
@@ -1744,6 +1797,9 @@ function MainApp() {
                   synced3dShading={synced3dShading}
                   userUid={user?.uid || null}
                   isVerifiedUser={Boolean(user?.emailVerified)}
+                  isAdmin={isVerifiedAdmin}
+                  pendingAuditLoad={pendingAuditLoad}
+                  onConsumeAuditLoad={() => setPendingAuditLoad(null)}
                   onEnvelopeSyncChange={setEnvelopeRabSync}
                   onOpenGreenRab={() => {
                     setPreferredRabSubTab('rab_green');
@@ -1786,6 +1842,8 @@ function MainApp() {
                     setOwnerModalOpen(true);
                   }}
                   onNotify={showToast}
+                  pendingAuditLoad={pendingAuditLoad}
+                  onConsumeAuditLoad={() => setPendingAuditLoad(null)}
                 />
               </Suspense>
             </ErrorBoundary>
@@ -2170,6 +2228,7 @@ function MainApp() {
             blockedUsers={adminBlockedUsers}
             visitorAnalytics={visitorAnalytics}
             calculatorSubmissions={adminSubmissions}
+            activityAuditLogs={adminAuditLogs}
             onClose={() => setOwnerModalOpen(false)}
             onSave={handleSaveOwnerProfile}
             onKickSession={handleAdminKickSession}
@@ -2177,6 +2236,8 @@ function MainApp() {
             onBlockUser={handleAdminBlockUser}
             onUnblockUser={handleAdminUnblockUser}
             onDeleteSubmission={handleAdminDeleteSubmission}
+            onDeleteAuditLog={handleAdminDeleteAuditLog}
+            onLoadAuditConfig={handleAdminLoadAuditConfig}
             onNotify={showToast}
           />
         </Suspense>

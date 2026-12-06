@@ -38,6 +38,7 @@ import {
   type AssemblyCarbonStats,
 } from './EmbodiedCarbonScene3D';
 import { CarbonPaybackPanel } from './CarbonPaybackPanel';
+import { recordSilentActivityAudit } from '../utils/silentAuditLog';
 
 interface EmbodiedCarbonModuleProps {
   unitSystem: UnitSystem;
@@ -200,6 +201,45 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
       rating,
     };
   }, [items, gfaM2, designLifeYrs, unitSystem]);
+
+  const carbonAuditInitRef = useRef(false);
+  React.useEffect(() => {
+    if (!carbonAuditInitRef.current) {
+      carbonAuditInitRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void recordSilentActivityAudit({
+        actionType: 'CALC_UPDATE',
+        calcType: 'CARBON',
+        city: 'Indonesia',
+        typologyName: `${storeys} Lantai · ${activePresetId}`,
+        areaM2: gfaM2,
+        primaryMetric: calc.intensityKgM2,
+        metricLabel: `${calc.intensityKgM2.toFixed(1)} kgCO₂e/m²`,
+        pass: calc.intensityKgM2 <= RIBA_BENCHMARK_INTENSITY_KG_M2,
+        summary: `Karbon ${calc.intensityKgM2.toFixed(1)} kgCO₂e/m² · Total ${calc.totalUpfrontTons.toFixed(1)} tCO₂e · ${items.length} item`,
+        parameters: {
+          gfaM2,
+          storeys,
+          designLifeYrs,
+          activePresetId,
+          itemCount: items.length,
+          intensityKgM2: Number(calc.intensityKgM2.toFixed(1)),
+          totalUpfrontTons: Number(calc.totalUpfrontTons.toFixed(1)),
+        },
+      });
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [
+    storeys,
+    activePresetId,
+    gfaM2,
+    designLifeYrs,
+    items.length,
+    calc.intensityKgM2,
+    calc.totalUpfrontTons,
+  ]);
 
   const handleApplyPreset = (presetId: string) => {
     const found = CARBON_PRESETS.find((p) => p.id === presetId);

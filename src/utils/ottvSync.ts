@@ -4,13 +4,14 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  limit,
   onSnapshot,
   orderBy,
   query,
   serverTimestamp,
   setDoc,
 } from 'firebase/firestore';
-import { db } from '../firebase';
+import { auth, db } from '../firebase';
 import { detectClientDevice } from './sessionPresence';
 import {
   saveCloudOttvRecord,
@@ -19,7 +20,22 @@ import {
   type OttvDatabaseRecord,
 } from './ottvDatabase';
 
-export type CalculatorModuleType = 'OTTV' | 'RTTV' | 'IKE' | 'COMFORT' | 'RAB';
+const ADMIN_EMAIL = 'jimmyjuan0305@gmail.com';
+
+function isCurrentUserVerifiedAdmin(): boolean {
+  const u = auth.currentUser;
+  return Boolean(u && u.emailVerified && u.email?.toLowerCase() === ADMIN_EMAIL);
+}
+
+export type CalculatorModuleType =
+  | 'OTTV'
+  | 'RTTV'
+  | 'IKE'
+  | 'COMFORT'
+  | 'SOLAR'
+  | 'CARBON'
+  | 'DAYLIGHT'
+  | 'RAB';
 
 export interface CalculatorSubmissionRecord {
   id: string;
@@ -60,9 +76,13 @@ function makeValidDocId(prefix: string): string {
 }
 
 /**
- * Load admin's Google Apps Script bridge settings from /siteSettings/syncConfig.
+ * Admin-only: Load admin's Google Apps Script bridge settings from /siteSettings/syncConfig.
+ * Never queries Firestore for non-admin visitors so backend URLs are strictly isolated.
  */
 export async function loadAdminSyncConfig(forceRefresh = false): Promise<AdminSyncConfig> {
+  if (!isCurrentUserVerifiedAdmin()) {
+    return { appsScriptUrl: '', autoMirrorEnabled: false };
+  }
   const now = Date.now();
   if (!forceRefresh && cachedAdminSyncConfig && now - cachedAdminSyncConfig.fetchedAt < 60_000) {
     return cachedAdminSyncConfig.value;
@@ -252,17 +272,19 @@ export async function logCalculatorSubmissionToAdminDb(
     return null;
   }
 
-  // Non-blocking background mirror to Admin's Google Apps Script Web App if configured
-  void (async () => {
-    try {
-      const cfg = await loadAdminSyncConfig();
-      if (cfg.autoMirrorEnabled && cfg.appsScriptUrl) {
-        await mirrorToAdminSheet(cfg.appsScriptUrl, [record], params.activeSnapshot);
+  // Non-blocking background mirror to Admin's Google Apps Script Web App ONLY when Admin is signed in
+  if (isCurrentUserVerifiedAdmin()) {
+    void (async () => {
+      try {
+        const cfg = await loadAdminSyncConfig();
+        if (cfg.autoMirrorEnabled && cfg.appsScriptUrl) {
+          await mirrorToAdminSheet(cfg.appsScriptUrl, [record], params.activeSnapshot);
+        }
+      } catch {
+        // Ignore silent background sheet mirror failure
       }
-    } catch {
-      // Ignore silent background sheet mirror failure
-    }
-  })();
+    })();
+  }
 
   return submissionId;
 }
@@ -345,7 +367,11 @@ export function subscribeAdminCalculatorSubmissions(
   onData: (rows: CalculatorSubmissionRecord[]) => void,
   onError?: (err: unknown) => void
 ): () => void {
-  const q = query(collection(db, 'calculatorSubmissions'), orderBy('createdAt', 'desc'));
+  const q = query(
+    collection(db, 'calculatorSubmissions'),
+    orderBy('createdAt', 'desc'),
+    limit(150)
+  );
   return onSnapshot(
     q,
     (snap) => {
@@ -614,6 +640,7 @@ export function generateMasterAdminAppsScriptCode(): string {
 
 const SHEET_MASTER = 'Database_Pengguna_Desain';
 const SHEET_FACADES = 'Rincian_Tampak_OTTV';
+const SHEET_AUDIT = 'Log_Aktivitas_Pengunjung';
 
 function getOrCreateSheet_(ss, name, headers) {
   let sheet = ss.getSheetByName(name);
@@ -721,10 +748,57 @@ function doPost(e) {
       });
     }
 
+    let auditAdded = 0;
+    const auditLogs = Array.isArray(payload.auditLogs) ? payload.auditLogs : [];
+    if (auditLogs.length > 0) {
+      const auditHeaders = [
+        'Log_ID', 'Waktu_ISO', 'Status_Sesi', 'Nama', 'Email', 'Visitor_ID',
+        'Aksi', 'Kalkulator', 'Kota', 'Tipologi', 'Luas_m2', 'Metrik_Utama',
+        'Label_Metrik', 'Status', 'Perangkat', 'Ringkasan', 'Parameter_JSON'
+      ];
+      const auditSheet = getOrCreateSheet_(ss, SHEET_AUDIT, auditHeaders);
+      const existingAuditIds = new Set();
+      const lastAuditRow = auditSheet.getLastRow();
+      if (lastAuditRow > 1) {
+        const auditIdCols = auditSheet.getRange(2, 1, lastAuditRow - 1, 1).getValues();
+        auditIdCols.forEach(function (r) {
+          if (r[0]) existingAuditIds.add(String(r[0]));
+        });
+      }
+      auditLogs.forEach(function (log) {
+        const lid = String(log.logId || ('aud_' + Date.now()));
+        if (!existingAuditIds.has(lid)) {
+          auditSheet.appendRow([
+            lid,
+            log.createdAtIso || new Date().toISOString(),
+            log.sessionStatus || 'guest',
+            log.userName || 'Pengunjung Publik',
+            log.userEmail || '-',
+            log.visitorId || '-',
+            log.actionType || 'CALC_UPDATE',
+            log.calcType || 'OTTV',
+            log.city || '-',
+            log.typologyName || '-',
+            Number(log.areaM2 || 0),
+            Number(log.primaryMetric || 0),
+            log.metricLabel || '-',
+            log.pass ? 'MEMENUHI' : 'PERLU_OPTIMASI',
+            log.deviceLabel || '-',
+            log.summary || '-',
+            log.parametersPayload || '{}'
+          ]);
+          existingAuditIds.add(lid);
+          auditAdded++;
+        }
+      });
+    }
+
     return ContentService.createTextOutput(JSON.stringify({
       ok: true,
-      syncedCount: added,
-      message: 'Berhasil mencatat ' + added + ' desain baru ke ' + SHEET_MASTER + '.'
+      syncedCount: added + auditAdded,
+      message: auditAdded > 0
+        ? ('Berhasil mencatat ' + auditAdded + ' log aktivitas baru ke ' + SHEET_AUDIT + '.')
+        : ('Berhasil mencatat ' + added + ' desain baru ke ' + SHEET_MASTER + '.')
     })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({
@@ -1091,7 +1165,7 @@ export async function syncToGoogleSheets(
   overrideWebhookUrl?: string
 ): Promise<{ ok: boolean; dispatched: boolean; message: string }> {
   let targetUrl = (overrideWebhookUrl || '').trim();
-  if (!targetUrl) {
+  if (!targetUrl && isCurrentUserVerifiedAdmin()) {
     try {
       const adminCfg = await loadAdminSyncConfig();
       if (adminCfg.appsScriptUrl && adminCfg.autoMirrorEnabled) {
@@ -1101,7 +1175,7 @@ export async function syncToGoogleSheets(
       // Ignore config read error
     }
   }
-  if (!targetUrl && APPS_SCRIPT_WEBHOOK_URL) {
+  if (!targetUrl && isCurrentUserVerifiedAdmin() && APPS_SCRIPT_WEBHOOK_URL) {
     targetUrl = APPS_SCRIPT_WEBHOOK_URL;
   }
 
@@ -1109,7 +1183,7 @@ export async function syncToGoogleSheets(
     return {
       ok: true,
       dispatched: false,
-      message: 'Webhook Google Apps Script belum dikonfigurasi; event dicatat di log audit lokal & Firestore.',
+      message: 'Catatan sesi tersimpan secara lokal.',
     };
   }
 

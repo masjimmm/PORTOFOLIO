@@ -11,6 +11,8 @@ import {
   Database,
   Download,
   FileSpreadsheet,
+  FileText,
+  FolderOpen,
   ImagePlus,
   Laptop,
   Lock,
@@ -48,6 +50,14 @@ import {
   saveAdminSyncConfig,
   type CalculatorSubmissionRecord,
 } from '../utils/ottvSync';
+import {
+  exportActivityAuditLogsToCsv,
+  exportActivityAuditLogsToExcelXlsx,
+  pushAuditLogsToAdminSheet,
+  type ActivityAuditLogRecord,
+  type AuditActionType,
+  type AuditCalcType,
+} from '../utils/silentAuditLog';
 import { compressImageFileForFirestore } from '../utils/customImageStore';
 import { useCustomImages } from './AdminEditableImage';
 
@@ -64,6 +74,7 @@ interface OwnerModalProps {
   blockedUsers: BlockedUserRecord[];
   visitorAnalytics: VisitorAnalyticsSummary;
   calculatorSubmissions?: CalculatorSubmissionRecord[];
+  activityAuditLogs?: ActivityAuditLogRecord[];
   onClose: () => void;
   onSave: (next: SiteProfileData, persistCloud: boolean) => Promise<void>;
   onKickSession: (session: ActiveSessionRecord) => Promise<void>;
@@ -71,6 +82,8 @@ interface OwnerModalProps {
   onBlockUser: (session: ActiveSessionRecord, reason: string) => Promise<void>;
   onUnblockUser: (blocked: BlockedUserRecord) => Promise<void>;
   onDeleteSubmission?: (submissionId: string) => Promise<void>;
+  onDeleteAuditLog?: (logId: string) => Promise<void>;
+  onLoadAuditConfig?: (log: ActivityAuditLogRecord) => void;
   onNotify?: (title: string, msg: string) => void;
 }
 
@@ -115,6 +128,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
   blockedUsers,
   visitorAnalytics,
   calculatorSubmissions = [],
+  activityAuditLogs = [],
   onClose,
   onSave,
   onKickSession,
@@ -122,6 +136,8 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
   onBlockUser,
   onUnblockUser,
   onDeleteSubmission,
+  onDeleteAuditLog,
+  onLoadAuditConfig,
   onNotify,
 }) => {
   const [tab, setTab] = useState<OwnerModalTab>(initialTab);
@@ -149,15 +165,20 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
     profile.heroBgUrl || DEFAULT_HERO_BG_URL
   );
 
-  // Master Database & Google Apps Script Sync State
+  // Master Database, Activity Audit & Google Apps Script Sync State
+  const [dbSubView, setDbSubView] = useState<'audit' | 'submissions'>('audit');
   const [subSearch, setSubSearch] = useState('');
+  const [auditSearch, setAuditSearch] = useState('');
+  const [auditModuleFilter, setAuditModuleFilter] = useState<'ALL' | AuditCalcType>('ALL');
   const [masterSheetUrl, setMasterSheetUrl] = useState('');
   const [autoMirror, setAutoMirror] = useState(false);
   const [savingSyncCfg, setSavingSyncCfg] = useState(false);
   const [pushingMaster, setPushingMaster] = useState(false);
+  const [pushingAuditLogs, setPushingAuditLogs] = useState(false);
   const [showMasterCode, setShowMasterCode] = useState(false);
   const [copiedMasterCode, setCopiedMasterCode] = useState(false);
   const [syncFeedback, setSyncFeedback] = useState<string | null>(null);
+  const mirroredAuditIdsRef = React.useRef<Set<string>>(new Set());
 
   const masterScriptCode = useMemo(() => generateMasterAdminAppsScriptCode(), []);
 
@@ -217,6 +238,60 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
         s.deviceLabel.toLowerCase().includes(q)
     );
   }, [calculatorSubmissions, subSearch]);
+
+  const filteredAuditLogs = useMemo(() => {
+    const q = auditSearch.trim().toLowerCase();
+    return activityAuditLogs.filter((log) => {
+      if (auditModuleFilter !== 'ALL' && log.calcType !== auditModuleFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        log.userName.toLowerCase().includes(q) ||
+        log.userEmail.toLowerCase().includes(q) ||
+        log.city.toLowerCase().includes(q) ||
+        log.typologyName.toLowerCase().includes(q) ||
+        log.calcType.toLowerCase().includes(q) ||
+        log.actionType.toLowerCase().includes(q) ||
+        log.summary.toLowerCase().includes(q) ||
+        log.deviceLabel.toLowerCase().includes(q)
+      );
+    });
+  }, [activityAuditLogs, auditSearch, auditModuleFilter]);
+
+  // Admin-session automatic background mirror of new activity audit logs to Google Sheets when enabled
+  useEffect(() => {
+    if (!isVerifiedAdmin || !autoMirror || !masterSheetUrl.trim() || activityAuditLogs.length === 0) {
+      return;
+    }
+    if (mirroredAuditIdsRef.current.size === 0) {
+      activityAuditLogs.forEach((l) => mirroredAuditIdsRef.current.add(l.logId));
+      return;
+    }
+    const unsynced = activityAuditLogs.filter((l) => !mirroredAuditIdsRef.current.has(l.logId));
+    if (unsynced.length === 0) return;
+    unsynced.forEach((l) => mirroredAuditIdsRef.current.add(l.logId));
+    void pushAuditLogsToAdminSheet(masterSheetUrl, unsynced).catch(() => undefined);
+  }, [isVerifiedAdmin, autoMirror, masterSheetUrl, activityAuditLogs]);
+
+  const actionBadgeLabel = (action: AuditActionType): string => {
+    switch (action) {
+      case 'CALC_UPDATE':
+        return 'Perhitungan';
+      case 'COMPARE_AB':
+        return 'Bandingkan A/B';
+      case 'EXPORT_PDF':
+        return 'Ekspor PDF';
+      case 'EXPORT_EXCEL':
+        return 'Ekspor Excel';
+      case 'EXPORT_CSV':
+        return 'Ekspor CSV';
+      case 'SAVE_PROJECT':
+        return 'Simpan Proyek';
+      default:
+        return action;
+    }
+  };
 
   if (!open) return null;
 
@@ -381,9 +456,9 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                   }`}
                 >
                   <Database className="w-3.5 h-3.5" />
-                  <span>Database Desain &amp; Excel</span>
+                  <span>Arsip &amp; Log Aktivitas</span>
                   <span className="font-mono-data px-1.5 py-0.5 rounded-full text-[10px] bg-[#1E5643]/12 dark:bg-[#34D399]/18 text-[#1E5643] dark:text-[#34D399]">
-                    {calculatorSubmissions.length}
+                    {activityAuditLogs.length + calculatorSubmissions.length}
                   </span>
                 </button>
                 <button
@@ -898,26 +973,42 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                   </div>
                 </>
               ) : tab === 'database' ? (
-                /* Master User Calculator Database, Excel Template Download & Google Apps Script Auto-Mirror */
+                /* Centralized Visitor Activity Audit Log, Project Archive & Google Apps Script Bridge */
                 <div className="space-y-5">
                   {/* Top KPI Summary */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div className="rounded-2xl p-4 bg-white/75 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
-                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Total Desain Tersimpan</p>
+                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Log Aktivitas Pengunjung</p>
                       <p className="font-mono-data text-2xl font-bold text-[#1E5643] dark:text-[#34D399]">
-                        {calculatorSubmissions.length}
+                        {activityAuditLogs.length}
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Arsip seluruh pengguna OTTV, RTTV &amp; IKE
+                        Audit senyap publik &amp; login · 8 modul
                       </p>
                     </div>
                     <div className="rounded-2xl p-4 bg-white/75 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
-                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Pengguna Terdeteksi</p>
+                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Arsip Proyek Tersimpan</p>
                       <p className="font-mono-data text-2xl font-bold text-[#171B18] dark:text-[#EEF1EF]">
-                        {uniqueSubmittersCount}
+                        {calculatorSubmissions.length}
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Akun unik yang menyimpan kalkulasi
+                        Proyek tersimpan oleh {uniqueSubmittersCount} akun unik
+                      </p>
+                    </div>
+                    <div className="rounded-2xl p-4 bg-white/75 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
+                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Aktivitas Ekspor</p>
+                      <p className="font-mono-data text-2xl font-bold text-[#171B18] dark:text-[#EEF1EF]">
+                        {
+                          activityAuditLogs.filter(
+                            (l) =>
+                              l.actionType === 'EXPORT_PDF' ||
+                              l.actionType === 'EXPORT_EXCEL' ||
+                              l.actionType === 'EXPORT_CSV'
+                          ).length
+                        }
+                      </p>
+                      <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
+                        Total ekspor PDF, Excel &amp; CSV
                       </p>
                     </div>
                     <div className="rounded-2xl p-4 bg-white/75 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
@@ -932,7 +1023,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         {autoMirror && masterSheetUrl ? 'AKTIF' : 'BELUM AKTIF'}
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Cermin otomatis via Apps Script Web App
+                        Cermin otomatis khusus sesi Admin
                       </p>
                     </div>
                   </div>
@@ -943,10 +1034,10 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       <div className="space-y-1 max-w-xl">
                         <h3 className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF] flex items-center gap-2">
                           <FileSpreadsheet className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
-                          <span>File Excel Master &amp; Jembatan Google Apps Script</span>
+                          <span>Arsip Master Excel &amp; Jembatan Google Apps Script</span>
                         </h3>
                         <p className="text-xs text-[#424D46] dark:text-[#B4C0B9] leading-relaxed">
-                          Unduh file Excel Master berisi 4 sheet · <strong>Database_Pengguna_Desain</strong>, <strong>Rincian_Tampak_OTTV</strong>, <strong>Template_Rumus_SNI</strong>, dan <strong>Kode_Apps_Script_Panduan</strong>. Unggah ke Google Drive → buka dengan Google Sheets → tempel <code className="font-mono-data">Code.gs</code> → deploy sebagai Web App agar setiap desain pengguna otomatis masuk ke spreadsheet Anda.
+                          Terkonsolidasi khusus di Panel Admin. Unduh Excel Master atau hubungkan <code className="font-mono-data">Code.gs</code> Web App untuk menyinkronkan arsip desain dan tab <strong>Log_Aktivitas_Pengunjung</strong> langsung ke Google Sheets Anda.
                         </p>
                       </div>
                       <button
@@ -995,11 +1086,11 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                 const saved = await saveAdminSyncConfig(masterSheetUrl, autoMirror);
                                 setMasterSheetUrl(saved.appsScriptUrl);
                                 setAutoMirror(saved.autoMirrorEnabled);
-                                setSyncFeedback('Pengaturan Google Apps Script Master tersimpan di Cloud.');
+                                setSyncFeedback('Pengaturan Google Apps Script Master tersimpan khusus Admin.');
                                 onNotify?.(
                                   'Pengaturan Sync Disimpan',
                                   saved.autoMirrorEnabled
-                                    ? 'Sinkronisasi otomatis ke Google Sheets Anda kini aktif untuk setiap pengguna.'
+                                    ? 'Sinkronisasi otomatis ke Google Sheets Anda kini aktif.'
                                     : 'Pengaturan URL tersimpan.'
                                 );
                               } catch (err) {
@@ -1038,7 +1129,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             className="flex-1 px-3.5 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
                           >
                             <CloudUpload className="w-3.5 h-3.5" />
-                            <span>{pushingMaster ? 'Mengirim...' : 'Kirim Semua ke Sheets'}</span>
+                            <span>{pushingMaster ? 'Mengirim...' : 'Kirim Arsip ke Sheets'}</span>
                           </button>
                         </div>
                       </div>
@@ -1051,7 +1142,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             onChange={(e) => setAutoMirror(e.target.checked)}
                             className="rounded border-[#1E5643] text-[#1E5643] focus:ring-[#1E5643]"
                           />
-                          <span>Sinkron otomatis ke Google Sheets setiap pengguna menyimpan desain kalkulator</span>
+                          <span>Sinkron otomatis log aktivitas &amp; arsip desain ke Google Sheets</span>
                         </label>
 
                         <div className="flex flex-wrap items-center gap-2">
@@ -1117,110 +1208,415 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Search & All User Submissions Table */}
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                        Riwayat Desain Kalkulator Pengguna · {filteredSubmissions.length}
-                      </h3>
-                      <div className="relative w-full sm:w-64">
-                        <Search className="w-3.5 h-3.5 text-[#647068] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        <input
-                          type="search"
-                          value={subSearch}
-                          onChange={(e) => setSubSearch(e.target.value)}
-                          placeholder="Cari nama, email, proyek, kota..."
-                          className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-black/10 dark:border-white/12 bg-white/85 dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
-                        />
-                      </div>
+                  {/* Sub-View Switcher: Real-Time Visitor Audit Log vs Saved Project Submissions */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="inline-flex items-center gap-1.5 p-1 rounded-xl bg-black/5 dark:bg-white/6 border border-black/8 dark:border-white/10">
+                      <button
+                        type="button"
+                        onClick={() => setDbSubView('audit')}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                          dbSubView === 'audit'
+                            ? 'bg-[#1E5643] text-white dark:bg-[#34D399] dark:text-[#0B1411]'
+                            : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
+                        }`}
+                      >
+                        Log Aktivitas Real-Time · {activityAuditLogs.length}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDbSubView('submissions')}
+                        className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                          dbSubView === 'submissions'
+                            ? 'bg-[#1E5643] text-white dark:bg-[#34D399] dark:text-[#0B1411]'
+                            : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
+                        }`}
+                      >
+                        Arsip Desain Tersimpan · {calculatorSubmissions.length}
+                      </button>
                     </div>
 
-                    {filteredSubmissions.length === 0 ? (
-                      <div className="rounded-2xl p-6 text-center bg-white/60 dark:bg-white/5 border border-dashed border-black/12 dark:border-white/12 text-xs text-[#647068] dark:text-[#8E9B93]">
-                        Belum ada desain pengguna yang tersimpan. Setiap pengguna login yang menyimpan OTTV, RTTV, atau IKE akan otomatis tercatat di sini dan di file Excel Master Anda.
-                      </div>
-                    ) : (
-                      <div className="overflow-x-auto rounded-2xl border border-black/8 dark:border-white/10">
-                        <table className="w-full text-left border-collapse text-xs">
-                          <thead>
-                            <tr className="bg-black/4 dark:bg-white/6 text-[10px] font-mono-data uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
-                              <th className="py-2.5 px-3">Pengguna &amp; Perangkat</th>
-                              <th className="py-2.5 px-3">Modul &amp; Proyek</th>
-                              <th className="py-2.5 px-3 text-right">Hasil / Target</th>
-                              <th className="py-2.5 px-3 text-center">Status</th>
-                              <th className="py-2.5 px-3 text-right">Aksi</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-black/6 dark:divide-white/8 bg-white/75 dark:bg-white/4">
-                            {filteredSubmissions.map((sub) => (
-                              <tr key={sub.id} className="hover:bg-black/3 dark:hover:bg-white/6">
-                                <td className="py-2.5 px-3">
-                                  <div className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                                    {sub.userName}
-                                  </div>
-                                  <div className="text-[10.5px] font-mono-data text-[#515C55] dark:text-[#A4B0A9]">
-                                    {sub.userEmail}
-                                  </div>
-                                  <div className="text-[10px] text-[#647068] dark:text-[#8E9B93]">
-                                    {sub.deviceLabel} · {sub.createdAtIso.slice(0, 16).replace('T', ' ')}
-                                  </div>
-                                </td>
-                                <td className="py-2.5 px-3">
-                                  <div className="flex items-center gap-1.5">
-                                    <span className="px-1.5 py-0.5 rounded bg-[#1E5643]/12 dark:bg-[#34D399]/18 text-[#1E5643] dark:text-[#6EE7B7] font-mono-data text-[10px] font-semibold">
-                                      {sub.calcType}
-                                    </span>
-                                    <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                                      {sub.projectName}
-                                    </span>
-                                  </div>
-                                  <div className="text-[10.5px] text-[#647068] dark:text-[#8E9B93] mt-0.5">
-                                    {sub.city} · {sub.typologyName} · {sub.totalAreaM2.toFixed(0)} m²
-                                  </div>
-                                </td>
-                                <td className="py-2.5 px-3 text-right font-mono-data tabular-nums">
-                                  <div className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                                    {sub.primaryMetric.toFixed(2)}
-                                  </div>
-                                  <div className="text-[10px] text-[#647068] dark:text-[#8E9B93]">
-                                    Target ≤ {sub.targetMetric.toFixed(1)}
-                                  </div>
-                                </td>
-                                <td className="py-2.5 px-3 text-center">
-                                  <span
-                                    className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-mono-data font-semibold ${
-                                      sub.pass
-                                        ? 'bg-[#EDF6F2] dark:bg-[#152821] text-[#1E5643] dark:text-[#6EE7B7]'
-                                        : 'bg-[#FDF0EB] dark:bg-[#2A1913] text-[#B85D38] dark:text-[#F09A79]'
-                                    }`}
-                                  >
-                                    {sub.pass ? 'MEMENUHI' : 'MELEBIHI'}
-                                  </span>
-                                </td>
-                                <td className="py-2.5 px-3 text-right">
-                                  {onDeleteSubmission && (
-                                    <button
-                                      type="button"
-                                      disabled={busyKey === `delsub-${sub.id}`}
-                                      onClick={() =>
-                                        void runAction(`delsub-${sub.id}`, () =>
-                                          onDeleteSubmission(sub.id)
-                                        )
-                                      }
-                                      aria-label={`Hapus submisi ${sub.projectName}`}
-                                      className="p-1.5 rounded-lg text-[#647068] hover:text-[#B85D38] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer disabled:opacity-50"
-                                    >
-                                      <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
-                                  )}
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
+                    {dbSubView === 'audit' && (
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={filteredAuditLogs.length === 0}
+                          onClick={() => {
+                            const f = exportActivityAuditLogsToCsv(filteredAuditLogs);
+                            onNotify?.('CSV Log Diunduh', `Berkas ${f} berhasil diekspor.`);
+                          }}
+                          className="px-3 py-1.5 rounded-lg border border-[#1E5643]/30 dark:border-[#34D399]/30 bg-white dark:bg-[#141A17] text-[11px] font-medium text-[#1E5643] dark:text-[#6EE7B7] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>Ekspor CSV</span>
+                        </button>
+                        <button
+                          type="button"
+                          disabled={filteredAuditLogs.length === 0}
+                          onClick={() => {
+                            const f = exportActivityAuditLogsToExcelXlsx(filteredAuditLogs);
+                            onNotify?.('Excel Log Diunduh', `Berkas ${f} berhasil diekspor.`);
+                          }}
+                          className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        >
+                          <FileSpreadsheet className="w-3.5 h-3.5" />
+                          <span>Ekspor Excel</span>
+                        </button>
+                        {masterSheetUrl.trim() && (
+                          <button
+                            type="button"
+                            disabled={pushingAuditLogs || filteredAuditLogs.length === 0}
+                            onClick={async () => {
+                              setPushingAuditLogs(true);
+                              try {
+                                const res = await pushAuditLogsToAdminSheet(
+                                  masterSheetUrl,
+                                  filteredAuditLogs
+                                );
+                                setSyncFeedback(res.message);
+                                onNotify?.('Log Terkirim ke Sheets', res.message);
+                              } catch (err) {
+                                const msg =
+                                  err instanceof Error ? err.message : 'Gagal mengirim log ke Sheets.';
+                                setSyncFeedback(msg);
+                                onNotify?.('Gagal Sinkron Log', msg);
+                              } finally {
+                                setPushingAuditLogs(false);
+                              }
+                            }}
+                            className="px-3 py-1.5 rounded-lg bg-[#1E5643] hover:bg-[#164233] text-white text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                          >
+                            <CloudUpload className="w-3.5 h-3.5" />
+                            <span>{pushingAuditLogs ? 'Mengirim...' : 'Kirim Log ke Sheets'}</span>
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
+
+                  {dbSubView === 'audit' ? (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {(
+                            [
+                              { id: 'ALL', label: 'Semua' },
+                              { id: 'OTTV', label: 'OTTV' },
+                              { id: 'RTTV', label: 'RTTV' },
+                              { id: 'IKE', label: 'IKE' },
+                              { id: 'COMFORT', label: 'Termal' },
+                              { id: 'SOLAR', label: 'PLTS' },
+                              { id: 'CARBON', label: 'Karbon' },
+                              { id: 'DAYLIGHT', label: 'Daylight' },
+                              { id: 'RAB', label: 'RAB' },
+                            ] as const
+                          ).map((chip) => (
+                            <button
+                              key={chip.id}
+                              type="button"
+                              onClick={() => setAuditModuleFilter(chip.id)}
+                              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors cursor-pointer ${
+                                auditModuleFilter === chip.id
+                                  ? 'bg-[#1E5643] text-white dark:bg-[#34D399] dark:text-[#0B1411]'
+                                  : 'bg-white/75 dark:bg-white/6 border border-black/8 dark:border-white/10 text-[#515C55] dark:text-[#A4B0A9] hover:border-[#1E5643]/50'
+                              }`}
+                            >
+                              {chip.label}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="relative w-full sm:w-64">
+                          <Search className="w-3.5 h-3.5 text-[#647068] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="search"
+                            value={auditSearch}
+                            onChange={(e) => setAuditSearch(e.target.value)}
+                            placeholder="Cari pengunjung, kota, aksi..."
+                            className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-black/10 dark:border-white/12 bg-white/85 dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
+                          />
+                        </div>
+                      </div>
+
+                      {filteredAuditLogs.length === 0 ? (
+                        <div className="rounded-2xl p-6 text-center bg-white/60 dark:bg-white/5 border border-dashed border-black/12 dark:border-white/12 text-xs text-[#647068] dark:text-[#8E9B93]">
+                          Belum ada aktivitas terekam pada filter ini. Setiap simulasi perhitungan, perbandingan Desain A/B, atau ekspor PDF/Excel pengunjung akan masuk otomatis di sini secara senyap.
+                        </div>
+                      ) : (
+                        <div className="overflow-x-auto rounded-2xl border border-black/8 dark:border-white/10">
+                          <table className="w-full text-left border-collapse text-xs">
+                            <thead>
+                              <tr className="bg-black/4 dark:bg-white/6 text-[10px] font-mono-data uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
+                                <th className="py-2.5 px-3">Pengunjung &amp; Sesi</th>
+                                <th className="py-2.5 px-3">Modul &amp; Aksi</th>
+                                <th className="py-2.5 px-3">Parameter Bangunan</th>
+                                <th className="py-2.5 px-3 text-right">Metrik Utama</th>
+                                <th className="py-2.5 px-3 text-right">Aksi</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-black/6 dark:divide-white/8 bg-white/75 dark:bg-white/4">
+                              {filteredAuditLogs.map((log) => {
+                                const canReload =
+                                  Boolean(onLoadAuditConfig) &&
+                                  (log.calcType === 'OTTV' ||
+                                    log.calcType === 'RTTV' ||
+                                    log.calcType === 'IKE' ||
+                                    log.calcType === 'RAB');
+                                return (
+                                  <tr key={log.logId} className="hover:bg-black/3 dark:hover:bg-white/6">
+                                    <td className="py-2.5 px-3">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                                          {log.userName}
+                                        </span>
+                                        <span
+                                          className={`px-1.5 py-0.5 rounded text-[9.5px] font-mono-data font-semibold ${
+                                            log.sessionStatus === 'admin'
+                                              ? 'bg-emerald-900/15 text-emerald-800 dark:bg-emerald-400/20 dark:text-emerald-300'
+                                              : log.sessionStatus === 'authenticated'
+                                              ? 'bg-sky-900/12 text-sky-800 dark:bg-sky-400/20 dark:text-sky-300'
+                                              : 'bg-black/6 text-[#515C55] dark:bg-white/10 dark:text-[#A4B0A9]'
+                                          }`}
+                                        >
+                                          {log.sessionStatus === 'admin'
+                                            ? 'Admin'
+                                            : log.sessionStatus === 'authenticated'
+                                            ? 'Login'
+                                            : 'Tamu Publik'}
+                                        </span>
+                                      </div>
+                                      {log.userEmail && (
+                                        <div className="text-[10.5px] font-mono-data text-[#515C55] dark:text-[#A4B0A9]">
+                                          {log.userEmail}
+                                        </div>
+                                      )}
+                                      <div className="text-[10px] text-[#647068] dark:text-[#8E9B93]">
+                                        {log.deviceLabel} · {log.createdAtIso.slice(0, 16).replace('T', ' ')}
+                                      </div>
+                                    </td>
+                                    <td className="py-2.5 px-3">
+                                      <div className="flex items-center gap-1.5 flex-wrap">
+                                        <span className="px-1.5 py-0.5 rounded bg-[#1E5643]/12 dark:bg-[#34D399]/18 text-[#1E5643] dark:text-[#6EE7B7] font-mono-data text-[10px] font-semibold">
+                                          {log.calcType}
+                                        </span>
+                                        <span className="px-1.5 py-0.5 rounded bg-black/5 dark:bg-white/10 text-[10px] font-medium text-[#171B18] dark:text-[#EEF1EF]">
+                                          {actionBadgeLabel(log.actionType)}
+                                        </span>
+                                      </div>
+                                      <div className="text-[10.5px] text-[#647068] dark:text-[#8E9B93] mt-0.5 line-clamp-2 max-w-[260px]">
+                                        {log.summary}
+                                      </div>
+                                    </td>
+                                    <td className="py-2.5 px-3 text-[#424D46] dark:text-[#B4C0B9]">
+                                      <div className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
+                                        {log.city}
+                                      </div>
+                                      <div className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
+                                        {log.typologyName}
+                                        {log.areaM2 > 0 ? ` · ${log.areaM2.toLocaleString('id-ID')} m²` : ''}
+                                      </div>
+                                    </td>
+                                    <td className="py-2.5 px-3 text-right font-mono-data tabular-nums">
+                                      <div className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                                        {log.metricLabel}
+                                      </div>
+                                      <span
+                                        className={`inline-block mt-0.5 px-1.5 py-0.5 rounded text-[9.5px] font-semibold ${
+                                          log.pass
+                                            ? 'bg-[#EDF6F2] dark:bg-[#152821] text-[#1E5643] dark:text-[#6EE7B7]'
+                                            : 'bg-[#FDF0EB] dark:bg-[#2A1913] text-[#B85D38] dark:text-[#F09A79]'
+                                        }`}
+                                      >
+                                        {log.pass ? 'MEMENUHI' : 'OPTIMASI'}
+                                      </span>
+                                    </td>
+                                    <td className="py-2.5 px-3 text-right">
+                                      <div className="inline-flex items-center gap-1.5">
+                                        {canReload && (
+                                          <button
+                                            type="button"
+                                            onClick={() => onLoadAuditConfig?.(log)}
+                                            title="Muat konfigurasi pengunjung ini langsung ke kalkulator"
+                                            className="px-2.5 py-1.5 rounded-lg border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-[#EDF6F2] dark:bg-[#152821] hover:bg-[#1E5643] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0B1411] text-[#1E5643] dark:text-[#6EE7B7] text-[10.5px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                                          >
+                                            <FolderOpen className="w-3 h-3" />
+                                            <span>Muat Audit</span>
+                                          </button>
+                                        )}
+                                        {onDeleteAuditLog && (
+                                          <button
+                                            type="button"
+                                            disabled={busyKey === `delaud-${log.logId}`}
+                                            onClick={() =>
+                                              void runAction(`delaud-${log.logId}`, () =>
+                                                onDeleteAuditLog(log.logId)
+                                              )
+                                            }
+                                            aria-label={`Hapus log ${log.logId}`}
+                                            className="p-1.5 rounded-lg text-[#647068] hover:text-[#B85D38] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer disabled:opacity-50"
+                                          >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    /* Saved User Calculator Submissions Table */
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                          Arsip Desain Tersimpan · {filteredSubmissions.length}
+                        </h3>
+                        <div className="relative w-full sm:w-64">
+                          <Search className="w-3.5 h-3.5 text-[#647068] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          <input
+                            type="search"
+                            value={subSearch}
+                            onChange={(e) => setSubSearch(e.target.value)}
+                            placeholder="Cari nama, email, proyek, kota..."
+                            className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-black/10 dark:border-white/12 bg-white/85 dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
+                          />
+                        </div>
+                      </div>
+
+                      {filteredSubmissions.length === 0 ? (
+                        <div className="rounded-2xl p-6 text-center bg-white/60 dark:bg-white/5 border border-dashed border-black/12 dark:border-white/12 text-xs text-[#647068] dark:text-[#8E9B93]">
+                          Belum ada arsip proyek yang tersimpan. Setiap pengguna login yang menyimpan OTTV, RTTV, IKE, Termal, atau RAB akan tercatat otomatis di sini.
+                        </div>
+                      ) : (
+                        <div className="overflow-x-auto rounded-2xl border border-black/8 dark:border-white/10">
+                          <table className="w-full text-left border-collapse text-xs">
+                            <thead>
+                              <tr className="bg-black/4 dark:bg-white/6 text-[10px] font-mono-data uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
+                                <th className="py-2.5 px-3">Pengguna &amp; Perangkat</th>
+                                <th className="py-2.5 px-3">Modul &amp; Proyek</th>
+                                <th className="py-2.5 px-3 text-right">Hasil / Target</th>
+                                <th className="py-2.5 px-3 text-center">Status</th>
+                                <th className="py-2.5 px-3 text-right">Aksi</th>
+                              </tr>
+                            </thead>
+                            <tbody className="divide-y divide-black/6 dark:divide-white/8 bg-white/75 dark:bg-white/4">
+                              {filteredSubmissions.map((sub) => {
+                                const canReloadSub =
+                                  Boolean(onLoadAuditConfig) &&
+                                  (sub.calcType === 'OTTV' ||
+                                    sub.calcType === 'RTTV' ||
+                                    sub.calcType === 'IKE' ||
+                                    sub.calcType === 'RAB');
+                                return (
+                                  <tr key={sub.id} className="hover:bg-black/3 dark:hover:bg-white/6">
+                                    <td className="py-2.5 px-3">
+                                      <div className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                                        {sub.userName}
+                                      </div>
+                                      <div className="text-[10.5px] font-mono-data text-[#515C55] dark:text-[#A4B0A9]">
+                                        {sub.userEmail}
+                                      </div>
+                                      <div className="text-[10px] text-[#647068] dark:text-[#8E9B93]">
+                                        {sub.deviceLabel} · {sub.createdAtIso.slice(0, 16).replace('T', ' ')}
+                                      </div>
+                                    </td>
+                                    <td className="py-2.5 px-3">
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="px-1.5 py-0.5 rounded bg-[#1E5643]/12 dark:bg-[#34D399]/18 text-[#1E5643] dark:text-[#6EE7B7] font-mono-data text-[10px] font-semibold">
+                                          {sub.calcType}
+                                        </span>
+                                        <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
+                                          {sub.projectName}
+                                        </span>
+                                      </div>
+                                      <div className="text-[10.5px] text-[#647068] dark:text-[#8E9B93] mt-0.5">
+                                        {sub.city} · {sub.typologyName} · {sub.totalAreaM2.toFixed(0)} m²
+                                      </div>
+                                    </td>
+                                    <td className="py-2.5 px-3 text-right font-mono-data tabular-nums">
+                                      <div className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                                        {sub.primaryMetric.toFixed(2)}
+                                      </div>
+                                      <div className="text-[10px] text-[#647068] dark:text-[#8E9B93]">
+                                        Target ≤ {sub.targetMetric.toFixed(1)}
+                                      </div>
+                                    </td>
+                                    <td className="py-2.5 px-3 text-center">
+                                      <span
+                                        className={`inline-block px-2 py-0.5 rounded-md text-[10px] font-mono-data font-semibold ${
+                                          sub.pass
+                                            ? 'bg-[#EDF6F2] dark:bg-[#152821] text-[#1E5643] dark:text-[#6EE7B7]'
+                                            : 'bg-[#FDF0EB] dark:bg-[#2A1913] text-[#B85D38] dark:text-[#F09A79]'
+                                        }`}
+                                      >
+                                        {sub.pass ? 'MEMENUHI' : 'MELEBIHI'}
+                                      </span>
+                                    </td>
+                                    <td className="py-2.5 px-3 text-right">
+                                      <div className="inline-flex items-center gap-1.5">
+                                        {canReloadSub && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              onLoadAuditConfig?.({
+                                                logId: sub.id,
+                                                visitorId: 'vis_submission',
+                                                sessionStatus: 'authenticated',
+                                                userId: sub.userId,
+                                                userName: sub.userName,
+                                                userEmail: sub.userEmail,
+                                                actionType: 'SAVE_PROJECT',
+                                                calcType: sub.calcType,
+                                                city: sub.city,
+                                                typologyName: sub.typologyName,
+                                                areaM2: sub.totalAreaM2,
+                                                primaryMetric: sub.primaryMetric,
+                                                metricLabel: `${sub.calcType} ${sub.primaryMetric.toFixed(2)}`,
+                                                pass: sub.pass,
+                                                summary: sub.summary,
+                                                parametersPayload: sub.facadesPayload,
+                                                deviceType: 'Desktop',
+                                                os: 'Web',
+                                                browser: 'Browser',
+                                                deviceLabel: sub.deviceLabel,
+                                                createdAtIso: sub.createdAtIso,
+                                              })
+                                            }
+                                            title="Muat arsip proyek ini langsung ke kalkulator"
+                                            className="px-2.5 py-1.5 rounded-lg border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-[#EDF6F2] dark:bg-[#152821] hover:bg-[#1E5643] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0B1411] text-[#1E5643] dark:text-[#6EE7B7] text-[10.5px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
+                                          >
+                                            <FolderOpen className="w-3 h-3" />
+                                            <span>Muat Audit</span>
+                                          </button>
+                                        )}
+                                        {onDeleteSubmission && (
+                                          <button
+                                            type="button"
+                                            disabled={busyKey === `delsub-${sub.id}`}
+                                            onClick={() =>
+                                              void runAction(`delsub-${sub.id}`, () =>
+                                                onDeleteSubmission(sub.id)
+                                              )
+                                            }
+                                            aria-label={`Hapus submisi ${sub.projectName}`}
+                                            className="p-1.5 rounded-lg text-[#647068] hover:text-[#B85D38] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer disabled:opacity-50"
+                                          >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                          </button>
+                                        )}
+                                      </div>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               ) : (
                 /* Profile & Homepage Editor Tab */

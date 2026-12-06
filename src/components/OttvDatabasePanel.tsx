@@ -35,6 +35,7 @@ import {
 import { exportOttvToCsv, saveOttvCalculationToFirestore } from '../utils/ottvSync';
 
 interface OttvDatabasePanelProps {
+  isAdmin?: boolean;
   activeSnapshot: OttvActiveExportSnapshot;
   serializeCurrentFacades: () => string;
   onLoadRecord: (record: OttvDatabaseRecord) => void;
@@ -48,6 +49,7 @@ interface OttvDatabasePanelProps {
 }
 
 export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
+  isAdmin = false,
   activeSnapshot,
   serializeCurrentFacades,
   onLoadRecord,
@@ -61,21 +63,23 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
 }) => {
   const [projectName, setProjectName] = useState(activeSnapshot.projectName || 'Proyek Fasad Tropis');
   const [cloudRecords, setCloudRecords] = useState<OttvDatabaseRecord[]>([]);
-  const [localRecords, setLocalRecords] = useState<OttvDatabaseRecord[]>(() => loadLocalOttvRecords());
+  const [localRecords, setLocalRecords] = useState<OttvDatabaseRecord[]>(() =>
+    isAdmin ? loadLocalOttvRecords() : []
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   // Google Apps Script Sync State
   const [showAppsScriptPanel, setShowAppsScriptPanel] = useState(false);
   const [showCodePreview, setShowCodePreview] = useState(false);
-  const [appsScriptUrl, setAppsScriptUrl] = useState(() => loadSavedAppsScriptUrl());
+  const [appsScriptUrl, setAppsScriptUrl] = useState(() => (isAdmin ? loadSavedAppsScriptUrl() : ''));
   const [isSyncingSheets, setIsSyncingSheets] = useState(false);
   const [isPullingSheets, setIsPullingSheets] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [lastSyncNote, setLastSyncNote] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!userUid) {
+    if (!isAdmin || !userUid) {
       setCloudRecords([]);
       return;
     }
@@ -87,7 +91,7 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
       }
     );
     return () => unsub();
-  }, [userUid]);
+  }, [isAdmin, userUid]);
 
   // Merge cloud + local records without duplicate IDs
   const allRecords = useMemo(() => {
@@ -337,6 +341,8 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
     URL.revokeObjectURL(url);
     onNotify('File OTTV_Database_Bridge_Code.gs berhasil diunduh.');
   };
+
+  if (!isAdmin) return null;
 
   return (
     <section className="rounded-2xl ios-glass-card p-5 sm:p-6 space-y-5">

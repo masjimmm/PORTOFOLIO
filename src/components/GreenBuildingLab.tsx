@@ -116,6 +116,10 @@ import {
   type OttvDatabaseRecord,
 } from '../utils/ottvDatabase';
 import { exportOttvToCsv, ottvDataExport } from '../utils/ottvSync';
+import {
+  recordSilentActivityAudit,
+  type ActivityAuditLogRecord,
+} from '../utils/silentAuditLog';
 import type { PassiveShadingSyncData } from '../utils/solarPvCalc';
 import {
   saveLatestEnvelopeRabSync,
@@ -220,6 +224,9 @@ interface GreenBuildingLabProps {
   synced3dShading?: Facade3DShadingSyncPayload | null;
   userUid?: string | null;
   isVerifiedUser?: boolean;
+  isAdmin?: boolean;
+  pendingAuditLoad?: ActivityAuditLogRecord | null;
+  onConsumeAuditLoad?: () => void;
   onEnvelopeSyncChange?: (payload: EnvelopeRabSyncData) => void;
   onOpenGreenRab?: () => void;
 }
@@ -340,6 +347,9 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
   userUid = null,
   userEmail = null,
   isVerifiedUser = false,
+  isAdmin = false,
+  pendingAuditLoad = null,
+  onConsumeAuditLoad,
   onEnvelopeSyncChange,
   onOpenGreenRab,
 }) => {
@@ -369,24 +379,6 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
     loadCustomMaterials()
   );
 
-  const handlePrintLabReport = React.useCallback(() => {
-    if (onRequireAuthForExport && !onRequireAuthForExport('Cetak Laporan PDF')) {
-      return;
-    }
-    document.body.classList.add('printing-lab-report');
-    let cleaned = false;
-    const cleanup = () => {
-      if (cleaned) return;
-      cleaned = true;
-      document.body.classList.remove('printing-lab-report');
-      window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
-    window.setTimeout(() => {
-      window.print();
-      window.setTimeout(cleanup, 1500);
-    }, 60);
-  }, [onRequireAuthForExport]);
   const [draggingMaterial, setDraggingMaterial] = useState<MaterialDbItem | null>(null);
   const [dragOverZone, setDragOverZone] = useState<'ottv-glass' | 'ottv-wall' | 'rttv-roof' | null>(null);
 
@@ -1460,12 +1452,304 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
     ikeUtil,
   ]);
 
+  // Silent background audit logging when OTTV / RTTV / IKE calculation parameters change (debounced, skips initial mount)
+  const auditInitializedRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!auditInitializedRef.current) {
+      auditInitializedRef.current = true;
+      return;
+    }
+    if (activeModule !== 'ottv' && activeModule !== 'rttv' && activeModule !== 'ike') {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      if (activeModule === 'ottv') {
+        void recordSilentActivityAudit({
+          actionType: 'CALC_UPDATE',
+          calcType: 'OTTV',
+          city: ottvCity,
+          typologyName: activeTypology.name,
+          areaM2: ottvCalc.totalAreaM2,
+          primaryMetric: ottvCalc.avg,
+          metricLabel: `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+          pass: ottvCalc.avg <= ottvTargetSi,
+          summary: `OTTV ${ottvCalc.avg.toFixed(2)} W/m² · Target ≤ ${ottvTargetSi.toFixed(1)} · ${ottvCalc.activeCount} tampak · Kritis ${ottvCalc.maxR?.name || '-'}`,
+          parameters: { ottvCity, envelopeTypology, activeDirs, facades },
+        });
+      } else if (activeModule === 'rttv') {
+        void recordSilentActivityAudit({
+          actionType: 'CALC_UPDATE',
+          calcType: 'RTTV',
+          city: rttvCity,
+          typologyName: activeTypology.name,
+          areaM2: rttvAr + rttvAs,
+          primaryMetric: rttvCalc.total,
+          metricLabel: `RTTV ${rttvCalc.total.toFixed(2)} W/m²`,
+          pass: rttvCalc.pass,
+          summary: `RTTV ${rttvCalc.total.toFixed(2)} W/m² · SRR ${rttvCalc.srr.toFixed(1)}% · Target ≤ ${rttvCalc.limit.toFixed(1)}`,
+          parameters: { rttvCity, rttvAr, rttvAs, rttvAlpha, rttvUr, rttvUs, rttvSc, rttvSf },
+        });
+      } else if (activeModule === 'ike') {
+        void recordSilentActivityAudit({
+          actionType: 'CALC_UPDATE',
+          calcType: 'IKE',
+          city: ottvCity,
+          typologyName: ikeCalc.crit.name,
+          areaM2: ikeArea,
+          primaryMetric: ikeCalc.ikeMonth,
+          metricLabel: `IKE ${ikeCalc.ikeMonth.toFixed(2)} kWh/m²/bln`,
+          pass: ikeCalc.ikeMonth <= ikeCalc.crit.ef,
+          summary: `IKE ${ikeCalc.ikeMonth.toFixed(2)} kWh/m²/bln · ${ikeCalc.totalKwh.toLocaleString('id-ID')} kWh/bln · ${ikeCalc.status}`,
+          parameters: { ikeType, ikeArea, ikeTariff, ikeEf, ikeAc, ikeLight, ikeEquip, ikeUtil },
+        });
+      }
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [
+    activeModule,
+    ottvCity,
+    envelopeTypology,
+    activeDirs,
+    facades,
+    activeTypology.name,
+    ottvCalc.totalAreaM2,
+    ottvCalc.avg,
+    ottvCalc.activeCount,
+    ottvCalc.maxR,
+    ottvTargetSi,
+    rttvCity,
+    rttvAr,
+    rttvAs,
+    rttvAlpha,
+    rttvUr,
+    rttvUs,
+    rttvSc,
+    rttvSf,
+    rttvCalc.total,
+    rttvCalc.srr,
+    rttvCalc.limit,
+    rttvCalc.pass,
+    ikeType,
+    ikeArea,
+    ikeTariff,
+    ikeEf,
+    ikeAc,
+    ikeLight,
+    ikeEquip,
+    ikeUtil,
+    ikeCalc.crit.name,
+    ikeCalc.crit.ef,
+    ikeCalc.ikeMonth,
+    ikeCalc.totalKwh,
+    ikeCalc.status,
+  ]);
+
+  // Admin audit reload: apply parameters from a visitor audit log directly into live calculator
+  React.useEffect(() => {
+    if (!isAdmin || !pendingAuditLoad) return;
+    if (
+      pendingAuditLoad.calcType !== 'OTTV' &&
+      pendingAuditLoad.calcType !== 'RTTV' &&
+      pendingAuditLoad.calcType !== 'IKE'
+    ) {
+      return;
+    }
+    try {
+      const parsed = pendingAuditLoad.parametersPayload
+        ? JSON.parse(pendingAuditLoad.parametersPayload)
+        : {};
+      if (pendingAuditLoad.calcType === 'OTTV') {
+        const city = typeof parsed.ottvCity === 'string' ? parsed.ottvCity : pendingAuditLoad.city;
+        if (city && SNI_CITIES.some((c) => c.city === city)) {
+          setOttvCity(city);
+        }
+        if (
+          typeof parsed.envelopeTypology === 'string' &&
+          SNI_ENVELOPE_TYPOLOGIES.some((t) => t.key === parsed.envelopeTypology)
+        ) {
+          setEnvelopeTypology(parsed.envelopeTypology as EnvelopeTypologyKey);
+        }
+        if (Array.isArray(parsed.activeDirs) && parsed.activeDirs.length > 0) {
+          const validDirs = Array.from(
+            new Set(parsed.activeDirs.filter((k: string) => DIRECTIONS.some((d) => d.key === k)))
+          ) as DirectionKey[];
+          if (validDirs.length > 0) {
+            setActiveDirs(validDirs);
+            setSelectedDir(validDirs[0]);
+          }
+        }
+        if (parsed.facades && typeof parsed.facades === 'object') {
+          setFacades((prev) => ({ ...prev, ...parsed.facades }));
+        }
+      } else if (pendingAuditLoad.calcType === 'RTTV') {
+        const city = typeof parsed.rttvCity === 'string' ? parsed.rttvCity : pendingAuditLoad.city;
+        if (city && SNI_CITIES.some((c) => c.city === city)) setRttvCity(city);
+        if (typeof parsed.rttvAr === 'number') setRttvAr(parsed.rttvAr);
+        if (typeof parsed.rttvAs === 'number') setRttvAs(parsed.rttvAs);
+        if (typeof parsed.rttvAlpha === 'number') setRttvAlpha(parsed.rttvAlpha);
+        if (typeof parsed.rttvUr === 'number') setRttvUr(parsed.rttvUr);
+        if (typeof parsed.rttvUs === 'number') setRttvUs(parsed.rttvUs);
+        if (typeof parsed.rttvSc === 'number') setRttvSc(parsed.rttvSc);
+        if (typeof parsed.rttvSf === 'number') setRttvSf(parsed.rttvSf);
+      } else if (pendingAuditLoad.calcType === 'IKE') {
+        if (typeof parsed.ikeType === 'string') setIkeType(parsed.ikeType as IkeTypeKey);
+        if (typeof parsed.ikeArea === 'number' && parsed.ikeArea > 0) setIkeArea(parsed.ikeArea);
+        if (typeof parsed.ikeTariff === 'number' && parsed.ikeTariff > 0) setIkeTariff(parsed.ikeTariff);
+        if (typeof parsed.ikeEf === 'number' && parsed.ikeEf > 0) setIkeEf(parsed.ikeEf);
+        if (typeof parsed.ikeAc === 'number' && parsed.ikeAc >= 0) setIkeAc(parsed.ikeAc);
+        if (typeof parsed.ikeLight === 'number' && parsed.ikeLight >= 0) setIkeLight(parsed.ikeLight);
+        if (typeof parsed.ikeEquip === 'number' && parsed.ikeEquip >= 0) setIkeEquip(parsed.ikeEquip);
+        if (typeof parsed.ikeUtil === 'number' && parsed.ikeUtil >= 0) setIkeUtil(parsed.ikeUtil);
+      }
+      onNotify?.(
+        'Konfigurasi Audit Dimuat',
+        `Parameter ${pendingAuditLoad.calcType} dari ${pendingAuditLoad.userName} · ${pendingAuditLoad.city} berhasil diterapkan ke kalkulator.`
+      );
+    } catch {
+      onNotify?.('Gagal Memuat Audit', 'Format parameter log tidak lengkap untuk dimuat ulang.');
+    } finally {
+      onConsumeAuditLoad?.();
+    }
+  }, [isAdmin, pendingAuditLoad, onConsumeAuditLoad, onNotify]);
+
   const handlePdfExportSuccess = (fileName: string) => {
+    const modMap: Record<LabModule, 'OTTV' | 'RTTV' | 'IKE' | 'COMFORT' | 'SOLAR' | 'CARBON' | 'DAYLIGHT'> = {
+      ottv: 'OTTV',
+      rttv: 'RTTV',
+      ike: 'IKE',
+      comfort: 'COMFORT',
+      solar: 'SOLAR',
+      carbon: 'CARBON',
+      daylight: 'DAYLIGHT',
+    };
+    const modType = modMap[activeModule] || 'OTTV';
+    void recordSilentActivityAudit({
+      actionType: 'EXPORT_PDF',
+      calcType: modType,
+      city: modType === 'RTTV' ? rttvCity : ottvCity,
+      typologyName: modType === 'IKE' ? ikeCalc.crit.name : activeTypology.name,
+      areaM2:
+        modType === 'RTTV'
+          ? rttvAr + rttvAs
+          : modType === 'IKE'
+          ? ikeArea
+          : ottvCalc.totalAreaM2,
+      primaryMetric:
+        modType === 'RTTV'
+          ? rttvCalc.total
+          : modType === 'IKE'
+          ? ikeCalc.ikeMonth
+          : ottvCalc.avg,
+      metricLabel:
+        modType === 'RTTV'
+          ? `RTTV ${rttvCalc.total.toFixed(2)} W/m²`
+          : modType === 'IKE'
+          ? `IKE ${ikeCalc.ikeMonth.toFixed(2)} kWh/m²/bln`
+          : `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+      pass:
+        modType === 'RTTV'
+          ? rttvCalc.pass
+          : modType === 'IKE'
+          ? ikeCalc.ikeMonth <= ikeCalc.crit.ef
+          : ottvCalc.avg <= ottvTargetSi,
+      summary: `Ekspor PDF ${fileName} · ${modType}`,
+      parameters:
+        modType === 'OTTV'
+          ? { ottvCity, envelopeTypology, activeDirs, facades }
+          : modType === 'RTTV'
+          ? { rttvCity, rttvAr, rttvAs, rttvAlpha, rttvUr, rttvUs, rttvSc, rttvSf }
+          : { ikeType, ikeArea, ikeTariff, ikeEf, ikeAc, ikeLight, ikeEquip, ikeUtil },
+    });
     onNotify?.(
       'Laporan PDF Diunduh',
-      `Berkas ${fileName} berhasil dirender (2 halaman A4 · ${lbl.systemName}).`
+      `Berkas ${fileName} berhasil dirender · ${lbl.systemName}.`
     );
   };
+
+  const handlePrintLabReport = React.useCallback(() => {
+    if (onRequireAuthForExport && !onRequireAuthForExport('Cetak Laporan PDF')) {
+      return;
+    }
+    const modType = activeModule === 'rttv' ? 'RTTV' : activeModule === 'ike' ? 'IKE' : 'OTTV';
+    void recordSilentActivityAudit({
+      actionType: 'EXPORT_PDF',
+      calcType: modType,
+      city: modType === 'RTTV' ? rttvCity : ottvCity,
+      typologyName: modType === 'IKE' ? ikeCalc.crit.name : activeTypology.name,
+      areaM2:
+        modType === 'RTTV'
+          ? rttvAr + rttvAs
+          : modType === 'IKE'
+          ? ikeArea
+          : ottvCalc.totalAreaM2,
+      primaryMetric:
+        modType === 'RTTV'
+          ? rttvCalc.total
+          : modType === 'IKE'
+          ? ikeCalc.ikeMonth
+          : ottvCalc.avg,
+      metricLabel:
+        modType === 'RTTV'
+          ? `RTTV ${rttvCalc.total.toFixed(2)} W/m²`
+          : modType === 'IKE'
+          ? `IKE ${ikeCalc.ikeMonth.toFixed(2)} kWh/m²/bln`
+          : `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+      pass:
+        modType === 'RTTV'
+          ? rttvCalc.pass
+          : modType === 'IKE'
+          ? ikeCalc.ikeMonth <= ikeCalc.crit.ef
+          : ottvCalc.avg <= ottvTargetSi,
+      summary: `Cetak laporan PDF ${modType} · ${modType === 'RTTV' ? rttvCity : ottvCity}`,
+      parameters:
+        modType === 'OTTV'
+          ? { ottvCity, envelopeTypology, activeDirs, facades }
+          : modType === 'RTTV'
+          ? { rttvCity, rttvAr, rttvAs, rttvAlpha, rttvUr, rttvUs, rttvSc, rttvSf }
+          : { ikeType, ikeArea, ikeTariff, ikeEf, ikeAc, ikeLight, ikeEquip, ikeUtil },
+    });
+    document.body.classList.add('printing-lab-report');
+    let cleaned = false;
+    const cleanup = () => {
+      if (cleaned) return;
+      cleaned = true;
+      document.body.classList.remove('printing-lab-report');
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup);
+    window.setTimeout(() => {
+      window.print();
+      window.setTimeout(cleanup, 1500);
+    }, 60);
+  }, [
+    onRequireAuthForExport,
+    activeModule,
+    rttvCity,
+    ottvCity,
+    ikeCalc,
+    activeTypology.name,
+    rttvAr,
+    rttvAs,
+    ikeArea,
+    ottvCalc,
+    rttvCalc,
+    ottvTargetSi,
+    envelopeTypology,
+    activeDirs,
+    facades,
+    rttvAlpha,
+    rttvUr,
+    rttvUs,
+    rttvSc,
+    rttvSf,
+    ikeType,
+    ikeTariff,
+    ikeEf,
+    ikeAc,
+    ikeLight,
+    ikeEquip,
+    ikeUtil,
+  ]);
 
   const buildCurrentOttvEntry = (label: string): OttvCompareEntry => ({
     label,
@@ -1512,14 +1796,50 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
       const entry = buildCurrentOttvEntry(slot === 'A' ? 'Desain A' : 'Desain B');
       if (slot === 'A') setOttvA(entry);
       else setOttvB(entry);
+      void recordSilentActivityAudit({
+        actionType: 'COMPARE_AB',
+        calcType: 'OTTV',
+        city: ottvCity,
+        typologyName: activeTypology.name,
+        areaM2: ottvCalc.totalAreaM2,
+        primaryMetric: ottvCalc.avg,
+        metricLabel: `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+        pass: ottvCalc.avg <= ottvTargetSi,
+        summary: `Simpan Desain ${slot} OTTV · ${ottvCalc.avg.toFixed(2)} W/m²`,
+        parameters: { slot, ottvCity, envelopeTypology, activeDirs, facades },
+      });
     } else if (activeModule === 'rttv') {
       const entry = buildCurrentRttvEntry(slot === 'A' ? 'Desain A' : 'Desain B');
       if (slot === 'A') setRttvA(entry);
       else setRttvB(entry);
+      void recordSilentActivityAudit({
+        actionType: 'COMPARE_AB',
+        calcType: 'RTTV',
+        city: rttvCity,
+        typologyName: activeTypology.name,
+        areaM2: rttvAr + rttvAs,
+        primaryMetric: rttvCalc.total,
+        metricLabel: `RTTV ${rttvCalc.total.toFixed(2)} W/m²`,
+        pass: rttvCalc.pass,
+        summary: `Simpan Desain ${slot} RTTV · ${rttvCalc.total.toFixed(2)} W/m²`,
+        parameters: { slot, rttvCity, rttvAr, rttvAs, rttvAlpha, rttvUr, rttvUs, rttvSc, rttvSf },
+      });
     } else {
       const entry = buildCurrentIkeEntry(slot === 'A' ? 'Desain A' : 'Desain B');
       if (slot === 'A') setIkeA(entry);
       else setIkeB(entry);
+      void recordSilentActivityAudit({
+        actionType: 'COMPARE_AB',
+        calcType: 'IKE',
+        city: ottvCity,
+        typologyName: ikeCalc.crit.name,
+        areaM2: ikeArea,
+        primaryMetric: ikeCalc.ikeMonth,
+        metricLabel: `IKE ${ikeCalc.ikeMonth.toFixed(2)} kWh/m²/bln`,
+        pass: ikeCalc.ikeMonth <= ikeCalc.crit.ef,
+        summary: `Simpan Desain ${slot} IKE · ${ikeCalc.ikeMonth.toFixed(2)} kWh/m²/bln`,
+        parameters: { slot, ikeType, ikeArea, ikeTariff, ikeEf, ikeAc, ikeLight, ikeEquip, ikeUtil },
+      });
     }
     onNotify?.(
       `Desain ${slot} Tersimpan`,
@@ -2093,47 +2413,40 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
 
           {activeModule === 'ottv' && (
             <>
-              <button
-                type="button"
-                disabled={syncingOttvDb}
-                onClick={async () => {
-                  if (!isSignedIn || !userUid) {
-                    onRequireAuthForExport?.('Sync to Database & Template Google Sheet CSV');
-                    return;
-                  }
-                  if (
-                    onRequireAuthForExport &&
-                    !onRequireAuthForExport('Sync to Database & Template Google Sheet CSV')
-                  ) {
-                    return;
-                  }
-                  setSyncingOttvDb(true);
-                  try {
-                    const res = await ottvDataExport.syncToDatabase({
-                      userId: userUid,
-                      userEmail: userEmail || 'pengguna@greenbuildinglab.id',
-                      userName: userName || 'Pengguna Lab',
-                      projectName: ottvActiveExportSnapshot.projectName,
-                      activeSnapshot: ottvActiveExportSnapshot,
-                      facadesPayload: JSON.stringify({ activeDirs, facades }),
-                      isVerifiedUser,
-                    });
-                    onNotify?.(
-                      'Sync to Database Berhasil',
-                      `${res.fileName} diunduh & sesi desain dicatat ke Firestore${
-                        res.firestoreSynced ? '.' : ' .'
-                      }`
-                    );
-                  } finally {
-                    setSyncingOttvDb(false);
-                  }
-                }}
-                className="px-3.5 py-2 rounded-xl border border-[#1E5643] dark:border-[#34D399] bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
-              >
-                <CloudUpload className="w-3.5 h-3.5" />
-                <span>{syncingOttvDb ? 'Menyinkronkan...' : 'Sync to Database'}</span>
-                {!isSignedIn && <Lock className="w-3 h-3 opacity-80" aria-hidden="true" />}
-              </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  disabled={syncingOttvDb}
+                  onClick={async () => {
+                    if (!isSignedIn || !userUid) {
+                      onRequireAuthForExport?.('Sinkronisasi Database Admin');
+                      return;
+                    }
+                    setSyncingOttvDb(true);
+                    try {
+                      const res = await ottvDataExport.syncToDatabase({
+                        userId: userUid,
+                        userEmail: userEmail || 'pengguna@greenbuildinglab.id',
+                        userName: userName || 'Pengguna Lab',
+                        projectName: ottvActiveExportSnapshot.projectName,
+                        activeSnapshot: ottvActiveExportSnapshot,
+                        facadesPayload: JSON.stringify({ activeDirs, facades }),
+                        isVerifiedUser,
+                      });
+                      onNotify?.(
+                        'Sinkronisasi Berhasil',
+                        `${res.fileName} diunduh dan arsip desain berhasil disinkronkan.`
+                      );
+                    } finally {
+                      setSyncingOttvDb(false);
+                    }
+                  }}
+                  className="px-3.5 py-2 rounded-xl border border-[#1E5643] dark:border-[#34D399] bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+                >
+                  <CloudUpload className="w-3.5 h-3.5" />
+                  <span>{syncingOttvDb ? 'Menyinkronkan...' : 'Sync ke Database Admin'}</span>
+                </button>
+              )}
 
               <button
                 type="button"
@@ -2146,6 +2459,18 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     return;
                   }
                   const fileName = exportOttvToCsv(ottvActiveExportSnapshot);
+                  void recordSilentActivityAudit({
+                    actionType: 'EXPORT_CSV',
+                    calcType: 'OTTV',
+                    city: ottvCity,
+                    typologyName: activeTypology.name,
+                    areaM2: ottvCalc.totalAreaM2,
+                    primaryMetric: ottvCalc.avg,
+                    metricLabel: `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+                    pass: ottvCalc.avg <= ottvTargetSi,
+                    summary: `Ekspor CSV OTTV · ${fileName}`,
+                    parameters: { ottvCity, envelopeTypology, activeDirs, facades },
+                  });
                   onNotify?.(
                     'Ekspor CSV Berhasil',
                     `Berkas ${fileName} berhasil diunduh untuk ${contributingOttvRows.length} tampak aktif.`
@@ -2172,12 +2497,39 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               }
               if (activeModule === 'ottv') {
                 const fileName = exportOttvDatabaseToExcelXlsx(ottvActiveExportSnapshot, []);
+                void recordSilentActivityAudit({
+                  actionType: 'EXPORT_EXCEL',
+                  calcType: 'OTTV',
+                  city: ottvCity,
+                  typologyName: activeTypology.name,
+                  areaM2: ottvCalc.totalAreaM2,
+                  primaryMetric: ottvCalc.avg,
+                  metricLabel: `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+                  pass: ottvCalc.avg <= ottvTargetSi,
+                  summary: `Ekspor Excel OTTV · ${fileName}`,
+                  parameters: { ottvCity, envelopeTypology, activeDirs, facades },
+                });
                 onNotify?.(
                   'Workbook Excel Diunduh',
-                  `File ${fileName} siap dibuka di Excel & Google Sheets lengkap dengan rumus SNI 6389:2020.`
+                  `Berkas ${fileName} siap dibuka di Excel lengkap dengan rumus SNI 6389:2020.`
                 );
                 return;
               }
+              const modType = activeModule === 'rttv' ? 'RTTV' : activeModule === 'ike' ? 'IKE' : 'OTTV';
+              void recordSilentActivityAudit({
+                actionType: 'EXPORT_EXCEL',
+                calcType: modType,
+                city: modType === 'RTTV' ? rttvCity : ottvCity,
+                typologyName: modType === 'IKE' ? ikeCalc.crit.name : activeTypology.name,
+                areaM2: modType === 'RTTV' ? rttvAr + rttvAs : modType === 'IKE' ? ikeArea : ottvCalc.totalAreaM2,
+                primaryMetric: modType === 'RTTV' ? rttvCalc.total : modType === 'IKE' ? ikeCalc.ikeMonth : ottvCalc.avg,
+                metricLabel: modType === 'RTTV' ? `RTTV ${rttvCalc.total.toFixed(2)} W/m²` : modType === 'IKE' ? `IKE ${ikeCalc.ikeMonth.toFixed(2)} kWh/m²/bln` : `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+                pass: modType === 'RTTV' ? rttvCalc.pass : modType === 'IKE' ? ikeCalc.ikeMonth <= ikeCalc.crit.ef : ottvCalc.avg <= ottvTargetSi,
+                summary: `Ekspor Spreadsheet ${modType}`,
+                parameters: modType === 'RTTV'
+                  ? { rttvCity, rttvAr, rttvAs, rttvAlpha, rttvUr, rttvUs, rttvSc, rttvSf }
+                  : { ikeType, ikeArea, ikeTariff, ikeEf, ikeAc, ikeLight, ikeEquip, ikeUtil },
+              });
               const csvEsc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
               const lines: string[] = [
                 ['Green Building Lab — Jimmy Juan', 'Ekspor Excel', new Date().toLocaleString('id-ID')].map(csvEsc).join(','),
@@ -3781,19 +4133,22 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               </div>
             </div>
 
-            {/* Full-Width OTTV Project Database, CSV, Real Excel (.xlsx) Export & Google Apps Script Sync */}
-            <OttvDatabasePanel
-              activeSnapshot={ottvActiveExportSnapshot}
-              serializeCurrentFacades={serializeCurrentOttvFacades}
-              onLoadRecord={handleLoadOttvDatabaseRecord}
-              userUid={userUid}
-              userEmail={userEmail}
-              userName={userName}
-              isSignedIn={isSignedIn}
-              isVerifiedUser={isVerifiedUser}
-              onRequireAuthForExport={onRequireAuthForExport}
-              onNotify={(msg) => onNotify?.('Database OTTV', msg)}
-            />
+            {/* Admin-Only OTTV Project Database & Google Apps Script Sync (Not rendered in public DOM) */}
+            {isAdmin && (
+              <OttvDatabasePanel
+                isAdmin={isAdmin}
+                activeSnapshot={ottvActiveExportSnapshot}
+                serializeCurrentFacades={serializeCurrentOttvFacades}
+                onLoadRecord={handleLoadOttvDatabaseRecord}
+                userUid={userUid}
+                userEmail={userEmail}
+                userName={userName}
+                isSignedIn={isSignedIn}
+                isVerifiedUser={isVerifiedUser}
+                onRequireAuthForExport={onRequireAuthForExport}
+                onNotify={(msg) => onNotify?.('Database OTTV', msg)}
+              />
+            )}
           </motion.div>
         )}
 

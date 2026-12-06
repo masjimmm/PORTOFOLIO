@@ -24,6 +24,7 @@ import {
 } from 'recharts';
 import type { SiteClimateSummary } from '../utils/siteClimateFetcher';
 import { logCalculatorSubmissionToAdminDb, syncToGoogleSheets } from '../utils/ottvSync';
+import { recordSilentActivityAudit } from '../utils/silentAuditLog';
 
 interface ThermalComfortModuleProps {
   syncedSiteClimate?: SiteClimateSummary | null;
@@ -306,6 +307,56 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
     return 'Panas (Risiko Stres Termal)';
   }, [fanger.pmv]);
 
+  const comfortAuditInitRef = React.useRef(false);
+  React.useEffect(() => {
+    if (!comfortAuditInitRef.current) {
+      comfortAuditInitRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void recordSilentActivityAudit({
+        actionType: 'CALC_UPDATE',
+        calcType: 'COMFORT',
+        city: syncedSiteClimate?.locationName || ottvCity,
+        typologyName: `${ventilationMode.toUpperCase()} · ${selectedTop.label}`,
+        areaM2: 0,
+        primaryMetric: fanger.pmv,
+        metricLabel: `PMV ${fanger.pmv.toFixed(2)} · PPD ${fanger.ppd}%`,
+        pass: overallPass,
+        summary: `Termal ${spaceName} · PMV ${fanger.pmv.toFixed(2)} · Top ${fanger.top}°C · ${totalClo} clo`,
+        parameters: {
+          spaceName,
+          ventilationMode,
+          airTempC,
+          mrtC,
+          relHumidity,
+          airVelMs,
+          totalClo,
+          met: effectiveMet,
+          pmv: fanger.pmv,
+          ppd: fanger.ppd,
+        },
+      });
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [
+    syncedSiteClimate?.locationName,
+    ottvCity,
+    ventilationMode,
+    selectedTop.label,
+    fanger.pmv,
+    fanger.ppd,
+    fanger.top,
+    overallPass,
+    spaceName,
+    airTempC,
+    mrtC,
+    relHumidity,
+    airVelMs,
+    totalClo,
+    effectiveMet,
+  ]);
+
   // PMV vs PPD curve data for Recharts
   const pmvCurveData = useMemo(() => {
     const pts: { pmv: number; ppd: number }[] = [];
@@ -423,6 +474,19 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
         facadesPayload: payloadJson,
       });
 
+      void recordSilentActivityAudit({
+        actionType: 'SAVE_PROJECT',
+        calcType: 'COMFORT',
+        city: syncedSiteClimate?.locationName || ottvCity,
+        typologyName: `${ventilationMode.toUpperCase()} · ${selectedTop.label}`,
+        areaM2: 0,
+        primaryMetric: fanger.pmv,
+        metricLabel: `PMV ${fanger.pmv.toFixed(2)} · PPD ${fanger.ppd}%`,
+        pass: overallPass,
+        summary: `Simpan survei termal ${spaceName} · PMV ${fanger.pmv}`,
+        parameters: payloadJson,
+      });
+
       void syncToGoogleSheets('THERMAL_COMFORT_SAVE', {
         userEmail,
         userName,
@@ -434,8 +498,8 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
       });
 
       onNotify?.(
-        'Survei Thermal Comfort Tersimpan',
-        `Hasil PMV ${fanger.pmv} (PPD ${fanger.ppd}%) & kuesioner pakaian (${totalClo} clo) tercatat di database.`
+        'Survei Kenyamanan Termal Tersimpan',
+        `Hasil PMV ${fanger.pmv} · PPD ${fanger.ppd}% & parameter pakaian ${totalClo} clo berhasil disimpan.`
       );
     } finally {
       setSavingLog(false);

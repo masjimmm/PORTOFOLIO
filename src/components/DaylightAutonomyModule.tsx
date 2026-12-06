@@ -29,6 +29,7 @@ import {
   type UnitSystem,
 } from '../utils/units';
 import { DaylightHeatmapD3, type DaylightGridCell } from './DaylightHeatmapD3';
+import { recordSilentActivityAudit } from '../utils/silentAuditLog';
 
 export interface OttvEnvelopeSyncData {
   city: string;
@@ -382,6 +383,56 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
     envelopeSync.city,
     envelopeSync.ikeTariff,
     envelopeSync.ikeEf,
+  ]);
+
+  const daylightAuditInitRef = useRef(false);
+  React.useEffect(() => {
+    if (!daylightAuditInitRef.current) {
+      daylightAuditInitRef.current = true;
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void recordSilentActivityAudit({
+        actionType: 'CALC_UPDATE',
+        calcType: 'DAYLIGHT',
+        city: envelopeSync.city,
+        typologyName: `${orientationObj.label} · ${controlObj.label}`,
+        areaM2: floorAreaM2,
+        primaryMetric: calc.sdaPct,
+        metricLabel: `sDA ${calc.sdaPct.toFixed(0)}% · ASE ${calc.asePct.toFixed(0)}%`,
+        pass: calc.sdaPct >= 55 && calc.asePct <= 10,
+        summary: `Daylight sDA ${calc.sdaPct.toFixed(0)}% · ASE ${calc.asePct.toFixed(0)}% · WWR ${wwrPct}% · VLT ${vltPct}%`,
+        parameters: {
+          orientationKey,
+          wwrPct,
+          vltPct,
+          shadingId,
+          floorAreaM2,
+          perimeterDepthM,
+          windowHeadHeightM,
+          targetLux,
+          controlId,
+          sdaPct: Number(calc.sdaPct.toFixed(1)),
+          asePct: Number(calc.asePct.toFixed(1)),
+        },
+      });
+    }, 4500);
+    return () => window.clearTimeout(timer);
+  }, [
+    envelopeSync.city,
+    orientationObj.label,
+    controlObj.label,
+    floorAreaM2,
+    calc.sdaPct,
+    calc.asePct,
+    orientationKey,
+    wwrPct,
+    vltPct,
+    shadingId,
+    perimeterDepthM,
+    windowHeadHeightM,
+    targetLux,
+    controlId,
   ]);
 
   const handleDownloadChartPng = async () => {
