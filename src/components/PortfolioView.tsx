@@ -13,7 +13,6 @@ import {
   Loader2,
   Pencil,
   Plus,
-  RotateCcw,
   Search,
   Trash2,
   UploadCloud,
@@ -50,7 +49,6 @@ import {
   makeProjectDocId,
   PORTFOLIO_CATEGORY_SUGGESTIONS,
   PORTFOLIO_STATUSES,
-  restoreCloudBuiltInProject,
   saveCloudPortfolioProject,
   saveLocalHiddenProjectIds,
   saveLocalPortfolioProjects,
@@ -294,14 +292,6 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   const hiddenIdSet = useMemo(() => {
     return new Set<number>([...cloudHiddenIds, ...localHiddenIds]);
   }, [cloudHiddenIds, localHiddenIds]);
-
-  const deletedBuiltInCount = useMemo(() => {
-    let count = 0;
-    for (const id of hiddenIdSet) {
-      if (BUILTIN_PROJECT_IDS.has(id)) count += 1;
-    }
-    return count;
-  }, [hiddenIdSet]);
 
   // Merge cloud + local custom/override project records by projectId
   const combinedProjectRecords = useMemo(() => {
@@ -823,35 +813,6 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     ]
   );
 
-  const handleRestoreBuiltInProjects = useCallback(async () => {
-    if (!canManagePortfolio || !user) return;
-    const builtInsToRestore = Array.from(hiddenIdSet).filter((id) =>
-      BUILTIN_PROJECT_IDS.has(id)
-    );
-    if (builtInsToRestore.length === 0) return;
-
-    setLocalHiddenIds((prev) => {
-      const next = prev.filter((id) => !BUILTIN_PROJECT_IDS.has(id));
-      saveLocalHiddenProjectIds(next);
-      return next;
-    });
-
-    if (isAdmin && user) {
-      for (const id of builtInsToRestore) {
-        try {
-          await restoreCloudBuiltInProject(id);
-        } catch {
-          // ignore if not in cloud
-        }
-      }
-    }
-
-    onNotify?.(
-      'Proyek Bawaan Dipulihkan',
-      `${builtInsToRestore.length} proyek bawaan portofolio telah ditampilkan kembali.`
-    );
-  }, [canManagePortfolio, hiddenIdSet, isAdmin, user, onNotify]);
-
   // =========================================================================
   // ADMIN GALLERY PHOTO UPLOADER HANDLERS (EXISTING, PRESERVED)
   // =========================================================================
@@ -1087,26 +1048,6 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             >
               <Plus className="w-4 h-4 shrink-0" />
               <span>{isEn ? 'Add Project' : 'Tambah Proyek'}</span>
-            </button>
-          )}
-
-          {canManagePortfolio && deletedBuiltInCount > 0 && (
-            <button
-              type="button"
-              onClick={() => void handleRestoreBuiltInProjects()}
-              title={
-                isEn
-                  ? 'Restore deleted built-in portfolio projects'
-                  : 'Tampilkan kembali proyek bawaan yang dihapus'
-              }
-              className="px-3.5 py-2.5 rounded-full border border-[#E4DFD5] dark:border-[#2A352F] bg-white/80 dark:bg-[#141A17]/80 hover:border-[#1E5643] dark:hover:border-[#34D399] text-xs font-medium text-[#424D46] dark:text-[#C5D0C9] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>
-                {isEn
-                  ? `Restore · ${deletedBuiltInCount}`
-                  : `Pulihkan Bawaan · ${deletedBuiltInCount}`}
-              </span>
             </button>
           )}
 
