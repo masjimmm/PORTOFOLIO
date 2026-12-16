@@ -310,11 +310,22 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
   // Merge built-in projects (with overrides & deletions), custom projects, and uploaded gallery media
   const mergedProjects = useMemo<PortfolioProject[]>(() => {
-    // Dedupe: projects baked into sniData (e.g. Homestay Pilahan, Senja di
-    // Kemacetan) may also exist as cloud/admin custom records; drop custom
-    // records whose normalized title matches a visible built-in project.
+    // Dedupe: projects baked into sniData (e.g. Homestay Pilahan) may also
+    // exist as cloud/admin custom records; drop custom records whose
+    // normalized title matches a visible built-in project.
     const normalizeTitle = (title: string) =>
       title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    // Permanently removed non-architecture works (website/Facility
+    // Management dashboards and a traffic photo): never show cloud/admin
+    // copies of these titles again, even if old records resurface.
+    const removedTitles = new Set([
+      'dashboard general affairs ga operations',
+      'dashboard audit supervisi ppi',
+      'risk register fms ga',
+      'sikendi sistem kendali dokumen terintegrasi',
+      'senja di kemacetan',
+    ]);
+
     const visibleBuiltinTitles = new Set(
       PORTFOLIO_PROJECTS.filter((proj) => !hiddenIdSet.has(proj.id)).map((proj) =>
         normalizeTitle(combinedProjectRecords.get(proj.id)?.title || proj.title)
@@ -325,7 +336,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       if (
         !BUILTIN_PROJECT_IDS.has(rec.projectId) &&
         !hiddenIdSet.has(rec.projectId) &&
-        !visibleBuiltinTitles.has(normalizeTitle(rec.title))
+        !visibleBuiltinTitles.has(normalizeTitle(rec.title)) &&
+        !removedTitles.has(normalizeTitle(rec.title))
       ) {
         customOnlyList.push(buildPortfolioProjectFromRecord(rec));
       }

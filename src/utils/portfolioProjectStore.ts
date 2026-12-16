@@ -202,24 +202,13 @@ export function saveLocalPortfolioProjects(records: PortfolioProjectRecord[]): v
 }
 
 
-// Facility Management projects (ids 15-18) were accidentally hidden from the
-// public gallery, so they are always filtered out of the hidden-id lists below
-// and can no longer be hidden via admin. Other ids keep their hidden behaviour.
-const ALWAYS_VISIBLE_PROJECT_IDS = new Set([15, 16, 17, 18]);
-
-function withoutAlwaysVisibleIds(ids: number[]): number[] {
-  return ids.filter((id) => !ALWAYS_VISIBLE_PROJECT_IDS.has(id));
-}
-
 export function loadLocalHiddenProjectIds(): number[] {
   try {
     const raw = localStorage.getItem(LOCAL_HIDDEN_IDS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return withoutAlwaysVisibleIds(
-      parsed.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0)
-    );
+    return parsed.map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0);
   } catch {
     return [];
   }
@@ -426,7 +415,7 @@ export function subscribeHiddenPortfolioProjects(
       const ids = snap.docs
         .map((d) => Number(d.data().projectId))
         .filter((n) => Number.isFinite(n) && n > 0);
-      onHiddenIds(withoutAlwaysVisibleIds(ids));
+      onHiddenIds(ids);
     },
     (err) => {
       console.warn('Hidden portfolio projects subscription fallback:', err);
