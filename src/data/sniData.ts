@@ -7,6 +7,10 @@ import constructionResidenceImg from '../assets/images/construction_facade_envel
 import constructionBambooImg from '../assets/images/construction_bamboo_coastal_1795598775938.jpg';
 import renderCommercialCafeImg from '../assets/images/render_commercial_cafe_1795598775627.jpg';
 import renderWarmInteriorImg from '../assets/images/render_warm_interior_1795598775399.jpg';
+import fmDashboardGaImg from '../assets/images/fm-dashboard-ga.svg';
+import fmAuditPpiImg from '../assets/images/fm-audit-ppi.svg';
+import fmRiskRegisterImg from '../assets/images/fm-risk-register.svg';
+import fmSikendiImg from '../assets/images/fm-sikendi.svg';
 
 export interface SiteProfileData {
   brand: string;
@@ -109,6 +113,102 @@ export interface PortfolioProject {
 }
 
 export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
+  {
+    id: 15,
+    title: 'Dashboard General Affairs (GA Operations)',
+    category: 'Facility Management',
+    location: 'Mayapada Hospital Kuningan, Jakarta',
+    year: '2026',
+    status: 'Beroperasi',
+    tools: 'React · TypeScript · Firebase',
+    desc: 'Dashboard operasional General Affairs dan facility management yang memusatkan ringkasan pekerjaan, aset, inspeksi, pelaporan, operasional keamanan, dan SLA, dilengkapi modul checklist armada dan kebersihan serta ekspor laporan PDF/Excel.',
+    rev: 'Satu tampilan untuk memantau pekerjaan GA dan FMSGA tanpa membuka banyak laporan terpisah, dengan barcode/QR checklist dan sinkronisasi Google Sheets.',
+    image: fmDashboardGaImg,
+    gallery: [
+      {
+        id: 'p15-cover-1',
+        url: fmDashboardGaImg,
+        phase: 'render',
+        stageLabel: 'Tampilan Konsep Dashboard',
+        stageLabelEn: 'Dashboard Concept View',
+        caption: 'Ilustrasi konsep antarmuka Dashboard General Affairs (GA Operations) dengan data contoh, bukan data operasional.',
+        captionEn: 'Concept illustration of the Dashboard General Affairs (GA Operations) interface using sample data, not operational data.',
+        takenDate: 'Pengembangan · 2026',
+      },
+    ],
+  },
+  {
+    id: 16,
+    title: 'Dashboard Audit Supervisi PPI',
+    category: 'Facility Management',
+    location: 'Mayapada Hospital Kuningan, Jakarta',
+    year: '2026',
+    status: 'Beroperasi',
+    tools: 'React · TypeScript · Google Apps Script · Firebase',
+    desc: 'Aplikasi audit supervisi dan monitoring umum untuk pencatatan audit, analisis temuan, evaluasi tindak lanjut, pemantauan unit, dan rekap laporan, dilengkapi tanda tangan digital.',
+    rev: 'Alur audit dari input sampai tindak lanjut tercatat dalam satu sistem, dengan sinkronisasi Google Apps Script dan ekspor laporan PDF/Excel.',
+    image: fmAuditPpiImg,
+    gallery: [
+      {
+        id: 'p16-cover-1',
+        url: fmAuditPpiImg,
+        phase: 'render',
+        stageLabel: 'Tampilan Konsep Dashboard',
+        stageLabelEn: 'Dashboard Concept View',
+        caption: 'Ilustrasi konsep antarmuka Dashboard Audit Supervisi PPI dengan data contoh, bukan data operasional.',
+        captionEn: 'Concept illustration of the Dashboard Audit Supervisi PPI interface using sample data, not operational data.',
+        takenDate: 'Pengembangan · 2026',
+      },
+    ],
+  },
+  {
+    id: 17,
+    title: 'Risk Register FMS/GA',
+    category: 'Facility Management',
+    location: 'Mayapada Hospital Kuningan, Jakarta',
+    year: '2026',
+    status: 'Beroperasi',
+    tools: 'React · TypeScript · Google Sheets',
+    desc: 'Aplikasi risk register untuk mencatat, mengelompokkan, dan memantau risiko operasional beserta tindak lanjutnya, dengan matriks risiko 5×5, consolidated risk, risk priority, evaluasi semester, indikator mutu prioritas, dan PCRA.',
+    rev: 'Risiko operasional terpetakan secara terstruktur dan dapat diekspor ke Excel/PDF untuk pelaporan berkala.',
+    image: fmRiskRegisterImg,
+    gallery: [
+      {
+        id: 'p17-cover-1',
+        url: fmRiskRegisterImg,
+        phase: 'render',
+        stageLabel: 'Tampilan Konsep Dashboard',
+        stageLabelEn: 'Dashboard Concept View',
+        caption: 'Ilustrasi konsep antarmuka Risk Register FMS/GA dengan data contoh, bukan data operasional.',
+        captionEn: 'Concept illustration of the Risk Register FMS/GA interface using sample data, not operational data.',
+        takenDate: 'Pengembangan · 2026',
+      },
+    ],
+  },
+  {
+    id: 18,
+    title: 'SiKENDI — Sistem Kendali Dokumen Terintegrasi',
+    category: 'Facility Management',
+    location: 'Mayapada Hospital Kuningan, Jakarta',
+    year: '2026',
+    status: 'Beroperasi',
+    tools: 'React · TypeScript · Google Apps Script',
+    desc: 'Sistem kendali dokumen terintegrasi untuk pengelolaan dokumen terkendali: antrean persetujuan, revisi dokumen, penyusun SPO dan kebijakan, pencarian cerdas, linimasa kedaluwarsa, dan pemantauan kepatuhan unit.',
+    rev: 'Dokumen terkendali terlacak dengan QR code, pratinjau PDF terintegrasi, serta modul akreditasi, timesheet, dan audit log pendukung.',
+    image: fmSikendiImg,
+    gallery: [
+      {
+        id: 'p18-cover-1',
+        url: fmSikendiImg,
+        phase: 'render',
+        stageLabel: 'Tampilan Konsep Dashboard',
+        stageLabelEn: 'Dashboard Concept View',
+        caption: 'Ilustrasi konsep antarmuka SiKENDI — Sistem Kendali Dokumen Terintegrasi dengan data contoh, bukan data operasional.',
+        captionEn: 'Concept illustration of the SiKENDI — Sistem Kendali Dokumen Terintegrasi interface using sample data, not operational data.',
+        takenDate: 'Pengembangan · 2026',
+      },
+    ],
+  },
   {
     id: 1,
     title: 'Redesain Selubung FISIP UNSOED',
