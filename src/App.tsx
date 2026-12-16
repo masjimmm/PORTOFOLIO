@@ -116,6 +116,13 @@ import {
 } from './data/sniData';
 import { auth, db, handleFirestoreError, OperationType } from './firebase';
 import {
+  loadLocalHiddenProjectIds,
+  loadLocalPortfolioProjects,
+  subscribeHiddenPortfolioProjects,
+  subscribePublicPortfolioProjects,
+  type PortfolioProjectRecord,
+} from './utils/portfolioProjectStore';
+import {
   loadLocalCertificates,
   subscribeCertificateRecords,
   type CertificateRecord,
@@ -210,6 +217,51 @@ const ManagedSlotImg: React.FC<{
 function MainApp() {
   const [activeTab, setActiveTab] = useState<PageKey>('home');
   const [mobileMoreLabOpen, setMobileMoreLabOpen] = useState(false);
+
+  // Live portfolio count: built-in projects + admin/cloud projects, minus hidden ones.
+  // Mirrors the merge logic in PortfolioView so the home CTA matches the gallery total.
+  const [liveProjectRecords, setLiveProjectRecords] = useState<PortfolioProjectRecord[]>(() =>
+    loadLocalPortfolioProjects()
+  );
+  const [liveHiddenProjectIds, setLiveHiddenProjectIds] = useState<number[]>(() =>
+    loadLocalHiddenProjectIds()
+  );
+
+  useEffect(() => {
+    const unsubProjects = subscribePublicPortfolioProjects((rows) => {
+      setLiveProjectRecords((prev) => {
+        const byId = new Map<number, PortfolioProjectRecord>();
+        for (const rec of rows) byId.set(rec.projectId, rec);
+        for (const rec of prev) {
+          const existing = byId.get(rec.projectId);
+          if (!existing || (rec.updatedAtMs ?? 0) >= (existing.updatedAtMs ?? 0)) {
+            byId.set(rec.projectId, rec);
+          }
+        }
+        return Array.from(byId.values());
+      });
+    });
+    const unsubHidden = subscribeHiddenPortfolioProjects((ids) => {
+      setLiveHiddenProjectIds((prev) => Array.from(new Set([...prev, ...ids])));
+    });
+    return () => {
+      unsubProjects();
+      unsubHidden();
+    };
+  }, []);
+
+  const livePortfolioProjectCount = useMemo(() => {
+    const hidden = new Set(liveHiddenProjectIds);
+    const builtinIds = new Set(PORTFOLIO_PROJECTS.map((p) => p.id));
+    const visibleBuiltIns = PORTFOLIO_PROJECTS.filter((p) => !hidden.has(p.id)).length;
+    const customIds = new Set<number>();
+    for (const rec of liveProjectRecords) {
+      if (!builtinIds.has(rec.projectId) && !hidden.has(rec.projectId)) {
+        customIds.add(rec.projectId);
+      }
+    }
+    return visibleBuiltIns + customIds.size;
+  }, [liveProjectRecords, liveHiddenProjectIds]);
   const mobileMoreLabRef = useRef<HTMLDivElement | null>(null);
   const [lang, setLang] = useState<'id' | 'en'>('id');
   const [darkMode, setDarkMode] = useState(false);
@@ -1572,8 +1624,8 @@ function MainApp() {
                       >
                         <span className="truncate">
                           {isEn
-                            ? `${PORTFOLIO_PROJECTS.length} Works`
-                            : `Portofolio · ${PORTFOLIO_PROJECTS.length}`}
+                            ? `${livePortfolioProjectCount} Works`
+                            : `Portofolio · ${livePortfolioProjectCount}`}
                         </span>
                         <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
                       </button>
