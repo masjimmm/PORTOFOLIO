@@ -310,9 +310,23 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
   // Merge built-in projects (with overrides & deletions), custom projects, and uploaded gallery media
   const mergedProjects = useMemo<PortfolioProject[]>(() => {
+    // Dedupe: projects baked into sniData (e.g. Homestay Pilahan, Senja di
+    // Kemacetan) may also exist as cloud/admin custom records; drop custom
+    // records whose normalized title matches a visible built-in project.
+    const normalizeTitle = (title: string) =>
+      title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const visibleBuiltinTitles = new Set(
+      PORTFOLIO_PROJECTS.filter((proj) => !hiddenIdSet.has(proj.id)).map((proj) =>
+        normalizeTitle(combinedProjectRecords.get(proj.id)?.title || proj.title)
+      )
+    );
     const customOnlyList: PortfolioProject[] = [];
     for (const rec of combinedProjectRecords.values()) {
-      if (!BUILTIN_PROJECT_IDS.has(rec.projectId) && !hiddenIdSet.has(rec.projectId)) {
+      if (
+        !BUILTIN_PROJECT_IDS.has(rec.projectId) &&
+        !hiddenIdSet.has(rec.projectId) &&
+        !visibleBuiltinTitles.has(normalizeTitle(rec.title))
+      ) {
         customOnlyList.push(buildPortfolioProjectFromRecord(rec));
       }
     }

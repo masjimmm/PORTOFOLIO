@@ -254,9 +254,24 @@ function MainApp() {
     const hidden = new Set(liveHiddenProjectIds);
     const builtinIds = new Set(PORTFOLIO_PROJECTS.map((p) => p.id));
     const visibleBuiltIns = PORTFOLIO_PROJECTS.filter((p) => !hidden.has(p.id)).length;
+    // Same title dedupe as PortfolioView so the CTA count matches the gallery:
+    // cloud/admin copies of baked-in projects (Homestay Pilahan, Senja di
+    // Kemacetan) must not be counted twice.
+    const normalizeTitle = (title: string) =>
+      title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const recordById = new Map(liveProjectRecords.map((rec) => [rec.projectId, rec]));
+    const visibleBuiltinTitles = new Set(
+      PORTFOLIO_PROJECTS.filter((p) => !hidden.has(p.id)).map((p) =>
+        normalizeTitle(recordById.get(p.id)?.title || p.title)
+      )
+    );
     const customIds = new Set<number>();
     for (const rec of liveProjectRecords) {
-      if (!builtinIds.has(rec.projectId) && !hidden.has(rec.projectId)) {
+      if (
+        !builtinIds.has(rec.projectId) &&
+        !hidden.has(rec.projectId) &&
+        !visibleBuiltinTitles.has(normalizeTitle(rec.title))
+      ) {
         customIds.add(rec.projectId);
       }
     }
