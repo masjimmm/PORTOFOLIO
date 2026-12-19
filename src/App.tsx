@@ -577,7 +577,21 @@ function MainApp() {
         void recordVisitorHeartbeat();
       }
     }, 60_000);
-    return () => window.clearInterval(timer);
+    // Heartbeat segera saat halaman kembali ke depan, jangan menunggu interval
+    const handleReturn = () => {
+      if (document.visibilityState === 'visible') {
+        void recordVisitorHeartbeat();
+      }
+    };
+    document.addEventListener('visibilitychange', handleReturn);
+    window.addEventListener('pageshow', handleReturn);
+    window.addEventListener('focus', handleReturn);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleReturn);
+      window.removeEventListener('pageshow', handleReturn);
+      window.removeEventListener('focus', handleReturn);
+    };
   }, []);
 
   // 2. Real-time authenticated session presence + instant Kick & Block enforcement
@@ -618,8 +632,13 @@ function MainApp() {
 
     // Initial write + periodic heartbeat every 30s
     let hasWritten = false;
+    let lastHeartbeatAt = 0;
     const sendHeartbeat = async () => {
       if (kickedOrBlocked) return;
+      // Cegah heartbeat beruntun dari visibilitychange+pageshow+focus sekaligus
+      const now = Date.now();
+      if (now - lastHeartbeatAt < 5_000) return;
+      lastHeartbeatAt = now;
       const ok = await createOrHeartbeatUserSession(
         user,
         sessionId,
@@ -646,13 +665,31 @@ function MainApp() {
       }
     }, 30_000);
 
-    const handlePageHide = () => {
+    // Heartbeat segera saat halaman kembali terlihat (pindah aplikasi/tab,
+    // kunci layar, kembali dari bfcache), bukan menunggu interval 30 detik.
+    // Bila dokumen sesi sempat terhapus pagehide, heartbeat ini membuatnya lagi.
+    const handleReturn = () => {
+      if (document.visibilityState === 'visible') {
+        void sendHeartbeat();
+      }
+    };
+    document.addEventListener('visibilitychange', handleReturn);
+    window.addEventListener('pageshow', handleReturn);
+    window.addEventListener('focus', handleReturn);
+
+    const handlePageHide = (event: PageTransitionEvent) => {
+      // Halaman masuk bfcache: sesi jangan dihapus, pengguna bisa kembali
+      // ke halaman yang sama persis tanpa muat ulang.
+      if (event.persisted) return;
       void closeUserSession(sessionId);
     };
     window.addEventListener('pagehide', handlePageHide);
 
     return () => {
       window.clearInterval(heartbeatTimer);
+      document.removeEventListener('visibilitychange', handleReturn);
+      window.removeEventListener('pageshow', handleReturn);
+      window.removeEventListener('focus', handleReturn);
       window.removeEventListener('pagehide', handlePageHide);
       unsubBlock();
       unsubKick();
@@ -692,10 +729,31 @@ function MainApp() {
     };
   }, [isVerifiedAdmin]);
 
-  const liveOnlineSessionsCount = useMemo(
-    () => adminSessions.filter((s) => isSessionCurrentlyOnline(s)).length,
-    [adminSessions]
-  );
+  // Tick berkala agar sesi lain yang kedaluwarsa (>2 menit tanpa heartbeat)
+  // ikut turun dari hitungan walau tidak ada snapshot Firestore baru.
+  const [presenceNowTick, setPresenceNowTick] = useState(() => Date.now());
+  useEffect(() => {
+    if (!isVerifiedAdmin) return;
+    const timer = window.setInterval(() => setPresenceNowTick(Date.now()), 30_000);
+    return () => window.clearInterval(timer);
+  }, [isVerifiedAdmin]);
+
+  const liveOnlineSessionsCount = useMemo(() => {
+    const onlineSessions = adminSessions.filter((s) =>
+      isSessionCurrentlyOnline(s, presenceNowTick)
+    );
+    // Sesi sendiri selalu ikut terhitung selama halaman ini terbuka,
+    // termasuk saat dokumen sesinya belum/sudah tidak ada di daftar online
+    // Firestore (mis. baru kembali dari pindah aplikasi). Jadi badge tidak
+    // pernah 0 saat admin sendiri sedang membuka situs.
+    if (user) {
+      const ownSessionId = activeSessionIdRef.current ?? getOrCreateSessionId(user.uid);
+      if (!onlineSessions.some((s) => s.sessionId === ownSessionId)) {
+        return onlineSessions.length + 1;
+      }
+    }
+    return onlineSessions.length;
+  }, [adminSessions, presenceNowTick, user]);
 
   // 4. Export Login Gate: calculators are 100% public, exporting to PDF / Excel requires login
   const requireAuthForExport = useCallback(
