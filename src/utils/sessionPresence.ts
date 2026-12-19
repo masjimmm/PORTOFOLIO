@@ -2,6 +2,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  limit,
   onSnapshot,
   orderBy,
   query,
@@ -437,7 +438,7 @@ export function subscribeAdminActiveSessions(
   if (Array.isArray(cached) && cached.length > 0) onSessions(cached);
   return subscribeWithRetry<ActiveSessionRecord[]>(
     (emit, onError) => {
-      const q = query(collection(db, 'activeSessions'), orderBy('lastSeenAt', 'desc'));
+      const q = query(collection(db, 'activeSessions'), orderBy('lastSeenAt', 'desc'), limit(100));
       return onSnapshot(
         q,
         (snap) => {
@@ -462,8 +463,11 @@ export function subscribeAdminActiveSessions(
               lastSeenAtMs: toMs(data.lastSeenAt),
             };
           });
-          writeDeviceCache(ADMIN_SESSIONS_CACHE_KEY, rows.slice(0, 100));
-          emit(rows);
+          const prev = readDeviceCache<ActiveSessionRecord[]>(ADMIN_SESSIONS_CACHE_KEY) || [];
+          const merged = [...rows, ...prev.filter((p) => !rows.some((r) => r.sessionId === p.sessionId))]
+            .sort((a, b) => b.lastSeenAtMs - a.lastSeenAtMs).slice(0, 100);
+          writeDeviceCache(ADMIN_SESSIONS_CACHE_KEY, merged);
+          emit(merged);
         },
         () => onError()
       );
@@ -475,7 +479,7 @@ export function subscribeAdminActiveSessions(
 export function subscribeAdminBlockedUsers(
   onBlockedUsers: (users: BlockedUserRecord[]) => void
 ): () => void {
-  const q = query(collection(db, 'blockedUsers'), orderBy('blockedAt', 'desc'));
+  const q = query(collection(db, 'blockedUsers'), orderBy('blockedAt', 'desc'), limit(100));
   return onSnapshot(
     q,
     (snap) => {
@@ -521,7 +525,7 @@ export function subscribeAdminVisitorAnalytics(
   if (Array.isArray(cached) && cached.length > 0) onAnalytics(summarizeVisitors(cached));
   return subscribeWithRetry<VisitorAnalyticsSummary>(
     (emit, onError) => {
-      const q = query(collection(db, 'visitorLogs'), orderBy('lastSeenAt', 'desc'));
+      const q = query(collection(db, 'visitorLogs'), orderBy('lastSeenAt', 'desc'), limit(200));
       return onSnapshot(
         q,
         (snap) => {
@@ -540,8 +544,11 @@ export function subscribeAdminVisitorAnalytics(
               lastSeenAtMs: toMs(data.lastSeenAt),
             };
           });
-          writeDeviceCache(ADMIN_VISITORS_CACHE_KEY, visitors.slice(0, 200));
-          emit(summarizeVisitors(visitors));
+          const prevV = readDeviceCache<VisitorLogRecord[]>(ADMIN_VISITORS_CACHE_KEY) || [];
+          const mergedV = [...visitors, ...prevV.filter((p) => !visitors.some((v) => v.visitorId === p.visitorId))]
+            .sort((a, b) => b.lastSeenAtMs - a.lastSeenAtMs).slice(0, 200);
+          writeDeviceCache(ADMIN_VISITORS_CACHE_KEY, mergedV);
+          emit(summarizeVisitors(mergedV));
         },
         () => onError()
       );

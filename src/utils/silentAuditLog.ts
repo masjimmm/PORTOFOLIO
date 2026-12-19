@@ -227,7 +227,7 @@ function writeCachedAuditLogs(rows: ActivityAuditLogRecord[]): void {
   try {
     if (typeof window === 'undefined' || !window.localStorage) return;
     // Parameter payloads are bulky; the history list only needs the summary.
-    const slim = rows.slice(0, 150).map((r) => ({ ...r, parametersPayload: '{}' }));
+    const slim = rows.slice(0, 300).map((r) => ({ ...r, parametersPayload: '{}' }));
     window.localStorage.setItem(ADMIN_AUDIT_CACHE_KEY, JSON.stringify(slim));
   } catch {
     // Ignore storage quota / private mode errors.
@@ -249,7 +249,7 @@ export function subscribeAdminActivityAuditLogs(
     const q = query(
       collection(db, 'activityAuditLogs'),
       orderBy('createdAt', 'desc'),
-      limit(150)
+      limit(300)
     );
     unsub = onSnapshot(
       q,
@@ -287,8 +287,11 @@ export function subscribeAdminActivityAuditLogs(
             createdAtIso: String(data.createdAtIso || new Date().toISOString()),
           };
         });
-        writeCachedAuditLogs(rows);
-        onData(rows);
+        const prevLogs = readCachedAuditLogs();
+        const mergedLogs = [...rows, ...prevLogs.filter((p) => !rows.some((r) => r.logId === p.logId))]
+          .sort((a, b) => b.createdAtIso.localeCompare(a.createdAtIso)).slice(0, 300);
+        writeCachedAuditLogs(mergedLogs);
+        onData(mergedLogs);
       },
       (err) => {
         if (onError) onError(err);

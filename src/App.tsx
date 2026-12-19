@@ -791,10 +791,8 @@ function MainApp() {
 
   useEffect(() => {
     if (!isVerifiedAdmin) {
-      setAdminSessions([]);
-      setAdminBlockedUsers([]);
-      setAdminSubmissions([]);
-      setAdminAuditLogs([]);
+      // Jangan kosongkan riwayat: cache perangkat tetap ditampilkan
+      // selama auth belum terverifikasi / Firestore kena kuota.
       return;
     }
     const unsubSessions = subscribeAdminActiveSessions(setAdminSessions);
