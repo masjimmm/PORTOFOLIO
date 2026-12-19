@@ -301,31 +301,9 @@
     0 0 22px -6px rgba(16, 185, 129, 0.24);
 }
 
-/* Cursor-responsive subtle specular sheen layer (desktop fine-pointer only) */
+/* Efek silau/kilau dihapus atas permintaan pemilik: foto dan kartu tampil bersih */
 .glass-specular-sweep {
   position: relative;
-  overflow: hidden;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .glass-specular-sweep::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0;
-    background: radial-gradient(
-      240px circle at var(--sheen-x, 50%) var(--sheen-y, 50%),
-      rgba(52, 211, 153, 0.18),
-      rgba(255, 255, 255, 0.12) 32%,
-      transparent 70%
-    );
-    transition: opacity 0.24s ease;
-  }
-
-  .glass-specular-sweep:hover::after {
-    opacity: 1;
-  }
 }
 
 /* Authentic Frosted Image Hover Overlay (Strict Dark-Forest Scrim + Luminous Pill) */
@@ -346,28 +324,9 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
-/* Subtle Diagonal Glass Light Sweep (desktop fine-pointer only) */
+/* Lapisan kilau diagonal dihapus: tidak ada silau di atas gambar */
 .rab-sheen-layer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    115deg,
-    transparent 24%,
-    rgba(52, 211, 153, 0.14) 40%,
-    rgba(255, 255, 255, 0.36) 50%,
-    rgba(52, 211, 153, 0.14) 60%,
-    transparent 76%
-  );
-  transform: translateX(-140%) skewX(-18deg);
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  z-index: 10;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .group:hover .rab-sheen-layer {
-    transform: translateX(140%) skewX(-18deg);
-  }
+  display: none;
 }
 
 @keyframes rabOrbFloat {

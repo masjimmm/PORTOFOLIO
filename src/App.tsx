@@ -1325,7 +1325,6 @@ function MainApp() {
                   priority
                   className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                 />
-                <div className="rab-sheen-layer" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0E1512]/88 via-[#0E1512]/38 to-[#0E1512]/10" />
                 {authReady && isVerifiedAdmin && (
                   <AdminImageEditTrigger
@@ -1687,7 +1686,6 @@ function MainApp() {
                         priority
                         className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
                       />
-                      <div className="rab-sheen-layer" />
                       {authReady && isVerifiedAdmin && (
                         <AdminImageEditTrigger
                           slotId="home-architect-portrait"

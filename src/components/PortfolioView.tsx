@@ -1043,7 +1043,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-          <div className="relative flex-1 sm:w-64">
+          <div className="relative basis-full sm:basis-auto sm:w-64">
             <Search className="w-4 h-4 text-[#737F78] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
@@ -1066,7 +1066,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                   openCreateProjectForm();
                 }
               }}
-              className={`px-4 py-2.5 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-sm ${
+              className={`px-4 py-2.5 rounded-full border text-xs font-semibold inline-flex flex-1 sm:flex-none justify-center items-center gap-1.5 transition-all whitespace-nowrap cursor-pointer shadow-sm ${
                 projectFormOpen && editingProjectId === null
                   ? 'bg-[#164233] border-[#164233] text-white dark:bg-[#10B981] dark:border-[#10B981] dark:text-[#0B1411]'
                   : 'bg-[#1E5643] hover:bg-[#164233] border-[#1E5643] text-white dark:bg-[#34D399] dark:hover:bg-[#10B981] dark:border-[#34D399] dark:text-[#0B1411]'
@@ -1084,7 +1084,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 setProjectFormOpen(false);
                 setUploadPanelOpen((v) => !v);
               }}
-              className={`px-4 py-2.5 rounded-full border text-xs font-medium inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`px-4 py-2.5 rounded-full border text-xs font-medium inline-flex flex-1 sm:flex-none justify-center items-center gap-2 transition-colors whitespace-nowrap cursor-pointer ${
                 uploadPanelOpen
                   ? 'bg-[#1E5643] border-[#1E5643] text-white dark:bg-[#34D399] dark:border-[#34D399] dark:text-[#0B1411]'
                   : 'bg-white/80 dark:bg-[#141A17]/80 border-[#E4DFD5] dark:border-[#2A352F] hover:border-[#1E5643] dark:hover:border-[#34D399] text-[#171B18] dark:text-[#EEF1EF] shadow-xs'
@@ -1776,6 +1776,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             layoutGroupId="portfolio-cat-liquid-tabs"
             ariaLabel="Filter kategori portofolio"
             size="md"
+            wrap
             onSelect={(cat) => {
               setActiveCat(cat);
             }}
@@ -1897,7 +1898,6 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                         />
-                        <div className="rab-sheen-layer" />
 
                         {/* Status Pill: Interactive 1-click editor for Admin ONLY, read-only badge for visitors */}
                         {canManagePortfolio ? (
