@@ -3,6 +3,7 @@ const CURRENT_STORAGE_SCHEMA = '2026-04-perf-v1';
 
 const KNOWN_JSON_KEYS = [
   'gbl_site_profile_cache_v1',
+  'gbl_admin_sync_config_cache_v1',
   'gbl_climate_scenarios_v1',
   'gbl_latest_envelope_rab_sync_v1',
   'gbl_custom_materials_v1',

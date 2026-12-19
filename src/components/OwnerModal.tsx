@@ -45,7 +45,8 @@ import {
 import {
   exportAdminMasterExcelXlsx,
   generateMasterAdminAppsScriptCode,
-  loadAdminSyncConfig,
+  getDeviceCachedAdminSyncConfig,
+  loadAdminSyncConfigWithStatus,
   pushAllSubmissionsToAdminSheet,
   saveAdminSyncConfig,
   type CalculatorSubmissionRecord,
@@ -171,6 +172,10 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
   const [auditSearch, setAuditSearch] = useState('');
   const [auditModuleFilter, setAuditModuleFilter] = useState<'ALL' | AuditCalcType>('ALL');
   const [masterSheetUrl, setMasterSheetUrl] = useState('');
+  const [savedMasterSheetUrl, setSavedMasterSheetUrl] = useState('');
+  const [syncCfgLoaded, setSyncCfgLoaded] = useState(false);
+  const [copiedMasterUrl, setCopiedMasterUrl] = useState(false);
+  const masterUrlDirtyRef = React.useRef(false);
   const [autoMirror, setAutoMirror] = useState(false);
   const [savingSyncCfg, setSavingSyncCfg] = useState(false);
   const [pushingMaster, setPushingMaster] = useState(false);
@@ -193,14 +198,64 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
       setHeroBgUrl(profile.heroBgUrl);
       setBlockingSession(null);
       setNowTick(Date.now());
-      if (isVerifiedAdmin) {
-        void loadAdminSyncConfig(true).then((cfg) => {
-          setMasterSheetUrl(cfg.appsScriptUrl);
-          setAutoMirror(cfg.autoMirrorEnabled);
-        });
-      }
     }
   }, [open, initialTab, profile, isVerifiedAdmin]);
+
+  // Load Apps Script sync config: show the device cache instantly, then keep
+  // retrying the Firestore read until it succeeds (quota/offline safe), so a
+  // stored URL never appears lost and an empty field is never saved over it.
+  useEffect(() => {
+    if (!open || !isVerifiedAdmin) return;
+    let cancelled = false;
+    let retryTimer: number | undefined;
+    let inFlight = false;
+    let loadDone = false;
+    masterUrlDirtyRef.current = false;
+    setSyncCfgLoaded(false);
+    const deviceCached = getDeviceCachedAdminSyncConfig();
+    if (deviceCached) {
+      setMasterSheetUrl(deviceCached.appsScriptUrl);
+      setSavedMasterSheetUrl(deviceCached.appsScriptUrl);
+      setAutoMirror(deviceCached.autoMirrorEnabled);
+    }
+    const attempt = async (delayMs: number) => {
+      if (cancelled || inFlight || loadDone) return;
+      inFlight = true;
+      const { config, loaded } = await loadAdminSyncConfigWithStatus(true);
+      inFlight = false;
+      if (cancelled) return;
+      if (loaded) {
+        loadDone = true;
+        setSyncCfgLoaded(true);
+        setSavedMasterSheetUrl(config.appsScriptUrl);
+        if (!masterUrlDirtyRef.current) {
+          setMasterSheetUrl(config.appsScriptUrl);
+          setAutoMirror(config.autoMirrorEnabled);
+        }
+        return;
+      }
+      if (config.appsScriptUrl && !masterUrlDirtyRef.current) {
+        setMasterSheetUrl(config.appsScriptUrl);
+        setSavedMasterSheetUrl(config.appsScriptUrl);
+        setAutoMirror(config.autoMirrorEnabled);
+      }
+      retryTimer = window.setTimeout(() => void attempt(Math.min(delayMs * 2, 300_000)), delayMs);
+    };
+    void attempt(15_000);
+    const retryNow = () => {
+      if (document.visibilityState === 'visible') void attempt(15_000);
+    };
+    document.addEventListener('visibilitychange', retryNow);
+    window.addEventListener('online', retryNow);
+    window.addEventListener('focus', retryNow);
+    return () => {
+      cancelled = true;
+      if (retryTimer) window.clearTimeout(retryTimer);
+      document.removeEventListener('visibilitychange', retryNow);
+      window.removeEventListener('online', retryNow);
+      window.removeEventListener('focus', retryNow);
+    };
+  }, [open, isVerifiedAdmin]);
 
   useEffect(() => {
     if (!open) return;
@@ -1066,24 +1121,79 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                           >
                             URL Web App Google Apps Script Master Anda
                           </label>
-                          <input
-                            id="admin-master-apps-script-url"
-                            type="url"
-                            value={masterSheetUrl}
-                            onChange={(e) => setMasterSheetUrl(e.target.value)}
-                            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
-                            className="w-full px-3 py-2 rounded-xl border border-[#C6E1D5] dark:border-[#244739] bg-white dark:bg-[#0D110F] text-xs font-mono-data text-[#171B18] dark:text-[#EEF1EF]"
-                          />
+                          <div className="flex items-start gap-2">
+                            <textarea
+                              id="admin-master-apps-script-url"
+                              value={masterSheetUrl}
+                              onChange={(e) => {
+                                masterUrlDirtyRef.current = true;
+                                setMasterSheetUrl(e.target.value);
+                              }}
+                              placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+                              rows={2}
+                              dir="ltr"
+                              autoComplete="off"
+                              autoCapitalize="off"
+                              spellCheck={false}
+                              className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#C6E1D5] dark:border-[#244739] bg-white dark:bg-[#0D110F] text-xs font-mono-data text-[#171B18] dark:text-[#EEF1EF] break-all resize-none"
+                            />
+                            <button
+                              type="button"
+                              disabled={!masterSheetUrl.trim()}
+                              onClick={async () => {
+                                try {
+                                  await navigator.clipboard.writeText(masterSheetUrl.trim());
+                                  setCopiedMasterUrl(true);
+                                  setTimeout(() => setCopiedMasterUrl(false), 2200);
+                                } catch {
+                                  const el = document.getElementById(
+                                    'admin-master-apps-script-url'
+                                  ) as HTMLTextAreaElement | null;
+                                  el?.focus();
+                                  el?.select();
+                                }
+                              }}
+                              className="shrink-0 px-3 py-2 rounded-xl border border-[#1E5643]/30 dark:border-[#34D399]/30 bg-white dark:bg-[#141A17] text-[11px] font-medium text-[#1E5643] dark:text-[#6EE7B7] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                            >
+                              {copiedMasterUrl ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                              <span>{copiedMasterUrl ? 'Tersalin!' : 'Salin'}</span>
+                            </button>
+                          </div>
+                          <p className="mt-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
+                            {savedMasterSheetUrl
+                              ? `URL tersimpan · ${savedMasterSheetUrl.length} karakter${masterSheetUrl.trim() !== savedMasterSheetUrl ? ' · ada perubahan belum disimpan' : ''}`
+                              : syncCfgLoaded
+                                ? 'Belum ada URL tersimpan.'
+                                : 'Memuat URL tersimpan…'}
+                          </p>
                         </div>
                         <div className="lg:col-span-5 flex flex-wrap items-end gap-2 lg:pt-5">
                           <button
                             type="button"
                             disabled={savingSyncCfg}
                             onClick={async () => {
+                              const trimmedUrl = masterSheetUrl.trim();
+                              let allowClear = false;
+                              if (!trimmedUrl && savedMasterSheetUrl) {
+                                allowClear = window.confirm(
+                                  'Kolom URL kosong. Yakin ingin menghapus URL Apps Script yang tersimpan? Sinkronisasi ke Sheets akan berhenti.'
+                                );
+                                if (!allowClear) return;
+                              } else if (!trimmedUrl && !syncCfgLoaded) {
+                                setSyncFeedback(
+                                  'URL tersimpan belum berhasil dimuat, penyimpanan kosong ditolak agar tidak menimpa data di cloud. Tunggu sebentar lalu coba lagi.'
+                                );
+                                return;
+                              }
                               setSavingSyncCfg(true);
                               setSyncFeedback(null);
                               try {
-                                const saved = await saveAdminSyncConfig(masterSheetUrl, autoMirror);
+                                const saved = await saveAdminSyncConfig(masterSheetUrl, autoMirror, {
+                                  allowClear,
+                                });
+                                masterUrlDirtyRef.current = false;
+                                setSyncCfgLoaded(true);
+                                setSavedMasterSheetUrl(saved.appsScriptUrl);
                                 setMasterSheetUrl(saved.appsScriptUrl);
                                 setAutoMirror(saved.autoMirrorEnabled);
                                 setSyncFeedback('Pengaturan Google Apps Script Master tersimpan khusus Admin.');

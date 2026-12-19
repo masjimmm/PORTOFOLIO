@@ -63,6 +63,10 @@ export interface AdminSyncConfig {
 }
 
 let cachedAdminSyncConfig: { value: AdminSyncConfig; fetchedAt: number } | null = null;
+// True once the sync config has been read from Firestore (or saved) at least
+// once this session. Used to refuse an empty save that could overwrite a
+// stored Apps Script URL when the load actually failed (e.g. quota 429).
+let adminSyncConfigLoadSucceeded = false;
 
 function clampNum(v: number, min: number, max: number, decimals = 2): number {
   const safe = Number.isFinite(v) ? v : min;
@@ -75,49 +79,121 @@ function makeValidDocId(prefix: string): string {
   return `${prefix}_${Date.now()}_${rand}`.replace(/[^a-zA-Z0-9_-]/g, '');
 }
 
+const ADMIN_SYNC_CONFIG_CACHE_KEY = 'gbl_admin_sync_config_cache_v1';
+
+function readDeviceCachedAdminSyncConfig(): AdminSyncConfig | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(ADMIN_SYNC_CONFIG_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<AdminSyncConfig>;
+    if (typeof parsed.appsScriptUrl !== 'string') return null;
+    return {
+      appsScriptUrl: parsed.appsScriptUrl,
+      autoMirrorEnabled: Boolean(parsed.autoMirrorEnabled),
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writeDeviceCachedAdminSyncConfig(cfg: AdminSyncConfig): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(
+      ADMIN_SYNC_CONFIG_CACHE_KEY,
+      JSON.stringify({ ...cfg, cachedAt: new Date().toISOString() })
+    );
+  } catch {
+    // Ignore storage quota / private mode errors.
+  }
+}
+
+/**
+ * Admin-only: last sync config successfully loaded on this device, for instant
+ * display while Firestore is re-read (and as fallback when quota is exhausted).
+ */
+export function getDeviceCachedAdminSyncConfig(): AdminSyncConfig | null {
+  if (!isCurrentUserVerifiedAdmin()) return null;
+  return readDeviceCachedAdminSyncConfig();
+}
+
+export interface AdminSyncConfigLoadResult {
+  config: AdminSyncConfig;
+  /** True only when Firestore was actually read (or a fresh in-memory copy used). */
+  loaded: boolean;
+}
+
 /**
  * Admin-only: Load admin's Google Apps Script bridge settings from /siteSettings/syncConfig.
  * Never queries Firestore for non-admin visitors so backend URLs are strictly isolated.
+ * On read failure (offline/quota) returns the device-cached config with
+ * loaded=false instead of an empty config, so a stored URL never looks lost
+ * and an empty save cannot silently overwrite it.
  */
-export async function loadAdminSyncConfig(forceRefresh = false): Promise<AdminSyncConfig> {
+export async function loadAdminSyncConfigWithStatus(
+  forceRefresh = false
+): Promise<AdminSyncConfigLoadResult> {
   if (!isCurrentUserVerifiedAdmin()) {
-    return { appsScriptUrl: '', autoMirrorEnabled: false };
+    return { config: { appsScriptUrl: '', autoMirrorEnabled: false }, loaded: false };
   }
   const now = Date.now();
   if (!forceRefresh && cachedAdminSyncConfig && now - cachedAdminSyncConfig.fetchedAt < 60_000) {
-    return cachedAdminSyncConfig.value;
+    return { config: cachedAdminSyncConfig.value, loaded: adminSyncConfigLoadSucceeded };
   }
   try {
     const snap = await getDoc(doc(db, 'siteSettings', 'syncConfig'));
-    if (snap.exists()) {
-      const data = snap.data();
-      const cfg: AdminSyncConfig = {
-        appsScriptUrl: typeof data.appsScriptUrl === 'string' ? data.appsScriptUrl : '',
-        autoMirrorEnabled: Boolean(data.autoMirrorEnabled),
-      };
-      cachedAdminSyncConfig = { value: cfg, fetchedAt: now };
-      return cfg;
-    }
+    const cfg: AdminSyncConfig = snap.exists()
+      ? {
+          appsScriptUrl:
+            typeof snap.data().appsScriptUrl === 'string' ? snap.data().appsScriptUrl : '',
+          autoMirrorEnabled: Boolean(snap.data().autoMirrorEnabled),
+        }
+      : { appsScriptUrl: '', autoMirrorEnabled: false };
+    cachedAdminSyncConfig = { value: cfg, fetchedAt: now };
+    adminSyncConfigLoadSucceeded = true;
+    writeDeviceCachedAdminSyncConfig(cfg);
+    return { config: cfg, loaded: true };
   } catch {
-    // Gracefully return empty config if not set or offline
+    const deviceCached = readDeviceCachedAdminSyncConfig();
+    if (deviceCached) return { config: deviceCached, loaded: false };
+    return { config: { appsScriptUrl: '', autoMirrorEnabled: false }, loaded: false };
   }
-  const fallback: AdminSyncConfig = { appsScriptUrl: '', autoMirrorEnabled: false };
-  cachedAdminSyncConfig = { value: fallback, fetchedAt: now };
-  return fallback;
+}
+
+export async function loadAdminSyncConfig(forceRefresh = false): Promise<AdminSyncConfig> {
+  const { config } = await loadAdminSyncConfigWithStatus(forceRefresh);
+  return config;
 }
 
 /**
  * Admin-only: Persist Google Apps Script Web App URL & auto-mirror flag to Firestore.
+ * Saving an empty URL is refused unless allowClear is explicit, so a failed
+ * load (empty field) can never overwrite the stored URL by accident.
  */
 export async function saveAdminSyncConfig(
   appsScriptUrl: string,
-  autoMirrorEnabled: boolean
+  autoMirrorEnabled: boolean,
+  options?: { allowClear?: boolean }
 ): Promise<AdminSyncConfig> {
   const trimmed = appsScriptUrl.trim();
   if (trimmed) {
     const check = validateAppsScriptUrl(trimmed);
     if (!check.valid) {
       throw new Error(check.reason || 'URL Google Apps Script tidak valid.');
+    }
+  } else if (!options?.allowClear) {
+    const knownUrl =
+      cachedAdminSyncConfig?.value.appsScriptUrl || readDeviceCachedAdminSyncConfig()?.appsScriptUrl;
+    if (knownUrl) {
+      throw new Error(
+        'Kolom URL kosong, penyimpanan dibatalkan agar URL Apps Script tersimpan tidak tertimpa. Isi URL-nya, atau kosongkan secara eksplisit bila memang ingin menghapus.'
+      );
+    }
+    if (!adminSyncConfigLoadSucceeded) {
+      throw new Error(
+        'URL tersimpan belum berhasil dimuat, penyimpanan kosong ditolak agar tidak menimpa data di cloud. Tunggu pemuatan selesai lalu coba lagi.'
+      );
     }
   }
   const payload = {
@@ -131,6 +207,8 @@ export async function saveAdminSyncConfig(
     autoMirrorEnabled: payload.autoMirrorEnabled,
   };
   cachedAdminSyncConfig = { value: next, fetchedAt: Date.now() };
+  adminSyncConfigLoadSucceeded = true;
+  writeDeviceCachedAdminSyncConfig(next);
   return next;
 }
 
