@@ -47,6 +47,7 @@ import {
   generateMasterAdminAppsScriptCode,
   getDeviceCachedAdminSyncConfig,
   loadAdminSyncConfigWithStatus,
+  pushAccessSessionsToAdminSheet,
   pushAllSubmissionsToAdminSheet,
   saveAdminSyncConfig,
   type CalculatorSubmissionRecord,
@@ -328,6 +329,18 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
     unsynced.forEach((l) => mirroredAuditIdsRef.current.add(l.logId));
     void pushAuditLogsToAdminSheet(masterSheetUrl, unsynced).catch(() => undefined);
   }, [isVerifiedAdmin, autoMirror, masterSheetUrl, activityAuditLogs]);
+
+  // Mirror login-session history to the access database spreadsheet
+  // (tab Sesi_Login) while the admin panel is open, at most every 2 minutes.
+  const lastSessionsPushRef = React.useRef(0);
+  useEffect(() => {
+    if (!open || !isVerifiedAdmin || !autoMirror || !masterSheetUrl.trim()) return;
+    if (activeSessions.length === 0) return;
+    const now = Date.now();
+    if (now - lastSessionsPushRef.current < 120_000) return;
+    lastSessionsPushRef.current = now;
+    void pushAccessSessionsToAdminSheet(masterSheetUrl, activeSessions).catch(() => undefined);
+  }, [open, isVerifiedAdmin, autoMirror, masterSheetUrl, activeSessions]);
 
   const actionBadgeLabel = (action: AuditActionType): string => {
     switch (action) {
@@ -861,6 +874,11 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                         Admin
                                       </span>
                                     )}
+                                    {ses.isOwnSession && (
+                                      <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#0E7490]/15 text-[#0E7490] dark:text-[#38BDF8]">
+                                        Sesi ini
+                                      </span>
+                                    )}
                                     {isAlreadyBlocked && (
                                       <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#B85D38] text-white">
                                         Diblokir
@@ -1226,8 +1244,23 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                   masterSheetUrl,
                                   calculatorSubmissions
                                 );
-                                setSyncFeedback(res.message);
-                                onNotify?.('Sinkronisasi Sheets Berhasil', res.message);
+                                let extra = '';
+                                if (activityAuditLogs.length > 0) {
+                                  const auditRes = await pushAuditLogsToAdminSheet(
+                                    masterSheetUrl,
+                                    activityAuditLogs
+                                  );
+                                  extra += ` ${auditRes.message}`;
+                                }
+                                if (activeSessions.length > 0) {
+                                  const sesRes = await pushAccessSessionsToAdminSheet(
+                                    masterSheetUrl,
+                                    activeSessions
+                                  );
+                                  extra += ` ${sesRes.message}`;
+                                }
+                                setSyncFeedback(res.message + extra);
+                                onNotify?.('Sinkronisasi Sheets Berhasil', res.message + extra);
                               } catch (err) {
                                 const msg = err instanceof Error ? err.message : 'Gagal sinkronisasi ke Sheets.';
                                 setSyncFeedback(msg);

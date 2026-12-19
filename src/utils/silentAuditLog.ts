@@ -210,56 +210,116 @@ export async function recordSilentActivityAudit(input: SilentAuditInput): Promis
 /**
  * Admin-only real-time subscription to visitor & user activity audit logs (bounded to latest 150 records).
  */
+const ADMIN_AUDIT_CACHE_KEY = 'gbl_admin_audit_logs_cache_v1';
+
+function readCachedAuditLogs(): ActivityAuditLogRecord[] {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return [];
+    const raw = window.localStorage.getItem(ADMIN_AUDIT_CACHE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as ActivityAuditLogRecord[]) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCachedAuditLogs(rows: ActivityAuditLogRecord[]): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    // Parameter payloads are bulky; the history list only needs the summary.
+    const slim = rows.slice(0, 150).map((r) => ({ ...r, parametersPayload: '{}' }));
+    window.localStorage.setItem(ADMIN_AUDIT_CACHE_KEY, JSON.stringify(slim));
+  } catch {
+    // Ignore storage quota / private mode errors.
+  }
+}
+
 export function subscribeAdminActivityAuditLogs(
   onData: (rows: ActivityAuditLogRecord[]) => void,
   onError?: (err: unknown) => void
 ): () => void {
-  const q = query(
-    collection(db, 'activityAuditLogs'),
-    orderBy('createdAt', 'desc'),
-    limit(150)
-  );
-  return onSnapshot(
-    q,
-    (snap) => {
-      const rows: ActivityAuditLogRecord[] = snap.docs.map((d) => {
-        const data = d.data();
-        const dt = data.deviceType;
-        const deviceType: DeviceCategory =
-          dt === 'Mobile' || dt === 'Tablet' || dt === 'Desktop' ? dt : 'Desktop';
-        const st = data.sessionStatus;
-        const sessionStatus: AuditSessionStatus =
-          st === 'admin' || st === 'authenticated' || st === 'guest' ? st : 'guest';
-        return {
-          logId: String(data.logId || d.id),
-          visitorId: String(data.visitorId || ''),
-          sessionStatus,
-          userId: String(data.userId || ''),
-          userName: String(data.userName || 'Pengunjung Publik'),
-          userEmail: String(data.userEmail || ''),
-          actionType: (data.actionType as AuditActionType) || 'CALC_UPDATE',
-          calcType: (data.calcType as AuditCalcType) || 'OTTV',
-          city: String(data.city || 'Indonesia'),
-          typologyName: String(data.typologyName || 'Bangunan Gedung'),
-          areaM2: Number(data.areaM2 || 0),
-          primaryMetric: Number(data.primaryMetric || 0),
-          metricLabel: String(data.metricLabel || '-'),
-          pass: Boolean(data.pass),
-          summary: String(data.summary || ''),
-          parametersPayload: String(data.parametersPayload || '{}'),
-          deviceType,
-          os: String(data.os || 'Web'),
-          browser: String(data.browser || 'Browser'),
-          deviceLabel: String(data.deviceLabel || deviceType),
-          createdAtIso: String(data.createdAtIso || new Date().toISOString()),
-        };
-      });
-      onData(rows);
-    },
-    (err) => {
-      if (onError) onError(err);
+  const cached = readCachedAuditLogs();
+  if (cached.length > 0) onData(cached);
+  let cancelled = false;
+  let unsub: (() => void) | null = null;
+  let retryTimer: number | undefined;
+  let delayMs = 15_000;
+  const start = () => {
+    if (cancelled) return;
+    const q = query(
+      collection(db, 'activityAuditLogs'),
+      orderBy('createdAt', 'desc'),
+      limit(150)
+    );
+    unsub = onSnapshot(
+      q,
+      (snap) => {
+        delayMs = 15_000;
+        const rows: ActivityAuditLogRecord[] = snap.docs.map((d) => {
+          const data = d.data();
+          const dt = data.deviceType;
+          const deviceType: DeviceCategory =
+            dt === 'Mobile' || dt === 'Tablet' || dt === 'Desktop' ? dt : 'Desktop';
+          const st = data.sessionStatus;
+          const sessionStatus: AuditSessionStatus =
+            st === 'admin' || st === 'authenticated' || st === 'guest' ? st : 'guest';
+          return {
+            logId: String(data.logId || d.id),
+            visitorId: String(data.visitorId || ''),
+            sessionStatus,
+            userId: String(data.userId || ''),
+            userName: String(data.userName || 'Pengunjung Publik'),
+            userEmail: String(data.userEmail || ''),
+            actionType: (data.actionType as AuditActionType) || 'CALC_UPDATE',
+            calcType: (data.calcType as AuditCalcType) || 'OTTV',
+            city: String(data.city || 'Indonesia'),
+            typologyName: String(data.typologyName || 'Bangunan Gedung'),
+            areaM2: Number(data.areaM2 || 0),
+            primaryMetric: Number(data.primaryMetric || 0),
+            metricLabel: String(data.metricLabel || '-'),
+            pass: Boolean(data.pass),
+            summary: String(data.summary || ''),
+            parametersPayload: String(data.parametersPayload || '{}'),
+            deviceType,
+            os: String(data.os || 'Web'),
+            browser: String(data.browser || 'Browser'),
+            deviceLabel: String(data.deviceLabel || deviceType),
+            createdAtIso: String(data.createdAtIso || new Date().toISOString()),
+          };
+        });
+        writeCachedAuditLogs(rows);
+        onData(rows);
+      },
+      (err) => {
+        if (onError) onError(err);
+        if (cancelled) return;
+        // Quota/offline: keep showing the device cache and resubscribe later
+        // instead of emptying the access history.
+        retryTimer = window.setTimeout(start, delayMs);
+        delayMs = Math.min(delayMs * 2, 300_000);
+      }
+    );
+  };
+  start();
+  const retryNow = () => {
+    if (cancelled || document.visibilityState !== 'visible') return;
+    if (retryTimer) {
+      window.clearTimeout(retryTimer);
+      retryTimer = undefined;
+      start();
     }
-  );
+  };
+  document.addEventListener('visibilitychange', retryNow);
+  window.addEventListener('online', retryNow);
+  window.addEventListener('focus', retryNow);
+  return () => {
+    cancelled = true;
+    if (retryTimer) window.clearTimeout(retryTimer);
+    document.removeEventListener('visibilitychange', retryNow);
+    window.removeEventListener('online', retryNow);
+    window.removeEventListener('focus', retryNow);
+    if (unsub) unsub();
+  };
 }
 
 /**

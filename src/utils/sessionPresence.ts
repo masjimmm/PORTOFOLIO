@@ -36,6 +36,8 @@ export interface ActiveSessionRecord {
   forceLogout: boolean;
   createdAtMs: number;
   lastSeenAtMs: number;
+  /** True only for the signed-in admin's own session on this device. */
+  isOwnSession?: boolean;
 }
 
 export interface BlockedUserRecord {
@@ -356,39 +358,117 @@ export function subscribeMyBlockStatus(
 // ADMIN-ONLY REAL-TIME SUBSCRIPTIONS & MODERATION CONTROLS
 // =========================================================================
 
+
+const ADMIN_SESSIONS_CACHE_KEY = 'gbl_admin_active_sessions_cache_v1';
+const ADMIN_VISITORS_CACHE_KEY = 'gbl_admin_visitor_logs_cache_v1';
+
+function readDeviceCache<T>(key: string): T | null {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return null;
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDeviceCache(key: string, value: unknown): void {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    window.localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota / private mode errors.
+  }
+}
+
+/**
+ * Firestore listener with automatic resubscribe (backoff) so a quota/offline
+ * error does not permanently empty the admin panel; the last good data stays
+ * on screen from the device cache until a fresh snapshot arrives.
+ */
+function subscribeWithRetry<T>(
+  subscribe: (onData: (rows: T) => void, onError: () => void) => () => void,
+  onData: (rows: T) => void
+): () => void {
+  let cancelled = false;
+  let unsub: (() => void) | null = null;
+  let retryTimer: number | undefined;
+  let delayMs = 15_000;
+  const start = () => {
+    if (cancelled) return;
+    unsub = subscribe(
+      (rows) => {
+        delayMs = 15_000;
+        onData(rows);
+      },
+      () => {
+        if (cancelled) return;
+        retryTimer = window.setTimeout(start, delayMs);
+        delayMs = Math.min(delayMs * 2, 300_000);
+      }
+    );
+  };
+  start();
+  const retryNow = () => {
+    if (cancelled || document.visibilityState !== 'visible') return;
+    if (retryTimer) {
+      window.clearTimeout(retryTimer);
+      retryTimer = undefined;
+      start();
+    }
+  };
+  document.addEventListener('visibilitychange', retryNow);
+  window.addEventListener('online', retryNow);
+  window.addEventListener('focus', retryNow);
+  return () => {
+    cancelled = true;
+    if (retryTimer) window.clearTimeout(retryTimer);
+    document.removeEventListener('visibilitychange', retryNow);
+    window.removeEventListener('online', retryNow);
+    window.removeEventListener('focus', retryNow);
+    if (unsub) unsub();
+  };
+}
+
 export function subscribeAdminActiveSessions(
   onSessions: (sessions: ActiveSessionRecord[]) => void
 ): () => void {
-  const q = query(collection(db, 'activeSessions'), orderBy('lastSeenAt', 'desc'));
-  return onSnapshot(
-    q,
-    (snap) => {
-      const rows: ActiveSessionRecord[] = snap.docs.map((d) => {
-        const data = d.data();
-        const dt = data.deviceType;
-        const deviceType: DeviceCategory =
-          dt === 'Mobile' || dt === 'Tablet' || dt === 'Desktop' ? dt : 'Desktop';
-        return {
-          sessionId: String(data.sessionId || d.id),
-          uid: String(data.uid || ''),
-          email: String(data.email || ''),
-          displayName: String(data.displayName || 'Pengguna'),
-          deviceType,
-          os: String(data.os || 'Unknown'),
-          browser: String(data.browser || 'Browser'),
-          deviceLabel: String(data.deviceLabel || `${deviceType}`),
-          activePage: String(data.activePage || 'home'),
-          online: Boolean(data.online),
-          forceLogout: Boolean(data.forceLogout),
-          createdAtMs: toMs(data.createdAt),
-          lastSeenAtMs: toMs(data.lastSeenAt),
-        };
-      });
-      onSessions(rows);
+  const cached = readDeviceCache<ActiveSessionRecord[]>(ADMIN_SESSIONS_CACHE_KEY);
+  if (Array.isArray(cached) && cached.length > 0) onSessions(cached);
+  return subscribeWithRetry<ActiveSessionRecord[]>(
+    (emit, onError) => {
+      const q = query(collection(db, 'activeSessions'), orderBy('lastSeenAt', 'desc'));
+      return onSnapshot(
+        q,
+        (snap) => {
+          const rows: ActiveSessionRecord[] = snap.docs.map((d) => {
+            const data = d.data();
+            const dt = data.deviceType;
+            const deviceType: DeviceCategory =
+              dt === 'Mobile' || dt === 'Tablet' || dt === 'Desktop' ? dt : 'Desktop';
+            return {
+              sessionId: String(data.sessionId || d.id),
+              uid: String(data.uid || ''),
+              email: String(data.email || ''),
+              displayName: String(data.displayName || 'Pengguna'),
+              deviceType,
+              os: String(data.os || 'Unknown'),
+              browser: String(data.browser || 'Browser'),
+              deviceLabel: String(data.deviceLabel || `${deviceType}`),
+              activePage: String(data.activePage || 'home'),
+              online: Boolean(data.online),
+              forceLogout: Boolean(data.forceLogout),
+              createdAtMs: toMs(data.createdAt),
+              lastSeenAtMs: toMs(data.lastSeenAt),
+            };
+          });
+          writeDeviceCache(ADMIN_SESSIONS_CACHE_KEY, rows.slice(0, 100));
+          emit(rows);
+        },
+        () => onError()
+      );
     },
-    () => {
-      onSessions([]);
-    }
+    onSessions
   );
 }
 
@@ -418,57 +498,55 @@ export function subscribeAdminBlockedUsers(
   );
 }
 
+function summarizeVisitors(visitors: VisitorLogRecord[]): VisitorAnalyticsSummary {
+  const now = Date.now();
+  const byDevice: Record<DeviceCategory, number> = { Mobile: 0, Tablet: 0, Desktop: 0 };
+  let activeVisitorsNow = 0;
+  visitors.forEach((rec) => {
+    byDevice[rec.deviceType] += 1;
+    if (isVisitorCurrentlyActive(rec, now)) activeVisitorsNow += 1;
+  });
+  return {
+    totalVisitors: visitors.length,
+    activeVisitorsNow,
+    byDevice,
+    recentVisitors: visitors.slice(0, 12),
+  };
+}
+
 export function subscribeAdminVisitorAnalytics(
   onAnalytics: (summary: VisitorAnalyticsSummary) => void
 ): () => void {
-  const q = query(collection(db, 'visitorLogs'), orderBy('lastSeenAt', 'desc'));
-  return onSnapshot(
-    q,
-    (snap) => {
-      const now = Date.now();
-      const byDevice: Record<DeviceCategory, number> = {
-        Mobile: 0,
-        Tablet: 0,
-        Desktop: 0,
-      };
-      let activeVisitorsNow = 0;
-
-      const visitors: VisitorLogRecord[] = snap.docs.map((d) => {
-        const data = d.data();
-        const dt = data.deviceType;
-        const deviceType: DeviceCategory =
-          dt === 'Mobile' || dt === 'Tablet' || dt === 'Desktop' ? dt : 'Desktop';
-        byDevice[deviceType] += 1;
-        const rec: VisitorLogRecord = {
-          visitorId: String(data.visitorId || d.id),
-          deviceType,
-          os: String(data.os || 'Unknown'),
-          browser: String(data.browser || 'Browser'),
-          deviceLabel: String(data.deviceLabel || deviceType),
-          firstSeenAtMs: toMs(data.firstSeenAt),
-          lastSeenAtMs: toMs(data.lastSeenAt),
-        };
-        if (isVisitorCurrentlyActive(rec, now)) {
-          activeVisitorsNow += 1;
-        }
-        return rec;
-      });
-
-      onAnalytics({
-        totalVisitors: visitors.length,
-        activeVisitorsNow,
-        byDevice,
-        recentVisitors: visitors.slice(0, 12),
-      });
+  const cached = readDeviceCache<VisitorLogRecord[]>(ADMIN_VISITORS_CACHE_KEY);
+  if (Array.isArray(cached) && cached.length > 0) onAnalytics(summarizeVisitors(cached));
+  return subscribeWithRetry<VisitorAnalyticsSummary>(
+    (emit, onError) => {
+      const q = query(collection(db, 'visitorLogs'), orderBy('lastSeenAt', 'desc'));
+      return onSnapshot(
+        q,
+        (snap) => {
+          const visitors: VisitorLogRecord[] = snap.docs.map((d) => {
+            const data = d.data();
+            const dt = data.deviceType;
+            const deviceType: DeviceCategory =
+              dt === 'Mobile' || dt === 'Tablet' || dt === 'Desktop' ? dt : 'Desktop';
+            return {
+              visitorId: String(data.visitorId || d.id),
+              deviceType,
+              os: String(data.os || 'Unknown'),
+              browser: String(data.browser || 'Browser'),
+              deviceLabel: String(data.deviceLabel || deviceType),
+              firstSeenAtMs: toMs(data.firstSeenAt),
+              lastSeenAtMs: toMs(data.lastSeenAt),
+            };
+          });
+          writeDeviceCache(ADMIN_VISITORS_CACHE_KEY, visitors.slice(0, 200));
+          emit(summarizeVisitors(visitors));
+        },
+        () => onError()
+      );
     },
-    () => {
-      onAnalytics({
-        totalVisitors: 0,
-        activeVisitorsNow: 0,
-        byDevice: { Mobile: 0, Tablet: 0, Desktop: 0 },
-        recentVisitors: [],
-      });
-    }
+    onAnalytics
   );
 }
 

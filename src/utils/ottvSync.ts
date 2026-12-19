@@ -12,7 +12,7 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { auth, db } from '../firebase';
-import { detectClientDevice } from './sessionPresence';
+import { detectClientDevice, type ActiveSessionRecord } from './sessionPresence';
 import {
   saveCloudOttvRecord,
   validateAppsScriptUrl,
@@ -269,6 +269,81 @@ async function mirrorToAdminSheet(
         syncedCount: submissions.length,
         message:
           'Data telah dikirim ke Google Apps Script Master (mode lintas-origin). Periksa tab Database_Pengguna_Desain di Google Sheets Anda.',
+      };
+    }
+    throw err;
+  }
+}
+
+
+/**
+ * Admin-only: mirror login-session history to the access database spreadsheet
+ * (tab Sesi_Login) through the Admin's Apps Script Web App. Dedupe/update by
+ * Session_ID happens in Code.gs, so re-pushing the same sessions is safe.
+ */
+export async function pushAccessSessionsToAdminSheet(
+  webAppUrl: string,
+  sessions: ActiveSessionRecord[]
+): Promise<{ ok: boolean; syncedCount: number; message: string }> {
+  const check = validateAppsScriptUrl(webAppUrl);
+  if (!check.valid || !check.cleanUrl) {
+    throw new Error(check.reason || 'URL Google Apps Script tidak valid.');
+  }
+  const bodyPayload = JSON.stringify({
+    action: 'sync_access_sessions',
+    syncedAt: new Date().toISOString(),
+    accessSessions: sessions.map((ses) => ({
+      sessionId: ses.sessionId,
+      createdAtIso: new Date(ses.createdAtMs).toISOString(),
+      lastSeenAtIso: new Date(ses.lastSeenAtMs).toISOString(),
+      displayName: ses.displayName,
+      email: ses.email,
+      role:
+        ses.isOwnSession || ses.email.trim().toLowerCase() === ADMIN_EMAIL ? 'admin' : 'user',
+      deviceLabel: ses.deviceLabel,
+      os: ses.os,
+      browser: ses.browser,
+      activePage: ses.activePage,
+      status: ses.forceLogout ? 'Dikeluarkan' : ses.online ? 'Online' : 'Tidak Aktif',
+      uid: ses.uid,
+    })),
+  });
+  try {
+    const res = await fetch(check.cleanUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: bodyPayload,
+      redirect: 'follow',
+    });
+    if (res.ok) {
+      let json: { message?: string; syncedCount?: number } | null = null;
+      try {
+        json = await res.json();
+      } catch {
+        json = null;
+      }
+      return {
+        ok: true,
+        syncedCount: json?.syncedCount ?? sessions.length,
+        message:
+          json?.message ||
+          `Berhasil menyinkronkan ${sessions.length} sesi login ke database riwayat akses.`,
+      };
+    }
+    throw new Error(`HTTP ${res.status}: Endpoint Apps Script menolak permintaan.`);
+  } catch (err) {
+    if (err instanceof TypeError) {
+      await fetch(check.cleanUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: bodyPayload,
+      });
+      return {
+        ok: true,
+        syncedCount: sessions.length,
+        message:
+          'Sesi login telah dikirim ke Apps Script Master. Periksa tab Sesi_Login di database riwayat akses Anda.',
       };
     }
     throw err;
@@ -714,11 +789,76 @@ export function generateMasterAdminAppsScriptCode(): string {
  *
  * Mulai saat itu, setiap pengguna yang menyimpan desain OTTV/RTTV/IKE otomatis
  * masuk ke sheet Database_Pengguna_Desain lengkap dengan nama, email, & perangkatnya!
+ *
+ * Riwayat akses/login (tab Log_Aktivitas_Pengunjung & Sesi_Login) ditulis ke
+ * spreadsheet database tersendiri "Database Riwayat Akses Portofolio Green
+ * Building Lab" di folder DATABASE Drive Anda (ACCESS_DB_SPREADSHEET_ID di
+ * bawah), jadi Code.gs ini boleh tetap terpasang di spreadsheet Master lama:
+ * cukup ganti kodenya dengan versi ini lalu Deploy -> Kelola deployment ->
+ * Edit -> Versi baru, URL Web App tidak berubah.
  */
 
 const SHEET_MASTER = 'Database_Pengguna_Desain';
 const SHEET_FACADES = 'Rincian_Tampak_OTTV';
 const SHEET_AUDIT = 'Log_Aktivitas_Pengunjung';
+const SHEET_SESSIONS = 'Sesi_Login';
+// Database riwayat akses tersendiri di folder DATABASE Drive pemilik:
+// "Database Riwayat Akses Portofolio Green Building Lab".
+const ACCESS_DB_SPREADSHEET_ID = '1uK1X76_jsaqvHmTMkRKnvTofk2_qHr3sBht7A2UbZcI';
+
+function getAccessDb_() {
+  try {
+    return SpreadsheetApp.openById(ACCESS_DB_SPREADSHEET_ID);
+  } catch (err) {
+    return SpreadsheetApp.getActiveSpreadsheet();
+  }
+}
+
+function upsertAccessSessions_(accessSessions) {
+  const headers = [
+    'Session_ID', 'Waktu_Login_ISO', 'Waktu_Terakhir_ISO', 'Nama', 'Email',
+    'Peran', 'Perangkat', 'OS', 'Browser', 'Halaman_Terakhir', 'Status', 'UID'
+  ];
+  const sheet = getOrCreateSheet_(getAccessDb_(), SHEET_SESSIONS, headers);
+  const rowById = {};
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+    ids.forEach(function (r, i) {
+      if (r[0]) rowById[String(r[0])] = i + 2;
+    });
+  }
+  let count = 0;
+  (accessSessions || []).forEach(function (ses) {
+    const id = String(ses.sessionId || '');
+    if (!id) return;
+    const row = [
+      id,
+      ses.createdAtIso || new Date().toISOString(),
+      ses.lastSeenAtIso || new Date().toISOString(),
+      ses.displayName || 'Pengguna',
+      ses.email || '-',
+      ses.role || 'user',
+      ses.deviceLabel || '-',
+      ses.os || '-',
+      ses.browser || '-',
+      ses.activePage || '-',
+      ses.status || 'Online',
+      ses.uid || '-'
+    ];
+    if (rowById[id]) {
+      // Perbarui waktu terakhir/status tanpa mengubah waktu login awal.
+      const existing = sheet.getRange(rowById[id], 1, 1, headers.length).getValues()[0];
+      row[1] = existing[1] || row[1];
+      sheet.getRange(rowById[id], 1, 1, headers.length).setValues([row]);
+    } else {
+      sheet.appendRow(row);
+      rowById[id] = sheet.getLastRow();
+    }
+    count++;
+  });
+  return count;
+}
 
 function getOrCreateSheet_(ss, name, headers) {
   let sheet = ss.getSheetByName(name);
@@ -834,7 +974,7 @@ function doPost(e) {
         'Aksi', 'Kalkulator', 'Kota', 'Tipologi', 'Luas_m2', 'Metrik_Utama',
         'Label_Metrik', 'Status', 'Perangkat', 'Ringkasan', 'Parameter_JSON'
       ];
-      const auditSheet = getOrCreateSheet_(ss, SHEET_AUDIT, auditHeaders);
+      const auditSheet = getOrCreateSheet_(getAccessDb_(), SHEET_AUDIT, auditHeaders);
       const existingAuditIds = new Set();
       const lastAuditRow = auditSheet.getLastRow();
       if (lastAuditRow > 1) {
@@ -871,11 +1011,35 @@ function doPost(e) {
       });
     }
 
+    let sessionsSynced = 0;
+    if (Array.isArray(payload.accessSessions) && payload.accessSessions.length > 0) {
+      sessionsSynced = upsertAccessSessions_(payload.accessSessions);
+    }
+    if (payload.action === 'audit_event' && payload.eventType === 'USER_LOGIN') {
+      const p = payload.payload || {};
+      sessionsSynced += upsertAccessSessions_([{
+        sessionId: p.sessionId || ('ses_login_' + Date.now()),
+        createdAtIso: payload.timestampIso || new Date().toISOString(),
+        lastSeenAtIso: payload.timestampIso || new Date().toISOString(),
+        displayName: p.displayName || 'Pengguna',
+        email: p.email || '-',
+        role: p.role || 'user',
+        deviceLabel: payload.deviceLabel || '-',
+        os: payload.os || '-',
+        browser: payload.browser || '-',
+        activePage: p.activePage || '-',
+        status: 'Online',
+        uid: p.uid || '-'
+      }]);
+    }
+
     return ContentService.createTextOutput(JSON.stringify({
       ok: true,
-      syncedCount: added + auditAdded,
-      message: auditAdded > 0
-        ? ('Berhasil mencatat ' + auditAdded + ' log aktivitas baru ke ' + SHEET_AUDIT + '.')
+      syncedCount: added + auditAdded + sessionsSynced,
+      message: sessionsSynced > 0
+        ? ('Berhasil menyinkronkan ' + sessionsSynced + ' sesi login ke database riwayat akses (tab ' + SHEET_SESSIONS + ').')
+        : auditAdded > 0
+        ? ('Berhasil mencatat ' + auditAdded + ' log aktivitas baru ke database riwayat akses (tab ' + SHEET_AUDIT + ').')
         : ('Berhasil mencatat ' + added + ' desain baru ke ' + SHEET_MASTER + '.')
     })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -1280,6 +1444,9 @@ export async function syncToGoogleSheets(
     eventType,
     timestampIso: new Date().toISOString(),
     deviceLabel: device.deviceLabel,
+    deviceType: device.deviceType,
+    os: device.os,
+    browser: device.browser,
     payload: payloadData,
   });
 

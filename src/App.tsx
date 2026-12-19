@@ -54,6 +54,7 @@ import {
   adminUnblockUser,
   closeUserSession,
   createOrHeartbeatUserSession,
+  detectClientDevice,
   getOrCreateSessionId,
   isSessionCurrentlyOnline,
   recordVisitorHeartbeat,
@@ -723,7 +724,13 @@ function MainApp() {
       if (ok) {
         if (!hasWritten) {
           void syncToGoogleSheets('USER_LOGIN', {
+            sessionId,
             uid: user.uid,
+            role:
+              user.emailVerified &&
+              (user.email || '').trim().toLowerCase() === ADMIN_EMAIL
+                ? 'admin'
+                : 'user',
             email: user.email || '',
             displayName: user.displayName || user.email?.split('@')[0] || 'Pengguna',
             activePage: activeTabRef.current,
@@ -813,22 +820,46 @@ function MainApp() {
     return () => window.clearInterval(timer);
   }, [isVerifiedAdmin]);
 
-  const liveOnlineSessionsCount = useMemo(() => {
-    const onlineSessions = adminSessions.filter((s) =>
-      isSessionCurrentlyOnline(s, presenceNowTick)
-    );
-    // Sesi sendiri selalu ikut terhitung selama halaman ini terbuka,
-    // termasuk saat dokumen sesinya belum/sudah tidak ada di daftar online
-    // Firestore (mis. baru kembali dari pindah aplikasi). Jadi badge tidak
-    // pernah 0 saat admin sendiri sedang membuka situs.
-    if (user) {
-      const ownSessionId = activeSessionIdRef.current ?? getOrCreateSessionId(user.uid);
-      if (!onlineSessions.some((s) => s.sessionId === ownSessionId)) {
-        return onlineSessions.length + 1;
-      }
-    }
-    return onlineSessions.length;
-  }, [adminSessions, presenceNowTick, user]);
+  // Daftar sesi untuk panel admin + badge header: sesi admin sendiri selalu
+  // disuntikkan (penanda "Sesi ini") bila dokumennya belum/sudah tidak ada di
+  // activeSessions Firestore, jadi panel tidak pernah menampilkan 0 saat
+  // admin sendiri sedang login dan membuka situs.
+  const displayAdminSessions = useMemo<ActiveSessionRecord[]>(() => {
+    if (!isVerifiedAdmin || !user) return adminSessions;
+    const ownSessionId = activeSessionIdRef.current ?? getOrCreateSessionId(user.uid);
+    const now = presenceNowTick;
+    let found = false;
+    const marked = adminSessions.map((ses) => {
+      if (ses.sessionId !== ownSessionId) return ses;
+      found = true;
+      return { ...ses, isOwnSession: true, online: true, forceLogout: false, lastSeenAtMs: now };
+    });
+    if (found) return marked;
+    const device = detectClientDevice();
+    const own: ActiveSessionRecord = {
+      sessionId: ownSessionId,
+      uid: user.uid,
+      email: user.email || '',
+      displayName: user.displayName || user.email?.split('@')[0] || 'Admin',
+      deviceType: device.deviceType,
+      os: device.os,
+      browser: device.browser,
+      deviceLabel: device.deviceLabel,
+      activePage: activeTab,
+      online: true,
+      forceLogout: false,
+      createdAtMs: now,
+      lastSeenAtMs: now,
+      isOwnSession: true,
+    };
+    return [own, ...marked];
+  }, [adminSessions, isVerifiedAdmin, user, presenceNowTick, activeTab]);
+
+  const liveOnlineSessionsCount = useMemo(
+    () =>
+      displayAdminSessions.filter((s) => isSessionCurrentlyOnline(s, presenceNowTick)).length,
+    [displayAdminSessions, presenceNowTick]
+  );
 
   // 4. Export Login Gate: calculators are 100% public, exporting to PDF / Excel requires login
   const requireAuthForExport = useCallback(
@@ -2040,7 +2071,7 @@ function MainApp() {
                   userPhotoUrl={user?.photoURL || null}
                   isSignedIn={Boolean(user)}
                   isVerifiedAdmin={isVerifiedAdmin}
-                  activeSessions={adminSessions}
+                  activeSessions={displayAdminSessions}
                   blockedUsers={adminBlockedUsers}
                   calculatorSubmissions={adminSubmissions}
                   envelopeRabSync={envelopeRabSync}
@@ -2441,7 +2472,7 @@ function MainApp() {
             adminUid={user?.uid}
             adminEmail={user?.email}
             profile={profile}
-            activeSessions={adminSessions}
+            activeSessions={displayAdminSessions}
             blockedUsers={adminBlockedUsers}
             visitorAnalytics={visitorAnalytics}
             calculatorSubmissions={adminSubmissions}
