@@ -41,6 +41,7 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
 export const PORTFOLIO_CATEGORY_SUGGESTIONS: PortfolioCategory[] = [
   ...PORTFOLIO_CATEGORIES,
   'Hunian',
+  'Peribadatan',
   'Fasilitas Kesehatan',
   'Ruang Publik',
 ];
@@ -187,7 +188,11 @@ export function loadLocalPortfolioProjects(): PortfolioProjectRecord[] {
     const raw = localStorage.getItem(LOCAL_PROJECTS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as PortfolioProjectRecord[]) : [];
+    if (!Array.isArray(parsed)) return [];
+    return (parsed as PortfolioProjectRecord[]).map((rec) => ({
+      ...rec,
+      category: resolvePortfolioCategory(rec.title || '', rec.category),
+    }));
   } catch {
     return [];
   }
@@ -228,6 +233,23 @@ function sanitizeCategory(val: unknown): PortfolioCategory {
     if (trimmed) return trimmed;
   }
   return 'Publik';
+}
+
+// Category corrections for cloud/admin records whose stored category is
+// wrong (Masjid Pilahan was saved as "Pendidikan"; a mosque belongs to
+// "Peribadatan"). Keyed by normalized title, same pattern as the
+// removed-title blocklist, so the gallery and category filter always show the
+// corrected category even before the cloud record itself is re-saved.
+const CATEGORY_OVERRIDES_BY_TITLE: Record<string, PortfolioCategory> = {
+  'masjid pilahan': 'Peribadatan',
+};
+
+export function resolvePortfolioCategory(
+  title: string,
+  category: unknown
+): PortfolioCategory {
+  const normalizedTitle = title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return CATEGORY_OVERRIDES_BY_TITLE[normalizedTitle] ?? sanitizeCategory(category);
 }
 
 function sanitizeStatus(val: unknown): PortfolioStatus {
@@ -376,7 +398,10 @@ export function subscribePublicPortfolioProjects(
           projectId: Number(data.projectId) || 0,
           userId: String(data.userId || ''),
           title: String(data.title || 'Proyek Tanpa Judul'),
-          category: sanitizeCategory(data.category),
+          category: resolvePortfolioCategory(
+            String(data.title || ''),
+            data.category
+          ),
           location: String(data.location || 'Indonesia'),
           year: String(data.year || new Date().getFullYear()),
           status: sanitizeStatus(data.status),
@@ -459,7 +484,7 @@ export async function saveCloudPortfolioProject(
 
   const normalizedFields: Record<string, unknown> = {
     title: (record.title.trim() || 'Proyek Arsitektur Baru').slice(0, 160),
-    category: sanitizeCategory(record.category),
+    category: resolvePortfolioCategory(record.title, record.category),
     location: (record.location.trim() || 'Indonesia').slice(0, 120),
     year: (record.year.trim() || String(new Date().getFullYear())).slice(0, 20),
     status: sanitizeStatus(record.status),
@@ -578,7 +603,7 @@ export function buildPortfolioProjectFromRecord(
   return {
     id: record.projectId,
     title: record.title,
-    category: record.category,
+    category: resolvePortfolioCategory(record.title, record.category),
     location: record.location,
     year: record.year,
     status: record.status,
