@@ -1186,7 +1186,7 @@ function MainApp() {
               <span className="text-xs sm:text-[13px] font-semibold tracking-wider text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#10B981] dark:group-hover:text-[#34D399] transition-colors leading-none whitespace-nowrap">
                 GREEN BUILDING LAB
               </span>
-              <span className="text-[9px] sm:text-[10px] uppercase tracking-widest text-slate-500 dark:text-[#94A89E] leading-tight mt-1 truncate max-w-[170px] sm:max-w-[260px] xl:max-w-none">
+              <span className="text-[8.5px] sm:text-[10px] uppercase tracking-[0.08em] sm:tracking-widest text-slate-500 dark:text-[#94A89E] leading-tight mt-1 whitespace-normal break-words">
                 JIMMY JUAN RUBINO LAMIA, S.Tr.T., IAI
               </span>
             </span>
@@ -1422,7 +1422,7 @@ function MainApp() {
                     <p className="text-[11px] font-medium text-[#6EE7B7] leading-tight">
                       Green Architecture &amp; Facility Management
                     </p>
-                    <p className="font-serif-display text-lg font-semibold leading-tight truncate">
+                    <p className="font-serif-display text-[17px] font-semibold leading-snug whitespace-normal break-words">
                       {profile.brand}
                     </p>
                     <button
@@ -1431,14 +1431,14 @@ function MainApp() {
                         const simEl = document.getElementById('passive-simulator-section');
                         simEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                       }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#061A13]/80 border border-white/25 text-[11px] text-white/95 max-w-full"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-[#061A13]/80 border border-white/25 text-[11px] leading-snug text-left text-white/95 max-w-full"
                     >
                       <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34D399]" />
                       </span>
                       <MapPin className="w-3 h-3 text-[#34D399] shrink-0" />
-                      <span className="truncate">
+                      <span className="whitespace-normal break-words">
                         {geoDetecting && !syncedSiteClimate
                           ? 'Mendeteksi lokasi...'
                           : syncedSiteClimate

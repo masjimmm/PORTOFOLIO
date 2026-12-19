@@ -750,3 +750,45 @@ input[type="range"] {
     color: #39433d !important;
   }
 }
+
+/* =========================================================================
+   TEKS RATA KANAN-KIRI + HP TANPA TEKS TERPOTONG (2026-12-19)
+   Paragraf isi rata kanan-kiri; judul/label/tombol/menu tetap seperti semula
+   (kelas text-center/text-left Tailwind tetap menang atas aturan p ini).
+   Di HP, ellipsis (truncate/line-clamp) tidak boleh menyembunyikan isi:
+   teks membungkus ke baris berikutnya dan terbaca utuh.
+   ========================================================================= */
+@media screen {
+  p {
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .truncate,
+  [class*="line-clamp-"] {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    -webkit-line-clamp: unset !important;
+    overflow-wrap: break-word;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  button {
+    max-width: 100%;
+  }
+
+  .overflow-x-auto {
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+}
