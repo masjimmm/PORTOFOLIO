@@ -454,6 +454,8 @@ function MainApp() {
           const rawBio = data.bioText?.trim() || '';
           const hasLegacyBio =
             !rawBio ||
+            rawBio ===
+              'Berfokus pada perancangan arsitektur hijau dan evaluasi termal selubung bangunan mengacu SNI 6389:2020, serta pengelolaan operasional, keandalan utilitas, dan pemeliharaan infrastruktur gedung sesuai standar ISO 41001:2018.' ||
             /K3RS|MFK|Spesialis|rumah sakit|klinis kritis/i.test(rawBio);
           const hasLegacyTitle =
             !rawTitle ||
@@ -1392,7 +1394,7 @@ function MainApp() {
                 />
                 <div className="relative p-4 bg-gradient-to-r from-[#0E1512]/90 via-[#0E1512]/75 to-[#0E1512]/60 text-white">
                   <div className="flex items-center gap-3">
-                    <div className="relative w-16 h-20 rounded-2xl overflow-hidden border border-white/25 shrink-0 bg-[#1B2520] shadow-sm">
+                    <div className="relative w-14 h-[4.5rem] rounded-2xl overflow-hidden border border-white/25 shrink-0 bg-[#1B2520] shadow-sm">
                       <ManagedSlotImg
                         slotId="home-architect-portrait"
                         defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
@@ -1401,20 +1403,22 @@ function MainApp() {
                         className="w-full h-full object-cover object-top"
                       />
                     </div>
-                    <p className="text-[12px] font-medium text-[#6EE7B7] leading-snug">
-                      Green Architecture &amp; Facility Management
-                    </p>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[11.5px] font-medium text-[#6EE7B7] leading-snug whitespace-nowrap">
+                        Green Architecture &amp; Facility Management
+                      </p>
+                      <p className="mt-1 font-serif-display text-[clamp(13px,3.85vw,16px)] font-semibold leading-tight tracking-[-0.01em] whitespace-nowrap">
+                        {profile.brand}
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-3 font-serif-display text-[clamp(15px,4.6vw,18px)] font-semibold leading-tight whitespace-nowrap">
-                    {profile.brand}
-                  </p>
                   <button
                     type="button"
                     onClick={() => {
                       const simEl = document.getElementById('passive-simulator-section');
                       simEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }}
-                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#061A13]/80 border border-white/25 text-[clamp(10.5px,3.1vw,12px)] leading-tight whitespace-nowrap text-white/95 max-w-full"
+                    className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#061A13]/80 border border-white/25 text-[clamp(10px,2.95vw,12px)] leading-tight whitespace-nowrap text-white/95 max-w-full"
                   >
                     <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />

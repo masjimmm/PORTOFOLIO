@@ -761,8 +761,13 @@ input[type="range"] {
 @media screen {
   p:not(.font-mono-data):not([class*='tabular-nums']) {
     text-align: justify;
+    text-justify: inter-word;
     hyphens: auto;
     -webkit-hyphens: auto;
+    hyphenate-limit-chars: 6 3 2;
+    word-spacing: normal;
+    letter-spacing: normal;
+    text-wrap: pretty;
   }
 }
 

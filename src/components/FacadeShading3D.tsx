@@ -341,7 +341,8 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#E8E4DA');
+    scene.background = new THREE.Color('#E7E3D8');
+    scene.fog = new THREE.Fog('#E7E3D8', 18, 34);
 
     // Studio Environment for PBR reflections on glazing & aluminum mullions
     const pmrem = new THREE.PMREMGenerator(renderer);
@@ -351,30 +352,33 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     roomEnv.dispose();
     pmrem.dispose();
 
-    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 120);
-    const defaultCamPos = new THREE.Vector3(6.8, 5.1, 7.6);
-    const defaultTarget = new THREE.Vector3(0, 1.85, 0);
+    const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 120);
+    const aspect0 = width / Math.max(1, height);
+    const camDist = THREE.MathUtils.clamp(10.4 / Math.pow(Math.max(0.7, aspect0), 0.62), 7.4, 10.6);
+    const camDir = new THREE.Vector3(0.62, 0.34, 0.71).normalize();
+    const defaultTarget = new THREE.Vector3(0, 1.72, 0);
+    const defaultCamPos = defaultTarget.clone().add(camDir.multiplyScalar(camDist));
     camera.position.copy(defaultCamPos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.target.copy(defaultTarget);
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 4.6;
-    controls.maxDistance = 17.5;
+    controls.minDistance = 4.2;
+    controls.maxDistance = 16;
     controls.minPolarAngle = 0.22;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
     controls.update();
 
     // Lighting
-    const hemiLight = new THREE.HemisphereLight('#F4F8FF', '#C4B7A3', 0.72);
+    const hemiLight = new THREE.HemisphereLight('#F4F8FF', '#C4B7A3', 0.52);
     scene.add(hemiLight);
 
     const fillLight = new THREE.DirectionalLight('#DCEBF5', 0.35);
     fillLight.position.set(-7, 6, -6);
     scene.add(fillLight);
 
-    const sunLight = new THREE.DirectionalLight('#FFF1D6', 2.45);
+    const sunLight = new THREE.DirectionalLight('#FFF1D6', 2.9);
     sunLight.castShadow = true;
     const shadowSize = isSoftwareGl || isMobileGpu ? 1024 : 2048;
     sunLight.shadow.mapSize.set(shadowSize, shadowSize);
@@ -393,7 +397,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
 
     // Ground Compass Plinth
     const compassTex = createCompassPlinthTexture(renderer.capabilities.getMaxAnisotropy());
-    const plinthGeo = new THREE.CylinderGeometry(5.6, 5.75, 0.18, 64);
+    const plinthGeo = new THREE.CylinderGeometry(4.65, 4.8, 0.18, 64);
     const plinthSideMat = new THREE.MeshStandardMaterial({
       color: '#D4CEC1',
       roughness: 0.86,
@@ -435,12 +439,13 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
       metalness: 0.76,
     });
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#76A9B0',
+      color: '#4E7E8C',
       roughness: 0.08,
       metalness: 0.12,
       transmission: isSoftwareGl || isMobileGpu ? 0 : 0.42,
       transparent: true,
-      opacity: isSoftwareGl || isMobileGpu ? 0.56 : 0.72,
+      opacity: isSoftwareGl || isMobileGpu ? 0.68 : 0.8,
+      envMapIntensity: 1.25,
       ior: 1.52,
       reflectivity: 0.85,
       clearcoat: isMobileGpu ? 0.35 : 0.65,
@@ -538,9 +543,27 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
 
     // Sun Orb & Radiation Beam Vector Group (in world space)
     const sunOrb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.32, 24, 24),
-      new THREE.MeshBasicMaterial({ color: '#F59E0B' })
+      new THREE.SphereGeometry(0.3, 24, 24),
+      new THREE.MeshBasicMaterial({ color: '#F6A609' })
     );
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 128;
+    glowCanvas.height = 128;
+    const glowCtx = glowCanvas.getContext('2d');
+    if (glowCtx) {
+      const grad = glowCtx.createRadialGradient(64, 64, 4, 64, 64, 64);
+      grad.addColorStop(0, 'rgba(246,166,9,0.55)');
+      grad.addColorStop(0.45, 'rgba(246,166,9,0.18)');
+      grad.addColorStop(1, 'rgba(246,166,9,0)');
+      glowCtx.fillStyle = grad;
+      glowCtx.fillRect(0, 0, 128, 128);
+    }
+    const glowTex = new THREE.CanvasTexture(glowCanvas);
+    const sunGlow = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: glowTex, transparent: true, depthWrite: false })
+    );
+    sunGlow.scale.set(2.4, 2.4, 1);
+    sunOrb.add(sunGlow);
     scene.add(sunOrb);
 
     const raysGroup = new THREE.Group();
@@ -659,14 +682,14 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     shadingGroup.clear();
 
     const aluLouverMat = new THREE.MeshStandardMaterial({
-      color: '#2B5B4A',
-      roughness: 0.36,
-      metalness: 0.55,
+      color: '#6E4A2F',
+      roughness: 0.42,
+      metalness: 0.45,
     });
     const timberAccentMat = new THREE.MeshStandardMaterial({
-      color: '#B86A42',
-      roughness: 0.52,
-      metalness: 0.14,
+      color: '#C07A4B',
+      roughness: 0.5,
+      metalness: 0.12,
     });
 
     const winW = 4.92;
@@ -675,46 +698,65 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     const winCenterY = 1.95;
     const winH = 2.0;
 
-    // Horizontal Overhang / Canopy + Louver Blades
+    // Horizontal Louver Canopy: rangka + sirip-sirip nyata (bukan lempeng solid).
+    // Kedalaman overstek = proyeksi kanopi; kemiringan memutar seluruh bidang sirip.
     if (shadingMode === 'horizontal' || shadingMode === 'eggcrate') {
       const tiltRad = THREE.MathUtils.degToRad(horizontalTiltDeg);
       const canopyDepth = overhangDepthM;
+      const canopyW = winW + 0.34;
 
-      // Primary Architectural Overhang Slab
-      const canopy = new THREE.Mesh(
-        new THREE.BoxGeometry(winW + 0.36, 0.09, canopyDepth),
-        aluLouverMat
-      );
-      canopy.position.set(0, winTopY + 0.05, canopyDepth / 2);
-      canopy.rotation.x = tiltRad;
-      canopy.castShadow = true;
-      canopy.receiveShadow = true;
-      shadingGroup.add(canopy);
+      const canopyGroup = new THREE.Group();
+      canopyGroup.position.set(0, winTopY + 0.16, 0);
+      canopyGroup.rotation.x = tiltRad;
+      shadingGroup.add(canopyGroup);
 
-      // Secondary horizontal louver slats under canopy when overhang >= 0.65m
-      const bladeCount = canopyDepth >= 1.15 ? 3 : canopyDepth >= 0.65 ? 2 : 1;
-      for (let i = 0; i < bladeCount; i++) {
-        const zPos = ((i + 1) / (bladeCount + 1)) * canopyDepth;
+      const addBeam = (w: number, h: number, d: number, x: number, y: number, z: number) => {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), aluLouverMat);
+        beam.position.set(x, y, z);
+        beam.castShadow = true;
+        beam.receiveShadow = true;
+        canopyGroup.add(beam);
+        return beam;
+      };
+
+      // Rangka tepi: balok dinding, balok depan, dan dua balok samping
+      addBeam(canopyW, 0.13, 0.07, 0, 0, 0.035);
+      addBeam(canopyW, 0.13, 0.07, 0, 0, canopyDepth);
+      [-canopyW / 2 + 0.035, canopyW / 2 - 0.035].forEach((bx) => {
+        addBeam(0.07, 0.13, canopyDepth, bx, 0, canopyDepth / 2);
+      });
+
+      // Sirip horizontal berjarak: celah antar sirip terlihat, bayangan bergaris di kaca
+      const slatSpacing = 0.23;
+      const slatCount = Math.max(2, Math.min(9, Math.round(canopyDepth / slatSpacing)));
+      const slatChord = Math.min(0.17, (canopyDepth / slatCount) * 0.72);
+      for (let i = 0; i < slatCount; i++) {
+        const zPos = ((i + 0.5) / slatCount) * canopyDepth;
         const slat = new THREE.Mesh(
-          new THREE.BoxGeometry(winW + 0.16, 0.035, 0.16),
+          new THREE.BoxGeometry(canopyW - 0.1, 0.028, slatChord),
           timberAccentMat
         );
-        slat.position.set(0, winTopY - 0.14 - i * 0.09, zPos);
-        slat.rotation.x = tiltRad + 0.16;
+        slat.position.set(0, 0.01, zPos);
+        slat.rotation.x = 0.32;
         slat.castShadow = true;
         slat.receiveShadow = true;
-        shadingGroup.add(slat);
+        canopyGroup.add(slat);
       }
 
-      // Side tie-rod brackets
-      [-winW / 2 - 0.08, winW / 2 + 0.08].forEach((bx) => {
-        const bracket = new THREE.Mesh(
-          new THREE.BoxGeometry(0.05, 0.05, canopyDepth * 0.92),
-          aluLouverMat
+      // Penyangga miring dari fasad ke ujung kanopi
+      [-canopyW / 2 + 0.18, canopyW / 2 - 0.18].forEach((bx) => {
+        const drop = Math.tan(tiltRad) * canopyDepth;
+        const from = new THREE.Vector3(bx, winTopY - 0.62, 0.02);
+        const to = new THREE.Vector3(bx, winTopY + 0.1 - drop, canopyDepth * 0.94);
+        const len = from.distanceTo(to);
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, len, 10), aluLouverMat);
+        rod.position.copy(from.clone().add(to).multiplyScalar(0.5));
+        rod.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          to.clone().sub(from).normalize()
         );
-        bracket.position.set(bx, winTopY + 0.05, canopyDepth * 0.46);
-        bracket.castShadow = true;
-        shadingGroup.add(bracket);
+        rod.castShadow = true;
+        shadingGroup.add(rod);
       });
     }
 
@@ -727,7 +769,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
       for (let i = 0; i < count; i++) {
         const xPos = -winW / 2 + i * actualStep;
         const fin = new THREE.Mesh(
-          new THREE.BoxGeometry(0.048, winH + 0.14, verticalFinWidthM),
+          new THREE.BoxGeometry(0.055, winH + 0.1, verticalFinWidthM),
           timberAccentMat
         );
         fin.position.set(xPos, winCenterY, verticalFinWidthM / 2 + 0.02);
@@ -780,17 +822,28 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
       new THREE.Vector3(1.3, 1.6, -0.4),
     ];
 
+    const rayMat = new THREE.MeshBasicMaterial({
+      color: rayColor,
+      transparent: true,
+      opacity: 0.82,
+    });
     rayOffsets.forEach((targetPt) => {
-      const origin = targetPt.clone().sub(sunDirToOrigin.clone().multiplyScalar(4.8));
-      const arrow = new THREE.ArrowHelper(
-        sunDirToOrigin,
-        origin,
-        3.1,
-        new THREE.Color(rayColor).getHex(),
-        0.38,
-        0.2
+      const rayLen = 2.9;
+      const headLen = 0.42;
+      const tip = targetPt.clone().sub(sunDirToOrigin.clone().multiplyScalar(0.55));
+      const tail = tip.clone().sub(sunDirToOrigin.clone().multiplyScalar(rayLen));
+      const shaftLen = rayLen - headLen;
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.016, 0.03, shaftLen, 10),
+        rayMat
       );
-      raysGroup.add(arrow);
+      shaft.position.copy(tail.clone().add(sunDirToOrigin.clone().multiplyScalar(shaftLen / 2)));
+      shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), sunDirToOrigin);
+      raysGroup.add(shaft);
+      const head = new THREE.Mesh(new THREE.ConeGeometry(0.085, headLen, 14), rayMat);
+      head.position.copy(tip.clone().sub(sunDirToOrigin.clone().multiplyScalar(headLen / 2)));
+      head.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), sunDirToOrigin);
+      raysGroup.add(head);
     });
 
     requestRender();
