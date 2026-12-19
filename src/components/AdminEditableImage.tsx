@@ -397,6 +397,8 @@ interface AdminImageEditTriggerProps {
   defaultUrl: string;
   position?: 'top-right' | 'bottom-right' | 'top-left';
   compact?: boolean;
+  inline?: boolean;
+  textLabel?: string;
 }
 
 /**
@@ -409,6 +411,8 @@ export const AdminImageEditTrigger: React.FC<AdminImageEditTriggerProps> = ({
   defaultUrl,
   position = 'top-right',
   compact = false,
+  inline = false,
+  textLabel,
 }) => {
   const { isAdmin, hasOverride, openImageImporter } = useCustomImages();
   if (!isAdmin) return null;
@@ -437,7 +441,7 @@ export const AdminImageEditTrigger: React.FC<AdminImageEditTriggerProps> = ({
       }}
       title={`Impor / ganti gambar: ${label}`}
       aria-label={`Impor atau ganti gambar untuk ${label}`}
-      className={`absolute ${posClass} z-30 inline-flex items-center gap-1.5 rounded-full border shadow-md transition-transform duration-200 cursor-pointer active:scale-95 ${
+      className={`${inline ? 'relative' : `absolute ${posClass}`} z-30 inline-flex items-center gap-1.5 rounded-full border shadow-md transition-transform duration-200 cursor-pointer active:scale-95 ${
         compact ? 'px-2.5 py-1 text-[10.5px]' : 'px-3 py-1.5 text-[11px]'
       } ${
         customized
@@ -447,7 +451,7 @@ export const AdminImageEditTrigger: React.FC<AdminImageEditTriggerProps> = ({
     >
       <ImagePlus className="w-3.5 h-3.5 shrink-0" />
       <span className="font-medium whitespace-nowrap">
-        {customized ? 'Ganti Gambar' : 'Impor Gambar'}
+        {textLabel ?? (customized ? 'Ganti Gambar' : 'Impor Gambar')}
       </span>
     </button>
   );

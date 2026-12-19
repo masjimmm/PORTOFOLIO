@@ -526,7 +526,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
 
           {/* Compact Map Layer Switcher, Fit Both Pins, & User-Initiated Geolocation */}
           <MapControl position={ControlPosition.TOP_RIGHT}>
-            <div className="m-2.5 flex flex-wrap items-center justify-end gap-1.5">
+            <div className="m-2 sm:m-2.5 flex flex-col sm:flex-row flex-wrap items-end sm:items-center justify-end gap-1.5 max-w-[160px] sm:max-w-none">
               <div className="inline-flex items-center rounded-lg bg-white/95 border border-[#DFDDD6] shadow-md p-0.5 text-[11px] font-medium">
                 <Layers className="w-3.5 h-3.5 text-[#515C55] ml-1.5 mr-1 shrink-0" />
                 {(
@@ -642,9 +642,9 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
             <InfoWindow
               anchor={marker}
               onCloseClick={() => setOpenInfoSlot(null)}
-              maxWidth={290}
+              maxWidth={240}
             >
-              <div className="p-3.5 space-y-2.5 text-[#171B18] min-w-[238px] bg-white/95 rounded-2xl">
+              <div className="p-3 space-y-2 text-[#171B18] w-[208px] max-w-[72vw] bg-white/95 rounded-2xl">
                 <div className="flex items-start gap-2">
                   <span className="w-6 h-6 rounded-lg bg-[#1E5643]/12 text-[#1E5643] flex items-center justify-center shrink-0 mt-0.5">
                     <Navigation className="w-3.5 h-3.5" />
@@ -739,7 +739,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                 <InfoWindow
                   anchor={markerB}
                   onCloseClick={() => setOpenInfoSlot(null)}
-                  maxWidth={260}
+                  maxWidth={220}
                 >
                   <div className="p-1 space-y-1.5 text-[#171B18]">
                     <div className="flex items-start gap-1.5">
@@ -788,9 +788,11 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
           )}
         </GoogleMap>
 
+      </div>
+
         {/* Bottom-left Active Pin Switcher (Compare Mode) or Interaction Cue */}
         {compareMode ? (
-          <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:right-auto flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[#171B18]/92 text-white shadow-md">
+          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[#171B18]/92 text-white shadow-md">
             <span className="px-2 text-[10.5px] text-[#C5D0C9] whitespace-nowrap">
               Klik peta untuk memindahkan:
             </span>
@@ -826,12 +828,10 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
             </button>
           </div>
         ) : (
-          <div className="pointer-events-none absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded-md bg-[#171B18]/85 text-white text-[11px] font-medium shadow-xs">
+          <div className="px-3 py-2 rounded-lg bg-[#171B18]/90 text-white text-[11px] font-medium leading-snug text-left">
             Klik peta atau seret pin hijau untuk mengisi otomatis kota, suhu &amp; kelembapan OTTV/RTTV
           </div>
         )}
-      </div>
-
       {heatmapEnabled && (
         <TemperatureHeatmapLegendBar
           slice={activeThermalSlice}

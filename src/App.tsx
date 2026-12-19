@@ -1186,7 +1186,7 @@ function MainApp() {
               <span className="text-xs sm:text-[13px] font-semibold tracking-wider text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#10B981] dark:group-hover:text-[#34D399] transition-colors leading-none whitespace-nowrap">
                 GREEN BUILDING LAB
               </span>
-              <span className="text-[8.5px] sm:text-[10px] uppercase tracking-[0.08em] sm:tracking-widest text-slate-500 dark:text-[#94A89E] leading-tight mt-1 whitespace-normal break-words">
+              <span className="text-[7.5px] min-[400px]:text-[8.5px] sm:text-[10px] uppercase tracking-[0.02em] sm:tracking-widest text-slate-500 dark:text-[#94A89E] leading-tight mt-1 whitespace-nowrap">
                 JIMMY JUAN RUBINO LAMIA, S.Tr.T., IAI
               </span>
             </span>
@@ -1340,7 +1340,7 @@ function MainApp() {
                         ? 'Sustainable Tropical Architecture • Green Building Lab'
                         : 'Arsitektur Tropis Berkelanjutan • Green Building Lab'}
                     </p>
-                    <p className="font-serif-display text-3xl sm:text-4xl lg:text-[42px] font-semibold leading-[1.06] tracking-tight text-white drop-shadow-xs">
+                    <p className="font-serif-display text-[clamp(26px,3.4vw,40px)] font-semibold leading-[1.06] tracking-tight text-white drop-shadow-xs whitespace-nowrap">
                       {profile.brand}
                     </p>
                   </div>
@@ -1390,66 +1390,68 @@ function MainApp() {
                   priority
                   className="absolute inset-0 w-full h-full object-cover opacity-45"
                 />
-                {authReady && isVerifiedAdmin && (
-                  <AdminImageEditTrigger
-                    slotId="home-hero-banner"
-                    label="Banner Hero Beranda"
-                    defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
-                    position="top-right"
-                    compact
-                  />
-                )}
-                <div className="relative p-4 flex items-center gap-3.5 bg-gradient-to-r from-[#0E1512]/90 via-[#0E1512]/75 to-[#0E1512]/60 text-white">
-                  <div className="relative w-20 h-24 rounded-2xl overflow-hidden border border-white/25 shrink-0 bg-[#1B2520] shadow-sm">
-                    <ManagedSlotImg
-                      slotId="home-architect-portrait"
-                      defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
-                      alt={`Potret ${profile.brand}`}
-                      priority
-                      className="w-full h-full object-cover object-top"
-                    />
-                    {authReady && isVerifiedAdmin && (
+                <div className="relative p-4 bg-gradient-to-r from-[#0E1512]/90 via-[#0E1512]/75 to-[#0E1512]/60 text-white">
+                  <div className="flex items-center gap-3">
+                    <div className="relative w-16 h-20 rounded-2xl overflow-hidden border border-white/25 shrink-0 bg-[#1B2520] shadow-sm">
+                      <ManagedSlotImg
+                        slotId="home-architect-portrait"
+                        defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
+                        alt={`Potret ${profile.brand}`}
+                        priority
+                        className="w-full h-full object-cover object-top"
+                      />
+                    </div>
+                    <p className="text-[12px] font-medium text-[#6EE7B7] leading-snug">
+                      Green Architecture &amp; Facility Management
+                    </p>
+                  </div>
+                  <p className="mt-3 font-serif-display text-[clamp(15px,4.6vw,18px)] font-semibold leading-tight whitespace-nowrap">
+                    {profile.brand}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const simEl = document.getElementById('passive-simulator-section');
+                      simEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#061A13]/80 border border-white/25 text-[clamp(10.5px,3.1vw,12px)] leading-tight whitespace-nowrap text-white/95 max-w-full"
+                  >
+                    <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34D399]" />
+                    </span>
+                    <MapPin className="w-3 h-3 text-[#34D399] shrink-0" />
+                    <span className="whitespace-nowrap">
+                      {geoDetecting && !syncedSiteClimate
+                        ? 'Mendeteksi lokasi...'
+                        : syncedSiteClimate
+                        ? `${formatLocationHeadline(syncedSiteClimate)} · ${formatCoordPair(
+                            syncedSiteClimate.latitude,
+                            syncedSiteClimate.longitude
+                          )}`
+                        : 'Semarang, Indonesia · 6.99°S, 110.42°E'}
+                    </span>
+                  </button>
+                  {authReady && isVerifiedAdmin && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <AdminImageEditTrigger
+                        slotId="home-hero-banner"
+                        label="Banner Hero Beranda"
+                        defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
+                        compact
+                        inline
+                        textLabel="Atur Banner"
+                      />
                       <AdminImageEditTrigger
                         slotId="home-architect-portrait"
                         label={`Potret ${profile.brand}`}
                         defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
-                        position="bottom-right"
                         compact
+                        inline
+                        textLabel="Atur Foto"
                       />
-                    )}
-                  </div>
-                  <div className="min-w-0 space-y-1.5 flex-1">
-                    <p className="text-[11px] font-medium text-[#6EE7B7] leading-tight">
-                      Green Architecture &amp; Facility Management
-                    </p>
-                    <p className="font-serif-display text-[17px] font-semibold leading-snug whitespace-normal break-words">
-                      {profile.brand}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const simEl = document.getElementById('passive-simulator-section');
-                        simEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                      }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-[#061A13]/80 border border-white/25 text-[11px] leading-snug text-left text-white/95 max-w-full"
-                    >
-                      <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#34D399] opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#34D399]" />
-                      </span>
-                      <MapPin className="w-3 h-3 text-[#34D399] shrink-0" />
-                      <span className="whitespace-normal break-words">
-                        {geoDetecting && !syncedSiteClimate
-                          ? 'Mendeteksi lokasi...'
-                          : syncedSiteClimate
-                          ? `${formatLocationHeadline(syncedSiteClimate)} · ${formatCoordPair(
-                              syncedSiteClimate.latitude,
-                              syncedSiteClimate.longitude
-                            )}`
-                          : 'Semarang, Indonesia · 6.99°S, 110.42°E'}
-                      </span>
-                    </button>
-                  </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -1691,7 +1693,7 @@ function MainApp() {
                         />
                       )}
                       <figcaption className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#0D1411]/85 via-[#0D1411]/40 to-transparent text-white">
-                        <p className="font-serif-display text-xl font-semibold leading-tight">
+                        <p className="font-serif-display text-[clamp(16px,1.6vw,20px)] font-semibold leading-tight whitespace-nowrap">
                           {profile.brand}
                         </p>
                         <p className="text-xs text-white/85 mt-0.5">
@@ -1942,7 +1944,7 @@ function MainApp() {
                 Green Building Lab
               </p>
               <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-                {profile.brand} · SNI 6389:2020 &amp; Permen ESDM 13/2012
+                 <span className="whitespace-nowrap">{profile.brand}</span> · SNI 6389:2020 &amp; Permen ESDM 13/2012
               </p>
             </div>
 
@@ -2028,7 +2030,7 @@ function MainApp() {
 
           <div className="pt-5 border-t border-[#ECEAE3] dark:border-[#202924] flex flex-wrap items-center justify-between gap-4 text-xs text-[#647068] dark:text-[#8E9B93]">
             <div>
-              © 2026 {profile.brand} · jimmyjuan0305@gmail.com · +62 8898 9999 677
+              © 2026 <span className="whitespace-nowrap">{profile.brand}</span> · jimmyjuan0305@gmail.com · +62 8898 9999 677
             </div>
             <div className="flex flex-wrap gap-5">
               {primaryPages.map((item) => (

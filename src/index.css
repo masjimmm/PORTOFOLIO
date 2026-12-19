@@ -759,7 +759,7 @@ input[type="range"] {
    teks membungkus ke baris berikutnya dan terbaca utuh.
    ========================================================================= */
 @media screen {
-  p {
+  p:not(.font-mono-data):not([class*='tabular-nums']) {
     text-align: justify;
     hyphens: auto;
     -webkit-hyphens: auto;

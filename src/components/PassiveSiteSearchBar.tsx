@@ -580,12 +580,12 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
         <div className="rounded-lg border border-[#E6E4DD] dark:border-[#222B26] bg-[#F7F6F3] dark:bg-[#0D110F] p-4 space-y-3.5">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#E6E4DD] dark:border-[#202924] pb-3">
             <div className="space-y-0.5 min-w-0">
-              <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate">
+              <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] break-words text-left">
                 {activeClimate.locationName}
               </p>
               <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 {activeClimate.formattedAddress && (
-                  <span className="truncate max-w-md">{activeClimate.formattedAddress}</span>
+                  <span className="break-words">{activeClimate.formattedAddress}</span>
                 )}
                 <span aria-hidden="true">·</span>
                 <span className="font-mono-data tabular-nums">
@@ -601,12 +601,12 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <button
                 type="button"
                 disabled={exportingCsv}
                 onClick={() => void handleExportCsv()}
-                className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-[#171B18] dark:text-[#EEF1EF] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+                className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-[#171B18] dark:text-[#EEF1EF] text-xs font-medium inline-flex flex-1 sm:flex-none justify-center items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
                 {exportingCsv ? (
                   <>
@@ -626,7 +626,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenLabWithClimate('ottv', activeClimate)}
-                    className="px-3 py-1.5 rounded-lg bg-[#1F5C46] hover:bg-[#174836] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg bg-[#1F5C46] hover:bg-[#174836] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-medium inline-flex flex-1 sm:flex-none justify-center items-center gap-1 whitespace-nowrap cursor-pointer"
                   >
                     <span>Gunakan di OTTV</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -634,7 +634,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenLabWithClimate('rttv', activeClimate)}
-                    className="px-3 py-1.5 rounded-lg border border-[#1F5C46] dark:border-[#34D399] text-[#1F5C46] dark:text-[#34D399] hover:bg-[#EDF6F2] dark:hover:bg-[#152821] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                    className="px-3 py-1.5 rounded-lg border border-[#1F5C46] dark:border-[#34D399] text-[#1F5C46] dark:text-[#34D399] hover:bg-[#EDF6F2] dark:hover:bg-[#152821] text-xs font-medium inline-flex flex-1 sm:flex-none justify-center items-center gap-1 whitespace-nowrap cursor-pointer"
                   >
                     <span>Gunakan di RTTV</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
@@ -652,7 +652,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
           )}
 
           {/* 4-Column Climate Metadata Telemetry (Tabular Numerals) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-left">
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 <Thermometer className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
