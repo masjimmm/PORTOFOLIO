@@ -116,8 +116,13 @@ const SitePlaceSearchControl: React.FC<{
 
     const autocomplete = new AutocompleteCtor();
     autocomplete.style.width = '100%';
-    autocomplete.style.minWidth = '230px';
-    autocomplete.style.maxWidth = '320px';
+    // Jangan pakai min-width tetap: di HP wadahnya sempit, elemen yang lebih
+    // lebar dari wadah meluber ke kanan dan menutupi kontrol lapisan peta.
+    autocomplete.style.minWidth = '0';
+    autocomplete.style.maxWidth = '100%';
+    // Elemen Places mengikuti color-scheme halaman; paksa terang agar tidak
+    // tampil sebagai bilah hitam di atas peta terang.
+    autocomplete.style.colorScheme = 'light';
 
     containerRef.current.innerHTML = '';
     containerRef.current.appendChild(autocomplete);
@@ -195,7 +200,7 @@ const SitePlaceSearchControl: React.FC<{
   }, [map, placesLibrary]);
 
   return (
-    <div className="m-2 sm:m-2.5 w-[180px] sm:w-[300px] rounded-xl bg-white/95 shadow-md border border-[#E4DFD5] p-1">
+    <div className="m-2 sm:m-2.5 w-[148px] min-[420px]:w-[180px] sm:w-[300px] rounded-xl bg-white/95 shadow-md border border-[#E4DFD5] p-1 [color-scheme:light]">
       <div ref={containerRef} className="w-full" />
     </div>
   );
@@ -526,9 +531,9 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
 
           {/* Compact Map Layer Switcher, Fit Both Pins, & User-Initiated Geolocation */}
           <MapControl position={ControlPosition.TOP_RIGHT}>
-            <div className="m-2 sm:m-2.5 flex flex-col sm:flex-row flex-wrap items-end sm:items-center justify-end gap-1.5 max-w-[160px] sm:max-w-none">
-              <div className="inline-flex items-center rounded-lg bg-white/95 border border-[#DFDDD6] shadow-md p-0.5 text-[11px] font-medium">
-                <Layers className="w-3.5 h-3.5 text-[#515C55] ml-1.5 mr-1 shrink-0" />
+            <div className="m-2 sm:m-2.5 flex flex-col sm:flex-row flex-wrap items-end sm:items-center justify-end gap-1.5 max-w-[152px] sm:max-w-none">
+              <div className="inline-flex items-center rounded-lg bg-white/95 border border-[#DFDDD6] shadow-md p-0.5 text-[10.5px] sm:text-[11px] font-medium">
+                <Layers className="hidden sm:block w-3.5 h-3.5 text-[#515C55] ml-1.5 mr-1 shrink-0" />
                 {(
                   [
                     { id: 'roadmap', label: 'Peta' },
@@ -540,7 +545,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                     key={mode.id}
                     type="button"
                     onClick={() => setMapTypeId(mode.id)}
-                    className={`px-2 py-1 rounded-md transition-colors cursor-pointer ${
+                    className={`px-1.5 sm:px-2 py-1 rounded-md whitespace-nowrap transition-colors cursor-pointer ${
                       mapTypeId === mode.id
                         ? 'bg-[#1F5C46] text-white'
                         : 'text-[#39433D] hover:bg-[#F2F1EC]'
@@ -642,21 +647,21 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
             <InfoWindow
               anchor={marker}
               onCloseClick={() => setOpenInfoSlot(null)}
-              maxWidth={240}
+              maxWidth={224}
             >
-              <div className="p-3 space-y-2 text-[#171B18] w-[208px] max-w-[72vw] bg-white/95 rounded-2xl">
-                <div className="flex items-start gap-2">
+              <div className="p-2.5 space-y-1.5 text-left text-[#171B18] w-[196px] max-w-[68vw] bg-white/95 rounded-2xl">
+                <div className="flex items-start gap-2 pr-5">
                   <span className="w-6 h-6 rounded-lg bg-[#1E5643]/12 text-[#1E5643] flex items-center justify-center shrink-0 mt-0.5">
                     <Navigation className="w-3.5 h-3.5" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-mono-data uppercase tracking-wider text-[#1E5643] font-semibold">
+                    <p className="text-[10px] font-mono-data uppercase tracking-wide text-left leading-snug text-[#1E5643] font-semibold">
                       {compareMode ? 'Tapak A · Proyek Terpilih' : 'Tapak Proyek Terpilih'}
                     </p>
-                    <p className="text-xs font-semibold leading-snug text-[#171B18]">
+                    <p className="text-xs font-semibold leading-snug text-left text-[#171B18]">
                       {popupMetrics?.locationTitle || 'Tapak Proyek Terpilih'}
                     </p>
-                    <p className="text-[10.5px] font-mono-data text-[#515C55] mt-0.5">
+                    <p className="text-[10.5px] font-mono-data text-left whitespace-nowrap text-[#515C55] mt-0.5">
                       {pinPosition.lat.toFixed(4)}°, {pinPosition.lng.toFixed(4)}°
                     </p>
                   </div>
@@ -702,7 +707,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                   <button
                     type="button"
                     onClick={() => onApplyToLab()}
-                    className="w-full mt-1 px-3 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] text-white text-[11px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-[#1E5643] hover:bg-[#164233] text-white text-[11px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>Terapkan ke OTTV &amp; RTTV</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -739,16 +744,16 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                 <InfoWindow
                   anchor={markerB}
                   onCloseClick={() => setOpenInfoSlot(null)}
-                  maxWidth={220}
+                  maxWidth={208}
                 >
-                  <div className="p-1 space-y-1.5 text-[#171B18]">
-                    <div className="flex items-start gap-1.5">
+                  <div className="p-2 space-y-1.5 text-left text-[#171B18] w-[184px] max-w-[64vw]">
+                    <div className="flex items-start gap-1.5 pr-5">
                       <Navigation className="w-3.5 h-3.5 text-[#B45309] mt-0.5 shrink-0" />
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold leading-snug">
+                        <p className="text-xs font-semibold leading-snug text-left">
                           Tapak B · {popupMetricsB?.locationTitle || 'Tapak Pembanding'}
                         </p>
-                        <p className="text-[10.5px] font-mono text-[#515C55]">
+                        <p className="text-[10.5px] font-mono text-left whitespace-nowrap text-[#515C55]">
                           {pinBPosition.lat.toFixed(4)}°, {pinBPosition.lng.toFixed(4)}°
                         </p>
                       </div>

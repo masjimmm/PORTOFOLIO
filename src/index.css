@@ -446,6 +446,14 @@ input[type="range"] {
   padding: 0 !important;
 }
 
+/* Popup peta berisi label & angka pendek: jangan ikut rata kanan-kiri global,
+   nanti teksnya renggang dan terkesan terpotong di layar HP. */
+.gm-style .gm-style-iw-c p {
+  text-align: left;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
 .gm-style .gm-style-iw-tc::after {
   background: rgba(255, 255, 255, 0.92) !important;
 }
