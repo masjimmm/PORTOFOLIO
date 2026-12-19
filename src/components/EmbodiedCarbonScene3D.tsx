@@ -1341,7 +1341,7 @@ export const EmbodiedCarbonScene3D: React.FC<EmbodiedCarbonScene3DProps> = ({
               <p className="text-[11px] font-mono-data text-[#6EE7B7]">
                 {(activeStats.kgCo2 / 1000).toFixed(1)} {co2UnitLabel} · {activeStats.sharePct.toFixed(1)}%
               </p>
-              <p className="text-[10.5px] text-[#B8C4BC] truncate mt-0.5">
+              <p className="text-[10.5px] text-[#B8C4BC] break-words mt-0.5">
                 {activeStats.dominantName}
               </p>
             </div>

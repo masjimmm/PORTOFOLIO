@@ -1245,7 +1245,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate">
+                    <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] break-words">
                       {activeZoneMetrics.title}
                     </p>
                     <p className={`text-[11px] font-medium ${getZoneStatusTone(activeZoneMetrics.status)}`}>

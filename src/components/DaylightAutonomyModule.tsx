@@ -651,7 +651,8 @@ export const DaylightAutonomyModule: React.FC<DaylightAutonomyModuleProps> = ({
                           : 'border-[#E4DFD5] dark:border-[#242D28] bg-[#FAF8F4] dark:bg-[#0F1412] text-[#515C55] dark:text-[#96A39B] hover:border-[#1E5643]/60'
                       }`}
                     >
-                      {dir.short} · {dir.label.split(' ')[0]}
+                      <span className="block font-semibold leading-tight">{dir.short}</span>
+                      <span className="block text-[10px] leading-tight opacity-80">{dir.label}</span>
                     </button>
                   );
                 })}

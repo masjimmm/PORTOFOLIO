@@ -600,7 +600,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
               <label className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                 1. Seberapa nyaman orang / penghuni merasa berada di ruangan ini sekarang?
               </label>
-              <div className="grid grid-cols-7 gap-1.5">
+              <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
                 {THERMAL_SENSATION_SCALE.map((item) => {
                   const active = subjectiveVote === item.val;
                   return (
@@ -615,8 +615,8 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                       }`}
                     >
                       <p className={`font-mono-data text-sm font-bold ${item.tone}`}>{item.short}</p>
-                      <p className="text-[10px] leading-tight text-[#515C55] dark:text-[#96A39B] mt-0.5 truncate">
-                        {item.label.split(' ')[0]}
+                      <p className="text-[10px] leading-tight text-[#515C55] dark:text-[#96A39B] mt-0.5 break-words">
+                        {item.label}
                       </p>
                     </button>
                   );
@@ -692,7 +692,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                             : 'border-[#E4DFD5] dark:border-[#242D28] bg-[#F7F5F0]/50 dark:bg-[#0D110F]/60 text-[#424D46] dark:text-[#B9C4BD]'
                         }`}
                       >
-                        <span className="truncate">{item.label}</span>
+                        <span className="break-words text-left">{item.label}</span>
                         <span className="font-mono-data text-[11px] text-[#1E5643] dark:text-[#34D399] shrink-0">
                           +{item.clo.toFixed(2)}
                         </span>
@@ -720,7 +720,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
                             : 'border-[#E4DFD5] dark:border-[#242D28] bg-[#F7F5F0]/50 dark:bg-[#0D110F]/60 text-[#424D46] dark:text-[#B9C4BD]'
                         }`}
                       >
-                        <span className="truncate">{item.label}</span>
+                        <span className="break-words text-left">{item.label}</span>
                         <span className="font-mono-data text-[11px] text-[#1E5643] dark:text-[#34D399] shrink-0">
                           +{item.clo.toFixed(2)}
                         </span>
@@ -999,7 +999,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
               >
                 {overallPass ? 'Memenuhi Nyaman' : 'Perlu Optimasi'}
               </p>
-              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] truncate">{sensationText}</p>
+              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] break-words">{sensationText}</p>
             </article>
           </div>
 

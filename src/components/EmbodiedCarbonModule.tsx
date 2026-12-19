@@ -673,7 +673,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                   }
                   className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] font-mono-data text-xs text-[#171B18] dark:text-[#EEF1EF]"
                 />
-                <p className="font-mono-data text-[10px] text-[#647068] dark:text-[#8E9B93] truncate">
+                <p className="font-mono-data text-[10px] text-[#647068] dark:text-[#8E9B93] break-words">
                   {structuralFormMetrics.concreteMat.source} ·{' '}
                   {Math.round(
                     calc.materialCategoryChartData.find((c) => c.category === 'concrete')?.kgCo2 || 0
@@ -703,7 +703,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                   }
                   className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] font-mono-data text-xs text-[#171B18] dark:text-[#EEF1EF]"
                 />
-                <p className="font-mono-data text-[10px] text-[#647068] dark:text-[#8E9B93] truncate">
+                <p className="font-mono-data text-[10px] text-[#647068] dark:text-[#8E9B93] break-words">
                   {(structuralFormMetrics.steelWeightKg / 1000).toFixed(1)} ton ·{' '}
                   {Math.round(
                     calc.materialCategoryChartData.find((c) => c.category === 'steel')?.kgCo2 || 0
@@ -733,7 +733,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                   }
                   className="w-full px-2.5 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] font-mono-data text-xs text-[#171B18] dark:text-[#EEF1EF]"
                 />
-                <p className="font-mono-data text-[10px] text-[#647068] dark:text-[#8E9B93] truncate">
+                <p className="font-mono-data text-[10px] text-[#647068] dark:text-[#8E9B93] break-words">
                   {structuralFormMetrics.timberMat.source} ·{' '}
                   {Math.round(
                     calc.materialCategoryChartData.find((c) => c.category === 'timber')?.kgCo2 || 0
@@ -1190,7 +1190,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                           className="w-2.5 h-2.5 rounded-xs shrink-0"
                           style={{ backgroundColor: row.color }}
                         />
-                        <span className="text-[#171B18] dark:text-[#EEF1EF] truncate">
+                        <span className="text-[#171B18] dark:text-[#EEF1EF] break-words">
                           {row.fullName}
                         </span>
                       </div>
@@ -1209,7 +1209,7 @@ export const EmbodiedCarbonModule: React.FC<EmbodiedCarbonModuleProps> = ({
                           className="w-2.5 h-2.5 rounded-xs shrink-0"
                           style={{ backgroundColor: row.color }}
                         />
-                        <span className="text-[#171B18] dark:text-[#EEF1EF] truncate">
+                        <span className="text-[#171B18] dark:text-[#EEF1EF] break-words">
                           {row.fullName}
                         </span>
                       </div>

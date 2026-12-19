@@ -873,10 +873,10 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
       </div>
 
       {/* Main Split Grid: 3D Viewport (Left) + Controls & Telemetry (Right, zero blur over canvas) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 items-start">
         {/* Left: Interactive WebGL Canvas */}
-        <div className="lg:col-span-7 flex flex-col border-b lg:border-b-0 lg:border-r border-[#E4DFD5] dark:border-[#24302A] bg-[#E8E4DA] dark:bg-[#101614]">
-          <div className="relative h-[370px] sm:h-[440px] w-full">
+        <div className="lg:col-span-7 flex flex-col self-start w-full border-b lg:border-b-0 lg:border-r border-[#E4DFD5] dark:border-[#24302A] bg-[#E8E4DA] dark:bg-[#101614]">
+          <div className="relative h-[320px] sm:h-[400px] w-full">
             {webglError ? (
               <div className="h-full w-full flex items-center justify-center p-6 text-center text-xs text-[#515C55] dark:text-[#96A39B]">
                 {webglError}
@@ -964,7 +964,8 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
                         : 'border-[#DFDBD2] dark:border-[#26312C] bg-[#F7F5F0] dark:bg-[#0D110F] text-[#39433D] dark:text-[#C5D0C9] hover:border-[#1E5643]'
                     }`}
                   >
-                    {d.short} · {d.name.slice(0, 3)}
+                    <span className="block font-semibold leading-tight">{d.short}</span>
+                    <span className="block text-[10px] leading-tight opacity-80">{d.name}</span>
                   </button>
                 );
               })}
@@ -1027,9 +1028,9 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
           {/* Real-Time Geometry Sliders */}
           <div className="space-y-3 pt-1">
             {(shadingMode === 'horizontal' || shadingMode === 'eggcrate') && (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
+                  <div className="flex justify-between items-baseline gap-2 text-[11px]">
                     <span className="text-[#515C55] dark:text-[#A4B0A9]">Kedalaman Overstek</span>
                     <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                       {overhangDepthM.toFixed(2)} m
@@ -1046,7 +1047,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
                   />
                 </div>
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
+                  <div className="flex justify-between items-baseline gap-2 text-[11px]">
                     <span className="text-[#515C55] dark:text-[#A4B0A9]">Kemiringan Sirip</span>
                     <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                       {horizontalTiltDeg}°
@@ -1066,9 +1067,9 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
             )}
 
             {(shadingMode === 'vertical' || shadingMode === 'eggcrate') && (
-              <div className="grid grid-cols-3 gap-2.5">
+              <div className="grid grid-cols-1 min-[560px]:grid-cols-3 gap-2.5">
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
+                  <div className="flex justify-between items-baseline gap-2 text-[11px]">
                     <span className="text-[#515C55] dark:text-[#A4B0A9]">Lebar Sirip</span>
                     <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                       {verticalFinWidthM.toFixed(2)}m
@@ -1085,7 +1086,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
                   />
                 </div>
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
+                  <div className="flex justify-between items-baseline gap-2 text-[11px]">
                     <span className="text-[#515C55] dark:text-[#A4B0A9]">Jarak Spasi</span>
                     <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                       {verticalSpacingM.toFixed(2)}m
@@ -1102,7 +1103,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
                   />
                 </div>
                 <div className="space-y-1">
-                  <div className="flex justify-between text-[11px]">
+                  <div className="flex justify-between items-baseline gap-2 text-[11px]">
                     <span className="text-[#515C55] dark:text-[#A4B0A9]">Rotasi Sirip</span>
                     <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                       {verticalAngleDeg > 0 ? `+${verticalAngleDeg}°` : `${verticalAngleDeg}°`}

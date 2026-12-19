@@ -2892,7 +2892,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       <div className="mt-2.5 grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-[#EDF6F2] dark:bg-[#152821] border border-[#C6E1D5] dark:border-[#244739] text-[11px]">
                         <div>
                           <span className="block text-[#515C55] dark:text-[#96A39B]">Pin Tapak</span>
-                          <span className="font-medium text-[#171B18] dark:text-[#EEF1EF] truncate block">
+                          <span className="font-medium text-[#171B18] dark:text-[#EEF1EF] break-words block">
                             {siteClimate.locationName}
                           </span>
                         </div>
@@ -2962,7 +2962,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                                   }`}
                                 />
                               </div>
-                              <p className="text-[10px] text-[#515C55] dark:text-[#A4B0A9] truncate">
+                              <p className="text-[10px] text-[#515C55] dark:text-[#A4B0A9] break-words">
                                 {r.name}
                               </p>
                               <p className="font-mono-data text-[10px] text-[#647068] dark:text-[#8E9B93]">
@@ -3215,7 +3215,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       </select>
                       {typeof activeFacade.customSceff === 'number' && (
                         <div className="mt-1.5 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#EDF6F2] dark:bg-[#152821] border border-[#C6E1D5] dark:border-[#244739] text-[10.5px] font-mono-data text-[#1E5643] dark:text-[#6EE7B7]">
-                          <span className="truncate">
+                          <span className="break-words">
                             {activeFacade.customShadingLabel || 'Simulasi 3D'} · SCeff{' '}
                             {activeFacade.customSceff.toFixed(2)}
                           </span>
@@ -3776,7 +3776,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           } ${isOff ? 'opacity-50' : ''}`}
                         >
                           <div className="flex items-center justify-between gap-1">
-                            <span className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate">
+                            <span className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] break-words">
                               {r.name} · {r.short}
                             </span>
                             <span
@@ -4284,7 +4284,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     <div className="mt-2.5 grid grid-cols-3 gap-2 p-2.5 rounded-lg bg-[#EDF6F2] dark:bg-[#152821] border border-[#C6E1D5] dark:border-[#244739] text-[11px]">
                       <div>
                         <span className="block text-[#515C55] dark:text-[#96A39B]">Pin Tapak</span>
-                        <span className="font-medium text-[#171B18] dark:text-[#EEF1EF] truncate block">
+                        <span className="font-medium text-[#171B18] dark:text-[#EEF1EF] break-words block">
                           {siteClimate.locationName}
                         </span>
                       </div>
@@ -4997,7 +4997,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           className="p-2.5 rounded-lg bg-[#F7F6F3] dark:bg-[#0D110F] border border-[#ECEAE3] dark:border-[#222B26] flex items-center justify-between gap-2 text-xs"
                         >
                           <div className="min-w-0">
-                            <p className="font-medium text-[#171B18] dark:text-[#EEF1EF] truncate">
+                            <p className="font-medium text-[#171B18] dark:text-[#EEF1EF] break-words">
                               {it.cat === 'equip' ? 'Peralatan' : 'Utilitas'} · {it.name}
                             </p>
                             <p className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
