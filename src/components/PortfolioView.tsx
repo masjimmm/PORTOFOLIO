@@ -77,7 +77,7 @@ const BASE_CATEGORIES: string[] = [
   'Pendidikan',
   'Publik',
   'Komersial',
-  'Residensial',
+  'Hunian',
   'Interior',
   'Masterplan',
 ];

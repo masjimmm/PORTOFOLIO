@@ -472,7 +472,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
   {
     id: 9,
     title: 'F**** Residence Tembalang',
-    category: 'Residensial',
+    category: 'Hunian',
     location: 'Tembalang, Semarang',
     year: '2024',
     status: 'Sudah Terbangun',

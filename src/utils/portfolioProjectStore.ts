@@ -33,14 +33,13 @@ export const PORTFOLIO_CATEGORIES: PortfolioCategory[] = [
   'Pendidikan',
   'Publik',
   'Komersial',
-  'Residensial',
+  'Hunian',
   'Interior',
   'Masterplan',
 ];
 
 export const PORTFOLIO_CATEGORY_SUGGESTIONS: PortfolioCategory[] = [
   ...PORTFOLIO_CATEGORIES,
-  'Hunian',
   'Peribadatan',
   'Fasilitas Kesehatan',
   'Ruang Publik',
@@ -227,10 +226,19 @@ export function saveLocalHiddenProjectIds(ids: number[]): void {
   }
 }
 
+// Category aliases merged into one canonical name (Jimmy's decision
+// 2026-12-19: housing projects use "Hunian" only, so the gallery filter does
+// not split them between "Hunian" and "Residensial"). Applied in
+// sanitizeCategory, which every record path (cloud, local, admin save) goes
+// through, so re-saving from admin also writes the canonical name.
+const CATEGORY_ALIASES: Record<string, PortfolioCategory> = {
+  residensial: 'Hunian',
+};
+
 function sanitizeCategory(val: unknown): PortfolioCategory {
   if (typeof val === 'string') {
     const trimmed = val.trim().slice(0, 48);
-    if (trimmed) return trimmed;
+    if (trimmed) return CATEGORY_ALIASES[trimmed.toLowerCase()] ?? trimmed;
   }
   return 'Publik';
 }
