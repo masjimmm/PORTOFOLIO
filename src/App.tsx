@@ -1533,7 +1533,7 @@ function MainApp() {
                         defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
                         alt={`Potret ${profile.brand}`}
                         priority
-                        className="w-full h-full object-cover object-top"
+                        className="w-full h-full object-cover object-[38%_top]"
                       />
                     </div>
                     <div className="min-w-0 flex-1">
@@ -1818,7 +1818,7 @@ function MainApp() {
                         defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
                         alt={`Potret ${profile.brand}`}
                         priority
-                        className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="w-full h-full object-cover object-[38%_top] transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       {authReady && isVerifiedAdmin && (
                         <AdminImageEditTrigger

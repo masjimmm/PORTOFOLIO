@@ -1,4 +1,4 @@
-import architectPortraitImg from '../assets/images/architect_portrait_studio_1795480841148.jpg';
+import architectPortraitImg from '../assets/images/jimmy-portrait-ungu.svg';
 import tropicalHeroBgImg from '../assets/images/tropical_architecture_hero_bg_1795480848034.jpg';
 import showcaseCampusImg from '../assets/images/showcase_green_campus_1795480851967.jpg';
 import showcaseResidenceImg from '../assets/images/showcase_tropical_residence_1795480844506.jpg';
