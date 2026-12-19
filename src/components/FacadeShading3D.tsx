@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { ArrowRight, Compass, RotateCcw, Sun, Sliders } from 'lucide-react';
+import { ArrowRight, Compass, Sun, Sliders } from 'lucide-react';
 import { DIRECTIONS, SNI_CITIES, type SniCity } from '../data/sniData';
 
 export type DirectionKey = keyof Omit<SniCity, 'city' | 'roof'>;
@@ -805,17 +805,6 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     solarMetrics,
   ]);
 
-  const handleReset = () => {
-    setDirection('W');
-    setHour(14.5);
-    setShadingMode('eggcrate');
-    setOverhangDepthM(0.95);
-    setHorizontalTiltDeg(15);
-    setVerticalFinWidthM(0.55);
-    setVerticalSpacingM(0.75);
-    setVerticalAngleDeg(15);
-    sceneRef.current?.resetCamera();
-  };
 
   const handleApply = () => {
     if (!onApplyToOttv) return;
@@ -862,139 +851,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleReset}
-          className="px-3.5 py-2 rounded-xl border border-[#D8D5CD] dark:border-[#2A352F] text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] hover:border-[#1E5643] dark:hover:border-[#34D399] inline-flex items-center gap-1.5 cursor-pointer"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset Kamera &amp; Peneduh</span>
-        </button>
-      </div>
-
-      {/* Main Split Grid: 3D Viewport (Left) + Controls & Telemetry (Right, zero blur over canvas) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 items-start">
-        {/* Left: Interactive WebGL Canvas */}
-        <div className="lg:col-span-7 flex flex-col self-start w-full border-b lg:border-b-0 lg:border-r border-[#E4DFD5] dark:border-[#24302A] bg-[#E8E4DA] dark:bg-[#101614]">
-          <div className="relative h-[320px] sm:h-[400px] w-full">
-            {webglError ? (
-              <div className="h-full w-full flex items-center justify-center p-6 text-center text-xs text-[#515C55] dark:text-[#96A39B]">
-                {webglError}
-              </div>
-            ) : (
-              <div
-                ref={containerRef}
-                className="h-full w-full cursor-grab active:cursor-grabbing"
-                aria-label="Viewport 3D Interaktif Fasad dan Peneduh Matahari"
-              />
-            )}
-          </div>
-
-          {/* Clean Solid Footer Strip Below Canvas (Never overlays WebGL with blur) */}
-          <div className="px-5 py-3 bg-[#F7F5F0] dark:bg-[#141A17] border-t border-[#E4DFD5] dark:border-[#24302A] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono-data text-[#515C55] dark:text-[#96A39B]">
-            <span>Seret untuk orbit 360° · Scroll untuk zoom</span>
-            <span className="text-[#1E5643] dark:text-[#6EE7B7] font-semibold">
-              Tampak {activeDirObj.name} · {activeDirObj.short} · {solarMetrics.timeLabel} · SF {solarMetrics.sfWm2} W/m²
-            </span>
-          </div>
-        </div>
-
-        {/* Right: Technical Controls & Live Solar Telemetry */}
-        <div className="lg:col-span-5 p-5 sm:p-6 space-y-5 bg-white/75 dark:bg-[#141A17]/80">
-          {/* Live Telemetry KPIs */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 font-mono-data tabular-nums">
-            <div className="p-3 rounded-xl bg-[#EDF6F2] dark:bg-[#152821] border border-[#C6E1D5] dark:border-[#244739]">
-              <span className="block text-[10px] uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
-                Area Kaca Terbayang
-              </span>
-              <span className="text-xl font-semibold text-[#1E5643] dark:text-[#34D399]">
-                {solarMetrics.shadedPct}%
-              </span>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#24302A]">
-              <span className="block text-[10px] uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
-                SCeff Terhitung
-              </span>
-              <span className="text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                {solarMetrics.scEff.toFixed(2)}
-              </span>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#24302A]">
-              <span className="block text-[10px] uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
-                Radiasi SF · {solarMetrics.cityName}
-              </span>
-              <span className="text-sm font-semibold text-[#B85D38] dark:text-[#F09A79]">
-                {solarMetrics.sfWm2} W/m²
-              </span>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#24302A]">
-              <span className="block text-[10px] uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
-                Elevasi · Sudut Jatuh
-              </span>
-              <span className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                {Math.round(solarMetrics.altitudeDeg)}° · VSA {Math.round(solarMetrics.vsaDeg)}°
-              </span>
-            </div>
-          </div>
-
-          {/* Orientation Selector */}
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
-                Orientasi Fasad
-              </span>
-              <span className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                Azimuth Surya {Math.round(solarMetrics.azimuthDeg)}°
-              </span>
-            </div>
-            <div className="grid grid-cols-4 gap-1.5">
-              {DIRECTIONS.map((d) => {
-                const active = direction === d.key;
-                return (
-                  <button
-                    key={d.key}
-                    type="button"
-                    onClick={() => setDirection(d.key)}
-                    className={`py-1.5 px-2 rounded-lg border text-xs font-mono-data transition-colors cursor-pointer ${
-                      active
-                        ? 'border-[#1E5643] dark:border-[#34D399] bg-[#1E5643] text-white font-semibold'
-                        : 'border-[#DFDBD2] dark:border-[#26312C] bg-[#F7F5F0] dark:bg-[#0D110F] text-[#39433D] dark:text-[#C5D0C9] hover:border-[#1E5643]'
-                    }`}
-                  >
-                    <span className="block font-semibold leading-tight">{d.short}</span>
-                    <span className="block text-[10px] leading-tight opacity-80">{d.name}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Time of Day Slider */}
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between text-xs">
-              <label htmlFor="facade-3d-hour" className="font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5">
-                <Sun className="w-3.5 h-3.5 text-[#B85D38]" />
-                <span>Posisi Matahari</span>
-              </label>
-              <span className="font-mono-data text-[11px] font-semibold text-[#B85D38] dark:text-[#F09A79]">
-                {solarMetrics.timeLabel}
-              </span>
-            </div>
-            <input
-              id="facade-3d-hour"
-              type="range"
-              min={6.5}
-              max={17.5}
-              step={0.5}
-              value={hour}
-              onChange={(e) => setHour(Number(e.target.value))}
-              className="w-full cursor-pointer"
-            />
-          </div>
-
+        <div className="w-full lg:w-[460px] shrink-0 space-y-3 rounded-2xl border border-[#E4DFD5] dark:border-[#24302A] bg-white/70 dark:bg-[#141A17]/70 p-4">
           {/* Shading System Type */}
           <div className="space-y-2">
             <span className="text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5">
@@ -1121,6 +978,131 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      </div>
+
+      {/* Main Split Grid: 3D Viewport (Left) + Controls & Telemetry (Right, zero blur over canvas) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 items-start">
+        {/* Left: Interactive WebGL Canvas */}
+        <div className="lg:col-span-7 flex flex-col self-start w-full border-b lg:border-b-0 lg:border-r border-[#E4DFD5] dark:border-[#24302A] bg-[#E8E4DA] dark:bg-[#101614]">
+          <div className="relative h-[320px] sm:h-[400px] w-full">
+            {webglError ? (
+              <div className="h-full w-full flex items-center justify-center p-6 text-center text-xs text-[#515C55] dark:text-[#96A39B]">
+                {webglError}
+              </div>
+            ) : (
+              <div
+                ref={containerRef}
+                className="h-full w-full cursor-grab active:cursor-grabbing"
+                aria-label="Viewport 3D Interaktif Fasad dan Peneduh Matahari"
+              />
+            )}
+          </div>
+
+          {/* Clean Solid Footer Strip Below Canvas (Never overlays WebGL with blur) */}
+          <div className="px-5 py-3 bg-[#F7F5F0] dark:bg-[#141A17] border-t border-[#E4DFD5] dark:border-[#24302A] flex flex-wrap items-center justify-between gap-3 text-[11px] font-mono-data text-[#515C55] dark:text-[#96A39B]">
+            <span>Seret untuk orbit 360° · Scroll untuk zoom</span>
+            <span className="text-[#1E5643] dark:text-[#6EE7B7] font-semibold">
+              Tampak {activeDirObj.name} · {activeDirObj.short} · {solarMetrics.timeLabel} · SF {solarMetrics.sfWm2} W/m²
+            </span>
+          </div>
+        </div>
+
+        {/* Right: Technical Controls & Live Solar Telemetry */}
+        <div className="lg:col-span-5 p-5 sm:p-6 space-y-5 bg-white/75 dark:bg-[#141A17]/80">
+          {/* Live Telemetry KPIs */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 font-mono-data tabular-nums">
+            <div className="p-3 rounded-xl bg-[#EDF6F2] dark:bg-[#152821] border border-[#C6E1D5] dark:border-[#244739]">
+              <span className="block text-[10px] uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
+                Area Kaca Terbayang
+              </span>
+              <span className="text-xl font-semibold text-[#1E5643] dark:text-[#34D399]">
+                {solarMetrics.shadedPct}%
+              </span>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#24302A]">
+              <span className="block text-[10px] uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
+                SCeff Terhitung
+              </span>
+              <span className="text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                {solarMetrics.scEff.toFixed(2)}
+              </span>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#24302A]">
+              <span className="block text-[10px] uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
+                Radiasi SF · {solarMetrics.cityName}
+              </span>
+              <span className="text-sm font-semibold text-[#B85D38] dark:text-[#F09A79]">
+                {solarMetrics.sfWm2} W/m²
+              </span>
+            </div>
+
+            <div className="p-3 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#24302A]">
+              <span className="block text-[10px] uppercase tracking-wider text-[#515C55] dark:text-[#96A39B]">
+                Elevasi · Sudut Jatuh
+              </span>
+              <span className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                {Math.round(solarMetrics.altitudeDeg)}° · VSA {Math.round(solarMetrics.vsaDeg)}°
+              </span>
+            </div>
+          </div>
+
+          {/* Orientation Selector */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
+                Orientasi Fasad
+              </span>
+              <span className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
+                Azimuth Surya {Math.round(solarMetrics.azimuthDeg)}°
+              </span>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {DIRECTIONS.map((d) => {
+                const active = direction === d.key;
+                return (
+                  <button
+                    key={d.key}
+                    type="button"
+                    onClick={() => setDirection(d.key)}
+                    className={`py-1.5 px-2 rounded-lg border text-xs font-mono-data transition-colors cursor-pointer ${
+                      active
+                        ? 'border-[#1E5643] dark:border-[#34D399] bg-[#1E5643] text-white font-semibold'
+                        : 'border-[#DFDBD2] dark:border-[#26312C] bg-[#F7F5F0] dark:bg-[#0D110F] text-[#39433D] dark:text-[#C5D0C9] hover:border-[#1E5643]'
+                    }`}
+                  >
+                    <span className="block font-semibold leading-tight">{d.short}</span>
+                    <span className="block text-[10px] leading-tight opacity-80">{d.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Time of Day Slider */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <label htmlFor="facade-3d-hour" className="font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5">
+                <Sun className="w-3.5 h-3.5 text-[#B85D38]" />
+                <span>Posisi Matahari</span>
+              </label>
+              <span className="font-mono-data text-[11px] font-semibold text-[#B85D38] dark:text-[#F09A79]">
+                {solarMetrics.timeLabel}
+              </span>
+            </div>
+            <input
+              id="facade-3d-hour"
+              type="range"
+              min={6.5}
+              max={17.5}
+              step={0.5}
+              value={hour}
+              onChange={(e) => setHour(Number(e.target.value))}
+              className="w-full cursor-pointer"
+            />
           </div>
 
           {/* Direct CTA to Sync into OTTV Calculator */}
