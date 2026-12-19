@@ -138,6 +138,39 @@ import {
 // Run safe localStorage hygiene once before state hydration
 runSafeStorageHygiene();
 
+// Cache profil situs terakhir yang berhasil termuat dari cloud. Saat Firestore
+// kena batas kuota (429), tampilan awal memakai cache ini — foto potret
+// unggahan admin tetap tampil, tidak jatuh ke foto bawaan kode.
+const SITE_PROFILE_CACHE_KEY = 'gbl_site_profile_cache_v1';
+
+function loadCachedSiteProfile(): SiteProfileData {
+  try {
+    const raw = window.localStorage.getItem(SITE_PROFILE_CACHE_KEY);
+    if (!raw) return DEFAULT_PROFILE;
+    const data = JSON.parse(raw) as Partial<SiteProfileData>;
+    const text = (value: unknown, fallback: string) =>
+      typeof value === 'string' && value.trim() ? value : fallback;
+    return {
+      brand: text(data.brand, DEFAULT_PROFILE.brand),
+      heroTitle: text(data.heroTitle, DEFAULT_PROFILE.heroTitle),
+      educationLine: text(data.educationLine, DEFAULT_PROFILE.educationLine),
+      bioText: text(data.bioText, DEFAULT_PROFILE.bioText),
+      portraitUrl: sanitizeLegacyAssetUrl(data.portraitUrl, DEFAULT_PORTRAIT_URL),
+      heroBgUrl: sanitizeLegacyAssetUrl(data.heroBgUrl, DEFAULT_HERO_BG_URL),
+    };
+  } catch {
+    return DEFAULT_PROFILE;
+  }
+}
+
+function cacheSiteProfile(profile: SiteProfileData): void {
+  try {
+    window.localStorage.setItem(SITE_PROFILE_CACHE_KEY, JSON.stringify(profile));
+  } catch {
+    // Abaikan mode privat / kuota penyimpanan perangkat
+  }
+}
+
 // Code-split heavy tabs, 3D WebGL visualizers, Leaflet maps, and modals (loaded strictly on demand)
 const PortfolioView = lazy(() =>
   import('./components/PortfolioView').then((m) => ({ default: m.PortfolioView }))
@@ -303,7 +336,7 @@ function MainApp() {
   >(null);
 
   // Profile & Owner settings
-  const [profile, setProfile] = useState<SiteProfileData>(DEFAULT_PROFILE);
+  const [profile, setProfile] = useState<SiteProfileData>(() => loadCachedSiteProfile());
   const [ownerModalOpen, setOwnerModalOpen] = useState(false);
   const [ownerModalTab, setOwnerModalTab] = useState<OwnerModalTab>('monitor');
 
@@ -441,13 +474,33 @@ function MainApp() {
     document.documentElement.classList.toggle('dark', darkMode);
   }, [darkMode]);
 
-  // Load public site profile settings from Firestore (if customized by admin)
+  // Load public site profile settings from Firestore (if customized by admin).
+  // Bila gagal (mis. Firestore 429 kuota habis), profil cache perangkat tetap
+  // tampil dan pemuatan dicoba ulang berkala sampai berhasil.
   useEffect(() => {
     let active = true;
+    let loaded = false;
+    let inFlight = false;
+    let retryTimer: number | null = null;
+    let retryDelayMs = 15_000;
+
+    const scheduleRetry = () => {
+      if (!active || loaded || retryTimer !== null) return;
+      retryTimer = window.setTimeout(() => {
+        retryTimer = null;
+        void loadPublicProfile();
+      }, retryDelayMs);
+      retryDelayMs = Math.min(retryDelayMs * 2, 300_000);
+    };
+
     const loadPublicProfile = async () => {
+      if (!active || loaded || inFlight) return;
+      inFlight = true;
       try {
         const snap = await getDoc(doc(db, 'siteSettings', 'profile'));
-        if (active && snap.exists()) {
+        if (!active) return;
+        loaded = true;
+        if (snap.exists()) {
           const data = snap.data() as Partial<SiteProfileData>;
           const rawBrand = data.brand?.trim() || '';
           const rawTitle = data.heroTitle?.trim() || '';
@@ -463,22 +516,44 @@ function MainApp() {
           const hasLegacyBrand =
             !rawBrand || rawBrand === 'Jimmy Juan, S.Tr.T., IAI';
 
-          setProfile((prev) => ({
+          const nextProfile: SiteProfileData = {
             brand: hasLegacyBrand ? DEFAULT_PROFILE.brand : rawBrand,
             heroTitle: hasLegacyTitle ? DEFAULT_PROFILE.heroTitle : rawTitle,
             educationLine: DEFAULT_PROFILE.educationLine,
             bioText: hasLegacyBio ? DEFAULT_PROFILE.bioText : rawBio,
             portraitUrl: sanitizeLegacyAssetUrl(data.portraitUrl, DEFAULT_PORTRAIT_URL),
             heroBgUrl: sanitizeLegacyAssetUrl(data.heroBgUrl, DEFAULT_HERO_BG_URL),
-          }));
+          };
+          setProfile(nextProfile);
+          cacheSiteProfile(nextProfile);
         }
       } catch {
-        // Default profile remains active if document does not exist yet
+        // Profil cache/default tetap tampil; coba lagi berkala sampai berhasil
+        scheduleRetry();
+      } finally {
+        inFlight = false;
       }
     };
+
+    const retryNow = () => {
+      if (loaded || document.visibilityState === 'hidden') return;
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+      void loadPublicProfile();
+    };
+
     void loadPublicProfile();
+    document.addEventListener('visibilitychange', retryNow);
+    window.addEventListener('online', retryNow);
+    window.addEventListener('focus', retryNow);
     return () => {
       active = false;
+      if (retryTimer !== null) window.clearTimeout(retryTimer);
+      document.removeEventListener('visibilitychange', retryNow);
+      window.removeEventListener('online', retryNow);
+      window.removeEventListener('focus', retryNow);
     };
   }, []);
 
@@ -969,6 +1044,7 @@ function MainApp() {
       return;
     }
     setProfile(next);
+    cacheSiteProfile(next);
     if (persistCloud) {
       const path = 'siteSettings/profile';
       try {
