@@ -11,6 +11,9 @@ import {
 } from 'firebase/firestore';
 import type { ProjectGalleryPhoto, ProjectPhotoPhase } from '../data/sniData';
 import { db, handleFirestoreError, OperationType } from '../firebase';
+import { idbCacheGet, idbCacheSet, subscribeWithRetry } from './idbCache';
+
+const MEDIA_CACHE_KEY = 'jj_portfolio_media_cache_v1';
 
 export interface CustomPortfolioMediaRecord {
   id: string;
@@ -203,30 +206,42 @@ export function toProjectGalleryPhoto(
 export function subscribePublicPortfolioMedia(
   onRecords: (records: CustomPortfolioMediaRecord[]) => void
 ): () => void {
-  const q = query(collection(db, 'portfolioMedia'), orderBy('createdAt', 'desc'), limit(150));
-
-  return onSnapshot(
-    q,
-    (snap) => {
-      const rows: CustomPortfolioMediaRecord[] = snap.docs.map((d) => {
-        const data = d.data();
-        return {
-          id: d.id,
-          userId: String(data.userId || ''),
-          projectId: String(data.projectId || ''),
-          imageUrl: String(data.imageUrl || ''),
-          phase: data.phase === 'construction' ? 'construction' : 'render',
-          stageLabel: String(data.stageLabel || 'Foto Proyek Kustom'),
-          caption: String(data.caption || ''),
-          fileName: String(data.fileName || ''),
-          takenDate: String(data.takenDate || ''),
-        };
-      });
-      onRecords(rows);
-    },
-    (err) => {
-      console.warn('Portfolio media subscription fallback:', err);
+  // Cached uploaded gallery photos first, so a Firestore quota wall does
+  // not drop Jimmy's real project photos back to dummy seed images.
+  let emittedCache = false;
+  void idbCacheGet<CustomPortfolioMediaRecord[]>(MEDIA_CACHE_KEY).then((cached) => {
+    if (Array.isArray(cached) && cached.length > 0) {
+      emittedCache = true;
+      onRecords(cached);
     }
+  });
+  const q = query(collection(db, 'portfolioMedia'), orderBy('createdAt', 'desc'), limit(150));
+  return subscribeWithRetry(
+    (onError) =>
+      onSnapshot(
+        q,
+        (snap) => {
+          const rows: CustomPortfolioMediaRecord[] = snap.docs.map((d) => {
+            const data = d.data();
+            return {
+              id: d.id,
+              userId: String(data.userId || ''),
+              projectId: String(data.projectId || ''),
+              imageUrl: String(data.imageUrl || ''),
+              phase: data.phase === 'construction' ? 'construction' : 'render',
+              stageLabel: String(data.stageLabel || 'Foto Proyek Kustom'),
+              caption: String(data.caption || ''),
+              fileName: String(data.fileName || ''),
+              takenDate: String(data.takenDate || ''),
+            };
+          });
+          if (rows.length > 0) void idbCacheSet(MEDIA_CACHE_KEY, rows);
+          // Never let an empty snapshot wipe cached real photos.
+          if (rows.length > 0 || !emittedCache) onRecords(rows);
+        },
+        onError
+      ),
+    'Portfolio media'
   );
 }
 

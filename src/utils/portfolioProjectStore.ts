@@ -25,6 +25,7 @@ import {
 } from '../data/sniData';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { saveCustomImageSlot } from './customImageStore';
+import { idbCacheGet, idbCacheSet, subscribeWithRetry } from './idbCache';
 
 export type PortfolioCategory = string;
 export type PortfolioStatus = string;
@@ -198,10 +199,15 @@ export function loadLocalPortfolioProjects(): PortfolioProjectRecord[] {
 }
 
 export function saveLocalPortfolioProjects(records: PortfolioProjectRecord[]): void {
+  // Durable copy in IndexedDB: uploaded photos are data URIs and the full
+  // JSON easily exceeds the localStorage quota, which used to make this
+  // cache silently empty and the gallery fall back to dummy seed photos
+  // whenever Firestore hit its daily read quota.
+  void idbCacheSet(LOCAL_PROJECTS_KEY, records);
   try {
     localStorage.setItem(LOCAL_PROJECTS_KEY, JSON.stringify(records));
   } catch {
-    // Ignore storage quota issues gracefully
+    // Too large for localStorage; IndexedDB copy above is the real cache.
   }
 }
 
@@ -388,53 +394,71 @@ function sanitizePerfMetrics(raw: unknown): PerformanceMetricItem[] | undefined 
 export function subscribePublicPortfolioProjects(
   onRecords: (records: PortfolioProjectRecord[]) => void
 ): () => void {
-  const q = query(collection(db, 'portfolioProjects'), orderBy('updatedAt', 'desc'), limit(100));
-  return onSnapshot(
-    q,
-    (snap) => {
-      const rows: PortfolioProjectRecord[] = snap.docs.map((d) => {
-        const data = d.data();
-        const updatedAtMs =
-          data.updatedAt && typeof data.updatedAt.toMillis === 'function'
-            ? data.updatedAt.toMillis()
-            : Date.now();
-        const parsedGallery = sanitizeGallerySlides(data.gallery, 950000);
-        const parsedGreenSpecs = sanitizeGreenSpecs(data.greenSpecs);
-        const parsedMetrics = sanitizePerfMetrics(data.performanceMetrics);
-        return {
-          docId: d.id,
-          projectId: Number(data.projectId) || 0,
-          userId: String(data.userId || ''),
-          title: String(data.title || 'Proyek Tanpa Judul'),
-          category: resolvePortfolioCategory(
-            String(data.title || ''),
-            data.category
-          ),
-          location: String(data.location || 'Indonesia'),
-          year: String(data.year || new Date().getFullYear()),
-          status: sanitizeStatus(data.status),
-          tools: String(data.tools || 'Revit · SketchUp'),
-          desc: String(data.desc || ''),
-          rev: String(data.rev || ''),
-          coverImageUrl: String(data.coverImageUrl || ''),
-          isBuiltInOverride: Boolean(data.isBuiltInOverride),
-          ...(parsedGallery !== undefined ? { gallery: parsedGallery } : {}),
-          ...(parsedGreenSpecs !== undefined ? { greenSpecs: parsedGreenSpecs } : {}),
-          ...(typeof data.performanceBadge === 'string'
-            ? { performanceBadge: data.performanceBadge.slice(0, 40) }
-            : {}),
-          ...(parsedMetrics !== undefined ? { performanceMetrics: parsedMetrics } : {}),
-          ...(typeof data.performanceNote === 'string'
-            ? { performanceNote: data.performanceNote.slice(0, 1000) }
-            : {}),
-          updatedAtMs,
-        };
-      });
-      onRecords(rows.filter((r) => r.projectId > 0));
-    },
-    (err) => {
-      console.warn('Portfolio projects subscription fallback:', err);
+  // Show Jimmy's real uploaded photos from the on-device cache first, so a
+  // Firestore quota wall never swaps them for dummy seed photos.
+  void idbCacheGet<PortfolioProjectRecord[]>(LOCAL_PROJECTS_KEY).then((cached) => {
+    if (Array.isArray(cached) && cached.length > 0) {
+      onRecords(
+        cached
+          .filter((r) => r && r.projectId > 0)
+          .map((rec) => ({
+            ...rec,
+            category: resolvePortfolioCategory(rec.title || '', rec.category),
+          }))
+      );
     }
+  });
+  const q = query(collection(db, 'portfolioProjects'), orderBy('updatedAt', 'desc'), limit(100));
+  return subscribeWithRetry(
+    (onError) =>
+      onSnapshot(
+        q,
+        (snap) => {
+          const rows: PortfolioProjectRecord[] = snap.docs.map((d) => {
+            const data = d.data();
+            const updatedAtMs =
+              data.updatedAt && typeof data.updatedAt.toMillis === 'function'
+                ? data.updatedAt.toMillis()
+                : Date.now();
+            const parsedGallery = sanitizeGallerySlides(data.gallery, 950000);
+            const parsedGreenSpecs = sanitizeGreenSpecs(data.greenSpecs);
+            const parsedMetrics = sanitizePerfMetrics(data.performanceMetrics);
+            return {
+              docId: d.id,
+              projectId: Number(data.projectId) || 0,
+              userId: String(data.userId || ''),
+              title: String(data.title || 'Proyek Tanpa Judul'),
+              category: resolvePortfolioCategory(
+                String(data.title || ''),
+                data.category
+              ),
+              location: String(data.location || 'Indonesia'),
+              year: String(data.year || new Date().getFullYear()),
+              status: sanitizeStatus(data.status),
+              tools: String(data.tools || 'Revit · SketchUp'),
+              desc: String(data.desc || ''),
+              rev: String(data.rev || ''),
+              coverImageUrl: String(data.coverImageUrl || ''),
+              isBuiltInOverride: Boolean(data.isBuiltInOverride),
+              ...(parsedGallery !== undefined ? { gallery: parsedGallery } : {}),
+              ...(parsedGreenSpecs !== undefined ? { greenSpecs: parsedGreenSpecs } : {}),
+              ...(typeof data.performanceBadge === 'string'
+                ? { performanceBadge: data.performanceBadge.slice(0, 40) }
+                : {}),
+              ...(parsedMetrics !== undefined ? { performanceMetrics: parsedMetrics } : {}),
+              ...(typeof data.performanceNote === 'string'
+                ? { performanceNote: data.performanceNote.slice(0, 1000) }
+                : {}),
+              updatedAtMs,
+            };
+          });
+          const valid = rows.filter((r) => r.projectId > 0);
+          if (valid.length > 0) saveLocalPortfolioProjects(valid);
+          onRecords(valid);
+        },
+        onError
+      ),
+    'Portfolio projects'
   );
 }
 

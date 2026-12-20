@@ -9,6 +9,7 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import { db } from '../firebase';
+import { idbCacheGet, idbCacheSet, subscribeWithRetry } from './idbCache';
 
 export interface CustomImageRecord {
   slotId: string;
@@ -125,23 +126,38 @@ export function isValidCustomImageUrl(url: string): boolean {
 export function subscribeCustomImages(
   onChange: (map: Record<string, string>) => void
 ): () => void {
-  const colRef = query(collection(db, 'customImages'), limit(200));
-  return onSnapshot(
-    colRef,
-    (snap) => {
-      const next: Record<string, string> = {};
-      snap.forEach((d) => {
-        const data = d.data() as Partial<CustomImageRecord>;
-        if (typeof data.imageUrl === 'string' && data.imageUrl.length >= 10) {
-          next[d.id] = data.imageUrl;
-        }
-      });
-      saveLocalImageCache(next);
-      onChange(next);
-    },
-    (err) => {
-      console.warn('Custom images subscription fallback to cache:', err);
+  // Cached custom image slots first (portrait, banner, offloaded project
+  // photos): data URIs overflow localStorage, so IndexedDB is the durable
+  // copy that keeps Jimmy's real photos up during a Firestore quota wall.
+  let emittedCache = false;
+  void idbCacheGet<Record<string, string>>(LOCAL_CACHE_KEY).then((cached) => {
+    if (cached && typeof cached === 'object' && Object.keys(cached).length > 0) {
+      emittedCache = true;
+      onChange({ ...loadLocalImageCache(), ...cached });
     }
+  });
+  const colRef = query(collection(db, 'customImages'), limit(200));
+  return subscribeWithRetry(
+    (onError) =>
+      onSnapshot(
+        colRef,
+        (snap) => {
+          const next: Record<string, string> = {};
+          snap.forEach((d) => {
+            const data = d.data() as Partial<CustomImageRecord>;
+            if (typeof data.imageUrl === 'string' && data.imageUrl.length >= 10) {
+              next[d.id] = data.imageUrl;
+            }
+          });
+          if (Object.keys(next).length > 0) {
+            void idbCacheSet(LOCAL_CACHE_KEY, next);
+            saveLocalImageCache(next);
+          }
+          if (Object.keys(next).length > 0 || !emittedCache) onChange(next);
+        },
+        onError
+      ),
+    'Custom images'
   );
 }
 
