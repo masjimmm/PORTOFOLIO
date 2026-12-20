@@ -49,12 +49,20 @@ export function GlassyLiquidTabs<T extends string = string>({
   // Auto-center active tab smoothly inside horizontally scrollable capsule
   useEffect(() => {
     if (wrap) return;
+    const container = containerRef.current;
     const activeEl = tabRefs.current[activeId];
-    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
-      activeEl.scrollIntoView({
+    if (container && activeEl) {
+      // Geser hanya kapsul tab-nya; scrollIntoView ikut menggeser
+      // halaman/modal di HP.
+      const containerRect = container.getBoundingClientRect();
+      const elRect = activeEl.getBoundingClientRect();
+      const target =
+        container.scrollLeft +
+        (elRect.left - containerRect.left) -
+        (container.clientWidth - elRect.width) / 2;
+      container.scrollTo({
+        left: Math.max(0, target),
         behavior: prefersReducedMotion ? 'auto' : 'smooth',
-        inline: 'center',
-        block: 'nearest',
       });
     }
   }, [activeId, prefersReducedMotion, wrap]);

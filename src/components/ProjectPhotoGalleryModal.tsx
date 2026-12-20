@@ -483,7 +483,17 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
     const rail = thumbRailRef.current;
     if (!rail) return;
     const activeBtn = rail.querySelector<HTMLButtonElement>(`[data-thumb-idx="${activeIndex}"]`);
-    activeBtn?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (!activeBtn) return;
+    // Geser hanya strip thumbnail-nya. scrollIntoView ikut menggeser
+    // kontainer modal/halaman di HP sehingga modal tampak bergeser
+    // ke kanan dan terpotong mulai foto ketiga.
+    const railRect = rail.getBoundingClientRect();
+    const btnRect = activeBtn.getBoundingClientRect();
+    const target =
+      rail.scrollLeft +
+      (btnRect.left - railRect.left) -
+      (rail.clientWidth - btnRect.width) / 2;
+    rail.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
   }, [activeIndex, viewMode]);
 
   if (!project || !activeData || typeof document === 'undefined') return null;
@@ -1172,7 +1182,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
         )}
 
         {/* 2-Column Body */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-full">
             {/* LEFT COLUMN (7/12): Interactive Photo Gallery Carousel + Multi-Slide CRUD (Admin Edit Mode) */}
             <div className="lg:col-span-7 p-5 sm:p-7 space-y-4 lg:border-r border-[#E4DFD5] dark:border-[#222B26] bg-[#F7F5F0] dark:bg-[#0E1310]">
