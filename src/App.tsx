@@ -1325,27 +1325,9 @@ function MainApp() {
           >
             <span
               aria-hidden="true"
-              className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#064E3B] via-[#059669] to-[#10B981] text-white flex items-center justify-center shrink-0 border border-[#34D399]/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_12px_-3px_rgba(16,185,129,0.45)] group-hover:scale-[1.03] transition-transform"
+              className="w-9 h-9 rounded-xl bg-white flex items-center justify-center shrink-0 border border-slate-200 shadow-[0_4px_12px_-3px_rgba(0,0,0,0.25)] overflow-hidden group-hover:scale-[1.03] transition-transform"
             >
-              <svg
-                viewBox="0 0 28 28"
-                className="w-5 h-5"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <path
-                  d="M14 3.5L23.5 8.8V19.2L14 24.5L4.5 19.2V8.8L14 3.5Z"
-                  stroke="currentColor"
-                  strokeWidth="1.75"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M14 3.5V14M14 14L23.5 8.8M14 14L4.5 8.8M14 14V24.5"
-                  stroke="#A7F3D0"
-                  strokeWidth="1.4"
-                  strokeLinejoin="round"
-                />
-              </svg>
+              <img src="/logo-7-architect.svg" alt="" className="w-full h-full object-contain p-[3px]" />
             </span>
             <span className="flex flex-col min-w-0">
               <span className="text-xs sm:text-[13px] font-semibold tracking-wider text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#10B981] dark:group-hover:text-[#34D399] transition-colors leading-none whitespace-nowrap">
