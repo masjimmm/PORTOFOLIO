@@ -355,12 +355,15 @@ function MainApp() {
     certId: 'cert_hki_ottv',
   });
 
+  // Sertifikat (termasuk gambar data-URI besar) baru dilanggan saat modal
+  // dibuka, supaya muat awal di HP tidak ikut menariknya.
   useEffect(() => {
+    if (!certModalState.open) return;
     const unsub = subscribeCertificateRecords((next) => {
       setCertificates(next);
     });
     return () => unsub();
-  }, []);
+  }, [certModalState.open]);
 
   // Auth & Cloud State
   const [user, setUser] = useState<User | null>(null);
@@ -408,8 +411,12 @@ function MainApp() {
   // Syncs live lat/lng & city automatically to Banner Badge and OTTV / RTTV / IKE calculators
   useEffect(() => {
     let active = true;
-    setGeoDetecting(true);
-    void detectAutoSiteClimate(false)
+    let idleId = 0;
+    let timerId = 0;
+    const start = () => {
+      if (!active) return;
+      setGeoDetecting(true);
+      void detectAutoSiteClimate(false)
       .then((detected) => {
         if (!active || !detected) return;
         setSyncedSiteClimate((prev) => {
@@ -420,11 +427,21 @@ function MainApp() {
           return detected;
         });
       })
-      .finally(() => {
-        if (active) setGeoDetecting(false);
-      });
+        .finally(() => {
+          if (active) setGeoDetecting(false);
+        });
+    };
+    // Geolokasi bukan konten utama: jalankan saat browser idle agar
+    // layar pertama muncul dulu di HP.
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(start, { timeout: 2500 });
+    } else {
+      timerId = window.setTimeout(start, 1200);
+    }
     return () => {
       active = false;
+      if (idleId) window.cancelIdleCallback(idleId);
+      if (timerId) window.clearTimeout(timerId);
     };
   }, []);
 

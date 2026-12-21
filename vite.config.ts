@@ -17,6 +17,7 @@ export default defineConfig(({mode}) => {
     define: {
       'import.meta.env.VITE_GOOGLE_MAPS_API_KEY': JSON.stringify(mapsApiKey),
     },
+    build: { target: 'es2020', cssMinify: true, modulePreload: { polyfill: false } },
     plugins: [
       react(),
       tailwindcss(),
@@ -34,7 +35,7 @@ export default defineConfig(({mode}) => {
           const srcAssets = path.resolve(__dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true, filter: (src) => !/\.(jpe?g|png)$/i.test(src)});
           }
         },
       },

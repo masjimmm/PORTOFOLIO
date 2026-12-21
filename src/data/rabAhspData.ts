@@ -6,12 +6,12 @@
  * - Indeks Kemahalan Konstruksi (IKK) BPS Nasional 2025/2026
  */
 
-import rabOfficeTowerImg from '../assets/images/rab_hsb_office_tower_1795945450025.jpg';
-import rabHospitalClinicImg from '../assets/images/rab_hsb_hospital_clinic_1795945450656.jpg';
-import rabSchoolCampusImg from '../assets/images/rab_hsb_school_campus_1795945450928.jpg';
-import rabTropicalHouseImg from '../assets/images/rab_hsb_tropical_house_1795945450316.jpg';
-import rabConcreteSteelImg from '../assets/images/rab_hsd_concrete_steel_1795945451329.jpg';
-import rabGlassAacImg from '../assets/images/rab_hsd_glass_aac_1795945450697.jpg';
+import rabOfficeTowerImg from '../assets/images/rab-hsb-office-tower-ringan.svg';
+import rabHospitalClinicImg from '../assets/images/rab-hsb-hospital-clinic-ringan.svg';
+import rabSchoolCampusImg from '../assets/images/rab-hsb-school-campus-ringan.svg';
+import rabTropicalHouseImg from '../assets/images/rab-hsb-tropical-house-ringan.svg';
+import rabConcreteSteelImg from '../assets/images/rab-hsd-concrete-steel-ringan.svg';
+import rabGlassAacImg from '../assets/images/rab-hsd-glass-aac-ringan.svg';
 import {
   CONSTRUCTION_BAMBOO_URL,
   CONSTRUCTION_CAMPUS_URL,
