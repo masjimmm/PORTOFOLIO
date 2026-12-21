@@ -354,9 +354,17 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
 
     const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 120);
     const aspect0 = width / Math.max(1, height);
-    const camDist = THREE.MathUtils.clamp(10.4 / Math.pow(Math.max(0.7, aspect0), 0.62), 7.4, 10.6);
-    const camDir = new THREE.Vector3(0.62, 0.34, 0.71).normalize();
-    const defaultTarget = new THREE.Vector3(0, 1.72, 0);
+    // Default framing: whole model + circular plinth in view, like the
+    // reference screenshot. Wide desktop canvases need ~13 units; narrow
+    // phone canvases need more distance so the 9.3-wide plinth is not
+    // clipped left/right.
+    const camDist = aspect0 >= 1.6 ? 13.8 : 15.2;
+    // Camera sits south-west of the model so the default west-facing
+    // glazed facade (with its shading fins) faces the viewer, with the
+    // south side wall visible on the right and the afternoon sun orb
+    // up-left, matching the reference view.
+    const camDir = new THREE.Vector3(-0.68, 0.32, 0.66).normalize();
+    const defaultTarget = new THREE.Vector3(0, 1.25, 0);
     const defaultCamPos = defaultTarget.clone().add(camDir.multiplyScalar(camDist));
     camera.position.copy(defaultCamPos);
 
@@ -365,7 +373,7 @@ export const FacadeShading3D: React.FC<FacadeShading3DProps> = ({
     controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.08;
     controls.minDistance = 4.2;
-    controls.maxDistance = 16;
+    controls.maxDistance = 22;
     controls.minPolarAngle = 0.22;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
     controls.update();
