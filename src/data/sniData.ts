@@ -15,6 +15,7 @@ import tlogosariUdaraImg from '../assets/images/rumah-pintar-tlogosari-tampak-ud
 import tlogosariDepanImg from '../assets/images/rumah-pintar-tlogosari-tampak-depan-pintu-masuk.svg';
 import homestayPilahanUtamaImg from '../assets/images/homestay-pilahan-tampak-utama.svg';
 import homestayPilahanMiringImg from '../assets/images/homestay-pilahan-tampak-miring-jalan-lingkungan.svg';
+import rukoPlatinumGardenImg from '../assets/images/ruko-platinum-garden-render.svg';
 
 export interface SiteProfileData {
   brand: string;
@@ -763,6 +764,30 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
         stageLabelEn: 'Angled View from the Neighbourhood Street',
         caption: 'Tampak miring homestay dari jalan lingkungan, memperlihatkan hubungan bangunan dengan rumah-rumah di sekitarnya.',
         captionEn: 'Angled view of the homestay from the neighbourhood street, showing its relationship to surrounding houses.',
+        takenDate: 'Visualisasi · 2026',
+      },
+    ],
+  },
+  {
+    id: 20,
+    title: 'Ruko Platinum Garden',
+    category: 'Komersial',
+    location: 'Jl. Arifin Ahmad No. 57',
+    year: '2026',
+    status: 'Desain / Visualisasi',
+    tools: 'DED · RKS · RAB · Visualisasi 3D',
+    desc: 'Bangunan komersial dan residensial 6 lantai seluas 2.560 m² bergaya modern minimalis, dengan dua massa terpisah namun identik yang dihubungkan void tengah, kaca besar di lantai bawah, serta fasad kisi-kisi dan ACP berpanel perforated dengan tanaman rambat.',
+    rev: 'Redesain melalui optimalisasi sistem proteksi kebakaran pasif dan keselamatan gedung, dilengkapi dokumen DED, RKS, dan RAB.',
+    image: rukoPlatinumGardenImg,
+    gallery: [
+      {
+        id: 'p20-render-1',
+        url: rukoPlatinumGardenImg,
+        phase: 'render',
+        stageLabel: 'Ruko Platinum Garden — Tampak Utama',
+        stageLabelEn: 'Ruko Platinum Garden — Main View',
+        caption: 'Render tampak utama dari jalan, memperlihatkan dua massa bangunan, void tengah, fasad kisi-kisi dan ACP, balkon bervegetasi, serta area parkir depan.',
+        captionEn: 'Main street-level render showing the twin building masses, central void, louver and ACP facade, planted balconies, and front parking court.',
         takenDate: 'Visualisasi · 2026',
       },
     ],
