@@ -1325,7 +1325,7 @@ function MainApp() {
           >
             <span
               aria-hidden="true"
-              className="w-9 h-9 rounded-xl bg-white flex items-center justify-center shrink-0 border border-slate-200 shadow-[0_4px_12px_-3px_rgba(0,0,0,0.25)] overflow-hidden group-hover:scale-[1.03] transition-transform"
+              className="w-9 h-9 rounded-[15px] bg-white flex items-center justify-center shrink-0 border border-slate-200 shadow-[0_4px_12px_-3px_rgba(0,0,0,0.25)] overflow-hidden group-hover:scale-[1.03] transition-transform"
             >
               <img src="/logo-7-architect.svg" alt="" className="w-full h-full object-contain p-[3px]" />
             </span>
