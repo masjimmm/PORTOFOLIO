@@ -47,13 +47,26 @@ export const PORTFOLIO_CATEGORY_SUGGESTIONS: PortfolioCategory[] = [
 ];
 
 export const PORTFOLIO_STATUSES: PortfolioStatus[] = [
-  'Sudah Terbangun',
   'Terbangun',
+  'Desain/Visualisasi',
   'Terbangun Sebagian',
-  'Tidak Terbangun / Konsep',
-  'Konsep / Skripsi',
-  'Tidak Terbangun',
 ];
+
+export function normalizePortfolioStatus(val: unknown): PortfolioStatus {
+  const lower = typeof val === 'string' ? val.trim().toLowerCase() : '';
+  if (lower.includes('sebagian')) return 'Terbangun Sebagian';
+  if (
+    lower.includes('tidak terbangun') ||
+    lower.includes('konsep') ||
+    lower.includes('skripsi') ||
+    lower.includes('desain') ||
+    lower.includes('visualisasi')
+  ) {
+    return 'Desain/Visualisasi';
+  }
+  if (lower.includes('terbangun') || lower.includes('selesai')) return 'Terbangun';
+  return 'Desain/Visualisasi';
+}
 
 export interface PortfolioProjectRecord {
   docId: string;
@@ -267,11 +280,7 @@ export function resolvePortfolioCategory(
 }
 
 function sanitizeStatus(val: unknown): PortfolioStatus {
-  if (typeof val === 'string') {
-    const trimmed = val.trim().slice(0, 48);
-    if (trimmed) return trimmed;
-  }
-  return 'Tidak Terbangun / Konsep';
+  return normalizePortfolioStatus(val);
 }
 
 function sanitizeGallerySlides(

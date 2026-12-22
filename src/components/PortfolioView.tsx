@@ -47,6 +47,7 @@ import {
   loadLocalHiddenProjectIds,
   loadLocalPortfolioProjects,
   makeProjectDocId,
+  normalizePortfolioStatus,
   PORTFOLIO_CATEGORY_SUGGESTIONS,
   PORTFOLIO_STATUSES,
   saveCloudPortfolioProject,
@@ -154,7 +155,7 @@ interface PortfolioViewProps {
 
 function getStatusPillStyle(status: string): string {
   const lower = status.toLowerCase();
-  if (lower.includes('tidak terbangun') || lower.includes('konsep') || lower.includes('skripsi')) {
+  if (lower.includes('desain') || lower.includes('visualisasi') || lower.includes('tidak terbangun') || lower.includes('konsep') || lower.includes('skripsi')) {
     return 'bg-[#424D46]/88 text-white border-white/20';
   }
   if (lower.includes('sebagian') || lower.includes('konstruksi') || lower.includes('progres')) {
@@ -206,7 +207,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   const [projCategory, setProjCategory] = useState<PortfolioCategory>('Pendidikan');
   const [projLocation, setProjLocation] = useState('');
   const [projYear, setProjYear] = useState(String(new Date().getFullYear()));
-  const [projStatus, setProjStatus] = useState<PortfolioStatus>('Sudah Terbangun');
+  const [projStatus, setProjStatus] = useState<PortfolioStatus>('Terbangun');
   const [projTools, setProjTools] = useState('Revit · SketchUp · Lumion');
   const [projDesc, setProjDesc] = useState('');
   const [projRev, setProjRev] = useState('');
@@ -487,7 +488,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     setProjCategory('Pendidikan');
     setProjLocation('');
     setProjYear(String(new Date().getFullYear()));
-    setProjStatus('Sudah Terbangun');
+    setProjStatus('Terbangun');
     setProjTools('Revit · SketchUp · Lumion');
     setProjDesc('');
     setProjRev('');
@@ -599,7 +600,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       `Proyek ${projCategory.toLowerCase()} berlokasi di ${projLocation.trim() || 'Indonesia'}.`
     ).slice(0, 2500);
     const safeYear = (projYear.trim() || String(new Date().getFullYear())).slice(0, 20);
-    const safeStatus = projStatus.trim() || 'Tidak Terbangun / Konsep';
+    const safeStatus = normalizePortfolioStatus(projStatus);
     const resolvedCover =
       coverCandidate || baseGallery[0]?.url || getDefaultCoverByCategory(projCategory);
 
@@ -713,7 +714,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         category: updated.category.trim().slice(0, 48) || 'Publik',
         location: updated.location.trim().slice(0, 120) || 'Indonesia',
         year: updated.year.trim().slice(0, 20) || String(new Date().getFullYear()),
-        status: updated.status.trim().slice(0, 48) || 'Tidak Terbangun / Konsep',
+        status: normalizePortfolioStatus(updated.status),
         tools: updated.tools.trim().slice(0, 240) || 'Arsitektur',
         desc: updated.desc.trim().slice(0, 2500),
         rev: updated.rev.trim().slice(0, 1200),
@@ -1147,7 +1148,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 </div>
                 <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
                   {editingProjectId !== null
-                    ? 'Ubah judul, status realisasi (Terbangun / Sebagian / Konsep / Tidak Terbangun), kategori, deskripsi, atau gambar sampul proyek.'
+                    ? 'Ubah judul, status realisasi (Terbangun / Desain/Visualisasi / Terbangun Sebagian), kategori, deskripsi, atau gambar sampul proyek.'
                     : 'Lengkapi detail proyek arsitektur atau rekayasa untuk langsung ditampilkan di galeri portofolio Anda.'}
                 </p>
               </div>
@@ -1318,7 +1319,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                       maxLength={48}
                       value={projStatus}
                       onChange={(e) => setProjStatus(e.target.value)}
-                      placeholder="Sudah Terbangun / Terbangun Sebagian / Konsep"
+                      placeholder="Terbangun / Desain/Visualisasi / Terbangun Sebagian"
                       className="w-full px-3.5 py-2.5 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#2A352F] text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]"
                     />
                     <datalist id="portfolio-form-status-list">
@@ -1924,7 +1925,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                               }
                               className="appearance-none bg-transparent pl-2.5 pr-6 py-1 text-[11px] font-medium text-white cursor-pointer focus:outline-none"
                             >
-                              {Array.from(new Set([project.status, ...PORTFOLIO_STATUSES])).map(
+                              {PORTFOLIO_STATUSES.map(
                                 (st) => (
                                   <option
                                     key={st}

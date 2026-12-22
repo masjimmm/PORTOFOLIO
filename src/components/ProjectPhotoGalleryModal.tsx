@@ -36,6 +36,7 @@ import type {
 import {
   compressPortfolioSlideImage,
   getDefaultCoverByCategory,
+  normalizePortfolioStatus,
   PORTFOLIO_CATEGORY_SUGGESTIONS,
   PORTFOLIO_STATUSES,
 } from '../utils/portfolioProjectStore';
@@ -70,7 +71,7 @@ const PERF_BADGE_SUGGESTIONS = ['TERUKUR', 'SIMULASI', 'TARGET', 'AUDIT LAPANGAN
 
 export function getRealizationStatusBadgeClass(status: string): string {
   const lower = status.toLowerCase();
-  if (lower.includes('tidak terbangun') || lower.includes('konsep') || lower.includes('skripsi')) {
+  if (lower.includes('desain') || lower.includes('visualisasi') || lower.includes('tidak terbangun') || lower.includes('konsep') || lower.includes('skripsi')) {
     return 'bg-slate-100 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700';
   }
   if (lower.includes('sebagian') || lower.includes('konstruksi') || lower.includes('progres')) {
@@ -846,7 +847,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
         category: draft.category.trim() || 'Publik',
         location: draft.location.trim() || 'Indonesia',
         year: draft.year.trim() || String(new Date().getFullYear()),
-        status: draft.status.trim() || 'Tidak Terbangun / Konsep',
+        status: normalizePortfolioStatus(draft.status),
         tools: draft.tools.trim() || 'Arsitektur',
         desc: draft.desc.trim(),
         rev: draft.rev.trim(),
@@ -1658,7 +1659,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                       list="portfolio-status-suggestions"
                       value={draft.status}
                       onChange={(e) => updateDraftField('status', e.target.value)}
-                      placeholder="Terbangun / Terbangun Sebagian / Tidak Terbangun / Konsep"
+                      placeholder="Terbangun / Desain/Visualisasi / Terbangun Sebagian"
                       maxLength={48}
                       className={inputClass}
                     />
