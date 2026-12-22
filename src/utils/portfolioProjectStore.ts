@@ -68,6 +68,38 @@ export function normalizePortfolioStatus(val: unknown): PortfolioStatus {
   return 'Desain/Visualisasi';
 }
 
+
+// Locations are shown consistently as "Kota/Kabupaten, Provinsi" only:
+// no street addresses. Known project titles/place names from cloud, admin,
+// and cached records are mapped to their regency/city and province.
+export function normalizePortfolioLocation(title: unknown, val: unknown): string {
+  const raw = typeof val === 'string' ? val.trim() : '';
+  const hay = `${typeof title === 'string' ? title : ''} ${raw}`.toLowerCase();
+  if (hay.includes('godean') && hay.includes('pilahan'))
+    return 'Kab. Sleman & Kota Yogyakarta, DI Yogyakarta';
+  if (hay.includes('pilahan')) return 'Kota Yogyakarta, DI Yogyakarta';
+  if (hay.includes('godean')) return 'Kab. Sleman, DI Yogyakarta';
+  if (hay.includes('timbulsloko') || hay.includes('timbulslooko') || hay.includes('demak'))
+    return 'Kab. Demak, Jawa Tengah';
+  if (hay.includes('ruko platinum') || hay.includes('arifin ahmad') || hay.includes('pekanbaru'))
+    return 'Kota Pekanbaru, Riau';
+  if (hay.includes('grabagan') || hay.includes('purworejo'))
+    return 'Kab. Purworejo, Jawa Tengah';
+  if (hay.includes('purwokerto') || hay.includes('banyumas'))
+    return 'Kab. Banyumas, Jawa Tengah';
+  if (hay.includes('pekalongan')) return 'Kota Pekalongan, Jawa Tengah';
+  if (hay.includes('semarang') && hay.includes('jakarta'))
+    return 'Kota Semarang, Jawa Tengah & DKI Jakarta';
+  if (hay.includes('semarang') || hay.includes('tembalang') || hay.includes('k-house'))
+    return 'Kota Semarang, Jawa Tengah';
+  if (hay.includes('bandung')) return 'Kota Bandung, Jawa Barat';
+  if (hay.includes('yogyakarta') || hay.includes('jogja'))
+    return 'Kota Yogyakarta, DI Yogyakarta';
+  if (hay.includes('jakarta')) return 'DKI Jakarta';
+  if (/^(kota|kab\.)\s+.+,\s*.+$/i.test(raw)) return raw.slice(0, 120);
+  return (raw || 'Indonesia').slice(0, 120);
+}
+
 export interface PortfolioProjectRecord {
   docId: string;
   projectId: number;
@@ -205,6 +237,7 @@ export function loadLocalPortfolioProjects(): PortfolioProjectRecord[] {
     return (parsed as PortfolioProjectRecord[]).map((rec) => ({
       ...rec,
       category: resolvePortfolioCategory(rec.title || '', rec.category),
+      location: normalizePortfolioLocation(rec.title || '', rec.location),
     }));
   } catch {
     return [];
@@ -413,6 +446,7 @@ export function subscribePublicPortfolioProjects(
           .map((rec) => ({
             ...rec,
             category: resolvePortfolioCategory(rec.title || '', rec.category),
+            location: normalizePortfolioLocation(rec.title || '', rec.location),
           }))
       );
     }
@@ -441,7 +475,7 @@ export function subscribePublicPortfolioProjects(
                 String(data.title || ''),
                 data.category
               ),
-              location: String(data.location || 'Indonesia'),
+              location: normalizePortfolioLocation(String(data.title || ''), data.location),
               year: String(data.year || new Date().getFullYear()),
               status: sanitizeStatus(data.status),
               tools: String(data.tools || 'Revit · SketchUp'),
@@ -526,7 +560,7 @@ export async function saveCloudPortfolioProject(
   const normalizedFields: Record<string, unknown> = {
     title: (record.title.trim() || 'Proyek Arsitektur Baru').slice(0, 160),
     category: resolvePortfolioCategory(record.title, record.category),
-    location: (record.location.trim() || 'Indonesia').slice(0, 120),
+    location: normalizePortfolioLocation(record.title, record.location),
     year: (record.year.trim() || String(new Date().getFullYear())).slice(0, 20),
     status: sanitizeStatus(record.status),
     tools: (record.tools.trim() || 'Arsitektur · BIM').slice(0, 240),
@@ -645,7 +679,7 @@ export function buildPortfolioProjectFromRecord(
     id: record.projectId,
     title: record.title,
     category: resolvePortfolioCategory(record.title, record.category),
-    location: record.location,
+    location: normalizePortfolioLocation(record.title, record.location),
     year: record.year,
     status: record.status,
     tools: record.tools,
