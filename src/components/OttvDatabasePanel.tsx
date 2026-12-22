@@ -17,6 +17,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import ExportMenu from './ExportMenu';
 import {
   deleteCloudOttvRecord,
   exportOttvDatabaseToExcelXlsx,
@@ -362,25 +363,13 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="px-3.5 py-2.5 rounded-xl border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-[#EDF6F2] dark:bg-[#152821] hover:bg-[#1E5643] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0B1411] text-[#1E5643] dark:text-[#6EE7B7] text-xs font-medium inline-flex items-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Ekspor CSV</span>
-            {!isSignedIn && <Lock className="w-3 h-3 opacity-75" aria-hidden="true" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleExportExcel}
-            className="px-3.5 py-2.5 rounded-xl bg-[#1E5643] hover:bg-[#174636] dark:bg-[#2A785C] dark:hover:bg-[#34906F] text-white text-xs font-medium inline-flex items-center gap-2 shadow-sm transition-colors cursor-pointer whitespace-nowrap"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>Unduh Excel</span>
-            {!isSignedIn && <Lock className="w-3 h-3 opacity-75" aria-hidden="true" />}
-          </button>
+          <ExportMenu
+            locked={!isSignedIn}
+            options={[
+              { label: 'Ekspor CSV', icon: FileText, onClick: handleExportCsv },
+              { label: 'Unduh Excel', icon: FileSpreadsheet, onClick: handleExportExcel },
+            ]}
+          />
 
           <button
             type="button"

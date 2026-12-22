@@ -18,6 +18,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react';
+import ExportMenu from './ExportMenu';
 import { resolveDivisionForItem } from '../data/rabAhspData';
 import {
   exportDailyFieldReportExcel,
@@ -393,23 +394,13 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
               <TrendingUp className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
               <span>Lihat Kurva S</span>
             </button>
-            <button
-              type="button"
-              onClick={handleExportPdf}
-              className="px-3.5 py-2 rounded-xl bg-white/85 dark:bg-[#141A17]/85 border border-[#D8D5CD] dark:border-white/15 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5 cursor-pointer hover:border-[#1E5643]/40"
-            >
-              <Printer className="w-3.5 h-3.5 text-[#B85D38]" />
-              <span>Ekspor PDF</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleExportExcel}
-              className="px-4 py-2 rounded-xl bg-[#B85D38] hover:bg-[#9E4A2A] text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Ekspor Excel</span>
-              {!isSignedIn && <Lock className="w-3 h-3 opacity-80" />}
-            </button>
+            <ExportMenu
+              locked={!isSignedIn}
+              options={[
+                { label: 'Ekspor PDF', icon: Printer, onClick: handleExportPdf },
+                { label: 'Ekspor Excel', icon: Download, onClick: handleExportExcel },
+              ]}
+            />
           </div>
         </div>
 

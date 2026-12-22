@@ -26,6 +26,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import ExportMenu from './ExportMenu';
 import {
   Bar,
   BarChart,
@@ -2295,6 +2296,124 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
     handleApplyMaterialFromDb(dropped, zone);
   };
 
+
+  const handleExportCsv = () => {
+                  if (!isSignedIn) {
+                    onRequireAuthForExport?.('Ekspor OTTV ke CSV');
+                    return;
+                  }
+                  if (onRequireAuthForExport && !onRequireAuthForExport('Ekspor OTTV ke CSV')) {
+                    return;
+                  }
+                  const fileName = exportOttvToCsv(ottvActiveExportSnapshot);
+                  void recordSilentActivityAudit({
+                    actionType: 'EXPORT_CSV',
+                    calcType: 'OTTV',
+                    city: ottvCity,
+                    typologyName: activeTypology.name,
+                    areaM2: ottvCalc.totalAreaM2,
+                    primaryMetric: ottvCalc.avg,
+                    metricLabel: `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+                    pass: ottvCalc.avg <= ottvTargetSi,
+                    summary: `Ekspor CSV OTTV · ${fileName}`,
+                    parameters: { ottvCity, envelopeTypology, activeDirs, facades },
+                  });
+                  onNotify?.(
+                    'Ekspor CSV Berhasil',
+                    `Berkas ${fileName} berhasil diunduh untuk ${contributingOttvRows.length} tampak aktif.`
+                  );
+                  };
+
+  const handleExportExcel = () => {
+              if (!isSignedIn) {
+                onRequireAuthForExport?.('Laporan Excel');
+                return;
+              }
+              if (onRequireAuthForExport && !onRequireAuthForExport('Laporan Excel')) {
+                return;
+              }
+              if (activeModule === 'ottv') {
+                const fileName = exportOttvDatabaseToExcelXlsx(ottvActiveExportSnapshot, []);
+                void recordSilentActivityAudit({
+                  actionType: 'EXPORT_EXCEL',
+                  calcType: 'OTTV',
+                  city: ottvCity,
+                  typologyName: activeTypology.name,
+                  areaM2: ottvCalc.totalAreaM2,
+                  primaryMetric: ottvCalc.avg,
+                  metricLabel: `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+                  pass: ottvCalc.avg <= ottvTargetSi,
+                  summary: `Ekspor Excel OTTV · ${fileName}`,
+                  parameters: { ottvCity, envelopeTypology, activeDirs, facades },
+                });
+                onNotify?.(
+                  'Workbook Excel Diunduh',
+                  `Berkas ${fileName} siap dibuka di Excel lengkap dengan rumus SNI 6389:2020.`
+                );
+                return;
+              }
+              const modType = activeModule === 'rttv' ? 'RTTV' : activeModule === 'ike' ? 'IKE' : 'OTTV';
+              void recordSilentActivityAudit({
+                actionType: 'EXPORT_EXCEL',
+                calcType: modType,
+                city: modType === 'RTTV' ? rttvCity : ottvCity,
+                typologyName: modType === 'IKE' ? ikeCalc.crit.name : activeTypology.name,
+                areaM2: modType === 'RTTV' ? rttvAr + rttvAs : modType === 'IKE' ? ikeArea : ottvCalc.totalAreaM2,
+                primaryMetric: modType === 'RTTV' ? rttvCalc.total : modType === 'IKE' ? ikeCalc.ikeMonth : ottvCalc.avg,
+                metricLabel: modType === 'RTTV' ? `RTTV ${rttvCalc.total.toFixed(2)} W/m²` : modType === 'IKE' ? `IKE ${ikeCalc.ikeMonth.toFixed(2)} kWh/m²/bln` : `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
+                pass: modType === 'RTTV' ? rttvCalc.pass : modType === 'IKE' ? ikeCalc.ikeMonth <= ikeCalc.crit.ef : ottvCalc.avg <= ottvTargetSi,
+                summary: `Ekspor Spreadsheet ${modType}`,
+                parameters: modType === 'RTTV'
+                  ? { rttvCity, rttvAr, rttvAs, rttvAlpha, rttvUr, rttvUs, rttvSc, rttvSf }
+                  : { ikeType, ikeArea, ikeTariff, ikeEf, ikeAc, ikeLight, ikeEquip, ikeUtil },
+              });
+              const csvEsc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
+              const lines: string[] = [
+                ['Green Building Lab — Jimmy Juan', 'Ekspor Excel', new Date().toLocaleString('id-ID')].map(csvEsc).join(','),
+                '',
+                ['RINGKASAN OTTV', `Kota: ${ottvCity}`, `Tipologi: ${activeTypology.shortName}`, `OTTV Total: ${ottvCalc.avg.toFixed(2)} W/m2`, `Target: <= ${ottvTargetSi.toFixed(1)} W/m2`, ottvCalc.avg <= ottvTargetSi ? 'LULUS SNI' : 'MELEBIHI TARGET'].map(csvEsc).join(','),
+                ['Arah', 'Luas', 'WWR', 'Uw', 'Uf', 'SC Total', 'SF', 'Konduksi Dinding', 'Konduksi Kaca', 'Radiasi Kaca', 'OTTVi'].map(csvEsc).join(','),
+                ...contributingOttvRows.map((r) =>
+                  [
+                    `${r.name} · ${r.key}`,
+                    r.cfg.areaM2,
+                    r.cfg.wwrPct,
+                    r.uw.toFixed(2),
+                    r.glass.uf.toFixed(2),
+                    (r.glass.sck * r.shading.sceff).toFixed(2),
+                    r.sf.toFixed(1),
+                    r.cw.toFixed(2),
+                    r.cg.toFixed(2),
+                    r.rg.toFixed(2),
+                    r.tot.toFixed(2),
+                  ]
+                    .map(csvEsc)
+                    .join(',')
+                ),
+                '',
+                ['RINGKASAN RTTV', `Kota: ${rttvCity}`, `Luas Atap Masif: ${rttvAr} m2`, `Luas Skylight: ${rttvAs} m2`, `Rasio Skylight: ${rttvCalc.srr.toFixed(1)}%`, `RTTV Total: ${rttvCalc.total.toFixed(2)} W/m2`, `Target: <= ${rttvCalc.limit.toFixed(1)} W/m2`, rttvCalc.pass ? 'LULUS SNI' : 'MELEBIHI TARGET'].map(csvEsc).join(','),
+                ['Komponen RTTV', 'Konduksi Atap Masif', 'Konduksi Skylight', 'Radiasi Skylight'].map(csvEsc).join(','),
+                ['Nilai', rttvCalc.termOpaque.toFixed(2), rttvCalc.termCond.toFixed(2), rttvCalc.termRad.toFixed(2)].map(csvEsc).join(','),
+                '',
+                ['RINGKASAN IKE', `Tipologi: ${ikeCalc.crit.name}`, `Luas Lantai: ${ikeArea} m2`, `Total Listrik: ${ikeCalc.totalKwh} kWh/bln`, `IKE Bulanan: ${ikeCalc.ikeMonth.toFixed(2)} kWh/m2/bln`, `Status: ${ikeCalc.status}`, `Estimasi Biaya/Thn: ${ikeCalc.costLabel}`].map(csvEsc).join(','),
+              ];
+              const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {
+                type: 'text/csv;charset=utf-8;',
+              });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = `GreenBuildingLab-${activeModule.toUpperCase()}-${new Date().toISOString().slice(0, 10)}.csv`;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+              onNotify?.(
+                'Laporan Excel Diunduh',
+                'Ringkasan lengkap OTTV tampak aktif, RTTV atap, dan audit IKE siap dibuka di Microsoft Excel.'
+              );
+              };
+
   return (
     <section className="w-full flex-1 flex flex-col space-y-8">
       {/* Lab Header, Segmented Module Switcher & Metric/Imperial Unit Toggle */}
@@ -2393,24 +2512,6 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             </button>
           )}
 
-          {(activeModule === 'ottv' || activeModule === 'rttv' || activeModule === 'ike') && (
-            <button
-              type="button"
-              onClick={handlePrintLabReport}
-              className="px-3.5 py-2 rounded-xl border border-[#1E5643] dark:border-[#34D399] bg-[#EDF5F1] dark:bg-[#152821] hover:bg-[#1E5643] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0B1411] text-[#1E5643] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>
-                {activeModule === 'ottv'
-                  ? 'Cetak OTTV'
-                  : activeModule === 'rttv'
-                  ? 'Cetak RTTV'
-                  : 'Cetak IKE'}
-              </span>
-              {!isSignedIn && <Lock className="w-3 h-3 opacity-75" aria-hidden="true" />}
-            </button>
-          )}
-
           {activeModule === 'ottv' && (
             <>
               {isAdmin && (
@@ -2447,156 +2548,42 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   <span>{syncingOttvDb ? 'Menyinkronkan...' : 'Sync ke Database Admin'}</span>
                 </button>
               )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (!isSignedIn) {
-                    onRequireAuthForExport?.('Ekspor OTTV ke CSV');
-                    return;
-                  }
-                  if (onRequireAuthForExport && !onRequireAuthForExport('Ekspor OTTV ke CSV')) {
-                    return;
-                  }
-                  const fileName = exportOttvToCsv(ottvActiveExportSnapshot);
-                  void recordSilentActivityAudit({
-                    actionType: 'EXPORT_CSV',
-                    calcType: 'OTTV',
-                    city: ottvCity,
-                    typologyName: activeTypology.name,
-                    areaM2: ottvCalc.totalAreaM2,
-                    primaryMetric: ottvCalc.avg,
-                    metricLabel: `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
-                    pass: ottvCalc.avg <= ottvTargetSi,
-                    summary: `Ekspor CSV OTTV · ${fileName}`,
-                    parameters: { ottvCity, envelopeTypology, activeDirs, facades },
-                  });
-                  onNotify?.(
-                    'Ekspor CSV Berhasil',
-                    `Berkas ${fileName} berhasil diunduh untuk ${contributingOttvRows.length} tampak aktif.`
-                  );
-                }}
-                className="px-3.5 py-2 rounded-xl border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-[#EDF5F1] dark:bg-[#152821] hover:border-[#1E5643] dark:hover:border-[#34D399] text-[#1E5643] dark:text-[#6EE7B7] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>Ekspor CSV</span>
-                {!isSignedIn && <Lock className="w-3 h-3 opacity-75" aria-hidden="true" />}
-              </button>
             </>
           )}
 
-          <button
-            type="button"
-            onClick={() => {
-              if (!isSignedIn) {
-                onRequireAuthForExport?.('Laporan Excel');
-                return;
-              }
-              if (onRequireAuthForExport && !onRequireAuthForExport('Laporan Excel')) {
-                return;
-              }
-              if (activeModule === 'ottv') {
-                const fileName = exportOttvDatabaseToExcelXlsx(ottvActiveExportSnapshot, []);
-                void recordSilentActivityAudit({
-                  actionType: 'EXPORT_EXCEL',
-                  calcType: 'OTTV',
-                  city: ottvCity,
-                  typologyName: activeTypology.name,
-                  areaM2: ottvCalc.totalAreaM2,
-                  primaryMetric: ottvCalc.avg,
-                  metricLabel: `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
-                  pass: ottvCalc.avg <= ottvTargetSi,
-                  summary: `Ekspor Excel OTTV · ${fileName}`,
-                  parameters: { ottvCity, envelopeTypology, activeDirs, facades },
-                });
-                onNotify?.(
-                  'Workbook Excel Diunduh',
-                  `Berkas ${fileName} siap dibuka di Excel lengkap dengan rumus SNI 6389:2020.`
-                );
-                return;
-              }
-              const modType = activeModule === 'rttv' ? 'RTTV' : activeModule === 'ike' ? 'IKE' : 'OTTV';
-              void recordSilentActivityAudit({
-                actionType: 'EXPORT_EXCEL',
-                calcType: modType,
-                city: modType === 'RTTV' ? rttvCity : ottvCity,
-                typologyName: modType === 'IKE' ? ikeCalc.crit.name : activeTypology.name,
-                areaM2: modType === 'RTTV' ? rttvAr + rttvAs : modType === 'IKE' ? ikeArea : ottvCalc.totalAreaM2,
-                primaryMetric: modType === 'RTTV' ? rttvCalc.total : modType === 'IKE' ? ikeCalc.ikeMonth : ottvCalc.avg,
-                metricLabel: modType === 'RTTV' ? `RTTV ${rttvCalc.total.toFixed(2)} W/m²` : modType === 'IKE' ? `IKE ${ikeCalc.ikeMonth.toFixed(2)} kWh/m²/bln` : `OTTV ${ottvCalc.avg.toFixed(2)} W/m²`,
-                pass: modType === 'RTTV' ? rttvCalc.pass : modType === 'IKE' ? ikeCalc.ikeMonth <= ikeCalc.crit.ef : ottvCalc.avg <= ottvTargetSi,
-                summary: `Ekspor Spreadsheet ${modType}`,
-                parameters: modType === 'RTTV'
-                  ? { rttvCity, rttvAr, rttvAs, rttvAlpha, rttvUr, rttvUs, rttvSc, rttvSf }
-                  : { ikeType, ikeArea, ikeTariff, ikeEf, ikeAc, ikeLight, ikeEquip, ikeUtil },
-              });
-              const csvEsc = (v: string | number) => `"${String(v).replace(/"/g, '""')}"`;
-              const lines: string[] = [
-                ['Green Building Lab — Jimmy Juan', 'Ekspor Excel', new Date().toLocaleString('id-ID')].map(csvEsc).join(','),
-                '',
-                ['RINGKASAN OTTV', `Kota: ${ottvCity}`, `Tipologi: ${activeTypology.shortName}`, `OTTV Total: ${ottvCalc.avg.toFixed(2)} W/m2`, `Target: <= ${ottvTargetSi.toFixed(1)} W/m2`, ottvCalc.avg <= ottvTargetSi ? 'LULUS SNI' : 'MELEBIHI TARGET'].map(csvEsc).join(','),
-                ['Arah', 'Luas', 'WWR', 'Uw', 'Uf', 'SC Total', 'SF', 'Konduksi Dinding', 'Konduksi Kaca', 'Radiasi Kaca', 'OTTVi'].map(csvEsc).join(','),
-                ...contributingOttvRows.map((r) =>
-                  [
-                    `${r.name} · ${r.key}`,
-                    r.cfg.areaM2,
-                    r.cfg.wwrPct,
-                    r.uw.toFixed(2),
-                    r.glass.uf.toFixed(2),
-                    (r.glass.sck * r.shading.sceff).toFixed(2),
-                    r.sf.toFixed(1),
-                    r.cw.toFixed(2),
-                    r.cg.toFixed(2),
-                    r.rg.toFixed(2),
-                    r.tot.toFixed(2),
+          <ExportMenu
+            locked={!isSignedIn}
+            options={[
+              ...(activeModule === 'ottv' || activeModule === 'rttv' || activeModule === 'ike'
+                ? [
+                    {
+                      label:
+                        activeModule === 'ottv'
+                          ? 'Cetak OTTV'
+                          : activeModule === 'rttv'
+                          ? 'Cetak RTTV'
+                          : 'Cetak IKE',
+                      icon: Printer,
+                      onClick: handlePrintLabReport,
+                    },
                   ]
-                    .map(csvEsc)
-                    .join(',')
-                ),
-                '',
-                ['RINGKASAN RTTV', `Kota: ${rttvCity}`, `Luas Atap Masif: ${rttvAr} m2`, `Luas Skylight: ${rttvAs} m2`, `Rasio Skylight: ${rttvCalc.srr.toFixed(1)}%`, `RTTV Total: ${rttvCalc.total.toFixed(2)} W/m2`, `Target: <= ${rttvCalc.limit.toFixed(1)} W/m2`, rttvCalc.pass ? 'LULUS SNI' : 'MELEBIHI TARGET'].map(csvEsc).join(','),
-                ['Komponen RTTV', 'Konduksi Atap Masif', 'Konduksi Skylight', 'Radiasi Skylight'].map(csvEsc).join(','),
-                ['Nilai', rttvCalc.termOpaque.toFixed(2), rttvCalc.termCond.toFixed(2), rttvCalc.termRad.toFixed(2)].map(csvEsc).join(','),
-                '',
-                ['RINGKASAN IKE', `Tipologi: ${ikeCalc.crit.name}`, `Luas Lantai: ${ikeArea} m2`, `Total Listrik: ${ikeCalc.totalKwh} kWh/bln`, `IKE Bulanan: ${ikeCalc.ikeMonth.toFixed(2)} kWh/m2/bln`, `Status: ${ikeCalc.status}`, `Estimasi Biaya/Thn: ${ikeCalc.costLabel}`].map(csvEsc).join(','),
-              ];
-              const blob = new Blob(['\uFEFF' + lines.join('\r\n')], {
-                type: 'text/csv;charset=utf-8;',
-              });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `GreenBuildingLab-${activeModule.toUpperCase()}-${new Date().toISOString().slice(0, 10)}.csv`;
-              document.body.appendChild(a);
-              a.click();
-              document.body.removeChild(a);
-              URL.revokeObjectURL(url);
-              onNotify?.(
-                'Laporan Excel Diunduh',
-                'Ringkasan lengkap OTTV tampak aktif, RTTV atap, dan audit IKE siap dibuka di Microsoft Excel.'
-              );
-            }}
-            className="px-4 py-2 rounded-full border border-slate-200/80 dark:border-white/15 bg-white/80 dark:bg-white/10 backdrop-blur-md hover:border-emerald-700/50 dark:hover:border-emerald-400/50 text-slate-800 dark:text-emerald-50 text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-800 dark:text-emerald-300" />
-            <span>Ekspor Excel</span>
-            {!isSignedIn && <Lock className="w-3 h-3 text-slate-400 dark:text-slate-400" aria-hidden="true" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              if (onRequireAuthForExport && !onRequireAuthForExport('Laporan Teknis PDF')) {
-                return;
-              }
-              setPdfModalOpen(true);
-            }}
-            className="px-5 py-2 rounded-full bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#041A12] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-sm"
-          >
-            <FileDown className="w-3.5 h-3.5" />
-            <span>Ekspor PDF</span>
-            {!isSignedIn && <Lock className="w-3 h-3 opacity-80" aria-hidden="true" />}
-          </button>
+                : []),
+              ...(activeModule === 'ottv'
+                ? [{ label: 'Ekspor CSV', icon: FileText, onClick: handleExportCsv }]
+                : []),
+              { label: 'Ekspor Excel', icon: FileSpreadsheet, onClick: handleExportExcel },
+              {
+                label: 'Ekspor PDF',
+                icon: FileDown,
+                onClick: () => {
+                  if (onRequireAuthForExport && !onRequireAuthForExport('Laporan Teknis PDF')) {
+                    return;
+                  }
+                  setPdfModalOpen(true);
+                },
+              },
+            ]}
+          />
 
           {(activeModule === 'ottv' || activeModule === 'rttv' || activeModule === 'ike') && (
             <button
