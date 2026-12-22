@@ -338,6 +338,25 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
   onDeleteCustomPhoto,
 }) => {
   const isEn = lang === 'en';
+  // Proyek terakhir tetap dirender selama animasi geser keluar (slide back),
+  // jadi tombol back HP/browser menutup detail dengan efek geser ke kanan.
+  const [renderProject, setRenderProject] = useState(project);
+  const [isClosing, setIsClosing] = useState(false);
+  useEffect(() => {
+    if (project) {
+      setRenderProject(project);
+      setIsClosing(false);
+      return;
+    }
+    if (!renderProject) return;
+    setIsClosing(true);
+    const t = window.setTimeout(() => {
+      setRenderProject(null);
+      setIsClosing(false);
+    }, 340);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project]);
   const [phaseFilter, setPhaseFilter] = useState<PhaseFilter>('all');
   const [viewMode, setViewMode] = useState<GalleryViewMode>('scroll');
   const [activeIndex, setActiveIndex] = useState(0);
@@ -396,7 +415,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
     }
   }, [canEdit, isEditMode]);
 
-  const activeData = isEditMode && draft ? draft : project;
+  const activeData = isEditMode && draft ? draft : renderProject;
 
   const allPhotos = useMemo(() => {
     if (!activeData) return [];
@@ -442,13 +461,13 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
   }, [phaseFilter, visiblePhotos.length]);
 
   useEffect(() => {
-    if (!project) return;
+    if (!renderProject) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.body.style.overflow = prevOverflow;
     };
-  }, [project]);
+  }, [renderProject]);
 
   useEffect(() => {
     if (!project) return;
@@ -496,7 +515,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
     rail.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
   }, [activeIndex, viewMode]);
 
-  if (!project || !activeData || typeof document === 'undefined') return null;
+  if (!renderProject || !activeData || typeof document === 'undefined') return null;
 
   const currentPhoto = visiblePhotos[activeIndex] ?? visiblePhotos[0] ?? null;
   const toolChips = activeData.tools
@@ -923,20 +942,18 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
   return createPortal(
     <motion.div
       initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      className="no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-md p-2 sm:p-5"
+      animate={{ opacity: isClosing ? 0 : 1 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className={`no-print fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/45 backdrop-blur-md p-2 sm:p-5 ${isClosing ? 'pointer-events-none' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-labelledby="proj-gallery-title"
       onClick={onClose}
     >
       <motion.div
-        initial={{ opacity: 0, scale: 0.97, y: 10 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.97, y: 10 }}
-        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, x: '100%' }}
+        animate={{ opacity: isClosing ? 0.6 : 1, x: isClosing ? '100%' : 0 }}
+        transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
         className="w-[96vw] sm:w-full max-w-6xl max-h-[92vh] rounded-t-[28px] sm:rounded-[28px] bg-white/80 dark:bg-[#0F1C16]/90 backdrop-blur-2xl border border-white/80 dark:border-emerald-400/20 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.18)] flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
@@ -992,7 +1009,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
             type="button"
             onClick={onClose}
             aria-label={isEn ? 'Back to project list' : 'Kembali ke daftar proyek'}
-            className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#041A12] text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all whitespace-nowrap cursor-pointer shrink-0"
+            className="hidden md:inline-flex min-h-[44px] px-4 py-2.5 rounded-full bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#041A12] text-sm font-semibold items-center gap-1.5 shadow-sm transition-all whitespace-nowrap cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-4 h-4 shrink-0" />
             <span>{isEn ? 'Back' : 'Kembali'}</span>

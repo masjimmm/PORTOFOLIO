@@ -250,7 +250,6 @@ const ManagedSlotImg: React.FC<{
 
 function MainApp() {
   const [activeTab, setActiveTab] = useState<PageKey>('home');
-  const [mobileMoreLabOpen, setMobileMoreLabOpen] = useState(false);
 
   // Live portfolio count: built-in projects + admin/cloud projects, minus hidden ones.
   // Mirrors the merge logic in PortfolioView so the home CTA matches the gallery total.
@@ -323,7 +322,6 @@ function MainApp() {
     }
     return visibleBuiltIns + customIds.size;
   }, [liveProjectRecords, liveHiddenProjectIds]);
-  const mobileMoreLabRef = useRef<HTMLDivElement | null>(null);
   const [lang, setLang] = useState<'id' | 'en'>('id');
   const [darkMode, setDarkMode] = useState(false);
   const [bioExpanded, setBioExpanded] = useState(false);
@@ -900,34 +898,9 @@ function MainApp() {
       setCurtainDir(dir);
     }
     setActiveTab(target);
-    setMobileMoreLabOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Close mobile extra-module popover on outside click or Escape
-  useEffect(() => {
-    if (!mobileMoreLabOpen) return;
-    const handlePointerDown = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (
-        mobileMoreLabRef.current &&
-        !mobileMoreLabRef.current.contains(target)
-      ) {
-        setMobileMoreLabOpen(false);
-      }
-    };
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setMobileMoreLabOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handlePointerDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handlePointerDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [mobileMoreLabOpen]);
 
   // Keep browser page title synchronized with activeTab
   useEffect(() => {
@@ -1201,70 +1174,13 @@ function MainApp() {
   );
 
   const isEn = lang === 'en';
-  const primaryPages: { key: 'home' | 'portfolio' | 'rab'; label: string }[] = [
-    { key: 'home', label: isEn ? 'Home' : 'Beranda' },
-    { key: 'portfolio', label: isEn ? 'Portfolio' : 'Portofolio' },
-    { key: 'rab', label: 'RAB' },
-  ];
-
-  const labNavModules: {
-    key: LabModule;
-    shortLabel: string;
-    fullLabel: string;
-    desc: string;
-  }[] = [
-    {
-      key: 'ottv',
-      shortLabel: 'OTTV',
-      fullLabel: 'OTTV Selubung',
-      desc: isEn ? 'Wall & glazing thermal transfer' : 'SNI 6389:2020 · Dinding & Kaca',
-    },
-    {
-      key: 'rttv',
-      shortLabel: 'RTTV',
-      fullLabel: 'RTTV Atap',
-      desc: isEn ? 'Roof & skylight thermal load' : 'SNI 6389:2020 · Atap & Skylight',
-    },
-    {
-      key: 'ike',
-      shortLabel: 'IKE',
-      fullLabel: 'IKE Energi',
-      desc: isEn ? 'Building energy intensity audit' : 'Permen ESDM 13/2012 · Audit Beban',
-    },
-    {
-      key: 'comfort',
-      shortLabel: 'Termal',
-      fullLabel: 'Thermal Comfort',
-      desc: isEn ? 'ASHRAE 55 PMV/PPD & clothing survey' : 'ASHRAE 55 · PMV/PPD & Kuesioner Pakaian',
-    },
-    {
-      key: 'solar',
-      shortLabel: 'PLTS',
-      fullLabel: isEn ? 'Solar PV Potential' : 'Potensi PLTS',
-      desc: isEn ? 'Annual PV output vs IKE load' : 'Produksi Surya & Offset Beban IKE',
-    },
-    {
-      key: 'carbon',
-      shortLabel: isEn ? 'Carbon' : 'Karbon',
-      fullLabel: 'Embodied Carbon',
-      desc: isEn ? 'EN 15978 & ICE v3 materials' : 'EN 15978 · Emisi Material Struktur',
-    },
-    {
-      key: 'daylight',
-      shortLabel: 'Daylight',
-      fullLabel: 'Daylight Autonomy',
-      desc: isEn ? 'sDA 300/50% & glare check' : 'SNI 03-2396 & IES LM-83',
-    },
+  const primaryPages: { key: 'home' | 'portfolio' | 'ottv'; label: string }[] = [
+    { key: 'home', label: isEn ? 'About' : 'Tentang' },
+    { key: 'portfolio', label: isEn ? 'Works' : 'Karya' },
+    { key: 'ottv', label: 'Lab' },
   ];
 
   const isLabActive = (LAB_MODULE_KEYS as string[]).includes(activeTab);
-  const activeLabMeta = labNavModules.find((m) => m.key === activeTab) || null;
-  const isExtraLabActive =
-    activeTab === 'rab' ||
-    activeTab === 'comfort' ||
-    activeTab === 'solar' ||
-    activeTab === 'carbon' ||
-    activeTab === 'daylight';
 
   const bioParagraphs = profile.bioText
     .split(/\n{2,}/)
@@ -1360,21 +1276,14 @@ function MainApp() {
           <div className="hidden md:flex flex-1 min-w-0 justify-center px-1">
             {(() => {
               const navItems: GlassyTabItem<PageKey>[] = [
-                { id: 'home', label: isEn ? 'Home' : 'Beranda', icon: Home },
-                { id: 'portfolio', label: isEn ? 'Portfolio' : 'Portofolio', icon: Briefcase },
-                { id: 'rab', label: 'RAB', icon: Calculator },
-                { id: 'ottv', label: 'OTTV', icon: Thermometer, dividerBefore: true },
-                { id: 'rttv', label: 'RTTV', icon: Layers },
-                { id: 'ike', label: 'IKE', icon: Zap },
-                { id: 'comfort', label: 'Termal', icon: Shirt },
-                { id: 'solar', label: 'PLTS', icon: Sun },
-                { id: 'carbon', label: isEn ? 'Carbon' : 'Karbon', icon: Leaf },
-                { id: 'daylight', label: 'Daylight', icon: Aperture },
+                { id: 'home', label: isEn ? 'About' : 'Tentang', icon: Home },
+                { id: 'portfolio', label: isEn ? 'Works' : 'Karya', icon: Briefcase },
+                { id: 'ottv', label: 'Lab', icon: LayoutGrid },
               ];
               return (
                 <GlassyLiquidTabs
                   items={navItems}
-                  activeId={activeTab}
+                  activeId={isLabActive || activeTab === 'rab' ? 'ottv' : activeTab}
                   layoutGroupId="main-desktop-liquid-nav"
                   ariaLabel="Navigasi utama Green Building Lab"
                   size="sm"
@@ -1445,21 +1354,14 @@ function MainApp() {
         <div className="md:hidden mb-5">
           {(() => {
             const mobileNavItems: GlassyTabItem<PageKey>[] = [
-              { id: 'home', label: isEn ? 'Home' : 'Beranda', icon: Home },
-              { id: 'portfolio', label: isEn ? 'Portfolio' : 'Portofolio', icon: Briefcase },
-              { id: 'rab', label: 'RAB', icon: Calculator },
-              { id: 'ottv', label: 'OTTV', icon: Thermometer, dividerBefore: true },
-              { id: 'rttv', label: 'RTTV', icon: Layers },
-              { id: 'ike', label: 'IKE', icon: Zap },
-              { id: 'comfort', label: 'Termal', icon: Shirt },
-              { id: 'solar', label: 'PLTS', icon: Sun },
-              { id: 'carbon', label: isEn ? 'Carbon' : 'Karbon', icon: Leaf },
-              { id: 'daylight', label: 'Daylight', icon: Aperture },
+                { id: 'home', label: isEn ? 'About' : 'Tentang', icon: Home },
+                { id: 'portfolio', label: isEn ? 'Works' : 'Karya', icon: Briefcase },
+                { id: 'ottv', label: 'Lab', icon: LayoutGrid },
             ];
             return (
               <GlassyLiquidTabs
                 items={mobileNavItems}
-                activeId={activeTab}
+                activeId={isLabActive || activeTab === 'rab' ? 'ottv' : activeTab}
                 layoutGroupId="main-mobile-liquid-nav"
                 ariaLabel="Navigasi seluler Green Building Lab"
                 size="sm"
@@ -2203,7 +2105,7 @@ function MainApp() {
                   type="button"
                   onClick={(e) => handleNavigate(item.key, detectCurtainDirectionFromEvent(e))}
                   className={`transition-colors cursor-pointer ${
-                    activeTab === item.key
+                    (activeTab === item.key || (item.key === 'ottv' && (isLabActive || activeTab === 'rab')))
                       ? 'text-[#10B981] dark:text-[#34D399] font-semibold'
                       : 'hover:text-[#10B981] dark:hover:text-[#34D399]'
                   }`}
@@ -2211,217 +2113,52 @@ function MainApp() {
                   {item.label}
                 </button>
               ))}
-              {labNavModules.map((mod) => (
-                <button
-                  key={mod.key}
-                  type="button"
-                  onClick={(e) => handleNavigate(mod.key, detectCurtainDirectionFromEvent(e))}
-                  className={`transition-colors cursor-pointer ${
-                    activeTab === mod.key
-                      ? 'text-[#10B981] dark:text-[#34D399] font-semibold'
-                      : 'hover:text-[#10B981] dark:hover:text-[#34D399]'
-                  }`}
-                >
-                  {mod.fullLabel}
-                </button>
-              ))}
             </div>
           </div>
         </div>
       </footer>
 
-      {/* =====================================================================
-          FIXED MOBILE BOTTOM NAVIGATION BAR (< md) — FULL 2-WAY SYNC
-         ===================================================================== */}
-      <div ref={mobileMoreLabRef} className="md:hidden">
-        {mobileMoreLabOpen && (
-          <div
-            role="menu"
-            aria-label="Modul Green Building Lab lainnya"
-            className="fixed bottom-[72px] right-3 z-50 w-64 rounded-2xl border border-[#10B981]/25 dark:border-[#34D399]/25 bg-white/95 dark:bg-[#0F1C16]/95 shadow-xl p-1.5 space-y-0.5"
-          >
-            <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-mono-data uppercase tracking-wider text-[#647068] dark:text-[#8E9B93]">
-              Modul Lanjutan Lab
-            </p>
-            {(
-              [
-                {
-                  key: 'rab' as const,
-                  label: 'RAB · SIM-AHSP',
-                  sub: 'HSB, AHSP PUPR 8/2023 & Audit',
-                  icon: Calculator,
-                },
-                {
-                  key: 'comfort' as const,
-                  label: 'Thermal Comfort',
-                  sub: 'PMV/PPD · Kuesioner Pakaian',
-                  icon: Shirt,
-                },
-                {
-                  key: 'solar' as const,
-                  label: isEn ? 'Solar PV Potential' : 'Potensi PLTS',
-                  sub: 'Produksi Surya vs Beban IKE',
-                  icon: Sun,
-                },
-                {
-                  key: 'carbon' as const,
-                  label: isEn ? 'Embodied Carbon' : 'Embodied Carbon',
-                  sub: 'EN 15978 & Basis Data ICE v3',
-                  icon: Leaf,
-                },
-                {
-                  key: 'daylight' as const,
-                  label: 'Daylight Autonomy',
-                  sub: 'SNI 03-2396 & IES LM-83',
-                  icon: Aperture,
-                },
-              ] as const
-            ).map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  role="menuitem"
-                  onClick={() => handleNavigate(item.key)}
-                  className={`w-full text-left px-2.5 py-2.5 rounded-xl flex items-center gap-2.5 transition-colors cursor-pointer ${
+      {/* Navigasi bawah seluler: hanya Tentang, Karya, Lab */}
+      <nav aria-label="Navigasi bawah seluler" className="ios-glass-dock fixed bottom-0 inset-x-0 z-40 md:hidden">
+        <div className="grid grid-cols-3 h-16 px-0.5">
+          {(
+            [
+              { key: 'home' as const, label: isEn ? 'About' : 'Tentang', icon: Home },
+              { key: 'portfolio' as const, label: isEn ? 'Works' : 'Karya', icon: Briefcase },
+              { key: 'ottv' as const, label: 'Lab', icon: LayoutGrid },
+            ]
+          ).map((tab) => {
+            const Icon = tab.icon;
+            const active =
+              activeTab === tab.key ||
+              (tab.key === 'ottv' && (isLabActive || activeTab === 'rab'));
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                onClick={(e) => handleNavigate(tab.key, detectCurtainDirectionFromEvent(e))}
+                aria-current={active ? 'page' : undefined}
+                className={`no-tactile flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                  active ? 'text-[#059669] dark:text-[#34D399]' : 'text-[#647068] dark:text-[#8E9B93]'
+                }`}
+              >
+                <span
+                  className={`w-9 h-6 rounded-full flex items-center justify-center transition-all ${
                     active
-                      ? 'bg-[#EDF5F1] dark:bg-[#152821] text-[#1E5643] dark:text-[#34D399]'
-                      : 'text-[#171B18] dark:text-[#EEF1EF] hover:bg-[#F7F5F0] dark:hover:bg-[#1B231F]'
+                      ? 'bg-[#10B981]/18 dark:bg-[#34D399]/20 shadow-[0_0_12px_rgba(16,185,129,0.35)] ring-1 ring-[#10B981]/35'
+                      : ''
                   }`}
                 >
-                  <span
-                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                      active
-                        ? 'bg-[#1E5643] text-white dark:bg-[#34D399] dark:text-[#0B1411]'
-                        : 'bg-[#F7F5F0] dark:bg-[#0D110F] text-[#515C55] dark:text-[#96A39B]'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold truncate">{item.label}</p>
-                    <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] truncate">
-                      {item.sub}
-                    </p>
-                  </div>
-                  {active && <Check className="w-3.5 h-3.5 shrink-0" />}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        <nav
-          aria-label="Navigasi bawah seluler"
-          className="ios-glass-dock fixed bottom-0 inset-x-0 z-40"
-        >
-          <div className="grid grid-cols-6 h-16 px-0.5">
-            {(
-              [
-                { key: 'home' as const, label: isEn ? 'Home' : 'Beranda', icon: Home },
-                { key: 'portfolio' as const, label: isEn ? 'Works' : 'Karya', icon: Briefcase },
-                { key: 'ottv' as const, label: 'OTTV', icon: Thermometer },
-                { key: 'rttv' as const, label: 'RTTV', icon: Layers },
-                { key: 'ike' as const, label: 'IKE', icon: Zap },
-              ]
-            ).map((tab) => {
-              const Icon = tab.icon;
-              const active = activeTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  onClick={(e) => handleNavigate(tab.key, detectCurtainDirectionFromEvent(e))}
-                  aria-current={active ? 'page' : undefined}
-                  className={`no-tactile flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-                    active
-                      ? 'text-[#059669] dark:text-[#34D399]'
-                      : 'text-[#647068] dark:text-[#8E9B93]'
-                  }`}
-                >
-                  <span
-                    className={`w-9 h-6 rounded-full flex items-center justify-center transition-all ${
-                      active
-                        ? 'bg-[#10B981]/18 dark:bg-[#34D399]/20 shadow-[0_0_12px_rgba(16,185,129,0.35)] ring-1 ring-[#10B981]/35'
-                        : ''
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" strokeWidth={active ? 2.1 : 1.7} />
-                  </span>
-                  <span
-                    className={`text-[10px] leading-tight whitespace-nowrap ${
-                      active ? 'font-semibold' : 'font-medium'
-                    }`}
-                  >
-                    {tab.label}
-                  </span>
-                </button>
-              );
-            })}
-
-            {/* 6th Synced Slot: RAB / Thermal Comfort / PLTS / Karbon / Daylight */}
-            {(() => {
-              const ExtraIcon =
-                activeTab === 'rab'
-                  ? Calculator
-                  : activeTab === 'comfort'
-                  ? Shirt
-                  : activeTab === 'solar'
-                  ? Sun
-                  : activeTab === 'carbon'
-                  ? Leaf
-                  : activeTab === 'daylight'
-                  ? Aperture
-                  : LayoutGrid;
-              const extraLabel =
-                activeTab === 'rab'
-                  ? 'RAB'
-                  : activeTab === 'comfort'
-                  ? 'Termal'
-                  : activeTab === 'solar'
-                  ? 'PLTS'
-                  : activeTab === 'carbon'
-                  ? isEn
-                    ? 'Carbon'
-                    : 'Karbon'
-                  : activeTab === 'daylight'
-                  ? 'Daylight'
-                  : 'Lab +';
-              const active = isExtraLabActive || mobileMoreLabOpen;
-              return (
-                <button
-                  type="button"
-                  onClick={() => setMobileMoreLabOpen((prev) => !prev)}
-                  aria-expanded={mobileMoreLabOpen}
-                  aria-haspopup="menu"
-                  className={`flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-                    active
-                      ? 'text-[#1E5643] dark:text-[#34D399]'
-                      : 'text-[#647068] dark:text-[#8E9B93]'
-                  }`}
-                >
-                  <span
-                    className={`w-9 h-6 rounded-full flex items-center justify-center transition-colors ${
-                      active ? 'bg-[#EDF5F1] dark:bg-[#152821]' : ''
-                    }`}
-                  >
-                    <ExtraIcon className="w-4 h-4" strokeWidth={active ? 2.1 : 1.7} />
-                  </span>
-                  <span
-                    className={`text-[10px] leading-tight whitespace-nowrap ${
-                      active ? 'font-semibold' : 'font-medium'
-                    }`}
-                  >
-                    {extraLabel}
-                  </span>
-                </button>
-              );
-            })()}
-          </div>
-        </nav>
-      </div>
+                  <Icon className="w-4 h-4" strokeWidth={active ? 2.1 : 1.7} />
+                </span>
+                <span className={`text-[11px] leading-tight whitespace-nowrap ${active ? 'font-semibold' : 'font-medium'}`}>
+                  {tab.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       {/* =====================================================================
           MODALS (LAZY-LOADED & MOUNTED STRICTLY ON DEMAND)
