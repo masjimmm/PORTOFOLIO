@@ -182,6 +182,32 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [modalStartInEditMode, setModalStartInEditMode] = useState(false);
+  const detailHistoryPushedRef = useRef(false);
+
+  // Opening a project detail pushes one history entry, so the browser/phone
+  // back button closes the detail and returns to the project list instead
+  // of leaving the site. Closing via the Kembali/X buttons consumes that
+  // same entry, keeping back behaviour consistent either way.
+  useEffect(() => {
+    const onPopState = () => {
+      if (!detailHistoryPushedRef.current) return;
+      detailHistoryPushedRef.current = false;
+      setSelectedId(null);
+      setModalStartInEditMode(false);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (selectedId !== null && !detailHistoryPushedRef.current) {
+      window.history.pushState({ jjPortfolioProject: selectedId }, '', window.location.href);
+      detailHistoryPushedRef.current = true;
+    } else if (selectedId === null && detailHistoryPushedRef.current) {
+      detailHistoryPushedRef.current = false;
+      window.history.back();
+    }
+  }, [selectedId]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;

@@ -987,6 +987,15 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
 
         {/* Top Modal Header */}
         <div className="px-5 sm:px-8 py-4 bg-white dark:bg-[#141A17] border-b border-[#E4DFD5] dark:border-[#222B26] flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={isEn ? 'Back to project list' : 'Kembali ke daftar proyek'}
+            className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#041A12] text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm transition-all whitespace-nowrap cursor-pointer shrink-0"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span>{isEn ? 'Back' : 'Kembali'}</span>
+          </button>
           {isEditMode && draft ? (
             <div className="flex-1 min-w-[260px] space-y-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -1160,7 +1169,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
               type="button"
               onClick={onClose}
               aria-label={isEn ? 'Close project modal' : 'Tutup detail proyek'}
-              className="w-9 h-9 rounded-full border border-[#E4DFD5] dark:border-[#2A352F] flex items-center justify-center text-[#515C55] dark:text-[#A4B0A9] hover:text-[#171B18] dark:hover:text-white cursor-pointer"
+              className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-[#E4DFD5] dark:border-[#2A352F] flex items-center justify-center text-[#515C55] dark:text-[#A4B0A9] hover:text-[#171B18] dark:hover:text-white cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
