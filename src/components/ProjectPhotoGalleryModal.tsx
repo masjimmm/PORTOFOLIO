@@ -7,11 +7,9 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Columns2,
   Cpu,
   Image as ImageIcon,
   ImagePlus,
-  Layers,
   Leaf,
   Link2,
   Loader2,
@@ -341,7 +339,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
 }) => {
   const isEn = lang === 'en';
   const [phaseFilter, setPhaseFilter] = useState<PhaseFilter>('all');
-  const [viewMode, setViewMode] = useState<GalleryViewMode>('carousel');
+  const [viewMode, setViewMode] = useState<GalleryViewMode>('scroll');
   const [activeIndex, setActiveIndex] = useState(0);
   const [zoomed, setZoomed] = useState(false);
 
@@ -370,7 +368,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
       return;
     }
     setPhaseFilter('all');
-    setViewMode('carousel');
+    setViewMode(canEdit && startInEditMode ? 'carousel' : 'scroll');
     setActiveIndex(0);
     setZoomed(false);
     setConfirmDelete(false);
@@ -391,6 +389,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
   // Force exit edit mode if admin logs out while modal is open
   useEffect(() => {
     if (!canEdit && isEditMode) {
+      setViewMode('scroll');
       setIsEditMode(false);
       setDraft(null);
       setConfirmDelete(false);
@@ -535,6 +534,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
   };
 
   const cancelEditMode = () => {
+    setViewMode('scroll');
     setIsEditMode(false);
     setDraft(null);
     setConfirmDelete(false);
@@ -867,6 +867,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
         performanceNote: (draft.performanceNote || '').trim(),
       };
       await onSaveProject(cleanedProject);
+      setViewMode('scroll');
       setIsEditMode(false);
       setDraft(null);
       setConfirmDelete(false);
@@ -1100,30 +1101,6 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                   ))}
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setZoomed(false);
-                    setViewMode((prev) => (prev === 'carousel' ? 'scroll' : 'carousel'));
-                  }}
-                  className={`px-3 py-2 rounded-xl border text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer ${
-                    viewMode === 'scroll'
-                      ? 'border-[#1E5643] dark:border-[#34D399] bg-[#EDF5F1] dark:bg-[#152821] text-[#1E5643] dark:text-[#34D399]'
-                      : 'border-[#E4DFD5] dark:border-[#2A352F] text-[#515C55] dark:text-[#A4B0A9] hover:text-[#171B18] dark:hover:text-white'
-                  }`}
-                >
-                  {viewMode === 'scroll' ? (
-                    <>
-                      <Columns2 className="w-3.5 h-3.5 shrink-0" />
-                      <span>{isEn ? 'Carousel' : 'Mode Carousel'}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Layers className="w-3.5 h-3.5 shrink-0" />
-                      <span>{isEn ? 'Scroll All' : 'Gulir Semua'}</span>
-                    </>
-                  )}
-                </button>
               </>
             )}
 
