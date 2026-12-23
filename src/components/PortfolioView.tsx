@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import {
   PORTFOLIO_PROJECTS,
+  sanitizePhotoUrl,
   type PortfolioProject,
   type ProjectPhotoPhase,
 } from '../data/sniData';
@@ -41,7 +42,6 @@ import {
   buildPortfolioProjectFromRecord,
   compressPortfolioCoverImage,
   deleteCloudPortfolioProject,
-  getDefaultCoverByCategory,
   hideCloudBuiltInProject,
   isValidCoverImageInput,
   loadLocalHiddenProjectIds,
@@ -419,7 +419,21 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
     const baseList = [...customOnlyList, ...visibleBuiltIns];
 
-    if (customRecords.length === 0) return baseList;
+    // No dummy photos: keep only real input photos. An empty slot stays
+    // visible only when Jimmy has input a photo into that exact slot
+    // (portfolio-photo-* override); otherwise the photo area is hidden.
+    const keepRealPhotos = (proj: PortfolioProject): PortfolioProject => {
+      const gallery = (proj.gallery || [])
+        .map((g) => ({ ...g, url: sanitizePhotoUrl(g.url) }))
+        .filter((g) => g.url || hasOverride(`portfolio-photo-${g.id}`));
+      return {
+        ...proj,
+        image: sanitizePhotoUrl(proj.image) || gallery[0]?.url || '',
+        gallery,
+      };
+    };
+
+    if (customRecords.length === 0) return baseList.map(keepRealPhotos);
     const byProject = new Map<string, CustomPortfolioMediaRecord[]>();
     for (const rec of customRecords) {
       const arr = byProject.get(rec.projectId) || [];
@@ -448,8 +462,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         image: combinedGallery[0]?.url || proj.image,
         gallery: combinedGallery,
       };
-    });
-  }, [combinedProjectRecords, hiddenIdSet, customRecords, runtimePreviews]);
+    }).map(keepRealPhotos);
+  }, [combinedProjectRecords, hiddenIdSet, customRecords, runtimePreviews, hasOverride]);
 
   // Keep draftProjectId synced if the selected target project was deleted
   useEffect(() => {
@@ -628,8 +642,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     ).slice(0, 2500);
     const safeYear = (projYear.trim() || String(new Date().getFullYear())).slice(0, 20);
     const safeStatus = normalizePortfolioStatus(projStatus);
-    const resolvedCover =
-      coverCandidate || baseGallery[0]?.url || getDefaultCoverByCategory(projCategory);
+    const resolvedCover = coverCandidate || sanitizePhotoUrl(baseGallery[0]?.url);
 
     // Synchronize gallery[0].url with the chosen cover image so Card Thumbnail === Modal Slide 1
     const nextGallery =
@@ -648,21 +661,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             },
             ...baseGallery.slice(1),
           ]
-        : baseGallery.length > 0
-          ? baseGallery
-          : [
-              {
-                id: `slide-${projectId}-${Date.now()}`,
-                url: resolvedCover,
-                phase: 'render' as const,
-                categoryLabel: 'Render',
-                stageLabel: `${trimmedTitle.slice(0, 120)} — Tampak Utama`,
-                stageLabelEn: `${trimmedTitle.slice(0, 120)} — Primary View`,
-                caption: safeDesc.slice(0, 500),
-                captionEn: safeDesc.slice(0, 500),
-                takenDate: `${safeStatus} · ${safeYear}`,
-              },
-            ];
+        : baseGallery.map((g) => ({ ...g, url: sanitizePhotoUrl(g.url) }));
 
     const record: PortfolioProjectRecord = {
       docId: makeProjectDocId(projectId),
@@ -1049,11 +1048,11 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     if (editingProjectId !== null) {
       const target = mergedProjects.find((p) => p.id === editingProjectId);
       if (target?.gallery?.[0]?.url || target?.image) {
-        return target.gallery?.[0]?.url || target.image || getDefaultCoverByCategory(projCategory);
+        return sanitizePhotoUrl(target.gallery?.[0]?.url || target.image);
       }
     }
-    return getDefaultCoverByCategory(projCategory);
-  }, [projCoverDataUrl, projCoverUrl, editingProjectId, mergedProjects, projCategory]);
+    return '';
+  }, [projCoverDataUrl, projCoverUrl, editingProjectId, mergedProjects]);
 
   return (
     <section className="space-y-8">
@@ -1251,6 +1250,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                     }}
                   />
                   <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#171B18] border border-[#E4DFD5] dark:border-[#242D28]">
+                    {formCoverPreview && (
                     <img
                       src={formCoverPreview}
                       alt="Pratinjau sampul proyek"
@@ -1259,6 +1259,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover"
                     />
+                    )}
                     <span
                       className={`absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium border ${getStatusPillStyle(
                         projStatus
@@ -1997,6 +1998,26 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                           </span>
                         </div>
                       </div>
+                    </div>
+                  )}
+
+                  {!resolvedCoverSrc && (
+                    <div className="px-6 pt-5 flex items-center justify-between gap-2">
+                      <span
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border shadow-xs ${getStatusPillStyle(
+                          project.status
+                        )}`}
+                      >
+                        {project.status}
+                      </span>
+                      <AdminImageEditTrigger
+                        slotId={coverSlotId}
+                        label={`Sampul ${project.title}`}
+                        defaultUrl=""
+                        compact
+                        inline
+                        textLabel="Tambah Foto"
+                      />
                     </div>
                   )}
 

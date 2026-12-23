@@ -108,7 +108,6 @@ import {
   type CurtainDirection,
 } from './utils/curtainReveal';
 import {
-  DEFAULT_HERO_BG_URL,
   DEFAULT_PORTRAIT_URL,
   DEFAULT_PROFILE,
   PORTFOLIO_PROJECTS,
@@ -157,7 +156,7 @@ function loadCachedSiteProfile(): SiteProfileData {
       educationLine: text(data.educationLine, DEFAULT_PROFILE.educationLine),
       bioText: text(data.bioText, DEFAULT_PROFILE.bioText),
       portraitUrl: sanitizeLegacyAssetUrl(data.portraitUrl, DEFAULT_PORTRAIT_URL),
-      heroBgUrl: sanitizeLegacyAssetUrl(data.heroBgUrl, DEFAULT_HERO_BG_URL),
+      heroBgUrl: sanitizeLegacyAssetUrl(data.heroBgUrl, ''),
     };
   } catch {
     return DEFAULT_PROFILE;
@@ -230,6 +229,7 @@ const ManagedSlotImg: React.FC<{
   const resolved = resolveImage(slotId, safeDefault);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const effectiveSrc = failedSrc === resolved ? safeDefault : resolved;
+  if (!effectiveSrc) return null;
   return (
     <img
       src={effectiveSrc}
@@ -538,7 +538,7 @@ function MainApp() {
             educationLine: DEFAULT_PROFILE.educationLine,
             bioText: hasLegacyBio ? DEFAULT_PROFILE.bioText : rawBio,
             portraitUrl: sanitizeLegacyAssetUrl(data.portraitUrl, DEFAULT_PORTRAIT_URL),
-            heroBgUrl: sanitizeLegacyAssetUrl(data.heroBgUrl, DEFAULT_HERO_BG_URL),
+            heroBgUrl: sanitizeLegacyAssetUrl(data.heroBgUrl, ''),
           };
           setProfile(nextProfile);
           cacheSiteProfile(nextProfile);
@@ -1384,7 +1384,7 @@ function MainApp() {
               >
                 <ManagedSlotImg
                   slotId="home-hero-banner"
-                  defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
+                  defaultUrl={profile.heroBgUrl || ''}
                   alt="Latar belakang arsitektur tropis berkelanjutan"
                   priority
                   className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
@@ -1394,7 +1394,7 @@ function MainApp() {
                   <AdminImageEditTrigger
                     slotId="home-hero-banner"
                     label="Banner Hero Beranda"
-                    defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
+                    defaultUrl={profile.heroBgUrl || ''}
                     position="top-right"
                   />
                 )}
@@ -1450,7 +1450,7 @@ function MainApp() {
               <div className="md:hidden relative rounded-2xl overflow-hidden border border-white/80 dark:border-white/15 bg-slate-900 shadow-[0_8px_24px_rgba(6,78,59,0.16)]">
                 <ManagedSlotImg
                   slotId="home-hero-banner"
-                  defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
+                  defaultUrl={profile.heroBgUrl || ''}
                   alt="Arsitektur tropis berkelanjutan"
                   priority
                   className="absolute inset-0 w-full h-full object-cover opacity-45"
@@ -1504,7 +1504,7 @@ function MainApp() {
                       <AdminImageEditTrigger
                         slotId="home-hero-banner"
                         label="Banner Hero Beranda"
-                        defaultUrl={profile.heroBgUrl || DEFAULT_HERO_BG_URL}
+                        defaultUrl={profile.heroBgUrl || ''}
                         compact
                         inline
                         textLabel="Atur Banner"

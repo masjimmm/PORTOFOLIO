@@ -10,7 +10,7 @@ import {
   saveCustomImageSlot,
   subscribeCustomImages,
 } from '../utils/customImageStore';
-import { sanitizeLegacyAssetUrl } from '../data/sniData';
+import { isDummyPhotoUrl, sanitizeLegacyAssetUrl } from '../data/sniData';
 
 interface ActiveSlotRequest {
   slotId: string;
@@ -74,7 +74,7 @@ export const CustomImagesProvider: React.FC<CustomImagesProviderProps> = ({
     (slotId: string, defaultUrl: string) => {
       const cleanId = sanitizeSlotId(slotId);
       const overrideVal = overrides[cleanId];
-      if (overrideVal && !overrideVal.startsWith('/src/assets/')) {
+      if (overrideVal && !overrideVal.startsWith('/src/assets/') && !isDummyPhotoUrl(overrideVal)) {
         return overrideVal;
       }
       return sanitizeLegacyAssetUrl(defaultUrl, defaultUrl);
@@ -86,7 +86,7 @@ export const CustomImagesProvider: React.FC<CustomImagesProviderProps> = ({
     (slotId: string) => {
       const cleanId = sanitizeSlotId(slotId);
       const val = overrides[cleanId];
-      return Boolean(val && !val.startsWith('/src/assets/'));
+      return Boolean(val && !val.startsWith('/src/assets/') && !isDummyPhotoUrl(val));
     },
     [overrides]
   );

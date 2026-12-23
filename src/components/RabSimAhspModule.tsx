@@ -343,7 +343,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
   pendingAuditLoad = null,
   onConsumeAuditLoad,
 }) => {
-  const { resolveImage } = useCustomImages();
+  const { resolveImage, isAdmin } = useCustomImages();
   const activeEnvelopeSync = useMemo(
     () => envelopeRabSync || createDefaultEnvelopeRabSync(),
     [envelopeRabSync]
@@ -1889,9 +1889,11 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     }}
                     className="group ios-glass-card glass-specular-sweep rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/60"
                   >
-                    {/* Left Column: Strictly Clipped Image Container (Zero Overlay Leakage) */}
+                    {/* Left Column: photo only when a real photo was input */}
+                    {(imgUrl || isAdmin) && (
                     <div className="sm:col-span-5 min-h-[200px] sm:min-h-[215px]">
                       <div className="relative overflow-hidden rounded-xl w-full h-full bg-slate-200/70 dark:bg-slate-800/70">
+                        {imgUrl && (
                         <img
                           src={imgUrl}
                           alt={proto.name}
@@ -1900,6 +1902,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                         />
+                        )}
 
                         {/* Top-Left Prototype Code Badge (z-20) */}
                         <div className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-900/78 border border-white/25 text-[11px] font-mono-data text-white pointer-events-none">
@@ -1923,9 +1926,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         </div>
                       </div>
                     </div>
+                    )}
 
                     {/* Right Column: Cleanly Isolated Building Details & HSBGN Pricing */}
-                    <div className="sm:col-span-7 flex flex-col justify-between py-1 pr-1 space-y-3 min-w-0">
+                    <div className={`${imgUrl || isAdmin ? 'sm:col-span-7' : 'sm:col-span-12'} flex flex-col justify-between py-1 pr-1 space-y-3 min-w-0`}>
                       <div className="space-y-1.5">
                         <p className="text-[11px] font-semibold text-[#1E5643] dark:text-[#38BDF8] truncate">
                           {proto.klasifikasi} · {proto.specHighlight}
@@ -2226,7 +2230,9 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     }}
                     className="group ios-glass-card rounded-2xl p-3.5 flex flex-col cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-blue-400/70 hover:shadow-[0_14px_36px_rgba(37,99,235,0.16)]"
                   >
+                    {(imgUrl || isAdmin) && (
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-200/70 dark:bg-slate-800/70">
+                      {imgUrl && (
                       <img
                         src={imgUrl}
                         alt={item.name}
@@ -2235,6 +2241,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                       />
+                      )}
 
                       <div className="absolute top-2.5 left-2.5 z-20 px-2.5 py-1 rounded-lg bg-slate-900/78 border border-white/25 text-[11px] font-mono-data text-white pointer-events-none">
                         {item.code} · {item.category}
@@ -2255,6 +2262,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         </span>
                       </div>
                     </div>
+                    )}
 
                     <div className="pt-3.5 px-1 flex-1 flex flex-col justify-between space-y-3">
                       <div className="space-y-1">
@@ -5342,7 +5350,9 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              {(resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl) || isAdmin) && (
               <div className="relative md:col-span-5 aspect-[4/3] rounded-xl overflow-hidden bg-slate-200/70 dark:bg-slate-800/70">
+                {resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl) && (
                 <img
                   src={resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl)}
                   alt={selectedHsb.name}
@@ -5351,6 +5361,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
+                )}
                 <AdminImageEditTrigger
                   slotId={`rab-hsb-${selectedHsb.id}`}
                   label={`HSB ${selectedHsb.name}`}
@@ -5359,7 +5370,8 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   compact
                 />
               </div>
-              <div className="md:col-span-7 space-y-3">
+              )}
+              <div className={`${resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl) || isAdmin ? 'md:col-span-7' : 'md:col-span-12'} space-y-3`}>
                 <p className="text-xs text-[#515C55] dark:text-[#A4B0A9] leading-relaxed">
                   {selectedHsb.summary}
                 </p>
@@ -5793,7 +5805,9 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               </button>
             </div>
 
+            {(resolveImage(`rab-hsd-${selectedHsd.code}`, selectedHsd.imageUrl) || isAdmin) && (
             <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-slate-200/70 dark:bg-slate-800/70">
+              {resolveImage(`rab-hsd-${selectedHsd.code}`, selectedHsd.imageUrl) && (
               <img
                 src={resolveImage(`rab-hsd-${selectedHsd.code}`, selectedHsd.imageUrl)}
                 alt={selectedHsd.name}
@@ -5802,6 +5816,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
+              )}
               <AdminImageEditTrigger
                 slotId={`rab-hsd-${selectedHsd.code}`}
                 label={`HSD ${selectedHsd.name}`}
@@ -5810,6 +5825,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 compact
               />
             </div>
+            )}
 
             <p className="text-xs text-[#515C55] dark:text-[#A4B0A9] leading-relaxed">
               {selectedHsd.notes}

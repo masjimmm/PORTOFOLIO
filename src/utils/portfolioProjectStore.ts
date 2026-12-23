@@ -12,12 +12,7 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import {
-  CONSTRUCTION_CAMPUS_URL,
-  DEFAULT_HERO_BG_URL,
-  RENDER_COMMERCIAL_CAFE_URL,
-  RENDER_WARM_INTERIOR_URL,
-  SHOWCASE_CAMPUS_URL,
-  SHOWCASE_RESIDENCE_URL,
+  sanitizePhotoUrl,
   type GreenPerformanceSpec,
   type PerformanceMetricItem,
   type PortfolioProject,
@@ -138,16 +133,6 @@ export function makeProjectDocId(projectId: number): string {
 
 export function makeHiddenDocId(projectId: number): string {
   return `hidden_${Math.floor(Math.abs(projectId))}`;
-}
-
-export function getDefaultCoverByCategory(category: PortfolioCategory): string {
-  const lower = category.toLowerCase();
-  if (lower.includes('pendidikan')) return SHOWCASE_CAMPUS_URL;
-  if (lower.includes('publik') || lower.includes('kesehatan')) return CONSTRUCTION_CAMPUS_URL;
-  if (lower.includes('komersial')) return RENDER_COMMERCIAL_CAFE_URL;
-  if (lower.includes('residensial') || lower.includes('hunian')) return SHOWCASE_RESIDENCE_URL;
-  if (lower.includes('interior')) return RENDER_WARM_INTERIOR_URL;
-  return DEFAULT_HERO_BG_URL;
 }
 
 export function isValidCoverImageInput(url: string): boolean {
@@ -357,7 +342,7 @@ function sanitizeGallerySlides(
           : 'Render';
 
     const rawUrl = typeof obj.url === 'string' ? obj.url.trim() : '';
-    let url = rawUrl;
+    let url = sanitizePhotoUrl(rawUrl);
     if (url.startsWith('data:image/')) {
       if (url.length > MAX_COVER_IMAGE_CHARS) {
         continue;
@@ -481,7 +466,7 @@ export function subscribePublicPortfolioProjects(
               tools: String(data.tools || 'Revit · SketchUp'),
               desc: String(data.desc || ''),
               rev: String(data.rev || ''),
-              coverImageUrl: String(data.coverImageUrl || ''),
+              coverImageUrl: sanitizePhotoUrl(String(data.coverImageUrl || '')),
               isBuiltInOverride: Boolean(data.isBuiltInOverride),
               ...(parsedGallery !== undefined ? { gallery: parsedGallery } : {}),
               ...(parsedGreenSpecs !== undefined ? { greenSpecs: parsedGreenSpecs } : {}),
@@ -653,15 +638,13 @@ export async function restoreCloudBuiltInProject(projectId: number): Promise<voi
 export function buildPortfolioProjectFromRecord(
   record: PortfolioProjectRecord
 ): PortfolioProject {
-  const firstSlideUrl = record.gallery?.[0]?.url?.trim() || '';
-  const coverUrl =
-    firstSlideUrl ||
-    record.coverImageUrl.trim() ||
-    getDefaultCoverByCategory(record.category);
+  const firstSlideUrl = sanitizePhotoUrl(record.gallery?.[0]?.url);
+  const coverUrl = firstSlideUrl || sanitizePhotoUrl(record.coverImageUrl);
   const gallery: ProjectGalleryPhoto[] =
     record.gallery && record.gallery.length > 0
-      ? record.gallery
-      : [
+      ? record.gallery.map((g) => ({ ...g, url: sanitizePhotoUrl(g.url) }))
+      : coverUrl
+        ? [
           {
             id: `custom-cover-${record.projectId}`,
             url: coverUrl,
@@ -673,7 +656,8 @@ export function buildPortfolioProjectFromRecord(
             captionEn: record.desc,
             takenDate: `${record.status} · ${record.year}`,
           },
-        ];
+        ]
+        : [];
 
   return {
     id: record.projectId,

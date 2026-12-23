@@ -1,12 +1,4 @@
 import architectPortraitImg from '../assets/images/jimmy-portrait-ungu.svg';
-import tropicalHeroBgImg from '../assets/images/hero-tropis-ringan.svg';
-import showcaseCampusImg from '../assets/images/showcase-green-campus-ringan.svg';
-import showcaseResidenceImg from '../assets/images/showcase-tropical-residence-ringan.svg';
-import constructionCampusImg from '../assets/images/construction-steel-concrete-ringan.svg';
-import constructionResidenceImg from '../assets/images/construction-facade-envelope-ringan.svg';
-import constructionBambooImg from '../assets/images/construction-bamboo-coastal-ringan.svg';
-import renderCommercialCafeImg from '../assets/images/render-commercial-cafe-ringan.svg';
-import renderWarmInteriorImg from '../assets/images/render-warm-interior-ringan.svg';
 import grabaganUtamaImg from '../assets/images/pabrik-kayu-grabagan-tampak-utama.svg';
 import grabaganUdaraImg from '../assets/images/pabrik-kayu-grabagan-tampak-udara-sisi-atap.svg';
 import grabaganDepanImg from '../assets/images/pabrik-kayu-grabagan-tampak-depan-jalan-utama.svg';
@@ -27,36 +19,60 @@ export interface SiteProfileData {
 }
 
 export const DEFAULT_PORTRAIT_URL = architectPortraitImg;
-export const DEFAULT_HERO_BG_URL = tropicalHeroBgImg;
-export const SHOWCASE_CAMPUS_URL = showcaseCampusImg;
-export const SHOWCASE_RESIDENCE_URL = showcaseResidenceImg;
-export const CONSTRUCTION_CAMPUS_URL = constructionCampusImg;
-export const CONSTRUCTION_RESIDENCE_URL = constructionResidenceImg;
-export const CONSTRUCTION_BAMBOO_URL = constructionBambooImg;
-export const RENDER_COMMERCIAL_CAFE_URL = renderCommercialCafeImg;
-export const RENDER_WARM_INTERIOR_URL = renderWarmInteriorImg;
+// No dummy/seed photo anywhere: an empty photo stays empty until Jimmy
+// inputs a real one (cloud record, gallery upload, or image slot override).
+export const DEFAULT_HERO_BG_URL = '';
 
-const LEGACY_ASSET_MAP: Record<string, string> = {
-  '/src/assets/images/architect_portrait_studio_1795480841148.jpg': DEFAULT_PORTRAIT_URL,
-  '/src/assets/images/tropical_architecture_hero_bg_1795480848034.jpg': DEFAULT_HERO_BG_URL,
-  '/src/assets/images/showcase_green_campus_1795480851967.jpg': SHOWCASE_CAMPUS_URL,
-  '/src/assets/images/showcase_tropical_residence_1795480844506.jpg': SHOWCASE_RESIDENCE_URL,
-  '/src/assets/images/construction_steel_concrete_1795598771059.jpg': CONSTRUCTION_CAMPUS_URL,
-  '/src/assets/images/construction_facade_envelope_1795598772032.jpg': CONSTRUCTION_RESIDENCE_URL,
-  '/src/assets/images/construction_bamboo_coastal_1795598775938.jpg': CONSTRUCTION_BAMBOO_URL,
-  '/src/assets/images/render_commercial_cafe_1795598775627.jpg': RENDER_COMMERCIAL_CAFE_URL,
-  '/src/assets/images/render_warm_interior_1795598775399.jpg': RENDER_WARM_INTERIOR_URL,
-};
+const DUMMY_PHOTO_PATTERNS = [
+  'showcase-green-campus',
+  'showcase_green_campus',
+  'showcase-tropical-residence',
+  'showcase_tropical_residence',
+  'construction-steel-concrete',
+  'construction_steel_concrete',
+  'construction-facade-envelope',
+  'construction_facade_envelope',
+  'construction-bamboo-coastal',
+  'construction_bamboo_coastal',
+  'render-commercial-cafe',
+  'render_commercial_cafe',
+  'render-warm-interior',
+  'render_warm_interior',
+  'hero-tropis',
+  'tropical_architecture_hero_bg',
+  'rab-hsb-',
+  'rab_hsb_',
+  'rab-hsd-',
+  'rab_hsd_',
+];
+
+/** True for every former dummy/seed photo URL, incl. old bundled or
+ *  root-relative copies that may still sit in cloud records or caches. */
+export function isDummyPhotoUrl(url: string | undefined | null): boolean {
+  if (!url) return false;
+  const lower = url.toLowerCase();
+  return DUMMY_PHOTO_PATTERNS.some((pat) => lower.includes(pat));
+}
+
+/** Real input photo passes through; a dummy photo URL becomes empty. */
+export function sanitizePhotoUrl(url: string | undefined | null): string {
+  const trimmed = typeof url === 'string' ? url.trim() : '';
+  if (!trimmed || isDummyPhotoUrl(trimmed)) return '';
+  if (trimmed.startsWith('/src/assets/')) return '';
+  return trimmed;
+}
 
 /**
- * Sanitizes any stale root-relative '/src/assets/images/...' URL (e.g. from legacy Firestore docs)
- * into a properly bundled Vite asset URL or safe fallback.
+ * Sanitizes stale root-relative '/src/assets/images/...' URLs from legacy
+ * Firestore docs. The old studio portrait maps to Jimmy's purple portrait;
+ * dummy photos become empty, never a substitute image.
  */
 export function sanitizeLegacyAssetUrl(url: string | undefined | null, fallback: string): string {
   const trimmed = typeof url === 'string' ? url.trim() : '';
-  if (!trimmed) return fallback;
-  if (trimmed in LEGACY_ASSET_MAP) return LEGACY_ASSET_MAP[trimmed];
-  if (trimmed.startsWith('/src/assets/')) return fallback;
+  if (trimmed.includes('architect_portrait_studio')) return DEFAULT_PORTRAIT_URL;
+  if (!trimmed) return isDummyPhotoUrl(fallback) ? '' : fallback;
+  if (isDummyPhotoUrl(trimmed)) return '';
+  if (trimmed.startsWith('/src/assets/')) return isDummyPhotoUrl(fallback) ? '' : fallback;
   return trimmed;
 }
 
@@ -128,11 +144,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'Revit · Lumion 12 · OTTV SNI',
     desc: 'Strategi peningkatan kinerja selubung bangunan (OTTV) Fakultas Ilmu Sosial dan Ilmu Politik Universitas Jenderal Soedirman berbasis tolok ukur GREENSHIP New Building v1.2 (EEC, WAC, IHC).',
     rev: 'Optimasi sirip peneduh dan kaca Low-E menurunkan nilai OTTV hingga di bawah 35 W/m², dilengkapi integrasi sistem pemanenan air hujan.',
-    image: SHOWCASE_CAMPUS_URL,
     gallery: [
       {
         id: 'p1-render-1',
-        url: SHOWCASE_CAMPUS_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Fasad Akhir (OTTV < 35 W/m²)',
         stageLabelEn: 'Final Facade Render (OTTV < 35 W/m²)',
@@ -142,7 +157,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p1-const-1',
-        url: CONSTRUCTION_CAMPUS_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Tahap Pemasangan Braket Selubung Sekunder',
         stageLabelEn: 'Secondary Facade Bracket Installation Phase',
@@ -152,7 +167,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p1-render-2',
-        url: DEFAULT_HERO_BG_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Studi Pencahayaan Alami & Peneduh Tropis',
         stageLabelEn: 'Tropical Daylight & Shading Study Render',
@@ -172,11 +187,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'SketchUp · Lumion 12 · DED',
     desc: 'Perancangan gedung perkuliahan kembar dengan jembatan penghubung dan mahkota atap limasan tropis berbukaan ventilasi atas.',
     rev: 'Revisi fasad curtain wall serta kanopi drop-off melengkung untuk pengendalian silau matahari.',
-    image: CONSTRUCTION_CAMPUS_URL,
     gallery: [
       {
         id: 'p2-const-1',
-        url: CONSTRUCTION_CAMPUS_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Progres Struktur Bertingkat & Perancah',
         stageLabelEn: 'Multi-Story Structure & Scaffolding Progress',
@@ -186,7 +200,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p2-render-1',
-        url: SHOWCASE_CAMPUS_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Eksterior Fasad Kuliah Kembar',
         stageLabelEn: 'Twin Academic Facade Final Render',
@@ -196,7 +210,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p2-const-2',
-        url: CONSTRUCTION_RESIDENCE_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Pemasangan Dinding Bata Ringan & Kusen',
         stageLabelEn: 'AAC Block Masonry & Window Frame Fitting',
@@ -216,11 +230,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'SketchUp · Lumion 12 · Solar PV',
     desc: 'Redesain fasad hijau Gedung A Sekolah Vokasi Universitas Diponegoro dengan selubung sekunder sirip merah, kisi vertikal, serta panel surya atap.',
     rev: 'Penambahan panel surya atap dan taman resapan untuk mendukung efisiensi energi kawasan kampus.',
-    image: DEFAULT_HERO_BG_URL,
     gallery: [
       {
         id: 'p3-render-1',
-        url: DEFAULT_HERO_BG_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Konsep Selubung Hijau & Vegetasi',
         stageLabelEn: 'Green Envelope & Biophilic Facade Concept',
@@ -230,7 +243,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p3-render-2',
-        url: SHOWCASE_CAMPUS_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Perspektif Koridor & Kisi Vertikal',
         stageLabelEn: 'Corridor & Vertical Louver Perspective',
@@ -240,7 +253,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p3-const-1',
-        url: CONSTRUCTION_CAMPUS_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Detail Konstruksi Dudukan Sirip Fasad',
         stageLabelEn: 'Facade Fin Mounting Structure Reference',
@@ -260,11 +273,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'Revit · SketchUp · Enscape',
     desc: 'Proyek infrastruktur asrama PT Kereta Api Indonesia bersama PT Virama Karya (Persero), memadukan karakter arsitektur lokal dengan efisiensi ruang hunian.',
     rev: 'Koordinasi prarancangan, pemilihan material fasad, revisi denah kamar, serta pemodelan BIM 3D.',
-    image: SHOWCASE_CAMPUS_URL,
     gallery: [
       {
         id: 'p4-const-1',
-        url: CONSTRUCTION_CAMPUS_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Fase Struktur Utama & Pekerjaan Fasad',
         stageLabelEn: 'Primary Structure & Facade Works Phase',
@@ -274,7 +286,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p4-render-1',
-        url: SHOWCASE_CAMPUS_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Eksterior Akhir Asrama',
         stageLabelEn: 'Final Dormitory Exterior Render',
@@ -284,7 +296,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p4-render-2',
-        url: RENDER_WARM_INTERIOR_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Interior Ruang Bersama & Pantry',
         stageLabelEn: 'Common Lounge & Pantry Interior Render',
@@ -304,11 +316,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'SketchUp · Lumion 12 · Bambu Petung',
     desc: 'Perancangan kawasan wisata pesisir, rumah apung, serta konstruksi Dok Perahu nelayan berbahan bambu petung bersama Tim KKN-T UNDIP yang diliput RRI Semarang.',
     rev: 'Penguatan sambungan kunci kayu lokal agar tahan terhadap cuaca pesisir dan pasang rob.',
-    image: CONSTRUCTION_BAMBOO_URL,
     gallery: [
       {
         id: 'p5-const-1',
-        url: CONSTRUCTION_BAMBOO_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Perakitan Kuda-Kuda Bambu Petung & Dermaga',
         stageLabelEn: 'Bamboo Petung Truss & Jetty Assembly',
@@ -318,7 +329,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p5-render-1',
-        url: RENDER_COMMERCIAL_CAFE_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Paviliun Wisata & Tepian Air',
         stageLabelEn: 'Waterfront Tourism Pavilion Render',
@@ -328,7 +339,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p5-render-2',
-        url: DEFAULT_HERO_BG_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Integrasi Lanskap Pesisir Adaptif Rob',
         stageLabelEn: 'Tidal-Adaptive Coastal Landscape Integration',
@@ -348,11 +359,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'SketchUp · Lumion 12 · DED',
     desc: 'Redesain fasilitas layanan kesehatan masyarakat dan madrasah pesisir dengan pergola peneduh serta halaman dalam vegetatif yang teduh.',
     rev: 'Penyesuaian elevasi lantai terhadap pasang rob dan sirkulasi ramah pasien.',
-    image: CONSTRUCTION_RESIDENCE_URL,
     gallery: [
       {
         id: 'p6-const-1',
-        url: CONSTRUCTION_RESIDENCE_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Peninggian Lantai & Pasangan Dinding AAC',
         stageLabelEn: 'Elevated Floor Slab & AAC Masonry Phase',
@@ -362,7 +372,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p6-render-1',
-        url: SHOWCASE_CAMPUS_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Eksterior Fasilitas Publik & Halaman Dalam',
         stageLabelEn: 'Public Facility & Shaded Courtyard Render',
@@ -372,7 +382,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p6-const-2',
-        url: CONSTRUCTION_BAMBOO_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Struktur Naungan Material Lokal Pesisir',
         stageLabelEn: 'Local Timber & Bamboo Canopy Construction',
@@ -392,11 +402,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'Autodesk Revit · MEP · Drafting',
     desc: 'Pemodelan BIM 3D dan perancangan sistem MEP terintegrasi untuk gedung auditorium berkapasitas besar di UIN Walisongo Semarang.',
     rev: 'Deteksi benturan jalur ducting tata udara, pemipaan, dan struktur bentang lebar.',
-    image: CONSTRUCTION_CAMPUS_URL,
     gallery: [
       {
         id: 'p7-const-1',
-        url: CONSTRUCTION_CAMPUS_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Konstruksi Struktur Bentang Lebar & Zona MEP',
         stageLabelEn: 'Long-Span Frame & MEP Rough-In Phase',
@@ -406,7 +415,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p7-render-1',
-        url: SHOWCASE_CAMPUS_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Eksterior Massa Auditorium',
         stageLabelEn: 'Auditorium Massing Final Render',
@@ -416,7 +425,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p7-render-2',
-        url: DEFAULT_HERO_BG_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Selasar Foyer & Pengendalian Termal',
         stageLabelEn: 'Foyer Gallery & Thermal Control Study',
@@ -480,11 +489,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'SketchUp · D5 Render · DED',
     desc: 'Hunian tropis modern dua lantai dengan atap limasan lebar, kisi vertikal gelap sebagai peneduh matahari, dan bukaan jendela sudut penuh.',
     rev: 'Gambar kerja pelaksanaan fasad depan, kanopi kaca tempered, dan detail kusen aluminium.',
-    image: SHOWCASE_RESIDENCE_URL,
     gallery: [
       {
         id: 'p9-render-1',
-        url: SHOWCASE_RESIDENCE_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Fasad Akhir Hunian Tropis Modern',
         stageLabelEn: 'Final Modern Tropical Residence Render',
@@ -494,7 +502,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p9-const-1',
-        url: CONSTRUCTION_RESIDENCE_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Tahap Pasangan Bata Ringan & Pemasangan Kusen',
         stageLabelEn: 'AAC Blockwork & Aluminum Frame Installation',
@@ -504,7 +512,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p9-render-2',
-        url: RENDER_WARM_INTERIOR_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Ruang Keluarga & Dapur Terbuka',
         stageLabelEn: 'Open-Plan Living & Kitchen Interior Render',
@@ -524,11 +532,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'SketchUp · D5 Render',
     desc: 'Ruang kuliner bernuansa tropis vernakular dengan material bata ekspos, kisi kayu, dan pendopo semi-terbuka tanpa pendingin udara.',
     rev: 'Optimalisasi sirkulasi udara alami pada area dapur dan ruang makan pelanggan.',
-    image: RENDER_COMMERCIAL_CAFE_URL,
     gallery: [
       {
         id: 'p10-render-1',
-        url: RENDER_COMMERCIAL_CAFE_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Suasana Senja Ruang Makan Terbuka',
         stageLabelEn: 'Twilight Open-Air Dining Pavilion Render',
@@ -538,7 +545,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p10-const-1',
-        url: CONSTRUCTION_BAMBOO_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Tahap Perakitan Rangka Kayu & Material Alami',
         stageLabelEn: 'Timber Frame & Natural Material Assembly',
@@ -548,7 +555,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p10-render-2',
-        url: RENDER_WARM_INTERIOR_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Detail Area Sajian & Pencahayaan Hangat',
         stageLabelEn: 'Service Counter & Warm Lighting Detail',
@@ -568,11 +575,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'SketchUp · Enscape',
     desc: 'Kafe paviliun berangka baja dan dinding kaca lebar dengan overstek atap dalam yang menaungi area duduk luar ruang.',
     rev: 'Detail meja bar marmer, plafon industrial, dan tata cahaya aksen track light.',
-    image: RENDER_COMMERCIAL_CAFE_URL,
     gallery: [
       {
         id: 'p11-render-1',
-        url: RENDER_COMMERCIAL_CAFE_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Eksterior Paviliun Baja & Kaca',
         stageLabelEn: 'Steel & Glass Pavilion Final Render',
@@ -582,7 +588,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p11-const-1',
-        url: CONSTRUCTION_RESIDENCE_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Tahap Konstruksi Dinding & Kusen Bukaan Lebar',
         stageLabelEn: 'Wall Enclosure & Wide Glazing Frame Stage',
@@ -592,7 +598,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p11-render-2',
-        url: RENDER_WARM_INTERIOR_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Area Coffee Bar Marmer & Lounge',
         stageLabelEn: 'Marble Coffee Bar & Lounge Interior Render',
@@ -612,11 +618,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: 'SketchUp · Enscape',
     desc: 'Perancangan gerai ritel komersial dan ruang makan modern yang efisien dari sisi sirkulasi pengunjung serta identitas merek.',
     rev: 'Penyesuaian fasad kaca lipat dan penataan area parkir pelanggan.',
-    image: RENDER_COMMERCIAL_CAFE_URL,
     gallery: [
       {
         id: 'p12-render-1',
-        url: RENDER_COMMERCIAL_CAFE_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Fasad Gerai Ritel & Teras Pengunjung',
         stageLabelEn: 'Retail Storefront & Customer Terrace Render',
@@ -626,7 +631,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p12-const-1',
-        url: CONSTRUCTION_RESIDENCE_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Renovasi Bukaan Fasad & Pengerjaan Kusen',
         stageLabelEn: 'Storefront Retrofit & Framing Construction',
@@ -636,7 +641,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p12-render-2',
-        url: RENDER_WARM_INTERIOR_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Tata Ruang Counter & Area Duduk',
         stageLabelEn: 'Service Counter & Seating Area Render',
@@ -656,11 +661,10 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     tools: '3ds Max · Corona Render',
     desc: 'Perancangan interior kamar tidur utama di Godean dan dapur bersih-kotor di Pilahan bernuansa kayu hangat dengan pencahayaan cove LED.',
     rev: 'Gambar kerja furnitur built-in, detail HPL serat kayu, dan backsplash marmer.',
-    image: RENDER_WARM_INTERIOR_URL,
     gallery: [
       {
         id: 'p13-render-1',
-        url: RENDER_WARM_INTERIOR_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Render Akhir Dapur Bersih & Ruang Keluarga',
         stageLabelEn: 'Final Clean Kitchen & Living Space Render',
@@ -670,7 +674,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p13-const-1',
-        url: CONSTRUCTION_RESIDENCE_URL,
+        url: '',
         phase: 'construction',
         stageLabel: 'Tahap Persiapan Ruang, Plafon & Titik MEP',
         stageLabelEn: 'Interior Shell, Ceiling & MEP Preparation',
@@ -680,7 +684,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
       },
       {
         id: 'p13-render-2',
-        url: SHOWCASE_RESIDENCE_URL,
+        url: '',
         phase: 'render',
         stageLabel: 'Konteks Hunian & Koneksi Cahaya Alami',
         stageLabelEn: 'Residential Context & Daylight Connection',

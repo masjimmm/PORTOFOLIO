@@ -24,8 +24,9 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import type {
-  GreenPerformanceSpec,
+import {
+  sanitizePhotoUrl,
+  type GreenPerformanceSpec,
   PerformanceMetricItem,
   PortfolioProject,
   ProjectGalleryPhoto,
@@ -33,7 +34,6 @@ import type {
 } from '../data/sniData';
 import {
   compressPortfolioSlideImage,
-  getDefaultCoverByCategory,
   normalizePortfolioStatus,
   PORTFOLIO_CATEGORY_SUGGESTIONS,
   PORTFOLIO_STATUSES,
@@ -253,13 +253,15 @@ function buildEditableDraft(project: PortfolioProject): PortfolioProject {
     project.gallery && project.gallery.length > 0
       ? project.gallery.map((g) => ({
           ...g,
+          url: sanitizePhotoUrl(g.url),
           categoryLabel:
             g.categoryLabel || (g.phase === 'construction' ? 'Konstruksi' : 'Render'),
         }))
-      : [
+      : sanitizePhotoUrl(project.image)
+        ? [
           {
             id: `slide-${project.id}-1`,
-            url: project.image || getDefaultCoverByCategory(project.category),
+            url: sanitizePhotoUrl(project.image),
             phase: 'render',
             categoryLabel: 'Render',
             stageLabel: `${project.title} — Tampak Utama`,
@@ -268,7 +270,8 @@ function buildEditableDraft(project: PortfolioProject): PortfolioProject {
             captionEn: project.desc,
             takenDate: `${project.status} · ${project.year}`,
           },
-        ];
+        ]
+        : [];
 
   return {
     ...project,
@@ -420,11 +423,11 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
   const allPhotos = useMemo(() => {
     if (!activeData) return [];
     if (activeData.gallery && activeData.gallery.length > 0) return activeData.gallery;
-    if (activeData.image) {
+    if (sanitizePhotoUrl(activeData.image)) {
       return [
         {
           id: `fallback-${activeData.id}`,
-          url: activeData.image,
+          url: sanitizePhotoUrl(activeData.image),
           phase: 'render' as const,
           categoryLabel: 'Render',
           stageLabel: 'Visualisasi Proyek',
@@ -870,7 +873,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
         tools: draft.tools.trim() || 'Arsitektur',
         desc: draft.desc.trim(),
         rev: draft.rev.trim(),
-        image: draft.gallery[0]?.url || draft.image || getDefaultCoverByCategory(draft.category),
+        image: sanitizePhotoUrl(draft.gallery[0]?.url || draft.image),
         greenSpecs: (draft.greenSpecs || []).map((s) => ({
           ...s,
           label: s.label.trim() || 'Parameter',
@@ -1189,6 +1192,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
         <div className="flex-1 overflow-y-auto overflow-x-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-full">
             {/* LEFT COLUMN (7/12): Interactive Photo Gallery Carousel + Multi-Slide CRUD (Admin Edit Mode) */}
+            {(allPhotos.length > 0 || (canEdit && isEditMode)) && (
             <div className="lg:col-span-7 p-5 sm:p-7 space-y-4 lg:border-r border-[#E4DFD5] dark:border-[#222B26] bg-[#F7F5F0] dark:bg-[#0E1310]">
               {/* Admin Edit Mode Slide Toolbar */}
               {canEdit && isEditMode && (
@@ -1639,8 +1643,9 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
               )}
             </div>
 
+            )}
             {/* RIGHT COLUMN (5/12): Identity Status, Narrative, Tools, Green Building Parameters, Evaluation & Technical Notes */}
-            <div className="lg:col-span-5 p-6 sm:p-7 bg-white dark:bg-[#141A17] space-y-6">
+            <div className={`${allPhotos.length > 0 || (canEdit && isEditMode) ? 'lg:col-span-5' : 'lg:col-span-12'} p-6 sm:p-7 bg-white dark:bg-[#141A17] space-y-6`}>
               {/* Realization Status & Project Identity */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E4DFD5] dark:border-[#222B26]">
                 {canEdit && isEditMode && draft ? (

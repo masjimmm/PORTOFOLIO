@@ -30,7 +30,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  DEFAULT_HERO_BG_URL,
   DEFAULT_PORTRAIT_URL,
   type SiteProfileData,
 } from '../data/sniData';
@@ -164,7 +163,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
   );
   const resolvedHeroBgUrl = resolveImage(
     'home-hero-banner',
-    profile.heroBgUrl || DEFAULT_HERO_BG_URL
+    profile.heroBgUrl || ''
   );
 
   // Master Database, Activity Audit & Google Apps Script Sync State
@@ -420,7 +419,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
             : DEFAULT_PORTRAIT_URL,
           heroBgUrl: cleanHeroBg.startsWith('https://')
             ? cleanHeroBg.slice(0, 500)
-            : DEFAULT_HERO_BG_URL,
+            : '',
         },
         true
       );
