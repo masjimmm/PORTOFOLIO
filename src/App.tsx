@@ -1377,19 +1377,22 @@ function MainApp() {
             <CurtainReveal key="home" direction={curtainDir} className="space-y-14">
             {/* Panoramic Top Hero Banner (md+) + Compact Mobile Profile Header (< md) + 2-Column Editorial Profile Grid */}
             <section className="space-y-5 md:space-y-8">
-              {/* 1A. Desktop & Tablet Panoramic Top Hero Banner */}
+              {/* 1A. Desktop & Tablet Compact Identity Banner */}
               <div
                 onMouseMove={handleGlassSpecularMove}
-                className="hidden md:block group glass-specular-sweep relative h-64 lg:h-72 w-full rounded-3xl overflow-hidden border border-[#10B981]/25 dark:border-[#34D399]/25 bg-[#081510] shadow-[0_12px_32px_-8px_rgba(6,78,59,0.22)] hover:-translate-y-0.5 hover:border-[#34D399]/60 hover:shadow-[0_16px_38px_-8px_rgba(16,185,129,0.26)] transition-all duration-300"
+                className="hidden md:flex group glass-specular-sweep relative min-h-[148px] lg:min-h-[164px] w-full items-end rounded-3xl overflow-hidden border border-[#10B981]/25 dark:border-[#34D399]/25 bg-[linear-gradient(120deg,#081510_0%,#0D2B1E_52%,#123B2A_100%)] shadow-[0_12px_32px_-8px_rgba(6,78,59,0.22)] hover:-translate-y-0.5 hover:border-[#34D399]/60 hover:shadow-[0_16px_38px_-8px_rgba(16,185,129,0.26)] transition-all duration-300"
               >
                 <ManagedSlotImg
                   slotId="home-hero-banner"
                   defaultUrl={profile.heroBgUrl || ''}
                   alt="Latar belakang arsitektur tropis berkelanjutan"
                   priority
-                  className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                  className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0E1512]/88 via-[#0E1512]/38 to-[#0E1512]/10" />
+                <div aria-hidden="true" className="absolute -right-24 -top-32 h-72 w-72 rounded-full bg-[#34D399]/18 blur-3xl" />
+                <div aria-hidden="true" className="absolute right-[18%] -bottom-36 h-64 w-64 rounded-full bg-[#A7F3D0]/10 blur-3xl" />
+                <div aria-hidden="true" className="absolute inset-y-0 right-0 w-1/2 opacity-[0.13] [background-image:linear-gradient(to_right,rgba(255,255,255,0.55)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.35)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:linear-gradient(to_left,black,transparent)]" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0E1512]/88 via-[#0E1512]/42 to-[#0E1512]/12" />
                 {authReady && isVerifiedAdmin && (
                   <AdminImageEditTrigger
                     slotId="home-hero-banner"
@@ -1398,9 +1401,10 @@ function MainApp() {
                     position="top-right"
                   />
                 )}
-                <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 flex flex-wrap items-end justify-between gap-4 text-white">
-                  <div className="space-y-1.5 max-w-2xl">
-                    <p className="text-xs sm:text-[13px] font-medium tracking-wide text-white/90 drop-shadow-xs">
+                <div className="relative z-10 w-full p-6 lg:p-8 flex flex-wrap items-end justify-between gap-4 text-white">
+                  <div className="space-y-2 max-w-2xl">
+                    <p className="inline-flex items-center gap-2 text-xs sm:text-[13px] font-medium tracking-wide text-[#A7F3D0] drop-shadow-xs">
+                      <span aria-hidden="true" className="h-px w-7 bg-[#34D399]" />
                       {isEn
                         ? 'Sustainable Tropical Architecture • Green Building Lab'
                         : 'Arsitektur Tropis Berkelanjutan • Green Building Lab'}
@@ -1447,7 +1451,7 @@ function MainApp() {
               </div>
 
               {/* 1B. Compact Mobile Profile Banner Card (< md) */}
-              <div className="md:hidden relative rounded-2xl overflow-hidden border border-white/80 dark:border-white/15 bg-slate-900 shadow-[0_8px_24px_rgba(6,78,59,0.16)]">
+              <div className="md:hidden relative rounded-2xl overflow-hidden border border-white/80 dark:border-white/15 bg-[linear-gradient(125deg,#081510_0%,#0D2B1E_58%,#16402E_100%)] shadow-[0_8px_24px_rgba(6,78,59,0.16)]">
                 <ManagedSlotImg
                   slotId="home-hero-banner"
                   defaultUrl={profile.heroBgUrl || ''}
@@ -1455,7 +1459,8 @@ function MainApp() {
                   priority
                   className="absolute inset-0 w-full h-full object-cover opacity-45"
                 />
-                <div className="relative p-4 bg-gradient-to-r from-[#0E1512]/90 via-[#0E1512]/75 to-[#0E1512]/60 text-white">
+                <div aria-hidden="true" className="absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#34D399]/20 blur-3xl" />
+                <div className="relative p-4 bg-gradient-to-r from-[#0E1512]/88 via-[#0E1512]/62 to-[#0E1512]/28 text-white">
                   <div className="flex items-center gap-3">
                     <div className="relative w-14 h-[4.5rem] rounded-2xl overflow-hidden border border-white/25 shrink-0 bg-[#1B2520] shadow-sm">
                       <ManagedSlotImg
