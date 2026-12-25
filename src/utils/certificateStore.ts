@@ -1,4 +1,4 @@
-import { collection, onSnapshot } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 import {
   compressImageFileForFirestore,
@@ -6,6 +6,7 @@ import {
   saveCustomImageSlot,
   type CustomImageRecord,
 } from './customImageStore';
+import { idbCacheGet, idbCacheSet } from './idbCache';
 
 export type CertificateSlotId =
   | 'cert_hki_ottv'
@@ -134,66 +135,157 @@ export function loadLocalCertificates(): Record<CertificateSlotId, CertificateRe
 
 export function saveLocalCertificates(map: Record<CertificateSlotId, CertificateRecord>): void {
   if (typeof window === 'undefined') return;
+  const slim: Record<string, { title: string; registrationNumber: string; imageUrl: string }> = {};
+  for (const def of CERTIFICATE_DEFINITIONS) {
+    const item = map[def.id];
+    slim[def.id] = {
+      title: item.title,
+      registrationNumber: item.registrationNumber,
+      imageUrl: item.imageUrl,
+    };
+  }
   try {
-    const slim: Record<string, { title: string; registrationNumber: string; imageUrl: string }> = {};
-    for (const def of CERTIFICATE_DEFINITIONS) {
-      const item = map[def.id];
-      slim[def.id] = {
-        title: item.title,
-        registrationNumber: item.registrationNumber,
-        imageUrl: item.imageUrl,
-      };
-    }
     window.localStorage.setItem(CERT_LOCAL_STORAGE_KEY, JSON.stringify(slim));
   } catch {
-    // ignore storage quota overflow — Firestore remains source of truth
+    // ignore storage quota overflow — IndexedDB/Firestore remain the fallback
+  }
+  // Data-URI dokumen bisa melewati kuota localStorage; IndexedDB menyimpan
+  // salinan terakhir agar klik berikutnya langsung menampilkan dokumen.
+  void idbCacheSet(CERT_LOCAL_STORAGE_KEY, slim);
+}
+
+type CertificateSlimMap = Partial<
+  Record<CertificateSlotId, { title?: string; registrationNumber?: string; imageUrl?: string }>
+>;
+
+function mergeSlimCertificates(
+  base: Record<CertificateSlotId, CertificateRecord>,
+  slim: CertificateSlimMap | null | undefined
+): Record<CertificateSlotId, CertificateRecord> {
+  if (!slim || typeof slim !== 'object') return base;
+  const merged = { ...base };
+  for (const def of CERTIFICATE_DEFINITIONS) {
+    const saved = slim[def.id];
+    if (!saved) continue;
+    merged[def.id] = {
+      ...merged[def.id],
+      title: typeof saved.title === 'string' && saved.title.trim() ? saved.title.trim() : merged[def.id].title,
+      registrationNumber:
+        typeof saved.registrationNumber === 'string'
+          ? saved.registrationNumber.trim()
+          : merged[def.id].registrationNumber,
+      imageUrl: typeof saved.imageUrl === 'string' && saved.imageUrl ? saved.imageUrl : merged[def.id].imageUrl,
+    };
+  }
+  return merged;
+}
+
+/** Salinan terakhir dari IndexedDB (lebih muat data-URI daripada localStorage). */
+export async function loadCachedCertificates(): Promise<
+  Record<CertificateSlotId, CertificateRecord>
+> {
+  const base = loadLocalCertificates();
+  try {
+    const cached = await idbCacheGet<CertificateSlimMap>(CERT_LOCAL_STORAGE_KEY);
+    return mergeSlimCertificates(base, cached);
+  } catch {
+    return base;
+  }
+}
+
+function applyCloudCertificate(
+  merged: Record<CertificateSlotId, CertificateRecord>,
+  slotId: CertificateSlotId,
+  data: Partial<CustomImageRecord> | undefined
+): void {
+  if (!data) return;
+  const def = CERTIFICATE_DEFINITIONS.find((d) => d.id === slotId);
+  if (!def) return;
+  const decoded = decodeCertificateLabel(data.label, def.defaultTitle);
+  merged[slotId] = {
+    ...merged[slotId],
+    title: decoded.title,
+    registrationNumber: decoded.registrationNumber,
+    imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
+  };
+}
+
+/**
+ * Ambil hanya 4 dokumen sertifikat (bukan seluruh koleksi customImages yang
+ * juga berisi foto proyek). Dipanggil saat idle sebelum kartu diklik, jadi
+ * modal tinggal menampilkan dokumen tanpa menunggu jaringan.
+ */
+export async function fetchCertificateRecords(): Promise<
+  Record<CertificateSlotId, CertificateRecord>
+> {
+  const merged = await loadCachedCertificates();
+  const snaps = await Promise.all(
+    CERTIFICATE_DEFINITIONS.map((def) => getDoc(doc(db, 'customImages', def.id)))
+  );
+  snaps.forEach((snap, idx) => {
+    if (snap.exists()) {
+      applyCloudCertificate(
+        merged,
+        CERTIFICATE_DEFINITIONS[idx].id,
+        snap.data() as Partial<CustomImageRecord>
+      );
+    }
+  });
+  saveLocalCertificates(merged);
+  return merged;
+}
+
+/** Dekode gambar dokumen di latar agar paint pertama modal tidak menunggu. */
+export async function preloadCertificateImages(
+  map: Record<CertificateSlotId, CertificateRecord>
+): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const urls = [...new Set(CERTIFICATE_DEFINITIONS.map((d) => map[d.id]?.imageUrl).filter(Boolean))];
+  for (const url of urls) {
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      await img.decode();
+    } catch {
+      // Gambar tetap dimuat normal oleh <img> di modal bila dekode awal gagal.
+    }
   }
 }
 
 /**
- * Real-time public subscription to certificate evidence saved inside Firestore /customImages/{cert_*}.
- * Merges with local cache cleanly so all visitors see uploaded certificates instantly across devices.
+ * Langganan real-time terarah ke 4 dokumen sertifikat saja, dipakai saat
+ * modal terbuka agar perubahan admin langsung terlihat.
  */
 export function subscribeCertificateRecords(
   onChange: (map: Record<CertificateSlotId, CertificateRecord>) => void
 ): () => void {
-  const colRef = collection(db, 'customImages');
-  return onSnapshot(
-    colRef,
-    (snap) => {
-      const merged = loadLocalCertificates();
-      const cloudSeen = new Set<string>();
-
-      snap.forEach((docSnap) => {
-        if (!VALID_CERT_IDS.has(docSnap.id)) return;
-        const slotId = docSnap.id as CertificateSlotId;
-        cloudSeen.add(slotId);
-        const data = docSnap.data() as Partial<CustomImageRecord>;
-        const def = CERTIFICATE_DEFINITIONS.find((d) => d.id === slotId);
-        if (!def) return;
-        const decoded = decodeCertificateLabel(data.label, def.defaultTitle);
-        merged[slotId] = {
-          ...merged[slotId],
-          title: decoded.title,
-          registrationNumber: decoded.registrationNumber,
-          imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
-        };
-      });
-
-      // Keep local text-only metadata if no cloud image exists yet, otherwise cloud governs imageUrl
-      for (const def of CERTIFICATE_DEFINITIONS) {
-        if (!cloudSeen.has(def.id) && merged[def.id].imageUrl.startsWith('data:image/')) {
-          // Preserve local preview only if offline; cloud-synced devices receive real docs when uploaded
+  let merged = loadLocalCertificates();
+  let cancelled = false;
+  void loadCachedCertificates().then((cached) => {
+    if (cancelled) return;
+    merged = cached;
+    onChange(merged);
+  });
+  const unsubs = CERTIFICATE_DEFINITIONS.map((def) =>
+    onSnapshot(
+      doc(db, 'customImages', def.id),
+      (snap) => {
+        if (snap.exists()) {
+          applyCloudCertificate(merged, def.id, snap.data() as Partial<CustomImageRecord>);
+          saveLocalCertificates(merged);
+          onChange({ ...merged });
         }
+      },
+      (err) => {
+        console.warn('Certificate subscription fallback to cache:', err);
       }
-
-      saveLocalCertificates(merged);
-      onChange(merged);
-    },
-    (err) => {
-      console.warn('Certificate subscription fallback to local cache:', err);
-    }
+    )
   );
+  return () => {
+    cancelled = true;
+    unsubs.forEach((unsub) => unsub());
+  };
 }
 
 export async function compressCertificateImage(file: File): Promise<string> {

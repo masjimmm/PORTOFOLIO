@@ -23,6 +23,7 @@ import {
   Calculator,
   Check,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   FileBadge2,
   Home,
@@ -123,7 +124,10 @@ import {
   type PortfolioProjectRecord,
 } from './utils/portfolioProjectStore';
 import {
+  fetchCertificateRecords,
+  loadCachedCertificates,
   loadLocalCertificates,
+  preloadCertificateImages,
   subscribeCertificateRecords,
   type CertificateRecord,
   type CertificateSlotId,
@@ -196,10 +200,40 @@ const AccountModal = lazy(() =>
 const OwnerModal = lazy(() =>
   import('./components/OwnerModal').then((m) => ({ default: m.OwnerModal }))
 );
-const CertificateGalleryModal = lazy(() =>
+const loadCertificateGalleryModal = () =>
   import('./components/CertificateGalleryModal').then((m) => ({
     default: m.CertificateGalleryModal,
-  }))
+  }));
+const CertificateGalleryModal = lazy(loadCertificateGalleryModal);
+
+let certificateModalPreload: Promise<unknown> | null = null;
+function preloadCertificateGalleryModal(): void {
+  if (!certificateModalPreload) {
+    certificateModalPreload = loadCertificateGalleryModal().catch(() => {
+      certificateModalPreload = null;
+    });
+  }
+}
+
+/** Tampil seketika saat kartu diketuk, selagi chunk modal selesai dimuat. */
+const CertificateModalLoading: React.FC = () => (
+  <div
+    role="dialog"
+    aria-modal="true"
+    aria-label="Memuat dokumen sertifikat"
+    className="no-print fixed inset-0 z-[115] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5"
+  >
+    <div className="w-full max-w-5xl min-h-[320px] rounded-[28px] bg-white/90 dark:bg-[#0F1C16]/95 border border-white/80 dark:border-emerald-400/20 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.18)] flex flex-col items-center justify-center gap-3 p-8 text-center">
+      <div className="w-9 h-9 rounded-full border-2 border-[#10B981]/30 border-t-[#10B981] animate-spin" />
+      <p className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+        Memuat dokumen sertifikat...
+      </p>
+      <div className="w-full max-w-md space-y-2" aria-hidden="true">
+        <div className="h-3 rounded-full bg-[#10B981]/15 animate-pulse" />
+        <div className="h-3 w-2/3 mx-auto rounded-full bg-[#10B981]/15 animate-pulse" />
+      </div>
+    </div>
+  </div>
 );
 
 type PageKey = 'home' | 'portfolio' | 'rab' | 'ottv' | 'rttv' | 'ike' | 'comfort' | 'solar' | 'carbon' | 'daylight';
@@ -353,8 +387,54 @@ function MainApp() {
     certId: 'cert_hki_ottv',
   });
 
-  // Sertifikat (termasuk gambar data-URI besar) baru dilanggan saat modal
-  // dibuka, supaya muat awal di HP tidak ikut menariknya.
+  // Dokumen sertifikat dimuat diam-diam sebelum kartu diklik: chunk modal +
+  // 4 dokumen Firestore + dekode gambar saat browser idle, supaya ketukan
+  // membuka dokumen nyaris seketika tanpa memberatkan layar pertama.
+  const certificatePreloadStartedRef = useRef(false);
+  const preloadCertificates = useCallback(() => {
+    preloadCertificateGalleryModal();
+    if (certificatePreloadStartedRef.current) return;
+    certificatePreloadStartedRef.current = true;
+    void loadCachedCertificates()
+      .then((cached) => {
+        setCertificates((prev) => {
+          const hasCachedImage = Object.values(cached).some((c) => c.imageUrl);
+          return hasCachedImage ? cached : prev;
+        });
+        return preloadCertificateImages(cached);
+      })
+      .catch(() => undefined);
+    void fetchCertificateRecords()
+      .then((next) => {
+        setCertificates(next);
+        return preloadCertificateImages(next);
+      })
+      .catch(() => {
+        // Gagal preload (mis. kuota/offline): izinkan coba lagi saat diketuk,
+        // modal tetap terbuka seketika dengan salinan cache yang ada.
+        certificatePreloadStartedRef.current = false;
+      });
+  }, []);
+
+  useEffect(() => {
+    if (activeTab !== 'home') return;
+    let idleId: number | undefined;
+    let timerId: number | undefined;
+    const start = () => preloadCertificates();
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(start, { timeout: 1800 });
+    } else {
+      timerId = window.setTimeout(start, 900);
+    }
+    return () => {
+      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
+      if (timerId !== undefined) window.clearTimeout(timerId);
+    };
+  }, [activeTab, preloadCertificates]);
+
+  // Saat modal terbuka, langganan terarah 4 dokumen menjaga data tetap segar.
   useEffect(() => {
     if (!certModalState.open) return;
     const unsub = subscribeCertificateRecords((next) => {
@@ -362,6 +442,14 @@ function MainApp() {
     });
     return () => unsub();
   }, [certModalState.open]);
+
+  const openCertificate = useCallback(
+    (certId: CertificateSlotId, mode: 'preview' | 'manage' = 'preview') => {
+      preloadCertificates();
+      setCertModalState({ open: true, mode, certId });
+    },
+    [preloadCertificates]
+  );
 
   // Auth & Cloud State
   const [user, setUser] = useState<User | null>(null);
@@ -1190,6 +1278,33 @@ function MainApp() {
   const userFirstName =
     user?.displayName?.split(/\s+/)[0] || user?.email?.split('@')[0] || 'Akun';
 
+  const certificateCards: {
+    certId: CertificateSlotId;
+    title: string;
+    subtitle: string;
+    Icon: typeof Award;
+  }[] = [
+    {
+      certId: 'cert_hki_ottv',
+      title: 'Green Architecture & OTTV',
+      subtitle: 'Hak Cipta Kalkulator OTTV · SNI 6389:2020',
+      Icon: Award,
+    },
+    {
+      certId: 'cert_bnsp_k3_lv7',
+      title: 'Sertifikasi Kompetensi BNSP',
+      subtitle:
+        'Ahli Muda K3 Konstruksi Jenjang 7, Pelaksana Lapangan Gedung Jenjang 6 & Licensed Videographer',
+      Icon: ShieldCheck,
+    },
+    {
+      certId: 'cert_bnsp_gedung_lv6',
+      title: 'Facility Management',
+      subtitle: 'Operasional & Pemeliharaan Gedung · ISO 41001:2018',
+      Icon: Building2,
+    },
+  ];
+
   return (
     <CustomImagesProvider
       isAdmin={Boolean(authReady && isVerifiedAdmin)}
@@ -1601,13 +1716,7 @@ function MainApp() {
                         {authReady && isVerifiedAdmin && (
                           <button
                             type="button"
-                            onClick={() =>
-                              setCertModalState({
-                                open: true,
-                                mode: 'manage',
-                                certId: 'cert_hki_ottv',
-                              })
-                            }
+                            onClick={() => openCertificate('cert_hki_ottv', 'manage')}
                             className="px-3 py-1.5 rounded-xl bg-[#064E3B] hover:bg-[#047857] dark:bg-[#10B981] dark:hover:bg-[#34D399] text-white dark:text-[#041A12] text-[11px] font-semibold inline-flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
                           >
                             <UploadCloud className="w-3.5 h-3.5 shrink-0" />
@@ -1617,101 +1726,46 @@ function MainApp() {
                       </div>
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-                        <CurtainReveal direction={curtainDir} delayMs={0} className="h-full">
-                          <motion.button
-                            type="button"
-                            whileHover={{ scale: 1.025, y: -3, rotateX: 2.5, rotateY: -2.5 }}
-                            whileTap={{ scale: 0.99 }}
-                            transition={{ type: 'spring', stiffness: 320, damping: 22, mass: 0.7 }}
-                            style={{ transformPerspective: 900 }}
-                            onMouseMove={handleGlassSpecularMove}
-                            onClick={() =>
-                              setCertModalState({
-                                open: true,
-                                mode: 'preview',
-                                certId: 'cert_hki_ottv',
-                              })
-                            }
-                            className="ios-glass-card glass-specular-sweep w-full h-full min-h-0 rounded-xl p-3.5 sm:p-4 text-left flex items-start gap-2.5 cursor-pointer hover:border-[#10B981]/50 dark:hover:border-[#34D399]/50 hover:shadow-[0_14px_30px_-10px_rgba(16,185,129,0.28)] transition-colors"
+                        {certificateCards.map(({ certId, title, subtitle, Icon }, idx) => (
+                          <CurtainReveal
+                            key={certId}
+                            direction={curtainDir}
+                            delayMs={idx * 35}
+                            className="h-full"
                           >
-                            <Award
-                              className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
-                              strokeWidth={1.6}
-                            />
-                            <div className="min-w-0 flex-1 space-y-1">
-                              <p className="text-left [hyphens:none] text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
-                                Green Architecture &amp; OTTV
-                              </p>
-                              <p className="text-left [hyphens:none] text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
-                                Hak Cipta Kalkulator OTTV · SNI 6389:2020
-                              </p>
-                            </div>
-                          </motion.button>
-                        </CurtainReveal>
-
-                        <CurtainReveal direction={curtainDir} delayMs={35} className="h-full">
-                          <motion.button
-                            type="button"
-                            whileHover={{ scale: 1.025, y: -3, rotateX: 3, rotateY: 0 }}
-                            whileTap={{ scale: 0.99 }}
-                            transition={{ type: 'spring', stiffness: 320, damping: 22, mass: 0.7 }}
-                            style={{ transformPerspective: 900 }}
-                            onMouseMove={handleGlassSpecularMove}
-                            onClick={() =>
-                              setCertModalState({
-                                open: true,
-                                mode: 'preview',
-                                certId: 'cert_bnsp_k3_lv7',
-                              })
-                            }
-                            className="ios-glass-card glass-specular-sweep w-full h-full min-h-0 rounded-xl p-3.5 sm:p-4 text-left flex items-start gap-2.5 cursor-pointer hover:border-[#10B981]/50 dark:hover:border-[#34D399]/50 hover:shadow-[0_14px_30px_-10px_rgba(16,185,129,0.28)] transition-colors"
-                          >
-                            <ShieldCheck
-                              className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
-                              strokeWidth={1.6}
-                            />
-                            <div className="min-w-0 flex-1 space-y-1">
-                              <p className="text-left [hyphens:none] text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
-                                Sertifikasi Kompetensi BNSP
-                              </p>
-                              <p className="text-left [hyphens:none] text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
-                                Ahli Muda K3 Konstruksi Jenjang 7, Pelaksana Lapangan Gedung Jenjang 6 &amp; Licensed Videographer
-                              </p>
-                            </div>
-                          </motion.button>
-                        </CurtainReveal>
-
-                        <CurtainReveal direction={curtainDir} delayMs={70} className="h-full">
-                          <motion.button
-                            type="button"
-                            whileHover={{ scale: 1.025, y: -3, rotateX: 2.5, rotateY: 2.5 }}
-                            whileTap={{ scale: 0.99 }}
-                            transition={{ type: 'spring', stiffness: 320, damping: 22, mass: 0.7 }}
-                            style={{ transformPerspective: 900 }}
-                            onMouseMove={handleGlassSpecularMove}
-                            onClick={() =>
-                              setCertModalState({
-                                open: true,
-                                mode: 'preview',
-                                certId: 'cert_bnsp_gedung_lv6',
-                              })
-                            }
-                            className="ios-glass-card glass-specular-sweep w-full h-full min-h-0 rounded-xl p-3.5 sm:p-4 text-left flex items-start gap-2.5 cursor-pointer hover:border-[#10B981]/50 dark:hover:border-[#34D399]/50 hover:shadow-[0_14px_30px_-10px_rgba(16,185,129,0.28)] transition-colors"
-                          >
-                            <Building2
-                              className="w-4 h-4 text-[#10B981] dark:text-[#34D399] shrink-0 mt-0.5"
-                              strokeWidth={1.6}
-                            />
-                            <div className="min-w-0 flex-1 space-y-1">
-                              <p className="text-left [hyphens:none] text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
-                                Facility Management
-                              </p>
-                              <p className="text-left [hyphens:none] text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
-                                Operasional &amp; Pemeliharaan Gedung · ISO 41001:2018
-                              </p>
-                            </div>
-                          </motion.button>
-                        </CurtainReveal>
+                            <motion.button
+                              type="button"
+                              aria-label={`Lihat dokumen ${title}`}
+                              whileHover={{ scale: 1.02, y: -3 }}
+                              whileTap={{ scale: 0.98 }}
+                              transition={{ type: 'spring', stiffness: 320, damping: 22, mass: 0.7 }}
+                              onMouseMove={handleGlassSpecularMove}
+                              onPointerDown={preloadCertificates}
+                              onMouseEnter={preloadCertificates}
+                              onFocus={preloadCertificates}
+                              onClick={() => openCertificate(certId)}
+                              className="group ios-glass-card glass-specular-sweep relative overflow-hidden w-full h-full min-h-0 rounded-xl p-3.5 sm:p-4 pl-4 sm:pl-5 text-left flex flex-col gap-3 cursor-pointer border-2 border-[#10B981]/50 dark:border-[#34D399]/45 bg-gradient-to-br from-[#ECFDF5]/95 via-white/90 to-[#D1FAE5]/70 dark:from-[#0B2A1F]/95 dark:via-[#0F1C16]/90 dark:to-[#064E3B]/55 shadow-[0_10px_26px_-12px_rgba(16,185,129,0.45)] hover:border-[#059669] dark:hover:border-[#34D399] hover:shadow-[0_16px_34px_-10px_rgba(16,185,129,0.5)] active:border-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 transition-[border-color,box-shadow,background-color] before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-gradient-to-b before:from-[#34D399] before:to-[#064E3B]"
+                            >
+                              <span className="flex items-start gap-3 min-w-0">
+                                <span className="w-9 h-9 rounded-xl bg-[#064E3B] text-[#6EE7B7] flex items-center justify-center shrink-0 shadow-[0_6px_16px_-6px_rgba(6,78,59,0.7)]">
+                                  <Icon className="w-5 h-5" strokeWidth={1.7} />
+                                </span>
+                                <span className="min-w-0 flex-1 space-y-1">
+                                  <span className="block text-left [hyphens:none] text-xs font-bold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
+                                    {title}
+                                  </span>
+                                  <span className="block text-left [hyphens:none] text-[11px] text-[#47564D] dark:text-[#A9BBB1] leading-relaxed whitespace-normal break-words">
+                                    {subtitle}
+                                  </span>
+                                </span>
+                              </span>
+                              <span className="mt-auto self-end inline-flex items-center gap-1 rounded-full bg-[#064E3B] group-hover:bg-[#047857] dark:bg-[#10B981] dark:group-hover:bg-[#34D399] text-white dark:text-[#041A12] px-3 py-1.5 text-[11px] font-bold shadow-[0_6px_16px_-6px_rgba(6,78,59,0.8)] transition-colors">
+                                Lihat dokumen
+                                <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                              </span>
+                            </motion.button>
+                          </CurtainReveal>
+                        ))}
                       </div>
                     </div>
 
@@ -2231,7 +2285,7 @@ function MainApp() {
       )}
 
       {certModalState.open && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<CertificateModalLoading />}>
           <CertificateGalleryModal
             open={certModalState.open}
             initialMode={certModalState.mode}
