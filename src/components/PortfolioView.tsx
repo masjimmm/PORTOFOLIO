@@ -1843,7 +1843,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
             <motion.div
               key="portfolio-grid"
               layout={!prefersReducedMotion}
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start"
             >
               <AnimatePresence mode="popLayout" initial={false}>
                 {filtered.map((project, idx) => {
@@ -1887,12 +1887,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                               y: { duration: 0.24, ease: [0.22, 1, 0.36, 1] },
                             }
                       }
-                      className="h-full"
                     >
-                      <PortfolioTiltCard
-                        enabled={canHoverPointer && !prefersReducedMotion}
-                        className="h-full"
-                      >
+                      <PortfolioTiltCard enabled={canHoverPointer && !prefersReducedMotion}>
               <article
                 role="button"
                 tabIndex={0}
@@ -1913,7 +1909,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                     ? `Open project detail & gallery · ${photoCount} photos`
                     : `Buka detail proyek & galeri · ${photoCount} foto`
                 }`}
-                className="group ios-glass-card glass-specular-sweep h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/60 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
+                className="group ios-glass-card glass-specular-sweep rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/60 transition-all duration-300 cursor-pointer flex flex-col justify-between overflow-hidden"
               >
                 <div>
                   {resolvedCoverSrc && (
@@ -2036,9 +2032,25 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                       {project.title}
                     </h2>
 
-                    <p className="text-sm text-[#424D46] dark:text-[#A4B0A9] leading-[1.7] line-clamp-3">
+                    <p
+                      className={`text-sm text-[#424D46] dark:text-[#A4B0A9] leading-[1.7] ${
+                        resolvedCoverSrc ? 'line-clamp-3' : ''
+                      }`}
+                    >
                       {project.desc}
                     </p>
+
+                    {!resolvedCoverSrc && project.rev && (
+                      <p className="text-sm text-[#424D46] dark:text-[#A4B0A9] leading-[1.7]">
+                        {project.rev}
+                      </p>
+                    )}
+
+                    {!resolvedCoverSrc && project.tools && (
+                      <p className="text-left [hyphens:none] text-xs font-medium text-[#1E5643] dark:text-[#6EE7B7] leading-relaxed">
+                        {project.tools}
+                      </p>
+                    )}
                   </div>
                 </div>
 

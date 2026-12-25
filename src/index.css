@@ -736,6 +736,23 @@ input[type="range"] {
     letter-spacing: normal;
     text-wrap: pretty;
   }
+
+  /* Label/judul satu baris dan teks yang eksplisit rata kiri/tengah tidak
+     boleh ikut rata kanan-kiri (spesifisitas aturan p di atas lebih tinggi
+     dari utilitas Tailwind, jadi perlu ditegaskan di sini). */
+  p.text-left,
+  p.whitespace-nowrap,
+  p.font-serif-display {
+    text-align: left !important;
+    hyphens: none;
+    -webkit-hyphens: none;
+  }
+
+  p.text-center {
+    text-align: center !important;
+    hyphens: none;
+    -webkit-hyphens: none;
+  }
 }
 
 @media (max-width: 767px) {

@@ -1534,7 +1534,7 @@ function MainApp() {
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
                   {/* Left Column: Editorial Headline, Bio (Collapsible on Mobile), 3-Column Credentials Bar & Actions */}
-                  <div className="lg:col-span-7 flex flex-col justify-between gap-5 sm:gap-7">
+                  <div className="lg:col-span-7 flex flex-col justify-start gap-5 sm:gap-7">
                     <div className="space-y-4 sm:space-y-5">
                       <motion.h1
                         initial={{ opacity: 0, y: 18 }}
@@ -1639,10 +1639,10 @@ function MainApp() {
                               strokeWidth={1.6}
                             />
                             <div className="min-w-0 flex-1 space-y-1">
-                              <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
+                              <p className="text-left [hyphens:none] text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
                                 Green Architecture &amp; OTTV
                               </p>
-                              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
+                              <p className="text-left [hyphens:none] text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
                                 Hak Cipta Kalkulator OTTV · SNI 6389:2020
                               </p>
                             </div>
@@ -1671,10 +1671,10 @@ function MainApp() {
                               strokeWidth={1.6}
                             />
                             <div className="min-w-0 flex-1 space-y-1">
-                              <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
+                              <p className="text-left [hyphens:none] text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
                                 Sertifikasi Kompetensi BNSP
                               </p>
-                              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
+                              <p className="text-left [hyphens:none] text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
                                 Ahli Muda K3 Konstruksi Jenjang 7, Pelaksana Lapangan Gedung Jenjang 6 &amp; Licensed Videographer
                               </p>
                             </div>
@@ -1703,10 +1703,10 @@ function MainApp() {
                               strokeWidth={1.6}
                             />
                             <div className="min-w-0 flex-1 space-y-1">
-                              <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
+                              <p className="text-left [hyphens:none] text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-snug whitespace-normal break-words">
                                 Facility Management
                               </p>
-                              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
+                              <p className="text-left [hyphens:none] text-[11px] text-[#647068] dark:text-[#8E9B93] leading-relaxed whitespace-normal break-words">
                                 Operasional &amp; Pemeliharaan Gedung · ISO 41001:2018
                               </p>
                             </div>
@@ -1746,14 +1746,14 @@ function MainApp() {
                   <div className="hidden md:flex lg:col-span-5 flex-col">
                     <figure
                       onMouseMove={handleGlassSpecularMove}
-                      className="group glass-specular-sweep relative flex-1 min-h-[380px] lg:min-h-full w-full h-full rounded-2xl overflow-hidden border border-[#10B981]/25 dark:border-[#34D399]/25 bg-slate-200/70 dark:bg-slate-800/70 shadow-[0_12px_32px_-8px_rgba(6,78,59,0.16)] hover:-translate-y-0.5 hover:border-[#34D399]/60 hover:shadow-[0_16px_38px_-8px_rgba(16,185,129,0.24)] transition-transform duration-300"
+                      className="group glass-specular-sweep relative flex-1 min-h-[380px] lg:min-h-0 w-full rounded-2xl overflow-hidden border border-[#10B981]/25 dark:border-[#34D399]/25 bg-slate-200/70 dark:bg-slate-800/70 shadow-[0_12px_32px_-8px_rgba(6,78,59,0.16)] hover:-translate-y-0.5 hover:border-[#34D399]/60 hover:shadow-[0_16px_38px_-8px_rgba(16,185,129,0.24)] transition-transform duration-300"
                     >
                       <ManagedSlotImg
                         slotId="home-architect-portrait"
                         defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
                         alt={`Potret ${profile.brand}`}
                         priority
-                        className="w-full h-full object-cover object-[38%_top] transition-transform duration-500 ease-out group-hover:scale-105"
+                        className="absolute inset-0 w-full h-full object-cover object-[38%_50%] transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       {authReady && isVerifiedAdmin && (
                         <AdminImageEditTrigger
