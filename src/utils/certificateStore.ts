@@ -1,4 +1,4 @@
-import { doc, getDoc, onSnapshot } from 'firebase/firestore';
+import { doc, getDocFromServer, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase';
 import {
   compressImageFileForFirestore,
@@ -31,13 +31,32 @@ export interface CertificateRecord {
   defaultTitle: string;
   title: string;
   registrationNumber: string;
+  /** Gambar cloud Firestore (sumber kebenaran admin). */
   imageUrl: string;
+  /** Preview yang ditampilkan modal: aset statis CDN, atau cloud bila lebih baru. */
+  previewUrl: string;
+  /** Versi penuh untuk zoom/unduh. */
+  fullUrl: string;
+  /** updatedAt Firestore terakhir yang diketahui (ms epoch). */
+  cloudUpdatedAtMs?: number;
   updatedAtLabel?: string;
 }
 
+/**
+ * Preview statis v1 dibuat dari dokumen sumber yang sama dengan slot publik
+ * pada 25 Des 2026. Firestore tetap sumber kebenaran: bila admin menyimpan
+ * dokumen setelah cutoff ini (saveCustomImageSlot selalu menulis
+ * updatedAt=serverTimestamp), preview statis otomatis tidak dipakai lagi
+ * dan modal menampilkan gambar cloud terbaru. Bila Firestore kena kuota
+ * 429/lambat, preview CDN tetap tampil <1 detik.
+ */
+export const CERTIFICATE_STATIC_PREVIEW_CUTOFF_MS = Date.parse(
+  '2026-12-25T05:35:00.000Z'
+);
+
 export const CERTIFICATE_DEFINITIONS: Omit<
   CertificateRecord,
-  'title' | 'registrationNumber' | 'imageUrl'
+  'title' | 'registrationNumber' | 'imageUrl' | 'cloudUpdatedAtMs'
 >[] = [
   {
     id: 'cert_hki_ottv',
@@ -45,6 +64,8 @@ export const CERTIFICATE_DEFINITIONS: Omit<
     issuer: 'Direktorat Jenderal Kekayaan Intelektual · DJKI',
     badge: 'HKI · SNI 6389:2020',
     defaultTitle: 'Sertifikat HKI Kalkulator OTTV · DJKI',
+    previewUrl: '/certificates/v1/cert_hki_ottv-preview.svg',
+    fullUrl: '/certificates/v1/cert_hki_ottv-full.svg',
   },
   {
     id: 'cert_bnsp_k3_lv7',
@@ -52,6 +73,8 @@ export const CERTIFICATE_DEFINITIONS: Omit<
     issuer: 'LPJK / BNSP',
     badge: 'BNSP · Jenjang 7',
     defaultTitle: 'Sertifikat Kompetensi LPJK/BNSP — Ahli Muda K3 Konstruksi Jenjang 7',
+    previewUrl: '/certificates/v1/cert_bnsp_k3_lv7-preview.svg',
+    fullUrl: '/certificates/v1/cert_bnsp_k3_lv7-full.svg',
   },
   {
     id: 'cert_bnsp_gedung_lv6',
@@ -59,6 +82,8 @@ export const CERTIFICATE_DEFINITIONS: Omit<
     issuer: 'LPJK / BNSP',
     badge: 'BNSP · Jenjang 6',
     defaultTitle: 'Sertifikat Kompetensi LPJK/BNSP — Pelaksana Lapangan Pekerjaan Gedung Jenjang 6',
+    previewUrl: '/certificates/v1/cert_bnsp_gedung_lv6-preview.svg',
+    fullUrl: '/certificates/v1/cert_bnsp_gedung_lv6-full.svg',
   },
   {
     id: 'cert_bnsp_videografer',
@@ -66,6 +91,8 @@ export const CERTIFICATE_DEFINITIONS: Omit<
     issuer: 'BNSP · LSP Fotografi Indonesia',
     badge: 'BNSP · Licensed Videographer',
     defaultTitle: 'Sertifikat Kompetensi BNSP — Videografer · LSP Fotografi Indonesia',
+    previewUrl: '/certificates/v1/cert_bnsp_videografer-preview.svg',
+    fullUrl: '/certificates/v1/cert_bnsp_videografer-full.svg',
   },
 ];
 
@@ -82,9 +109,23 @@ export function buildDefaultCertificatesMap(): Record<CertificateSlotId, Certifi
       title: def.defaultTitle,
       registrationNumber: '',
       imageUrl: '',
+      previewUrl: def.previewUrl,
+      fullUrl: def.fullUrl,
     };
   }
   return result;
+}
+
+export function certificatePreviewUrl(
+  record: CertificateRecord | null | undefined
+): string {
+  return record?.previewUrl || record?.imageUrl || record?.fullUrl || '';
+}
+
+export function certificateFullUrl(
+  record: CertificateRecord | null | undefined
+): string {
+  return record?.fullUrl || record?.imageUrl || record?.previewUrl || '';
 }
 
 export function encodeCertificateLabel(title: string, registrationNumber: string): string {
@@ -126,12 +167,21 @@ export function loadLocalCertificates(): Record<CertificateSlotId, CertificateRe
     for (const def of CERTIFICATE_DEFINITIONS) {
       const saved = parsed[def.id];
       if (!saved) continue;
+      const savedImage = typeof saved.imageUrl === 'string' ? saved.imageUrl : '';
+      const savedUpdatedAt =
+        typeof saved.cloudUpdatedAtMs === 'number' ? saved.cloudUpdatedAtMs : undefined;
+      const savedIsNewerThanStatic =
+        savedUpdatedAt !== undefined &&
+        savedUpdatedAt > CERTIFICATE_STATIC_PREVIEW_CUTOFF_MS;
       defaults[def.id] = {
         ...defaults[def.id],
         title: typeof saved.title === 'string' && saved.title.trim() ? saved.title.trim() : def.defaultTitle,
         registrationNumber:
           typeof saved.registrationNumber === 'string' ? saved.registrationNumber.trim() : '',
-        imageUrl: typeof saved.imageUrl === 'string' ? saved.imageUrl : '',
+        imageUrl: savedImage,
+        previewUrl: savedIsNewerThanStatic ? savedImage : def.previewUrl,
+        fullUrl: savedIsNewerThanStatic ? savedImage : def.fullUrl,
+        cloudUpdatedAtMs: savedUpdatedAt,
       };
     }
   } catch {
@@ -142,13 +192,22 @@ export function loadLocalCertificates(): Record<CertificateSlotId, CertificateRe
 
 export function saveLocalCertificates(map: Record<CertificateSlotId, CertificateRecord>): void {
   if (typeof window === 'undefined') return;
-  const slim: Record<string, { title: string; registrationNumber: string; imageUrl: string }> = {};
+  const slim: Record<
+    string,
+    {
+      title: string;
+      registrationNumber: string;
+      imageUrl: string;
+      cloudUpdatedAtMs?: number;
+    }
+  > = {};
   for (const def of CERTIFICATE_DEFINITIONS) {
     const item = map[def.id];
     slim[def.id] = {
       title: item.title,
       registrationNumber: item.registrationNumber,
       imageUrl: item.imageUrl,
+      cloudUpdatedAtMs: item.cloudUpdatedAtMs,
     };
   }
   try {
@@ -162,7 +221,15 @@ export function saveLocalCertificates(map: Record<CertificateSlotId, Certificate
 }
 
 type CertificateSlimMap = Partial<
-  Record<CertificateSlotId, { title?: string; registrationNumber?: string; imageUrl?: string }>
+  Record<
+    CertificateSlotId,
+    {
+      title?: string;
+      registrationNumber?: string;
+      imageUrl?: string;
+      cloudUpdatedAtMs?: number;
+    }
+  >
 >;
 
 function mergeSlimCertificates(
@@ -174,6 +241,17 @@ function mergeSlimCertificates(
   for (const def of CERTIFICATE_DEFINITIONS) {
     const saved = slim[def.id];
     if (!saved) continue;
+    const savedImage =
+      typeof saved.imageUrl === 'string' && saved.imageUrl
+        ? saved.imageUrl
+        : merged[def.id].imageUrl;
+    const savedUpdatedAt =
+      typeof saved.cloudUpdatedAtMs === 'number'
+        ? saved.cloudUpdatedAtMs
+        : merged[def.id].cloudUpdatedAtMs;
+    const savedIsNewerThanStatic =
+      savedUpdatedAt !== undefined &&
+      savedUpdatedAt > CERTIFICATE_STATIC_PREVIEW_CUTOFF_MS;
     merged[def.id] = {
       ...merged[def.id],
       title: typeof saved.title === 'string' && saved.title.trim() ? saved.title.trim() : merged[def.id].title,
@@ -181,7 +259,10 @@ function mergeSlimCertificates(
         typeof saved.registrationNumber === 'string'
           ? saved.registrationNumber.trim()
           : merged[def.id].registrationNumber,
-      imageUrl: typeof saved.imageUrl === 'string' && saved.imageUrl ? saved.imageUrl : merged[def.id].imageUrl,
+      imageUrl: savedImage,
+      previewUrl: savedIsNewerThanStatic ? savedImage : merged[def.id].previewUrl,
+      fullUrl: savedIsNewerThanStatic ? savedImage : merged[def.id].fullUrl,
+      cloudUpdatedAtMs: savedUpdatedAt,
     };
   }
   return merged;
@@ -200,20 +281,51 @@ export async function loadCachedCertificates(): Promise<
   }
 }
 
+type CloudCertificateData = Partial<CustomImageRecord> & {
+  updatedAt?: { toMillis?: () => number } | null;
+};
+
 function applyCloudCertificate(
   merged: Record<CertificateSlotId, CertificateRecord>,
   slotId: CertificateSlotId,
-  data: Partial<CustomImageRecord> | undefined
+  data: CloudCertificateData | undefined
 ): void {
   if (!data) return;
   const def = CERTIFICATE_DEFINITIONS.find((d) => d.id === slotId);
   if (!def) return;
   const decoded = decodeCertificateLabel(data.label, def.defaultTitle);
+  const cloudImage = typeof data.imageUrl === 'string' ? data.imageUrl : '';
+  const cloudUpdatedAtMs =
+    data.updatedAt && typeof data.updatedAt.toMillis === 'function'
+      ? data.updatedAt.toMillis()
+      : undefined;
+  const cloudIsNewerThanStatic =
+    cloudUpdatedAtMs !== undefined &&
+    cloudUpdatedAtMs > CERTIFICATE_STATIC_PREVIEW_CUTOFF_MS;
   merged[slotId] = {
     ...merged[slotId],
     title: decoded.title,
     registrationNumber: decoded.registrationNumber,
-    imageUrl: typeof data.imageUrl === 'string' ? data.imageUrl : '',
+    imageUrl: cloudImage,
+    // Dokumen admin yang lebih baru dari preview statis selalu menang;
+    // dokumen lama yang sama memakai preview/full CDN agar klik <1 detik
+    // dan tidak bergantung kuota Firestore.
+    previewUrl: cloudIsNewerThanStatic ? cloudImage : def.previewUrl,
+    fullUrl: cloudIsNewerThanStatic ? cloudImage : def.fullUrl,
+    cloudUpdatedAtMs,
+  };
+}
+
+function clearCloudCertificate(
+  merged: Record<CertificateSlotId, CertificateRecord>,
+  slotId: CertificateSlotId
+): void {
+  merged[slotId] = {
+    ...merged[slotId],
+    imageUrl: '',
+    previewUrl: '',
+    fullUrl: '',
+    cloudUpdatedAtMs: Date.now(),
   };
 }
 
@@ -247,16 +359,16 @@ export function fetchCertificateRecord(
   const promise = (async (): Promise<CertificateRecord> => {
     const base = latestCertificates ?? (await loadCachedCertificates());
     rememberCertificates(base);
-    const snap = await getDoc(doc(db, 'customImages', slotId));
+    const snap = await getDocFromServer(doc(db, 'customImages', slotId));
     const merged: Record<CertificateSlotId, CertificateRecord> = {
       ...(latestCertificates ?? base),
     };
     if (snap.exists()) {
-      applyCloudCertificate(merged, slotId, snap.data() as Partial<CustomImageRecord>);
+      applyCloudCertificate(merged, slotId, snap.data() as CloudCertificateData);
     } else {
-      // Slot memang kosong di server: kosongkan juga salinan lokal agar UI
-      // berani menampilkan "belum diunggah" hanya pada keadaan ini.
-      merged[slotId] = { ...merged[slotId], imageUrl: '' };
+      // Slot memang terhapus/kosong di server: preview statis tidak boleh
+      // menutupi penghapusan admin.
+      clearCloudCertificate(merged, slotId);
     }
     rememberCertificates(merged);
     saveLocalCertificates(merged);
@@ -302,7 +414,7 @@ export async function preloadCertificateImages(
   map: Record<CertificateSlotId, CertificateRecord>
 ): Promise<void> {
   if (typeof window === 'undefined') return;
-  const urls = [...new Set(CERTIFICATE_DEFINITIONS.map((d) => map[d.id]?.imageUrl).filter(Boolean))];
+  const urls = [...new Set(CERTIFICATE_DEFINITIONS.map((d) => certificatePreviewUrl(map[d.id])).filter(Boolean))];
   await Promise.all(
     urls.map(async (url) => {
       try {
@@ -343,11 +455,18 @@ export function subscribeCertificateRecords(
       doc(db, 'customImages', def.id),
       (snap) => {
         if (snap.exists()) {
-          applyCloudCertificate(merged, def.id, snap.data() as Partial<CustomImageRecord>);
-          rememberCertificates(merged);
-          saveLocalCertificates(merged);
-          onChange({ ...merged });
+          applyCloudCertificate(merged, def.id, snap.data() as CloudCertificateData);
+        } else if (!snap.metadata.fromCache) {
+          // Hanya jawaban server yang boleh menyatakan dokumen terhapus.
+          // Snapshot cache offline kosong bukan bukti penghapusan dan tidak
+          // boleh mengosongkan preview CDN.
+          clearCloudCertificate(merged, def.id);
+        } else {
+          return;
         }
+        rememberCertificates(merged);
+        saveLocalCertificates(merged);
+        onChange({ ...merged });
       },
       (err) => {
         console.warn('Certificate subscription fallback to cache:', err);
@@ -388,13 +507,20 @@ export async function persistCertificateRecord(params: {
     });
   }
 
+  const current = params.currentMap[params.slotId];
   const nextMap: Record<CertificateSlotId, CertificateRecord> = {
     ...params.currentMap,
     [params.slotId]: {
-      ...params.currentMap[params.slotId],
+      ...current,
       title: cleanTitle,
       registrationNumber: cleanReg,
-      imageUrl: cleanUrl,
+      imageUrl: cleanUrl || current.imageUrl,
+      // Simpan gambar baru langsung menggantikan preview statis. Bila hanya
+      // judul/nomor yang diubah tanpa gambar cloud ter-load, preview lama
+      // dipertahankan agar tidak kosong.
+      previewUrl: cleanUrl || current.previewUrl,
+      fullUrl: cleanUrl || current.fullUrl,
+      cloudUpdatedAtMs: cleanUrl ? Date.now() : current.cloudUpdatedAtMs,
     },
   };
   saveLocalCertificates(nextMap);
@@ -419,6 +545,9 @@ export async function removeCertificateEvidence(params: {
     [params.slotId]: {
       ...params.currentMap[params.slotId],
       imageUrl: '',
+      previewUrl: '',
+      fullUrl: '',
+      cloudUpdatedAtMs: Date.now(),
     },
   };
   saveLocalCertificates(nextMap);

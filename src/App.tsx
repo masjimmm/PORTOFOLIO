@@ -126,6 +126,7 @@ import {
 } from './utils/portfolioProjectStore';
 import {
   CERTIFICATE_DEFINITIONS,
+  certificatePreviewUrl,
   fetchCertificateRecord,
   loadCachedCertificates,
   loadLocalCertificates,
@@ -403,7 +404,7 @@ function MainApp() {
   >(() => {
     const initial = {} as Record<CertificateSlotId, CertificateLoadStatus>;
     for (const def of CERTIFICATE_DEFINITIONS) {
-      initial[def.id] = certificates[def.id]?.imageUrl ? 'ready' : 'idle';
+      initial[def.id] = certificatePreviewUrl(certificates[def.id]) ? 'ready' : 'idle';
     }
     return initial;
   });
@@ -420,6 +421,7 @@ function MainApp() {
   const certificatePreloadStartedRef = useRef(false);
   const certificateRetryTimersRef = useRef(new Map<CertificateSlotId, number>());
   const certificateRetryAttemptsRef = useRef(new Map<CertificateSlotId, number>());
+  const certificateVersionCheckedRef = useRef(new Set<CertificateSlotId>());
   useEffect(
     () => () => {
       for (const timer of certificateRetryTimersRef.current.values()) {
@@ -431,9 +433,16 @@ function MainApp() {
   );
   const preloadCertificates = useCallback((priorityId?: CertificateSlotId) => {
     preloadCertificateGalleryModal();
+    // Preview statis CDN (bukan data-URI Firestore) diunduh/didekode segera;
+    // inilah yang membuat klik pertama setelah reload <1 detik walau
+    // Firestore lambat/kena kuota 429.
+    void preloadCertificateImages(certificatesRef.current);
     const applyRecord = (record: CertificateRecord) => {
       setCertificates((prev) =>
         prev[record.id]?.imageUrl === record.imageUrl &&
+        prev[record.id]?.previewUrl === record.previewUrl &&
+        prev[record.id]?.fullUrl === record.fullUrl &&
+        prev[record.id]?.cloudUpdatedAtMs === record.cloudUpdatedAtMs &&
         prev[record.id]?.title === record.title &&
         prev[record.id]?.registrationNumber === record.registrationNumber
           ? prev
@@ -442,7 +451,7 @@ function MainApp() {
       setCertificateStatus((prev) =>
         prev[record.id] === 'ready' ? prev : { ...prev, [record.id]: 'ready' }
       );
-      if (record.imageUrl) {
+      if (certificatePreviewUrl(record)) {
         certificateRetryAttemptsRef.current.delete(record.id);
         void preloadCertificateImages({ [record.id]: record } as Record<
           CertificateSlotId,
@@ -455,7 +464,7 @@ function MainApp() {
         let changed = false;
         const next = { ...prev };
         for (const id of ids) {
-          if (!certificatesRef.current[id]?.imageUrl && next[id] !== 'loading') {
+          if (!certificatePreviewUrl(certificatesRef.current[id]) && next[id] !== 'loading') {
             next[id] = 'loading';
             changed = true;
           }
@@ -467,7 +476,7 @@ function MainApp() {
     // modal) dan coba lagi otomatis dengan backoff. Tidak pernah berhenti
     // di pesan error atau tombol Coba lagi sebagai tampilan utama.
     const scheduleRetry = (id: CertificateSlotId, delayMs: number) => {
-      if (certificatesRef.current[id]?.imageUrl) return;
+      if (certificateVersionCheckedRef.current.has(id)) return;
       if (certificateRetryTimersRef.current.has(id)) return;
       markLoading([id]);
       const timer = window.setTimeout(() => {
@@ -477,20 +486,32 @@ function MainApp() {
       certificateRetryTimersRef.current.set(id, timer);
     };
     const fetchSlot = async (id: CertificateSlotId): Promise<void> => {
-      if (certificatesRef.current[id]?.imageUrl) return;
+      // Preview CDN sudah tampil; fetch ini hanya cek versi Firestore di
+      // latar (sekali per sesi), tidak pernah memblokir klik.
+      if (certificateVersionCheckedRef.current.has(id)) return;
       markLoading([id]);
       try {
         const record = await fetchCertificateRecord(id);
+        certificateVersionCheckedRef.current.add(id);
         applyRecord(record);
-        if (!record.imageUrl) {
-          // Server menjawab kosong: dokumen bisa saja baru diunggah /
-          // datanya menyusul. Tetap animasi loading dan periksa berkala.
+        if (!certificatePreviewUrl(record)) {
+          // Server menjawab kosong/terhapus: tetap animasi loading dan
+          // periksa berkala bila admin mengunggah lagi.
+          certificateVersionCheckedRef.current.delete(id);
           scheduleRetry(id, 10_000);
         }
       } catch {
         const attempt = certificateRetryAttemptsRef.current.get(id) ?? 0;
         certificateRetryAttemptsRef.current.set(id, attempt + 1);
-        scheduleRetry(id, Math.min(1_000 * 2 ** attempt, 30_000));
+        // Ada preview CDN: jangan hantam Firestore yang sedang 429.
+        // Cek versi lagi jauh lebih jarang; tanpa preview, backoff biasa
+        // di balik animasi loading.
+        scheduleRetry(
+          id,
+          certificatePreviewUrl(certificatesRef.current[id])
+            ? 300_000
+            : Math.min(1_000 * 2 ** attempt, 30_000)
+        );
       }
     };
 
@@ -505,15 +526,12 @@ function MainApp() {
     void loadCachedCertificates()
       .then((cached) => {
         for (const def of CERTIFICATE_DEFINITIONS) {
-          if (cached[def.id]?.imageUrl) applyRecord(cached[def.id]);
+          if (certificatePreviewUrl(cached[def.id])) applyRecord(cached[def.id]);
         }
       })
       .catch(() => undefined);
-    // Antrean berurutan, bukan 4 unduhan paralel: dokumen data-URI berbagi
-    // bandwidth yang sama, jadi paralel membuat dokumen pertama ikut lambat.
-    // Berurutan, dokumen kartu pertama siap jauh lebih cepat; ketukan pada
-    // kartu lain menyela antrean lewat jalur prioritas di atas (fetch-nya
-    // di-dedupe, jadi tidak ada unduhan ganda).
+    // Cek versi Firestore berurutan di latar; preview CDN sudah tampil,
+    // jadi urutan ini tidak memengaruhi kecepatan klik.
     void (async () => {
       for (const def of CERTIFICATE_DEFINITIONS) {
         await fetchSlot(def.id);
@@ -548,10 +566,7 @@ function MainApp() {
       setCertificates((prev) => {
         const merged = { ...prev };
         for (const def of CERTIFICATE_DEFINITIONS) {
-          // Jangan kosongkan dokumen yang sudah tampil oleh emit cache lama.
-          if (next[def.id]?.imageUrl || !prev[def.id]?.imageUrl) {
-            merged[def.id] = next[def.id];
-          }
+          merged[def.id] = next[def.id];
         }
         return merged;
       });

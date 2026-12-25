@@ -9,6 +9,7 @@ import {
   Loader2,
   Save,
   Trash2,
+  Download,
   UploadCloud,
   X,
   ZoomIn,
@@ -17,6 +18,8 @@ import {
 import { motion } from 'motion/react';
 import {
   CERTIFICATE_DEFINITIONS,
+  certificateFullUrl,
+  certificatePreviewUrl,
   compressCertificateImage,
   persistCertificateRecord,
   removeCertificateEvidence,
@@ -72,7 +75,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
       init[def.id] = {
         title: c.title,
         registrationNumber: c.registrationNumber,
-        imageUrl: c.imageUrl,
+        imageUrl: c.imageUrl || '',
       };
     }
     return init;
@@ -97,7 +100,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
       nextDrafts[def.id] = {
         title: c.title,
         registrationNumber: c.registrationNumber,
-        imageUrl: c.imageUrl,
+        imageUrl: c.imageUrl || '',
       };
     }
     setDrafts(nextDrafts);
@@ -116,7 +119,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
           next[def.id] = {
             title: prev[def.id].title || c.title,
             registrationNumber: prev[def.id].registrationNumber || c.registrationNumber,
-            imageUrl: c.imageUrl,
+            imageUrl: c.imageUrl || '',
           };
           changed = true;
         }
@@ -156,14 +159,16 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
     setActiveId(id);
     setZoomed(false);
     // Dokumen yang dipilih menyela antrean preload agar tampil duluan.
-    if (!certificates[id]?.imageUrl) onRetryCertificate?.(id);
+    if (!certificatePreviewUrl(certificates[id])) onRetryCertificate?.(id);
   };
 
   const activeCert = certificates[activeId];
   const activeIndex = CERTIFICATE_DEFINITIONS.findIndex((d) => d.id === activeId);
-  const uploadedCount = CERTIFICATE_DEFINITIONS.filter(
-    (d) => Boolean(certificates[d.id]?.imageUrl)
+  const uploadedCount = CERTIFICATE_DEFINITIONS.filter((d) =>
+    Boolean(certificatePreviewUrl(certificates[d.id]))
   ).length;
+  const activePreviewUrl = certificatePreviewUrl(activeCert);
+  const activeFullUrl = certificateFullUrl(activeCert);
 
   const handleFileSelect = async (slotId: CertificateSlotId, file: File) => {
     if (!isAdmin) return;
@@ -328,7 +333,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
               {CERTIFICATE_DEFINITIONS.map((def, idx) => {
                 const rec = certificates[def.id];
                 const isSelected = def.id === activeId;
-                const hasImg = Boolean(rec.imageUrl);
+                const hasImg = Boolean(certificatePreviewUrl(rec));
                 return (
                   <button
                     key={def.id}
@@ -360,7 +365,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
               <div className="rounded-2xl border border-[#10B981]/20 dark:border-[#34D399]/20 bg-[#F8FAF9] dark:bg-[#0A130F] overflow-hidden">
                 {/* Metadata Header */}
                 <div className="px-4 sm:px-5 py-3.5 border-b border-slate-200/80 dark:border-white/10 flex flex-wrap items-start justify-between gap-3">
-                  <div className="space-y-1 min-w-0 flex-1">
+                  <div className="space-y-1 min-w-[220px] flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] dark:bg-[#064E3B]/60 border border-[#10B981]/30 text-[10.5px] font-mono-data font-bold text-[#064E3B] dark:text-[#34D399]">
                         {activeCert.badge}
@@ -383,8 +388,18 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {activeCert.imageUrl && (
+                  <div className="flex w-full items-center justify-end gap-1.5 shrink-0 sm:w-auto">
+                    {activeFullUrl && (
+                      <a
+                        href={activeFullUrl}
+                        download={`${activeId}.svg`}
+                        className="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-white/15 bg-white dark:bg-[#13221B] text-xs font-semibold inline-flex items-center gap-1.5 hover:border-[#10B981] cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Unduh</span>
+                      </a>
+                    )}
+                    {activePreviewUrl && (
                       <button
                         type="button"
                         onClick={() => setZoomed((z) => !z)}
@@ -433,33 +448,57 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                 </div>
 
                 {/* Image Frame or Dignified Empty State */}
-                <div className="p-4 sm:p-6 flex items-center justify-center min-h-[300px] sm:min-h-[380px] bg-[#EEF3F0] dark:bg-[#070E0B] overflow-auto">
-                  {activeCert.imageUrl ? (
-                    <LoadingImage
-                      src={activeCert.imageUrl}
-                      alt={activeCert.title}
-                      decoding="async"
-                      fetchPriority="high"
-                      referrerPolicy="no-referrer"
-                      loadingLabel="Memuat dokumen sertifikat..."
-                      showLoadingLabel
-                      wrapperClassName={`relative inline-flex max-w-full items-center justify-center overflow-hidden rounded-xl ${
-                        zoomed ? 'w-full min-h-[300px]' : 'min-h-[300px] min-w-[min(420px,80vw)]'
-                      }`}
-                      className={`rounded-xl shadow-lg border border-white/80 dark:border-white/15 bg-white transition-transform duration-200 ${
-                        zoomed
-                          ? 'w-full max-w-none h-auto'
-                          : 'max-h-[460px] w-auto max-w-full object-contain'
-                      }`}
-                    />
-                  ) : (
-                    <div className="relative w-full max-w-2xl min-h-[300px] sm:min-h-[380px] overflow-hidden rounded-xl">
-                      <ImageLoadingSkeleton
-                        label="Memuat dokumen sertifikat..."
-                        showLabel
-                      />
-                    </div>
-                  )}
+                <div className="relative p-4 sm:p-6 flex items-center justify-center min-h-[348px] sm:min-h-[508px] bg-[#EEF3F0] dark:bg-[#070E0B] overflow-auto">
+                  {CERTIFICATE_DEFINITIONS.map((def) => {
+                    const rec = certificates[def.id];
+                    const previewUrl = certificatePreviewUrl(rec);
+                    const fullUrl = certificateFullUrl(rec);
+                    const isActive = def.id === activeId;
+                    if (!previewUrl) {
+                      return isActive ? (
+                        <div
+                          key={def.id}
+                          className="relative w-full max-w-2xl min-h-[300px] sm:min-h-[380px] overflow-hidden rounded-xl"
+                        >
+                          <ImageLoadingSkeleton
+                            label="Memuat dokumen sertifikat..."
+                            showLabel
+                          />
+                        </div>
+                      ) : null;
+                    }
+                    return (
+                      <div
+                        key={def.id}
+                        aria-hidden={!isActive}
+                        className={
+                          isActive
+                            ? 'relative z-[1] flex w-full items-center justify-center'
+                            : 'pointer-events-none absolute inset-0 flex items-center justify-center opacity-0'
+                        }
+                      >
+                        <LoadingImage
+                          src={isActive && zoomed ? fullUrl : previewUrl}
+                          alt={isActive ? rec.title : ''}
+                          decoding="async"
+                          fetchPriority={isActive ? 'high' : 'low'}
+                          referrerPolicy="no-referrer"
+                          loadingLabel="Memuat dokumen sertifikat..."
+                          showLoadingLabel
+                          wrapperClassName={`relative inline-flex max-w-full items-center justify-center overflow-hidden rounded-xl ${
+                            isActive && zoomed
+                              ? 'w-full min-h-[300px]'
+                              : 'min-h-[300px] min-w-[min(420px,80vw)]'
+                          }`}
+                          className={`rounded-xl shadow-lg border border-white/80 dark:border-white/15 bg-white transition-transform duration-200 ${
+                            isActive && zoomed
+                              ? 'w-full max-w-none h-auto'
+                              : 'max-h-[460px] w-auto max-w-full object-contain'
+                          }`}
+                        />
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -483,7 +522,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                         <span className="text-[10px] font-mono-data font-bold text-[#047857] dark:text-[#34D399]">
                           0{idx + 1} · {def.badge}
                         </span>
-                        {rec.imageUrl ? (
+                        {certificatePreviewUrl(rec) ? (
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
                         ) : (
                           <Loader2 className="w-3.5 h-3.5 text-amber-500 animate-spin shrink-0" />
@@ -537,7 +576,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                             {def.issuer}
                           </p>
                         </div>
-                        {draft.imageUrl && (
+                        {(draft.imageUrl || certificatePreviewUrl(certificates[def.id])) && (
                           <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#047857] dark:text-[#34D399]">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                             Siap Tampil
@@ -547,9 +586,9 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
 
                       {/* Image Preview Box */}
                       <div className="relative h-40 rounded-xl border border-dashed border-[#10B981]/35 bg-white dark:bg-[#111E18] flex items-center justify-center overflow-hidden p-2">
-                        {draft.imageUrl ? (
+                        {draft.imageUrl || certificatePreviewUrl(certificates[def.id]) ? (
                           <LoadingImage
-                            src={draft.imageUrl}
+                            src={draft.imageUrl || certificatePreviewUrl(certificates[def.id])}
                             alt={draft.title}
                             loading="lazy"
                             decoding="async"
@@ -619,7 +658,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                       <div className="flex items-center gap-1.5">
                         <label className="px-3 py-1.5 rounded-xl border border-[#10B981]/40 bg-emerald-50/70 dark:bg-emerald-950/40 hover:bg-emerald-100/70 text-[#064E3B] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer">
                           <ImagePlus className="w-3.5 h-3.5" />
-                          <span>{draft.imageUrl ? 'Ganti Gambar' : 'Pilih Gambar'}</span>
+                          <span>{draft.imageUrl || certificatePreviewUrl(certificates[def.id]) ? 'Ganti Gambar' : 'Pilih Gambar'}</span>
                           <input
                             type="file"
                             accept="image/png,image/jpeg,image/webp"
