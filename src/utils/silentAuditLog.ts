@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+// xlsx diimpor dinamis di fungsi ekspor agar tidak membebani bundle awal/reload.
 import {
   collection,
   deleteDoc,
@@ -400,7 +400,8 @@ export function exportActivityAuditLogsToCsv(logs: ActivityAuditLogRecord[]): st
 /**
  * Admin-only: Export activity audit logs to Excel (.xlsx).
  */
-export function exportActivityAuditLogsToExcelXlsx(logs: ActivityAuditLogRecord[]): string {
+export async function exportActivityAuditLogsToExcelXlsx(logs: ActivityAuditLogRecord[]): Promise<string> {
+  const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
   const rows: (string | number)[][] = [
     [

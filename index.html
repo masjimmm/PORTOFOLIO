@@ -21,11 +21,32 @@
     <meta property="og:url" content="https://jimmyjuan.com/" />
     <meta property="og:image" content="https://jimmyjuan.com/og-7-architect-rounded.svg" />
     <meta name="twitter:image" content="https://jimmyjuan.com/og-7-architect-rounded.svg" />
-    <!-- Preview sertifikat statis CDN: klik kartu <1 detik tanpa menunggu Firestore -->
-    <link rel="preload" as="image" type="image/svg+xml" href="/certificates/v1/cert_hki_ottv-preview.svg" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/svg+xml" href="/certificates/v1/cert_bnsp_k3_lv7-preview.svg" fetchpriority="low" />
-    <link rel="preload" as="image" type="image/svg+xml" href="/certificates/v1/cert_bnsp_gedung_lv6-preview.svg" fetchpriority="low" />
-    <link rel="preload" as="image" type="image/svg+xml" href="/certificates/v1/cert_bnsp_videografer-preview.svg" fetchpriority="low" />
+    <!-- Hanya preview HKI (kartu pertama) yang di-preload dari HTML dengan
+         prioritas rendah; 4 preview sekaligus (~446 KB) berebut bandwidth
+         dengan bundle JS/CSS/logo sehingga splash reload jadi lama.
+         Tiga preview lain dijadwalkan dari App setelah konten utama
+         tampil, dan diprioritaskan saat kartu disentuh/di-hover/di-focus,
+         klik tetap <1 detik. -->
+    <link rel="preload" as="image" type="image/svg+xml" href="/certificates/v1/cert_hki_ottv-preview.svg" fetchpriority="low" />
+    <style>
+      /* Splash reload: animasi sejak HTML pertama, sebelum bundle JS tiba */
+      .gbl-splash{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0E1512;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+      .gbl-splash-logo{position:relative;width:76px;height:76px;display:flex;align-items:center;justify-content:center}
+      .gbl-splash-logo img{width:60px;height:60px;border-radius:15px;display:block}
+      .gbl-splash-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(110,231,183,.18);border-top-color:#34D399;animation:gbl-spin .9s linear infinite}
+      .gbl-splash-brand{font-size:13px;letter-spacing:.18em;color:#6EE7B7;font-weight:700}
+      .gbl-splash-name{font-size:22px;font-weight:700;line-height:1.25}
+      .gbl-splash-bar{width:180px;height:5px;border-radius:999px;background:rgba(110,231,183,.16);overflow:hidden}
+      .gbl-splash-bar i{display:block;height:100%;width:42%;border-radius:999px;background:linear-gradient(90deg,#059669,#6EE7B7);animation:gbl-slide 1.15s ease-in-out infinite}
+      .gbl-splash-text{font-size:13px;color:#C7D2CB}
+      .gbl-splash-dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#34D399;animation:gbl-dot 1s ease-in-out infinite}
+      .gbl-splash-dots i:nth-child(2){animation-delay:.15s}
+      .gbl-splash-dots i:nth-child(3){animation-delay:.3s}
+      @keyframes gbl-spin{to{transform:rotate(360deg)}}
+      @keyframes gbl-slide{0%{transform:translateX(-110%)}55%{transform:translateX(90%)}100%{transform:translateX(240%)}}
+      @keyframes gbl-dot{0%,100%{opacity:.25;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+      @media (prefers-reduced-motion:reduce){.gbl-splash-ring,.gbl-splash-bar i,.gbl-splash-dots i{animation:none}}
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -37,7 +58,7 @@
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" /></noscript>
   </head>
   <body>
-    <div id="root"><div style="min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0E1512;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:24px"><img src="/logo-7-architect.svg" alt="" width="64" height="75" style="background:#fff;border-radius:16px;padding:6px;box-sizing:border-box" /><div style="font-size:13px;letter-spacing:.18em;color:#6EE7B7;font-weight:700">GREEN BUILDING LAB</div><div style="font-size:22px;font-weight:700;line-height:1.25">Jimmy Juan Rubino Lamia, S.Tr.T., IAI</div><div style="font-size:13px;color:#C7D2CB">Memuat portofolio…</div></div></div>
+    <div id="root"><div class="gbl-splash" role="status" aria-label="Memuat portofolio"><div class="gbl-splash-logo"><span class="gbl-splash-ring" aria-hidden="true"></span><img src="/favicon-7-architect-rounded.svg" alt="" width="60" height="60" fetchpriority="high" /></div><div class="gbl-splash-brand">GREEN BUILDING LAB</div><div class="gbl-splash-name">Jimmy Juan Rubino Lamia, S.Tr.T., IAI</div><div class="gbl-splash-bar" aria-hidden="true"><i></i></div><div class="gbl-splash-text">Memuat portofolio<span class="gbl-splash-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

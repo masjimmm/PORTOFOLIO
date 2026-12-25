@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+// xlsx diimpor dinamis di fungsi ekspor agar tidak membebani bundle awal/reload.
 import {
   computeAhspBreakdown,
   getAhspComponentPrice,
@@ -163,13 +163,14 @@ export function computeProjectTkdnSummary(params: {
  * 8. TKDN   (REKAPITULASI TINGKAT KOMPONEN DALAM NEGERI)
  * 9. RAB    (RENCANA ANGGARAN BIAYA + PPN 11% + DIBULATKAN)
  */
-export function exportOfficial9SheetRabExcel(params: {
+export async function exportOfficial9SheetRabExcel(params: {
   master: RabProjectMasterData;
   region: RabRegionKey;
   cityProfile?: RabCityAhspProfile;
   items: RabBoqLineItem[];
   coefOverrides: Record<string, number>;
-}): string {
+}): Promise<string> {
+  const XLSX = await import('xlsx');
   const { master, region, items, coefOverrides } = params;
   const city = params.cityProfile || getCityAhspById(undefined, region);
   const wb = XLSX.utils.book_new();
@@ -1250,14 +1251,15 @@ export interface KurvaSDivisionExportRow {
   actualProgressPct: number;
 }
 
-export function exportKurvaSExcel(params: {
+export async function exportKurvaSExcel(params: {
   projectName: string;
   cityLabel: string;
   totalWeeks: number;
   totalRabNetto: number;
   divisions: KurvaSDivisionExportRow[];
   weeks: KurvaSWeekExportRow[];
-}): string {
+}): Promise<string> {
+  const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
   const wsCurve = XLSX.utils.aoa_to_sheet([
     ['JADWAL PELAKSANAAN & KURVA S (RENCANA VS REALISASI)'],
@@ -1355,7 +1357,8 @@ export interface DailyReportExportPayload {
   materials: { name: string; volume: number; unit: string; supplier: string; qcStatus: string }[];
 }
 
-export function exportDailyFieldReportExcel(payload: DailyReportExportPayload): string {
+export async function exportDailyFieldReportExcel(payload: DailyReportExportPayload): Promise<string> {
+  const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
 
   const wsSummary = XLSX.utils.aoa_to_sheet([
@@ -1447,7 +1450,7 @@ export function exportDailyFieldReportExcel(payload: DailyReportExportPayload): 
 /**
  * Legacy / Audit 3-Stage comparison Excel export (retained for Audit Mode)
  */
-export function exportRabAuditExcelXlsx(params: {
+export async function exportRabAuditExcelXlsx(params: {
   projectName: string;
   region: RabRegionKey;
   cityProfile?: RabCityAhspProfile;
@@ -1457,7 +1460,8 @@ export function exportRabAuditExcelXlsx(params: {
   coefOverrides: Record<string, number>;
   overrideLogs: AhspOverrideAuditEntry[];
   auditorName: string;
-}): string {
+}): Promise<string> {
+  const XLSX = await import('xlsx');
   const {
     projectName,
     region,
@@ -1681,13 +1685,14 @@ export function exportRabAuditExcelXlsx(params: {
  * - Sheet 3: DETAIL 13 DIVISI (Rincian BoQ lengkap Divisi I – XIII dengan bobot %)
  * - Sheet 4..N: Lembar terpisah untuk setiap lantai aktif (LT_Pondasi, LT_Lantai_1, dst.)
  */
-export function exportProject13DivisionsExcel(params: {
+export async function exportProject13DivisionsExcel(params: {
   master: RabProjectMasterData;
   region: RabRegionKey;
   cityProfile?: RabCityAhspProfile;
   floors: string[];
   items: RabBoqLineItem[];
-}): string {
+}): Promise<string> {
+  const XLSX = await import('xlsx');
   const { master, region, items } = params;
   const city = params.cityProfile || getCityAhspById(undefined, region);
   const wb = XLSX.utils.book_new();

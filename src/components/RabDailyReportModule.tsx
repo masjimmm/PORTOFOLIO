@@ -278,9 +278,9 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
     onNotify('Foto Dokumentasi Ditambahkan', `${files.length} foto progres tersimpan di laporan.`);
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (!onRequireAuthForExport('Ekspor Laporan Harian Lapangan (.xlsx)')) return;
-    const file = exportDailyFieldReportExcel({
+    const file = await exportDailyFieldReportExcel({
       projectName: projectName || 'Proyek Gedung',
       cityLabel,
       reportDate: activeReport.reportDate,

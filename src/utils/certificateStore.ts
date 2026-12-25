@@ -415,18 +415,19 @@ export async function preloadCertificateImages(
 ): Promise<void> {
   if (typeof window === 'undefined') return;
   const urls = [...new Set(CERTIFICATE_DEFINITIONS.map((d) => certificatePreviewUrl(map[d.id])).filter(Boolean))];
-  await Promise.all(
-    urls.map(async (url) => {
-      try {
-        const img = new Image();
-        img.decoding = 'async';
-        img.src = url;
-        await img.decode();
-      } catch {
-        // Gambar tetap dimuat normal oleh <img> di modal bila dekode awal gagal.
-      }
-    })
-  );
+  // Berurutan sesuai urutan definisi (HKI dulu): unduhan paralel 4 preview
+  // membuat dokumen pertama yang paling mungkin diklik justru selesai
+  // paling akhir di jaringan lambat.
+  for (const url of urls) {
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      await img.decode();
+    } catch {
+      // Gambar tetap dimuat normal oleh <img> di modal bila dekode awal gagal.
+    }
+  }
 }
 
 /**

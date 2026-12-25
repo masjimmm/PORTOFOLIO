@@ -1301,7 +1301,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
   };
 
   // Export OFFICIAL 9-SHEET TEMPLATE EXCEL (M, V, D UBA, A, AnT, DA, R UBA, TKDN, RAB)
-  const handleExportOfficial9Sheet = (mode: 'green' | 'blank') => {
+  const handleExportOfficial9Sheet = async (mode: 'green' | 'blank') => {
     const isGreen = mode === 'green';
     const items = isGreen ? gbBoqItems : blankBoqItems;
     if (items.length === 0) {
@@ -1318,7 +1318,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
       (isGreen ? gbProjectName : blankProjectName).trim() ||
       (isGreen ? `RAB Green Building — ${activeCityProfile.city}` : `RAB Konstruksi Gedung — ${activeCityProfile.city}`);
 
-    const fileName = exportOfficial9SheetRabExcel({
+    const fileName = await exportOfficial9SheetRabExcel({
       master: {
         ...masterData,
         namaPekerjaan: pName,
@@ -1372,7 +1372,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
   }, [exportMenuOpen]);
 
   // Ekspor Proyek: Laporan Detail 13 Divisi per Lantai (.xlsx & .pdf)
-  const handleExportProject13Divisions = (
+  const handleExportProject13Divisions = async (
     mode: 'green' | 'blank',
     format: 'xlsx' | 'pdf'
   ) => {
@@ -1400,7 +1400,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
           ? `RAB Green Building — ${activeCityProfile.city}`
           : `RAB Proyek Gedung — ${activeCityProfile.city}`);
 
-      const fileName = exportProject13DivisionsExcel({
+      const fileName = await exportProject13DivisionsExcel({
         master: {
           ...masterData,
           namaPekerjaan: pName,
@@ -1465,7 +1465,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
   };
 
   // Export Audit 3-Stage comparison Excel (gated by Google Sign-In)
-  const handleExportWorkspaceExcel = (mode: 'green' | 'blank') => {
+  const handleExportWorkspaceExcel = async (mode: 'green' | 'blank') => {
     const isGreen = mode === 'green';
     const items = isGreen ? gbBoqItems : blankBoqItems;
     if (items.length === 0) {
@@ -1481,7 +1481,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
     const pName =
       (isGreen ? gbProjectName : blankProjectName).trim() ||
       (isGreen ? 'RAB Green Building (OTTV-RTTV)' : 'RAB Kosongan Manual');
-    const fileName = exportRabAuditExcelXlsx({
+    const fileName = await exportRabAuditExcelXlsx({
       projectName: pName,
       region,
       cityProfile: activeCityProfile,

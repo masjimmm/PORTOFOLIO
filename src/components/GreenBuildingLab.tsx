@@ -2325,7 +2325,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   );
                   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
               if (!isSignedIn) {
                 onRequireAuthForExport?.('Laporan Excel');
                 return;
@@ -2334,7 +2334,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 return;
               }
               if (activeModule === 'ottv') {
-                const fileName = exportOttvDatabaseToExcelXlsx(ottvActiveExportSnapshot, []);
+                const fileName = await exportOttvDatabaseToExcelXlsx(ottvActiveExportSnapshot, []);
                 void recordSilentActivityAudit({
                   actionType: 'EXPORT_EXCEL',
                   calcType: 'OTTV',

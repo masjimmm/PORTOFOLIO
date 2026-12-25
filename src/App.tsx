@@ -96,10 +96,10 @@ import {
 } from './utils/climateScenarios';
 import type { SiteClimateSummary } from './utils/siteClimateFetcher';
 import type { PassiveShadingSyncData } from './utils/solarPvCalc';
-import {
-  loadLatestEnvelopeRabSync,
-  type EnvelopeRabSyncData,
-} from './utils/envelopeRabSync';
+// envelopeRabSync menarik data AHSP RAB yang besar; hanya dipakai modul
+// RAB (lazy), jadi dimuat dinamis setelah render pertama agar tidak
+// membebani bundle awal/splash reload.
+import type { EnvelopeRabSyncData } from './utils/envelopeRabSync';
 import { GlassyLiquidTabs, type GlassyTabItem } from './components/GlassyLiquidTabs';
 import { CurtainReveal } from './components/CurtainReveal';
 import { ViewportDeferred } from './components/ViewportDeferred';
@@ -369,9 +369,28 @@ function MainApp() {
   const [bioExpanded, setBioExpanded] = useState(false);
   const [passiveShadingSync, setPassiveShadingSync] = useState<PassiveShadingSyncData | null>(null);
   const [synced3dShading, setSynced3dShading] = useState<Facade3DShadingSyncPayload | null>(null);
-  const [envelopeRabSync, setEnvelopeRabSync] = useState<EnvelopeRabSyncData>(() =>
-    loadLatestEnvelopeRabSync()
-  );
+  const [envelopeRabSync, setEnvelopeRabSync] = useState<EnvelopeRabSyncData | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      void import('./utils/envelopeRabSync')
+        .then((m) => {
+          if (!cancelled) setEnvelopeRabSync(m.loadLatestEnvelopeRabSync());
+        })
+        .catch(() => undefined);
+    };
+    // Setelah layar pertama tampil; modul RAB memakai default-nya sendiri
+    // bila data ini belum tiba.
+    const idleId =
+      typeof window.requestIdleCallback === 'function'
+        ? window.requestIdleCallback(load, { timeout: 2500 })
+        : window.setTimeout(load, 1200);
+    return () => {
+      cancelled = true;
+      if (typeof window.cancelIdleCallback === 'function') window.cancelIdleCallback(idleId);
+      window.clearTimeout(idleId);
+    };
+  }, []);
   const [preferredRabSubTab, setPreferredRabSubTab] = useState<
     'hsb' | 'hspk' | 'hsd' | 'rab_green' | 'rab_blank' | null
   >(null);
@@ -435,8 +454,18 @@ function MainApp() {
     preloadCertificateGalleryModal();
     // Preview statis CDN (bukan data-URI Firestore) diunduh/didekode segera;
     // inilah yang membuat klik pertama setelah reload <1 detik walau
-    // Firestore lambat/kena kuota 429.
-    void preloadCertificateImages(certificatesRef.current);
+    // Firestore lambat/kena kuota 429. Dokumen yang disentuh/diklik
+    // diunduh duluan sendirian agar tidak berbagi bandwidth dengan tiga
+    // preview lainnya; sisanya menyusul di latar.
+    if (priorityId) {
+      const priorityRecord = certificatesRef.current[priorityId];
+      void preloadCertificateImages({ [priorityId]: priorityRecord } as Record<
+        CertificateSlotId,
+        CertificateRecord
+      >).then(() => preloadCertificateImages(certificatesRef.current));
+    } else {
+      void preloadCertificateImages(certificatesRef.current);
+    }
     const applyRecord = (record: CertificateRecord) => {
       setCertificates((prev) =>
         prev[record.id]?.imageUrl === record.imageUrl &&
@@ -541,16 +570,24 @@ function MainApp() {
 
   useEffect(() => {
     if (activeTab !== 'home') return;
-    // Segera setelah paint pertama menu Tentang, tanpa menunggu idle:
-    // layar pertama sudah terlukis, preload berjalan di latar selagi
-    // pengunjung membaca dan menggulir ke kartu sertifikat.
-    let rafId = 0;
+    // Preload preview sertifikat dijadwalkan SETELAH konten utama tampil
+    // (idle, maks ~700 ms), bukan 4 preview sekaligus dari HTML: preload
+    // ~446 KB yang berebut bandwidth dengan bundle membuat splash reload
+    // lama. Klik tetap <1 detik karena preview HKI sudah di-preload
+    // prioritas rendah dari HTML, preview lain berurutan, dan
+    // pointerdown/hover/focus kartu memprioritaskan unduhannya.
+    let idleId = 0;
     let timerId = 0;
-    rafId = window.requestAnimationFrame(() => {
-      timerId = window.setTimeout(() => preloadCertificates(), 60);
-    });
+    const start = () => preloadCertificates();
+    if (typeof window.requestIdleCallback === 'function') {
+      idleId = window.requestIdleCallback(start, { timeout: 700 });
+    } else {
+      timerId = window.setTimeout(start, 450);
+    }
     return () => {
-      window.cancelAnimationFrame(rafId);
+      if (idleId && typeof window.cancelIdleCallback === 'function') {
+        window.cancelIdleCallback(idleId);
+      }
       window.clearTimeout(timerId);
     };
   }, [activeTab, preloadCertificates]);

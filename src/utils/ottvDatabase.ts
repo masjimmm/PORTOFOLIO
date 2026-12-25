@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+// xlsx diimpor dinamis di fungsi ekspor agar tidak membebani bundle awal/reload.
 import {
   collection,
   deleteDoc,
@@ -534,10 +534,11 @@ function doGet(e) {
  * 3. Template_Rumus_SNI (live Excel formulas implementing SNI 6389:2020 OTTV equations)
  * 4. Panduan_App_Script (Google Sheets + Apps Script setup guide)
  */
-export function exportOttvDatabaseToExcelXlsx(
+export async function exportOttvDatabaseToExcelXlsx(
   activeSnapshot: OttvActiveExportSnapshot,
   records: OttvDatabaseRecord[]
-): string {
+): Promise<string> {
+  const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
 
   // Sheet 1: Database_OTTV

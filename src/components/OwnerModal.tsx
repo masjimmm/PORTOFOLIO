@@ -1116,8 +1116,8 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       </div>
                       <button
                         type="button"
-                        onClick={() => {
-                          const fileName = exportAdminMasterExcelXlsx(calculatorSubmissions, null);
+                        onClick={async () => {
+                          const fileName = await exportAdminMasterExcelXlsx(calculatorSubmissions, null);
                           onNotify?.(
                             'File Excel Master Diunduh',
                             `${fileName} siap dibuka di Microsoft Excel atau diunggah ke Google Sheets + Apps Script.`
@@ -1396,8 +1396,8 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         <button
                           type="button"
                           disabled={filteredAuditLogs.length === 0}
-                          onClick={() => {
-                            const f = exportActivityAuditLogsToExcelXlsx(filteredAuditLogs);
+                          onClick={async () => {
+                            const f = await exportActivityAuditLogsToExcelXlsx(filteredAuditLogs);
                             onNotify?.('Excel Log Diunduh', `Berkas ${f} berhasil diekspor.`);
                           }}
                           className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"

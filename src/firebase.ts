@@ -75,4 +75,5 @@ export async function testFirestoreConnection(): Promise<boolean> {
   }
 }
 
-void testFirestoreConnection();
+// Jangan tes koneksi otomatis saat modul diimpor: request Firestore ekstra
+// ini berebut jaringan dengan bundle saat reload/splash.

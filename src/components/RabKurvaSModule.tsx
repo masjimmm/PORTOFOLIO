@@ -197,9 +197,9 @@ export const RabKurvaSModule: React.FC<RabKurvaSModuleProps> = ({
     });
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (!onRequireAuthForExport('Ekspor Jadwal & Kurva S (.xlsx)')) return;
-    const file = exportKurvaSExcel({
+    const file = await exportKurvaSExcel({
       projectName: projectName || 'Proyek Gedung',
       cityLabel,
       totalWeeks,

@@ -217,7 +217,7 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
     }
   };
 
-  const handleExportExcel = () => {
+  const handleExportExcel = async () => {
     if (!isSignedIn) {
       onRequireAuthForExport?.('Ekspor Database OTTV ke Excel (.xlsx)');
       return;
@@ -230,7 +230,7 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
         ...activeSnapshot,
         projectName: projectName.trim() || activeSnapshot.projectName,
       };
-      const fileName = exportOttvDatabaseToExcelXlsx(snapshotWithTitle, allRecords);
+      const fileName = await exportOttvDatabaseToExcelXlsx(snapshotWithTitle, allRecords);
       onNotify(`Workbook Excel (${fileName}) berhasil dibuat dengan 4 sheet + rumus SNI aktif.`);
     } catch {
       onNotify('Gagal membuat file Excel (.xlsx).');

@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx';
+// xlsx diimpor dinamis di fungsi ekspor agar tidak membebani bundle awal/reload.
 import {
   collection,
   deleteDoc,
@@ -1093,10 +1093,11 @@ function doGet() {
  * Generate the Admin's ready-to-use Master Excel (.xlsx) Database Workbook.
  * Ready to open in Microsoft Excel or upload directly to Google Sheets + Apps Script!
  */
-export function exportAdminMasterExcelXlsx(
+export async function exportAdminMasterExcelXlsx(
   submissions: CalculatorSubmissionRecord[],
   activeSnapshot?: OttvActiveExportSnapshot | null
-): string {
+): Promise<string> {
+  const XLSX = await import('xlsx');
   const wb = XLSX.utils.book_new();
 
   // Sheet 1: Database_Pengguna_Desain (exact column alignment with Master Code.gs!)
