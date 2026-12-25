@@ -752,7 +752,11 @@ function MainApp() {
           cacheSiteProfile(nextProfile);
         }
       } catch {
-        // Profil cache/default tetap tampil; coba lagi berkala sampai berhasil
+        // Profil cache/default tetap tampil; coba lagi berkala sampai
+        // berhasil. Settle sekarang agar animasi loading tidak menutupi
+        // potret/banner selamanya saat kuota/error; hasil retry yang
+        // berhasil tetap memperbarui profil.
+        setProfileSettled(true);
         scheduleRetry();
       } finally {
         inFlight = false;
@@ -769,12 +773,18 @@ function MainApp() {
     };
 
     void loadPublicProfile();
+    // Pengaman: getDoc yang menggantung (jaringan mati tanpa error)
+    // tidak boleh membuat skeleton profil tampil selamanya.
+    const settleTimer = window.setTimeout(() => {
+      if (active) setProfileSettled(true);
+    }, 8_000);
     document.addEventListener('visibilitychange', retryNow);
     window.addEventListener('online', retryNow);
     window.addEventListener('focus', retryNow);
     return () => {
       active = false;
       if (retryTimer !== null) window.clearTimeout(retryTimer);
+      window.clearTimeout(settleTimer);
       document.removeEventListener('visibilitychange', retryNow);
       window.removeEventListener('online', retryNow);
       window.removeEventListener('focus', retryNow);

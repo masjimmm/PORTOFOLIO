@@ -442,6 +442,11 @@ export function subscribePublicPortfolioProjects(
     (onError) =>
       onSnapshot(
         q,
+        // Wajib: tanpa ini Firestore tidak mengirim callback saat
+        // hanya metadata fromCache berubah (data server sama dengan
+        // cache), sehingga settle tidak pernah terpicu dan kartu
+        // 0 foto loading selamanya.
+        { includeMetadataChanges: true },
         (snap) => {
           if (!snap.metadata.fromCache) onCloudSettled?.();
           const rows: PortfolioProjectRecord[] = snap.docs.map((d) => {
@@ -488,7 +493,8 @@ export function subscribePublicPortfolioProjects(
         },
         onError
       ),
-    'Portfolio projects'
+    'Portfolio projects',
+    onCloudSettled
   );
 }
 

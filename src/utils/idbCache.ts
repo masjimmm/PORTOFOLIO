@@ -71,12 +71,30 @@ export async function idbCacheSet(key: string, value: unknown): Promise<void> {
  */
 export function subscribeWithRetry(
   start: (onError: (err: unknown) => void) => () => void,
-  label: string
+  label: string,
+  onSettled?: () => void
 ): () => void {
   let disposed = false;
   let unsub: (() => void) | null = null;
   let timer: number | null = null;
   let delayMs = 15_000;
+
+  // Settle pengaman: UI tidak boleh loading selamanya hanya karena
+  // snapshot server tidak pernah tiba (kuota/error/offline, atau data
+  // server sama persis dengan cache sehingga Firestore tidak mengirim
+  // callback metadata). Listener tetap hidup dan retry berjalan; bila
+  // data cloud datang belakangan, onChange tetap memperbarui UI, jadi
+  // kartu yang sempat tampil sebagai teks berubah menampilkan foto.
+  let settleFired = false;
+  const fireSettled = () => {
+    if (disposed || settleFired) return;
+    settleFired = true;
+    onSettled?.();
+  };
+  const settleTimer =
+    typeof window !== 'undefined'
+      ? window.setTimeout(fireSettled, 8_000)
+      : null;
 
   const scheduleRetry = () => {
     if (disposed || timer !== null) return;
@@ -92,6 +110,9 @@ export function subscribeWithRetry(
     try {
       unsub = start((err) => {
         console.warn(`${label} subscription error, will retry:`, err);
+        // Error (mis. kuota 429) mengakhiri fase loading; retry di
+        // belakang layar tetap jalan dan data yang pulih akan tampil.
+        fireSettled();
         try {
           unsub?.();
         } catch {
@@ -131,6 +152,7 @@ export function subscribeWithRetry(
   return () => {
     disposed = true;
     if (timer !== null) window.clearTimeout(timer);
+    if (settleTimer !== null) window.clearTimeout(settleTimer);
     try {
       unsub?.();
     } catch {

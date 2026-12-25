@@ -221,6 +221,11 @@ export function subscribePublicPortfolioMedia(
     (onError) =>
       onSnapshot(
         q,
+        // Wajib: tanpa ini Firestore tidak mengirim callback saat
+        // hanya metadata fromCache berubah (data server sama dengan
+        // cache), sehingga settle tidak pernah terpicu dan kartu
+        // 0 foto loading selamanya.
+        { includeMetadataChanges: true },
         (snap) => {
           if (!snap.metadata.fromCache) onCloudSettled?.();
           const rows: CustomPortfolioMediaRecord[] = snap.docs.map((d) => {
@@ -243,7 +248,8 @@ export function subscribePublicPortfolioMedia(
         },
         onError
       ),
-    'Portfolio media'
+    'Portfolio media',
+    onCloudSettled
   );
 }
 
