@@ -1,3 +1,4 @@
+import { ImageLoadingSkeleton } from './LoadingImage';
 import React, { Suspense, lazy, useMemo, useState } from 'react';
 import {
   Aperture,
@@ -157,8 +158,8 @@ const PdfExportModal = lazy(() =>
 );
 
 const LabSubmoduleFallback: React.FC<{ label?: string }> = ({ label = 'Memuat modul...' }) => (
-  <div className="ios-glass-card rounded-2xl p-6 text-center text-xs text-[#647068] dark:text-[#8E9B93]">
-    {label}
+  <div className="ios-glass-card relative min-h-[220px] overflow-hidden rounded-2xl">
+    <ImageLoadingSkeleton label={label} showLabel />
   </div>
 );
 
@@ -5637,7 +5638,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
 
       {/* Interactive Guided Walkthrough Overlay */}
       {tourOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="fixed inset-0 z-[120]"><ImageLoadingSkeleton label="Memuat..." showLabel /></div>}>
           <LabTourOverlay
             open={tourOpen}
             activeModule={activeModule}
@@ -5649,7 +5650,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
 
       {/* PDF Technical Summary Report Modal (Live A4 Preview + html2canvas & jsPDF Export) */}
       {pdfModalOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="fixed inset-0 z-[120]"><ImageLoadingSkeleton label="Memuat..." showLabel /></div>}>
           <PdfExportModal
             open={pdfModalOpen}
             defaultAuthor={userName || 'Jimmy Juan, S.Tr.T., IAI — Green Building Lab'}

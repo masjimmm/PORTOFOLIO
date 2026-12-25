@@ -73,6 +73,7 @@ import { ProjectPhotoGalleryModal } from './ProjectPhotoGalleryModal';
 import { AdminImageEditTrigger, useCustomImages } from './AdminEditableImage';
 import { GlassyLiquidTabs } from './GlassyLiquidTabs';
 import { handleGlassSpecularMove } from '../utils/curtainReveal';
+import { ImageLoadingSkeleton, LoadingImage } from './LoadingImage';
 
 const BASE_CATEGORIES: string[] = [
   'Semua',
@@ -175,7 +176,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   onOpenAuth,
   onNotify,
 }) => {
-  const { resolveImage, hasOverride } = useCustomImages();
+  const { resolveImage, hasOverride, imagesSettled } = useCustomImages();
   const prefersReducedMotion = useReducedMotion();
   const [canHoverPointer, setCanHoverPointer] = useState(false);
   const [activeCat, setActiveCat] = useState<string>('Semua');
@@ -249,6 +250,12 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
   // Admin-Only Custom Project Image Uploader State
   const [uploadPanelOpen, setUploadPanelOpen] = useState(false);
   const [customRecords, setCustomRecords] = useState<CustomPortfolioMediaRecord[]>([]);
+  const [mediaSettled, setMediaSettled] = useState(false);
+  const [projectsSettled, setProjectsSettled] = useState(false);
+  // Selama salah satu sumber foto cloud belum menjawab, proyek tanpa
+  // sampul belum tentu 0 foto: tampilkan animasi loading, bukan kartu
+  // teks final. Setelah semua settle, 0 foto tetap kartu teks terisi.
+  const imagesPending = !imagesSettled || !mediaSettled || !projectsSettled;
   const [runtimePreviews, setRuntimePreviews] = useState<Record<string, string>>(() =>
     loadPreviewCache()
   );
@@ -285,16 +292,19 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
   // Subscribe to public admin-managed portfolio media, projects, and hidden project IDs
   useEffect(() => {
-    const unsubMedia = subscribePublicPortfolioMedia((rows) => {
-      setCustomRecords(rows);
-    });
+    const unsubMedia = subscribePublicPortfolioMedia(
+      (rows) => {
+        setCustomRecords(rows);
+      },
+      () => setMediaSettled(true)
+    );
     const unsubProjects = subscribePublicPortfolioProjects((rows) => {
       setCloudProjectRecords(rows);
       if (rows.length > 0) {
         setLocalProjectRecords(rows);
         saveLocalPortfolioProjects(rows);
       }
-    });
+    }, () => setProjectsSettled(true));
     const unsubHidden = subscribeHiddenPortfolioProjects((ids) => {
       setCloudHiddenIds(ids);
       setLocalHiddenIds(ids);
@@ -1251,7 +1261,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                   />
                   <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#171B18] border border-[#E4DFD5] dark:border-[#242D28]">
                     {formCoverPreview && (
-                    <img
+                    <LoadingImage
                       src={formCoverPreview}
                       alt="Pratinjau sampul proyek"
                       loading="lazy"
@@ -1585,7 +1595,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 {draftPreviewUrl || (draftDbUrl.trim().startsWith('https://') && !uploadError) ? (
                   <div className="w-full space-y-2.5">
                     <div className="aspect-[16/10] w-full rounded-xl overflow-hidden bg-[#171B18] border border-[#E4DFD5] dark:border-[#242D28]">
-                      <img
+                      <LoadingImage
                         src={draftPreviewUrl || draftDbUrl.trim()}
                         alt="Pratinjau gambar proyek"
                         loading="lazy"
@@ -1750,7 +1760,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                     >
                       <div className="w-16 aspect-[16/10] rounded-lg overflow-hidden bg-[#171B18] shrink-0">
                         {thumb ? (
-                          <img
+                          <LoadingImage
                             src={thumb}
                             alt={rec.stageLabel}
                             loading="lazy"
@@ -1758,6 +1768,10 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                             referrerPolicy="no-referrer"
                             className="w-full h-full object-cover"
                           />
+                        ) : !imagesSettled ? (
+                          <div className="relative w-full h-full">
+                            <ImageLoadingSkeleton label="Memuat foto proyek..." />
+                          </div>
                         ) : (
                           <div className="w-full h-full flex items-center justify-center text-[#8E9B93]">
                             <Images className="w-4 h-4" />
@@ -1859,6 +1873,8 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                     coverSrc || (hasOverride(`portfolio-cover-${project.id}`) ? resolveImage(`portfolio-cover-${project.id}`, '') : '')
                   );
                   const coverSlotId = slideSlotId;
+                  const coverPending = !resolvedCoverSrc && imagesPending;
+                  const hasCoverArea = Boolean(resolvedCoverSrc) || coverPending;
                   const isConfirmingDelete = confirmDeleteId === project.id;
 
                   return (
@@ -1915,7 +1931,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                   {resolvedCoverSrc && (
                     <div className="p-3 pb-0">
                       <div className="relative aspect-[16/10] w-full h-full overflow-hidden rounded-xl bg-slate-200/70 dark:bg-slate-800/70">
-                        <img
+                        <LoadingImage
                           src={resolvedCoverSrc}
                           alt={project.title}
                           loading="lazy"
@@ -1997,7 +2013,32 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                     </div>
                   )}
 
-                  {!resolvedCoverSrc && (
+                  {coverPending && (
+                    <div className="p-3 pb-0">
+                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-xl bg-slate-200/70 dark:bg-slate-800/70">
+                        <ImageLoadingSkeleton
+                          label={`Memuat foto ${project.title}...`}
+                          showLabel
+                        />
+                        <span
+                          className={`absolute top-3 left-3 z-20 px-2.5 py-1 rounded-full text-[11px] font-medium border shadow-xs ${getStatusPillStyle(
+                            project.status
+                          )}`}
+                        >
+                          {project.status}
+                        </span>
+                        <AdminImageEditTrigger
+                          slotId={coverSlotId}
+                          label={`Sampul ${project.title}`}
+                          defaultUrl=""
+                          position="top-right"
+                          compact
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {!hasCoverArea && (
                     <div className="px-6 pt-5 flex items-center justify-between gap-2">
                       <span
                         className={`px-2.5 py-1 rounded-full text-[11px] font-medium border shadow-xs ${getStatusPillStyle(
@@ -2034,19 +2075,19 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
 
                     <p
                       className={`text-sm text-[#424D46] dark:text-[#A4B0A9] leading-[1.7] ${
-                        resolvedCoverSrc ? 'line-clamp-3' : ''
+                        hasCoverArea ? 'line-clamp-3' : ''
                       }`}
                     >
                       {project.desc}
                     </p>
 
-                    {!resolvedCoverSrc && project.rev && (
+                    {!hasCoverArea && project.rev && (
                       <p className="text-sm text-[#424D46] dark:text-[#A4B0A9] leading-[1.7]">
                         {project.rev}
                       </p>
                     )}
 
-                    {!resolvedCoverSrc && project.tools && (
+                    {!hasCoverArea && project.tools && (
                       <p className="text-left [hyphens:none] text-xs font-medium text-[#1E5643] dark:text-[#6EE7B7] leading-relaxed">
                         {project.tools}
                       </p>
@@ -2145,6 +2186,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         startInEditMode={modalStartInEditMode}
         onSaveProject={canManagePortfolio ? handleSaveModalProject : undefined}
         onDeleteProject={canManagePortfolio ? handleDeleteProject : undefined}
+        imagesPending={imagesPending}
         customPhotoIds={canManagePortfolio ? customPhotoIdSet : undefined}
         onDeleteCustomPhoto={
           canManagePortfolio ? (mediaId) => void handleDeleteCustomPhoto(mediaId) : undefined

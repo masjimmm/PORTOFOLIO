@@ -61,6 +61,7 @@ import {
 } from '../utils/silentAuditLog';
 import { compressImageFileForFirestore } from '../utils/customImageStore';
 import { useCustomImages } from './AdminEditableImage';
+import { LoadingImage } from './LoadingImage';
 
 export type OwnerModalTab = 'monitor' | 'database' | 'profile';
 
@@ -150,7 +151,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
   const [heroBgUrl, setHeroBgUrl] = useState(profile.heroBgUrl);
   const [saving, setSaving] = useState(false);
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
-  const { resolveImage, hasOverride, setCustomImageDirect, resetImageSlot } = useCustomImages();
+  const { resolveImage, hasOverride, imagesSettled, setCustomImageDirect, resetImageSlot } = useCustomImages();
 
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [blockingSession, setBlockingSession] = useState<ActiveSessionRecord | null>(null);
@@ -626,7 +627,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       {/* Profile Portrait Card */}
                       <div className="rounded-xl p-3 bg-[#F7F5F0]/80 dark:bg-[#0D110F]/70 border border-black/8 dark:border-white/10 flex items-center gap-3.5">
                         <div className="w-16 h-20 rounded-xl overflow-hidden border border-[#E4DFD5] dark:border-white/15 bg-[#1B2520] shrink-0">
-                          <img
+                          <LoadingImage
                             src={resolvedPortraitUrl}
                             alt="Pratinjau foto profil beranda"
                             loading="lazy"
@@ -691,8 +692,9 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       {/* Hero Background Card */}
                       <div className="rounded-xl p-3 bg-[#F7F5F0]/80 dark:bg-[#0D110F]/70 border border-black/8 dark:border-white/10 flex items-center gap-3.5">
                         <div className="w-24 h-20 rounded-xl overflow-hidden border border-[#E4DFD5] dark:border-white/15 bg-[#1B2520] shrink-0">
-                          <img
+                          <LoadingImage
                             src={resolvedHeroBgUrl}
+                            pending={!imagesSettled}
                             alt="Pratinjau foto latar belakang beranda"
                             loading="lazy"
                             decoding="async"
@@ -1836,7 +1838,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                     <div className="rounded-2xl p-3.5 bg-white/70 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-2.5">
                       <div className="flex items-center gap-3">
                         <div className="w-14 h-16 rounded-xl overflow-hidden border border-[#E4DFD5] dark:border-white/15 bg-[#1B2520] shrink-0">
-                          <img
+                          <LoadingImage
                             src={resolvedPortraitUrl}
                             alt="Pratinjau foto profil"
                             loading="lazy"
@@ -1905,8 +1907,9 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                     <div className="rounded-2xl p-3.5 bg-white/70 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-2.5">
                       <div className="flex items-center gap-3">
                         <div className="w-20 h-16 rounded-xl overflow-hidden border border-[#E4DFD5] dark:border-white/15 bg-[#1B2520] shrink-0">
-                          <img
+                          <LoadingImage
                             src={resolvedHeroBgUrl}
+                            pending={!imagesSettled}
                             alt="Pratinjau foto latar beranda"
                             loading="lazy"
                             decoding="async"

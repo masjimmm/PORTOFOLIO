@@ -75,6 +75,7 @@ import {
   syncToGoogleSheets,
   type CalculatorSubmissionRecord,
 } from './utils/ottvSync';
+import { ImageLoadingSkeleton, LoadingImage } from './components/LoadingImage';
 import {
   deleteAdminActivityAuditLog,
   recordSilentActivityAudit,
@@ -247,9 +248,8 @@ const ADMIN_EMAIL = 'jimmyjuan0305@gmail.com';
 const ModuleLoadingFallback: React.FC<{ label?: string }> = ({
   label = 'Memuat modul...',
 }) => (
-  <div className="ios-glass-card rounded-3xl min-h-[320px] flex flex-col items-center justify-center gap-3 p-8 text-center">
-    <div className="w-8 h-8 rounded-full border-2 border-[#10B981]/30 border-t-[#10B981] animate-spin" />
-    <p className="text-xs font-medium text-[#424D46] dark:text-[#A4B0A9]">{label}</p>
+  <div className="ios-glass-card relative min-h-[320px] overflow-hidden rounded-3xl">
+    <ImageLoadingSkeleton label={label} showLabel />
   </div>
 );
 
@@ -259,26 +259,31 @@ const ManagedSlotImg: React.FC<{
   alt: string;
   className?: string;
   priority?: boolean;
-}> = ({ slotId, defaultUrl, alt, className = '', priority = false }) => {
-  const { resolveImage } = useCustomImages();
+  /** Sumber gambar lain (mis. profil cloud) masih dalam perjalanan. */
+  pending?: boolean;
+}> = ({ slotId, defaultUrl, alt, className = '', priority = false, pending = false }) => {
+  const { resolveImage, imagesSettled } = useCustomImages();
   const safeDefault = sanitizeLegacyAssetUrl(defaultUrl, defaultUrl);
   const resolved = resolveImage(slotId, safeDefault);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const effectiveSrc = failedSrc === resolved ? safeDefault : resolved;
-  if (!effectiveSrc) return null;
+  const stillPending = pending || !imagesSettled;
+  if (!resolved) {
+    // Belum ada gambarnya dan cloud belum menjawab: animasi loading saja.
+    // Sudah pasti kosong (cloud settle): tidak ada area gambar sama sekali.
+    return stillPending ? (
+      <span className="absolute inset-0 block overflow-hidden" aria-hidden="true">
+        <ImageLoadingSkeleton label="Memuat gambar..." />
+      </span>
+    ) : null;
+  }
   return (
-    <img
-      src={effectiveSrc}
+    <LoadingImage
+      src={resolved}
+      fallbackSrc={safeDefault && safeDefault !== resolved ? safeDefault : undefined}
       alt={alt}
       loading={priority ? 'eager' : 'lazy'}
       decoding="async"
       fetchPriority={priority ? 'high' : undefined}
       referrerPolicy="no-referrer"
-      onError={() => {
-        if (resolved !== safeDefault) {
-          setFailedSrc(resolved);
-        }
-      }}
       className={className}
     />
   );
@@ -372,6 +377,7 @@ function MainApp() {
 
   // Profile & Owner settings
   const [profile, setProfile] = useState<SiteProfileData>(() => loadCachedSiteProfile());
+  const [profileSettled, setProfileSettled] = useState(false);
   const [ownerModalOpen, setOwnerModalOpen] = useState(false);
   const [ownerModalTab, setOwnerModalTab] = useState<OwnerModalTab>('monitor');
 
@@ -389,9 +395,9 @@ function MainApp() {
     certId: 'cert_hki_ottv',
   });
 
-  // Status muat per slot sertifikat. Modal hanya boleh menampilkan
-  // "belum diunggah" untuk slot berstatus ready tanpa gambar; selama
-  // idle/loading tampilkan state memuat, dan error ditampilkan apa adanya.
+  // Status muat per slot sertifikat. Selama gambar dokumen belum tampil
+  // modal hanya menampilkan animasi loading; fetch yang gagal dicoba lagi
+  // otomatis dengan backoff di balik animasi itu.
   const [certificateStatus, setCertificateStatus] = useState<
     Record<CertificateSlotId, CertificateLoadStatus>
   >(() => {
@@ -412,6 +418,17 @@ function MainApp() {
   // paralel, tetapi tiap dokumen diteruskan ke UI begitu selesai sendiri,
   // jadi dokumen yang diklik tidak menunggu tiga dokumen lainnya.
   const certificatePreloadStartedRef = useRef(false);
+  const certificateRetryTimersRef = useRef(new Map<CertificateSlotId, number>());
+  const certificateRetryAttemptsRef = useRef(new Map<CertificateSlotId, number>());
+  useEffect(
+    () => () => {
+      for (const timer of certificateRetryTimersRef.current.values()) {
+        window.clearTimeout(timer);
+      }
+      certificateRetryTimersRef.current.clear();
+    },
+    []
+  );
   const preloadCertificates = useCallback((priorityId?: CertificateSlotId) => {
     preloadCertificateGalleryModal();
     const applyRecord = (record: CertificateRecord) => {
@@ -426,6 +443,7 @@ function MainApp() {
         prev[record.id] === 'ready' ? prev : { ...prev, [record.id]: 'ready' }
       );
       if (record.imageUrl) {
+        certificateRetryAttemptsRef.current.delete(record.id);
         void preloadCertificateImages({ [record.id]: record } as Record<
           CertificateSlotId,
           CertificateRecord
@@ -437,7 +455,7 @@ function MainApp() {
         let changed = false;
         const next = { ...prev };
         for (const id of ids) {
-          if (next[id] === 'idle' || next[id] === 'error') {
+          if (!certificatesRef.current[id]?.imageUrl && next[id] !== 'loading') {
             next[id] = 'loading';
             changed = true;
           }
@@ -445,22 +463,41 @@ function MainApp() {
         return changed ? next : prev;
       });
     };
-    const markError = (id: CertificateSlotId) => {
-      // Slot yang sudah punya gambar cache tetap ready; error hanya untuk
-      // slot yang benar-benar belum punya dokumen untuk ditampilkan.
+    // Fetch gagal / dokumen belum ada: tetap status loading (animasi di
+    // modal) dan coba lagi otomatis dengan backoff. Tidak pernah berhenti
+    // di pesan error atau tombol Coba lagi sebagai tampilan utama.
+    const scheduleRetry = (id: CertificateSlotId, delayMs: number) => {
       if (certificatesRef.current[id]?.imageUrl) return;
-      setCertificateStatus((status) =>
-        status[id] === 'ready' ? status : { ...status, [id]: 'error' }
-      );
+      if (certificateRetryTimersRef.current.has(id)) return;
+      markLoading([id]);
+      const timer = window.setTimeout(() => {
+        certificateRetryTimersRef.current.delete(id);
+        void fetchSlot(id);
+      }, delayMs);
+      certificateRetryTimersRef.current.set(id, timer);
+    };
+    const fetchSlot = async (id: CertificateSlotId): Promise<void> => {
+      if (certificatesRef.current[id]?.imageUrl) return;
+      markLoading([id]);
+      try {
+        const record = await fetchCertificateRecord(id);
+        applyRecord(record);
+        if (!record.imageUrl) {
+          // Server menjawab kosong: dokumen bisa saja baru diunggah /
+          // datanya menyusul. Tetap animasi loading dan periksa berkala.
+          scheduleRetry(id, 10_000);
+        }
+      } catch {
+        const attempt = certificateRetryAttemptsRef.current.get(id) ?? 0;
+        certificateRetryAttemptsRef.current.set(id, attempt + 1);
+        scheduleRetry(id, Math.min(1_000 * 2 ** attempt, 30_000));
+      }
     };
 
     // Slot yang diketuk diprioritaskan dan fetch-nya di-dedupe dengan
     // preload latar, jadi klik tidak memulai unduhan kedua.
-    if (priorityId && certificateStatusRef.current[priorityId] !== 'ready') {
-      markLoading([priorityId]);
-      void fetchCertificateRecord(priorityId).then(applyRecord, () =>
-        markError(priorityId)
-      );
+    if (priorityId) {
+      void fetchSlot(priorityId);
     }
     if (certificatePreloadStartedRef.current) return;
     certificatePreloadStartedRef.current = true;
@@ -478,20 +515,8 @@ function MainApp() {
     // kartu lain menyela antrean lewat jalur prioritas di atas (fetch-nya
     // di-dedupe, jadi tidak ada unduhan ganda).
     void (async () => {
-      let failures = 0;
       for (const def of CERTIFICATE_DEFINITIONS) {
-        if (certificateStatusRef.current[def.id] === 'ready') continue;
-        try {
-          applyRecord(await fetchCertificateRecord(def.id));
-        } catch {
-          failures += 1;
-          markError(def.id);
-        }
-      }
-      if (failures === CERTIFICATE_DEFINITIONS.length) {
-        // Semua fetch gagal (mis. kuota/offline): izinkan coba lagi saat
-        // kartu berikutnya diketuk; cache yang ada tetap ditampilkan.
-        certificatePreloadStartedRef.current = false;
+        await fetchSlot(def.id);
       }
     })();
   }, []);
@@ -698,6 +723,7 @@ function MainApp() {
         const snap = await getDoc(doc(db, 'siteSettings', 'profile'));
         if (!active) return;
         loaded = true;
+        setProfileSettled(true);
         if (snap.exists()) {
           const data = snap.data() as Partial<SiteProfileData>;
           const rawBrand = data.brand?.trim() || '';
@@ -1469,7 +1495,7 @@ function MainApp() {
               aria-hidden="true"
               className="w-9 h-9 rounded-[15px] bg-white flex items-center justify-center shrink-0 border border-slate-200 shadow-[0_4px_12px_-3px_rgba(0,0,0,0.25)] overflow-hidden group-hover:scale-[1.03] transition-transform"
             >
-              <img src="/logo-7-architect.svg" alt="" className="w-full h-full object-contain p-[3px]" />
+              <LoadingImage src="/logo-7-architect.svg" alt="" className="w-full h-full object-contain p-[3px]" />
             </span>
             <span className="flex flex-col min-w-0">
               <span className="text-xs sm:text-[13px] font-semibold tracking-wider text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#10B981] dark:group-hover:text-[#34D399] transition-colors leading-none whitespace-nowrap">
@@ -1596,6 +1622,7 @@ function MainApp() {
                   defaultUrl={profile.heroBgUrl || ''}
                   alt="Latar belakang arsitektur tropis berkelanjutan"
                   priority
+                  pending={!profileSettled}
                   className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                 />
                 <div aria-hidden="true" className="absolute -right-24 -top-32 h-72 w-72 rounded-full bg-[#34D399]/18 blur-3xl" />
@@ -1666,6 +1693,7 @@ function MainApp() {
                   defaultUrl={profile.heroBgUrl || ''}
                   alt="Arsitektur tropis berkelanjutan"
                   priority
+                  pending={!profileSettled}
                   className="absolute inset-0 w-full h-full object-cover opacity-45"
                 />
                 <div aria-hidden="true" className="absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#34D399]/20 blur-3xl" />
@@ -1677,6 +1705,7 @@ function MainApp() {
                         defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
                         alt={`Potret ${profile.brand}`}
                         priority
+                        pending={!profileSettled}
                         className="w-full h-full object-cover object-[38%_top]"
                       />
                     </div>
@@ -1901,6 +1930,7 @@ function MainApp() {
                         defaultUrl={profile.portraitUrl || DEFAULT_PORTRAIT_URL}
                         alt={`Potret ${profile.brand}`}
                         priority
+                        pending={!profileSettled}
                         className="absolute inset-0 w-full h-full object-cover object-[38%_50%] transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       {authReady && isVerifiedAdmin && (
@@ -2317,7 +2347,7 @@ function MainApp() {
           MODALS (LAZY-LOADED & MOUNTED STRICTLY ON DEMAND)
          ===================================================================== */}
       {authModalOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="fixed inset-0 z-[120]"><ImageLoadingSkeleton label="Memuat..." showLabel /></div>}>
           <AuthModal
             open={authModalOpen}
             initialTab={authModalTab}
@@ -2335,7 +2365,7 @@ function MainApp() {
       )}
 
       {accountModalOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="fixed inset-0 z-[120]"><ImageLoadingSkeleton label="Memuat..." showLabel /></div>}>
           <AccountModal
             open={accountModalOpen}
             user={user}
@@ -2351,7 +2381,7 @@ function MainApp() {
       )}
 
       {ownerModalOpen && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="fixed inset-0 z-[120]"><ImageLoadingSkeleton label="Memuat..." showLabel /></div>}>
           <OwnerModal
             open={ownerModalOpen}
             initialTab={ownerModalTab}

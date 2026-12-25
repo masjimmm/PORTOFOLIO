@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
-  Award,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -9,7 +8,6 @@ import {
   ImagePlus,
   Loader2,
   Save,
-  ShieldCheck,
   Trash2,
   UploadCloud,
   X,
@@ -26,6 +24,7 @@ import {
   type CertificateRecord,
   type CertificateSlotId,
 } from '../utils/certificateStore';
+import { ImageLoadingSkeleton, LoadingImage } from './LoadingImage';
 
 export interface CertificateGalleryModalProps {
   open: boolean;
@@ -161,8 +160,6 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
   };
 
   const activeCert = certificates[activeId];
-  const activeStatus: CertificateLoadStatus =
-    certificateStatus?.[activeId] ?? (activeCert.imageUrl ? 'ready' : 'loading');
   const activeIndex = CERTIFICATE_DEFINITIONS.findIndex((d) => d.id === activeId);
   const uploadedCount = CERTIFICATE_DEFINITIONS.filter(
     (d) => Boolean(certificates[d.id]?.imageUrl)
@@ -347,12 +344,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                       className={`w-2 h-2 rounded-full shrink-0 ${
                         hasImg
                           ? 'bg-[#34D399]'
-                          : certificateStatus?.[def.id] === 'loading' ||
-                              certificateStatus?.[def.id] === 'idle'
-                            ? 'bg-amber-400 animate-pulse'
-                            : isSelected
-                              ? 'bg-white/40'
-                              : 'bg-slate-300 dark:bg-slate-600'
+                          : 'bg-amber-400 animate-pulse'
                       }`}
                     />
                     <span>
@@ -443,96 +435,29 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                 {/* Image Frame or Dignified Empty State */}
                 <div className="p-4 sm:p-6 flex items-center justify-center min-h-[300px] sm:min-h-[380px] bg-[#EEF3F0] dark:bg-[#070E0B] overflow-auto">
                   {activeCert.imageUrl ? (
-                    <img
+                    <LoadingImage
                       src={activeCert.imageUrl}
                       alt={activeCert.title}
                       decoding="async"
                       fetchPriority="high"
                       referrerPolicy="no-referrer"
+                      loadingLabel="Memuat dokumen sertifikat..."
+                      showLoadingLabel
+                      wrapperClassName={`relative inline-flex max-w-full items-center justify-center overflow-hidden rounded-xl ${
+                        zoomed ? 'w-full min-h-[300px]' : 'min-h-[300px] min-w-[min(420px,80vw)]'
+                      }`}
                       className={`rounded-xl shadow-lg border border-white/80 dark:border-white/15 bg-white transition-transform duration-200 ${
                         zoomed
                           ? 'w-full max-w-none h-auto'
                           : 'max-h-[460px] w-auto max-w-full object-contain'
                       }`}
                     />
-                  ) : activeStatus === 'loading' || activeStatus === 'idle' ? (
-                    <div
-                      role="status"
-                      aria-label="Memuat dokumen sertifikat"
-                      className="w-full max-w-md text-center space-y-4 py-10 px-4"
-                    >
-                      <Loader2 className="w-9 h-9 mx-auto text-[#059669] dark:text-[#34D399] animate-spin" />
-                      <div className="space-y-1">
-                        <p className="text-sm font-bold text-[#171B18] dark:text-[#EEF1EF]">
-                          Memuat dokumen sertifikat...
-                        </p>
-                        <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-                          Dokumen asli sedang diambil, mohon tunggu sebentar.
-                        </p>
-                      </div>
-                      <div className="space-y-2" aria-hidden="true">
-                        <div className="h-3 rounded-full bg-[#10B981]/15 animate-pulse" />
-                        <div className="h-3 w-2/3 mx-auto rounded-full bg-[#10B981]/15 animate-pulse" />
-                        <div className="h-3 w-1/2 mx-auto rounded-full bg-[#10B981]/15 animate-pulse" />
-                      </div>
-                    </div>
-                  ) : activeStatus === 'error' ? (
-                    <div className="max-w-md text-center space-y-3 py-8 px-4">
-                      <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300/60 flex items-center justify-center text-amber-600 dark:text-amber-300">
-                        <ShieldCheck className="w-7 h-7" />
-                      </div>
-                      <p className="text-sm font-bold text-[#171B18] dark:text-[#EEF1EF]">
-                        Dokumen belum dapat dimuat
-                      </p>
-                      <p className="text-xs text-[#647068] dark:text-[#8E9B93] leading-relaxed">
-                        Koneksi atau layanan data sedang bermasalah. Dokumennya
-                        tidak hilang — coba muat lagi.
-                      </p>
-                      {onRetryCertificate && (
-                        <button
-                          type="button"
-                          onClick={() => onRetryCertificate(activeId)}
-                          className="px-4 py-2 rounded-xl bg-[#064E3B] hover:bg-[#047857] text-white text-xs font-semibold cursor-pointer"
-                        >
-                          Coba lagi
-                        </button>
-                      )}
-                    </div>
                   ) : (
-                    <div className="max-w-md text-center space-y-3 py-8 px-4">
-                      <div className="w-14 h-14 mx-auto rounded-2xl bg-[#ECFDF5] dark:bg-[#064E3B]/45 border border-[#10B981]/30 flex items-center justify-center text-[#064E3B] dark:text-[#34D399]">
-                        {activeCert.id === 'cert_hki_ottv' ? (
-                          <Award className="w-7 h-7" />
-                        ) : (
-                          <ShieldCheck className="w-7 h-7" />
-                        )}
-                      </div>
-                      <div className="space-y-1">
-                        <p className="text-sm font-bold text-[#171B18] dark:text-[#EEF1EF] whitespace-normal break-words">
-                          {activeCert.title}
-                        </p>
-                        <p className="text-xs text-[#515C55] dark:text-[#A4B0A9]">
-                          Penerbit: {activeCert.issuer}
-                        </p>
-                        {activeCert.registrationNumber && (
-                          <p className="text-xs font-mono-data font-semibold text-[#047857] dark:text-[#6EE7B7]">
-                            No. Registrasi: {activeCert.registrationNumber}
-                          </p>
-                        )}
-                      </div>
-                      <p className="text-xs text-[#647068] dark:text-[#8E9B93] leading-relaxed">
-                        Pratinjau pindaian dokumen sertifikat resmi untuk slot ini belum diunggah.
-                      </p>
-                      {isAdmin && (
-                        <button
-                          type="button"
-                          onClick={() => setMode('manage')}
-                          className="px-4 py-2 rounded-xl bg-[#064E3B] hover:bg-[#047857] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <UploadCloud className="w-4 h-4" />
-                          <span>Upload Bukti Sertifikat Sekarang</span>
-                        </button>
-                      )}
+                    <div className="relative w-full max-w-2xl min-h-[300px] sm:min-h-[380px] overflow-hidden rounded-xl">
+                      <ImageLoadingSkeleton
+                        label="Memuat dokumen sertifikat..."
+                        showLabel
+                      />
                     </div>
                   )}
                 </div>
@@ -560,10 +485,9 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                         </span>
                         {rec.imageUrl ? (
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
-                        ) : certificateStatus?.[def.id] === 'loading' ||
-                          certificateStatus?.[def.id] === 'idle' ? (
+                        ) : (
                           <Loader2 className="w-3.5 h-3.5 text-amber-500 animate-spin shrink-0" />
-                        ) : null}
+                        )}
                       </div>
                       <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] whitespace-normal break-words leading-snug">
                         {rec.title}
@@ -624,13 +548,15 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                       {/* Image Preview Box */}
                       <div className="relative h-40 rounded-xl border border-dashed border-[#10B981]/35 bg-white dark:bg-[#111E18] flex items-center justify-center overflow-hidden p-2">
                         {draft.imageUrl ? (
-                          <img
+                          <LoadingImage
                             src={draft.imageUrl}
                             alt={draft.title}
                             loading="lazy"
                             decoding="async"
                             className="max-h-full max-w-full object-contain rounded"
                           />
+                        ) : certificateStatus?.[def.id] !== 'ready' ? (
+                          <ImageLoadingSkeleton label="Memuat gambar sertifikat..." showLabel />
                         ) : (
                           <div className="text-center space-y-1 text-[#647068] dark:text-[#8E9B93]">
                             <ImagePlus className="w-6 h-6 mx-auto opacity-70" />

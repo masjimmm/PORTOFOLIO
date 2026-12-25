@@ -44,6 +44,7 @@ import {
 import { GlassyLiquidTabs, type GlassyTabItem } from './GlassyLiquidTabs';
 import { CurtainReveal } from './CurtainReveal';
 import { handleGlassSpecularMove, type CurtainDirection } from '../utils/curtainReveal';
+import { ImageLoadingSkeleton, LoadingImage } from './LoadingImage';
 
 const RabCostDonutChartPanel = lazy(() => import('./RabCostDonutChartPanel'));
 import {
@@ -343,7 +344,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
   pendingAuditLoad = null,
   onConsumeAuditLoad,
 }) => {
-  const { resolveImage, isAdmin } = useCustomImages();
+  const { resolveImage, isAdmin, imagesSettled } = useCustomImages();
   const activeEnvelopeSync = useMemo(
     () => envelopeRabSync || createDefaultEnvelopeRabSync(),
     [envelopeRabSync]
@@ -1709,7 +1710,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 {signedUser ? (
                   <div className="px-3 py-1.5 rounded-2xl bg-white/80 dark:bg-[#141A17]/80 border border-[#E4DFD5] dark:border-white/15 inline-flex items-center gap-2.5 text-xs max-w-full min-w-0">
                     {signedUser.photoUrl ? (
-                      <img
+                      <LoadingImage
                         src={signedUser.photoUrl}
                         alt={signedUser.name}
                         loading="lazy"
@@ -1890,11 +1891,11 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     className="group ios-glass-card glass-specular-sweep rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-12 gap-4 items-stretch cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981]/60"
                   >
                     {/* Left Column: photo only when a real photo was input */}
-                    {(imgUrl || isAdmin) && (
+                    {(imgUrl || isAdmin || !imagesSettled) && (
                     <div className="sm:col-span-5 min-h-[200px] sm:min-h-[215px]">
                       <div className="relative overflow-hidden rounded-xl w-full h-full bg-slate-200/70 dark:bg-slate-800/70">
                         {imgUrl && (
-                        <img
+                        <LoadingImage
                           src={imgUrl}
                           alt={proto.name}
                           loading="lazy"
@@ -1902,6 +1903,9 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                           referrerPolicy="no-referrer"
                           className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                         />
+                        )}
+                        {!imgUrl && !imagesSettled && (
+                          <ImageLoadingSkeleton label="Memuat gambar..." showLabel />
                         )}
 
                         {/* Top-Left Prototype Code Badge (z-20) */}
@@ -2230,10 +2234,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     }}
                     className="group ios-glass-card rounded-2xl p-3.5 flex flex-col cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:border-blue-400/70 hover:shadow-[0_14px_36px_rgba(37,99,235,0.16)]"
                   >
-                    {(imgUrl || isAdmin) && (
+                    {(imgUrl || isAdmin || !imagesSettled) && (
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-200/70 dark:bg-slate-800/70">
                       {imgUrl && (
-                      <img
+                      <LoadingImage
                         src={imgUrl}
                         alt={item.name}
                         loading="lazy"
@@ -2941,7 +2945,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                           {/* Inline Per-Item Foto / Sketsa Upload (Synced to PDF Section V) */}
                                           {(line.customSketchImage || line.volSketchImageDataUrl) ? (
                                             <div className="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-lg bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-500/30">
-                                              <img
+                                              <LoadingImage
                                                 src={line.customSketchImage || line.volSketchImageDataUrl}
                                                 alt={`Foto ${line.name}`}
                                                 className="w-7 h-5 object-contain rounded bg-white border border-slate-200"
@@ -4138,7 +4142,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                               {/* Inline Per-Item Foto / Sketsa Upload (Synced to Section V PDF) */}
                               {(line.customSketchImage || line.volSketchImageDataUrl) ? (
                                 <div className="inline-flex items-center gap-1.5 pl-1 pr-1.5 py-0.5 rounded-lg bg-emerald-50/90 dark:bg-emerald-950/50 border border-emerald-500/30">
-                                  <img
+                                  <LoadingImage
                                     src={line.customSketchImage || line.volSketchImageDataUrl}
                                     alt={`Foto ${line.name}`}
                                     className="w-7 h-5 object-contain rounded bg-white border border-slate-200"
@@ -4405,7 +4409,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                                 <div className="col-span-2 sm:col-span-7 flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[#1E5643]/15 dark:border-white/10">
                                   <div className="flex items-center gap-2">
                                     {(line.customSketchImage || line.volSketchImageDataUrl) ? (
-                                      <img
+                                      <LoadingImage
                                         src={line.customSketchImage || line.volSketchImageDataUrl}
                                         alt={`Sketsa ${line.name}`}
                                         className="w-12 h-8 object-contain rounded border border-[#D8D5CD] bg-white"
@@ -5350,10 +5354,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-              {(resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl) || isAdmin) && (
+              {(resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl) || isAdmin || !imagesSettled) && (
               <div className="relative md:col-span-5 aspect-[4/3] rounded-xl overflow-hidden bg-slate-200/70 dark:bg-slate-800/70">
                 {resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl) && (
-                <img
+                <LoadingImage
                   src={resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl)}
                   alt={selectedHsb.name}
                   loading="lazy"
@@ -5361,6 +5365,9 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
+                )}
+                {!resolveImage(`rab-hsb-${selectedHsb.id}`, selectedHsb.imageUrl) && !imagesSettled && (
+                  <ImageLoadingSkeleton label="Memuat gambar..." showLabel />
                 )}
                 <AdminImageEditTrigger
                   slotId={`rab-hsb-${selectedHsb.id}`}
@@ -5805,10 +5812,10 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               </button>
             </div>
 
-            {(resolveImage(`rab-hsd-${selectedHsd.code}`, selectedHsd.imageUrl) || isAdmin) && (
+            {(resolveImage(`rab-hsd-${selectedHsd.code}`, selectedHsd.imageUrl) || isAdmin || !imagesSettled) && (
             <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-slate-200/70 dark:bg-slate-800/70">
               {resolveImage(`rab-hsd-${selectedHsd.code}`, selectedHsd.imageUrl) && (
-              <img
+              <LoadingImage
                 src={resolveImage(`rab-hsd-${selectedHsd.code}`, selectedHsd.imageUrl)}
                 alt={selectedHsd.name}
                 loading="lazy"
@@ -5816,6 +5823,9 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
+              )}
+              {!resolveImage(`rab-hsd-${selectedHsd.code}`, selectedHsd.imageUrl) && !imagesSettled && (
+                <ImageLoadingSkeleton label="Memuat gambar..." showLabel />
               )}
               <AdminImageEditTrigger
                 slotId={`rab-hsd-${selectedHsd.code}`}
@@ -5886,7 +5896,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
       )}
       {/* Lazy-Loaded Executive 10-Section RAB PDF Studio Modal */}
       {pdfStudioMode && (
-        <Suspense fallback={null}>
+        <Suspense fallback={<div className="fixed inset-0 z-[120]"><ImageLoadingSkeleton label="Memuat studio PDF RAB..." showLabel /></div>}>
           <RabExecutivePdfModal
             open
             onClose={() => setPdfStudioMode(null)}

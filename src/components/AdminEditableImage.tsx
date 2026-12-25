@@ -11,6 +11,7 @@ import {
   subscribeCustomImages,
 } from '../utils/customImageStore';
 import { isDummyPhotoUrl, sanitizeLegacyAssetUrl } from '../data/sniData';
+import { LoadingImage } from './LoadingImage';
 
 interface ActiveSlotRequest {
   slotId: string;
@@ -21,6 +22,8 @@ interface ActiveSlotRequest {
 
 interface CustomImagesContextValue {
   isAdmin: boolean;
+  /** Cloud customImages sudah menjawab (bukan sekadar cache perangkat). */
+  imagesSettled: boolean;
   overrides: Record<string, string>;
   resolveImage: (slotId: string, defaultUrl: string) => string;
   hasOverride: (slotId: string) => boolean;
@@ -31,6 +34,7 @@ interface CustomImagesContextValue {
 
 const CustomImagesContext = createContext<CustomImagesContextValue>({
   isAdmin: false,
+  imagesSettled: false,
   overrides: {},
   resolveImage: (_slotId, defaultUrl) => defaultUrl,
   hasOverride: () => false,
@@ -55,6 +59,7 @@ export const CustomImagesProvider: React.FC<CustomImagesProviderProps> = ({
   children,
 }) => {
   const [overrides, setOverrides] = useState<Record<string, string>>(() => loadLocalImageCache());
+  const [imagesSettled, setImagesSettled] = useState(false);
   const [modalSlot, setModalSlot] = useState<ActiveSlotRequest | null>(null);
   const [urlDraft, setUrlDraft] = useState('');
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -64,9 +69,12 @@ export const CustomImagesProvider: React.FC<CustomImagesProviderProps> = ({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    const unsub = subscribeCustomImages((nextMap) => {
-      setOverrides(nextMap);
-    });
+    const unsub = subscribeCustomImages(
+      (nextMap) => {
+        setOverrides(nextMap);
+      },
+      () => setImagesSettled(true)
+    );
     return () => unsub();
   }, []);
 
@@ -200,6 +208,7 @@ export const CustomImagesProvider: React.FC<CustomImagesProviderProps> = ({
     <CustomImagesContext.Provider
       value={{
         isAdmin,
+        imagesSettled,
         overrides,
         resolveImage,
         hasOverride,
@@ -295,7 +304,7 @@ export const CustomImagesProvider: React.FC<CustomImagesProviderProps> = ({
 
                   {previewUrl && (
                     <div className="aspect-[16/9] w-full rounded-xl overflow-hidden bg-[#171B18] border border-[#E4DFD5] dark:border-white/15 mb-3">
-                      <img
+                      <LoadingImage
                         src={urlDraft.trim().startsWith('https://') ? urlDraft.trim() : previewUrl}
                         alt={modalSlot.label}
                         loading="lazy"

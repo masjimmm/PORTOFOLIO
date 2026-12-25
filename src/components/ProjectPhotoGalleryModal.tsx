@@ -39,6 +39,7 @@ import {
   PORTFOLIO_STATUSES,
 } from '../utils/portfolioProjectStore';
 import { AdminImageEditTrigger, useCustomImages } from './AdminEditableImage';
+import { ImageLoadingSkeleton, LoadingImage } from './LoadingImage';
 
 interface ProjectPhotoGalleryModalProps {
   project: PortfolioProject | null;
@@ -49,6 +50,8 @@ interface ProjectPhotoGalleryModalProps {
   onSaveProject?: (updated: PortfolioProject) => Promise<void> | void;
   onDeleteProject?: (project: PortfolioProject) => Promise<void> | void;
   customPhotoIds?: Set<string>;
+  /** Foto cloud proyek masih dalam perjalanan (reload belum settle). */
+  imagesPending?: boolean;
   onDeleteCustomPhoto?: (mediaId: string) => void;
 }
 
@@ -296,15 +299,19 @@ const GalleryImageWithFallback: React.FC<{
   alt: string;
   className?: string;
 }> = ({ photo, alt, className = '' }) => {
-  const { resolveImage } = useCustomImages();
+  const { resolveImage, imagesSettled } = useCustomImages();
   const resolvedUrl = resolveImage(`portfolio-photo-${photo.id}`, photo.url);
-  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    setFailed(false);
-  }, [resolvedUrl]);
-
-  if (failed || !resolvedUrl) {
+  if (!resolvedUrl) {
+    // Slot foto ada tetapi URL-nya masih menunggu cloud: animasi loading.
+    // Sudah settle dan memang kosong: keterangan teks seperti semula.
+    if (!imagesSettled) {
+      return (
+        <span className="relative block h-full w-full overflow-hidden">
+          <ImageLoadingSkeleton label={`Memuat foto ${photo.stageLabel}...`} showLabel />
+        </span>
+      );
+    }
     return (
       <div
         className={`w-full h-full flex flex-col items-center justify-center gap-2 bg-[#161D19] text-[#A4B0A9] p-6 text-center ${className}`}
@@ -317,13 +324,13 @@ const GalleryImageWithFallback: React.FC<{
   }
 
   return (
-    <img
+    <LoadingImage
       src={resolvedUrl}
       alt={alt}
       loading="lazy"
       decoding="async"
       referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
+      loadingLabel={`Memuat foto ${photo.stageLabel}...`}
       className={className}
     />
   );
@@ -339,6 +346,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
   onDeleteProject,
   customPhotoIds,
   onDeleteCustomPhoto,
+  imagesPending = false,
 }) => {
   const isEn = lang === 'en';
   // Proyek terakhir tetap dirender selama animasi geser keluar (slide back),
@@ -1247,7 +1255,14 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                 </div>
               )}
 
-              {visiblePhotos.length === 0 ? (
+              {visiblePhotos.length === 0 && imagesPending && !isEditMode ? (
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[#10B981]/25 dark:border-[#34D399]/25">
+                  <ImageLoadingSkeleton
+                    label={isEn ? 'Loading project photos...' : 'Memuat foto proyek...'}
+                    showLabel
+                  />
+                </div>
+              ) : visiblePhotos.length === 0 ? (
                 <div className="py-16 text-center rounded-2xl border border-dashed border-[#D5CEC2] dark:border-[#2A352F] text-sm text-[#647068] dark:text-[#8E9B93] space-y-3">
                   <p>
                     {isEn

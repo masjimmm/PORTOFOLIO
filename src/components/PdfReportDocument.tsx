@@ -15,6 +15,7 @@ import {
   toDisplayThickness,
   toDisplayU,
 } from '../utils/units';
+import { LoadingImage } from './LoadingImage';
 
 interface PdfReportDocumentProps {
   data: PdfReportData;
@@ -271,7 +272,7 @@ export const PdfReportDocument: React.FC<PdfReportDocumentProps> = ({
 
               {data.branding?.logoDataUrl && (
                 <div className="w-[84px] h-[62px] rounded-md bg-[#FFFFFF] p-2 flex items-center justify-center shrink-0 border border-[#DFDDD6]">
-                  <img
+                  <LoadingImage
                     src={data.branding.logoDataUrl}
                     alt="Logo proyek"
                     className="max-w-full max-h-full object-contain"

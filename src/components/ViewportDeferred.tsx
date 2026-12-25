@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ImageLoadingSkeleton } from './LoadingImage';
 
 interface ViewportDeferredProps {
   children: React.ReactNode;
@@ -54,10 +55,9 @@ export const ViewportDeferred: React.FC<ViewportDeferredProps> = ({
   return (
     <div
       ref={hostRef}
-      className={`ios-glass-card rounded-3xl ${minHeightClass} flex flex-col items-center justify-center gap-2.5 p-6 text-center`}
+      className={`ios-glass-card relative overflow-hidden rounded-3xl ${minHeightClass}`}
     >
-      <div className="w-7 h-7 rounded-full border-2 border-[#10B981]/30 border-t-[#10B981] animate-spin" />
-      <p className="text-xs font-medium text-[#424D46] dark:text-[#A4B0A9]">{label}</p>
+      <ImageLoadingSkeleton label={label} showLabel />
     </div>
   );
 };

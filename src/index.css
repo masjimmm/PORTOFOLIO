@@ -348,9 +348,55 @@
   pointer-events: none;
 }
 
+/* Animasi loading gambar global: skeleton shimmer halus di semua area
+   gambar yang pikselnya belum tampil (reload, cloud belum tiba, unduhan
+   berjalan, atau fetch gagal dan sedang dicoba ulang). */
+@keyframes imageLoadingShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.image-loading-skeleton {
+  isolation: isolate;
+}
+
+.image-loading-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(16, 185, 129, 0.16) 45%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(16, 185, 129, 0.16) 55%,
+    transparent 80%
+  );
+  animation: imageLoadingShimmer 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.dark .image-loading-shimmer {
+  background: linear-gradient(
+    100deg,
+    transparent 20%,
+    rgba(52, 211, 153, 0.14) 45%,
+    rgba(167, 243, 208, 0.22) 50%,
+    rgba(52, 211, 153, 0.14) 55%,
+    transparent 80%
+  );
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .image-loading-shimmer,
+  .image-loading-spinner {
+    animation: none !important;
   }
   .rab-ambient-orb,
   .rab-ambient-orb-delayed {

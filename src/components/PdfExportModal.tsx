@@ -25,6 +25,7 @@ import {
 } from '../utils/exportPdfReport';
 import { PdfReportDocument } from './PdfReportDocument';
 import { UnifiedExportModal } from './UnifiedExportModal';
+import { LoadingImage } from './LoadingImage';
 
 const PDF_BRANDING_STORAGE_KEY = 'gbl_pdf_branding_v2';
 
@@ -620,7 +621,7 @@ export const PdfExportModal: React.FC<PdfExportModalProps> = ({
 
             {branding.logoDataUrl ? (
               <div className="p-2.5 rounded-xl bg-white dark:bg-[#0F1B16] border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
-                <img
+                <LoadingImage
                   src={branding.logoDataUrl}
                   alt="Logo terunggah"
                   loading="lazy"

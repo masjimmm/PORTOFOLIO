@@ -22,6 +22,7 @@ import {
   type ThermalMonthSelection,
 } from '../utils/historicalThermalGrid';
 import type { UnitSystem } from '../utils/units';
+import { ImageLoadingSkeleton } from './LoadingImage';
 import {
   TemperatureHeatmapLegendBar,
   TemperatureHeatmapOverlay,
@@ -483,15 +484,10 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
   };
 
   if (loadingStatus === APILoadingStatus.FAILED || loadingStatus === APILoadingStatus.AUTH_FAILURE) {
+    // Peta belum tampil: animasi loading saja, bukan pesan error.
     return (
-      <div className="h-[340px] w-full rounded-xl border border-[#E7C2B4] dark:border-[#5D3326] bg-[#FDF2EE] dark:bg-[#231815] flex flex-col items-center justify-center p-6 text-center space-y-2">
-        <MapPin className="w-6 h-6 text-[#9E4A2A] dark:text-[#F09A79]" />
-        <p className="text-xs font-medium text-[#9E4A2A] dark:text-[#F09A79]">
-          Peta Google Maps tidak dapat dimuat saat ini.
-        </p>
-        <p className="text-[11px] text-[#647068] dark:text-[#A4B0A9] max-w-md">
-          Anda tetap dapat memasukkan nama kota secara manual pada kolom pencarian di atas untuk mengambil data iklim lokal.
-        </p>
+      <div className="relative h-[340px] w-full overflow-hidden rounded-xl border border-[#10B981]/25 dark:border-[#34D399]/25">
+        <ImageLoadingSkeleton label="Memuat peta..." showLabel />
       </div>
     );
   }
@@ -499,6 +495,11 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
   return (
     <div className="space-y-2">
       <div className="relative h-[260px] sm:h-[380px] w-full rounded-2xl overflow-hidden border border-[#E4DFD5] dark:border-[#242D28] bg-[#ECEAE3] dark:bg-[#171E1B]">
+        {loadingStatus !== APILoadingStatus.LOADED && (
+          <div className="absolute inset-0 z-10">
+            <ImageLoadingSkeleton label="Memuat peta..." showLabel />
+          </div>
+        )}
         <GoogleMap
           mapId="DEMO_MAP_ID"
           defaultCenter={pinPosition}
@@ -869,14 +870,8 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
 export const SiteMapPicker: React.FC<SiteMapPickerProps> = (props) => {
   if (!MAPS_API_KEY) {
     return (
-      <div className="h-[220px] w-full rounded-xl border border-dashed border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] flex flex-col items-center justify-center p-6 text-center space-y-2">
-        <MapPin className="w-5 h-5 text-[#1F5C46] dark:text-[#34D399]" />
-        <p className="text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
-          Kunci API Google Maps belum terdeteksi pada variabel lingkungan.
-        </p>
-        <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] max-w-md">
-          Pastikan <code className="font-mono-data">VITE_GOOGLE_MAPS_API_KEY</code> telah dikonfigurasi lalu muat ulang server. Pencarian kota manual di atas tetap aktif.
-        </p>
+      <div className="relative h-[220px] w-full overflow-hidden rounded-xl border border-[#10B981]/25 dark:border-[#34D399]/25">
+        <ImageLoadingSkeleton label="Memuat peta..." showLabel />
       </div>
     );
   }

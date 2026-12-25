@@ -30,6 +30,7 @@ import {
   VolumeSketchPreviewSvg,
 } from './RabPdfChartsSvg';
 import { UnifiedExportModal } from './UnifiedExportModal';
+import { LoadingImage } from './LoadingImage';
 
 export type SignatureMode = 'individual' | 'company';
 export type RabPaperSize = 'a4' | 'f4' | 'a3';
@@ -277,7 +278,7 @@ const SectionKopHeader: React.FC<{
         <div className="flex items-start gap-3 min-w-0">
           {logoDataUrl ? (
             <div className="w-14 h-14 rounded-lg border border-slate-200 bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
-              <img
+              <LoadingImage
                 src={logoDataUrl}
                 alt="Logo Proyek / Perusahaan"
                 className="max-w-full max-h-full object-contain"
@@ -347,7 +348,7 @@ const ExecutiveSignatureBlock: React.FC<{
           <p className="text-[10px] font-bold text-[#064E3B]">{custom.indTitle}</p>
           <div className="h-20 flex items-center justify-center my-1">
             {custom.indSignDataUrl ? (
-              <img
+              <LoadingImage
                 src={custom.indSignDataUrl}
                 alt="Tanda Tangan Pembuat RAB"
                 className="max-h-18 max-w-44 object-contain"
@@ -383,7 +384,7 @@ const ExecutiveSignatureBlock: React.FC<{
           <p className="text-[9.5px] font-semibold text-[#064E3B]">{custom.leftTitle}</p>
           <div className="h-20 flex items-center justify-center my-1">
             {custom.leftSignDataUrl ? (
-              <img
+              <LoadingImage
                 src={custom.leftSignDataUrl}
                 alt="Tanda Tangan Pemberi Tugas"
                 className="max-h-18 max-w-44 object-contain"
@@ -407,7 +408,7 @@ const ExecutiveSignatureBlock: React.FC<{
           <p className="text-[9.5px] font-semibold text-[#064E3B]">{custom.rightTitle}</p>
           <div className="h-20 flex items-center justify-center my-1">
             {custom.rightSignDataUrl ? (
-              <img
+              <LoadingImage
                 src={custom.rightSignDataUrl}
                 alt="Tanda Tangan Konsultan Perencana"
                 className="max-h-18 max-w-44 object-contain"
@@ -2201,7 +2202,7 @@ export const RabExecutivePdfModal: React.FC<RabExecutivePdfModalProps> = ({
 
                 {custom.logoDataUrl ? (
                   <div className="p-2.5 rounded-xl bg-white dark:bg-[#0F1B16] border border-slate-200/70 dark:border-white/10 flex items-center gap-3">
-                    <img
+                    <LoadingImage
                       src={custom.logoDataUrl}
                       alt="Pratinjau logo"
                       className="w-11 h-11 object-contain rounded-lg border border-slate-100 dark:border-white/10"

@@ -30,6 +30,7 @@ import {
   type DailyFieldReportRecord,
   type WeatherCondition,
 } from '../types/rabFieldOps';
+import { LoadingImage } from './LoadingImage';
 
 interface RabDailyReportModuleProps {
   projectName: string;
@@ -1257,7 +1258,7 @@ export const RabDailyReportModule: React.FC<RabDailyReportModuleProps> = ({
                   className="rounded-2xl overflow-hidden bg-white/80 dark:bg-[#0D110F]/70 border border-[#E4DFD5] dark:border-white/12"
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-200/70 dark:bg-slate-800/70">
-                    <img
+                    <LoadingImage
                       src={ph.dataUrl}
                       alt={ph.caption}
                       loading="lazy"

@@ -124,7 +124,8 @@ export function isValidCustomImageUrl(url: string): boolean {
 }
 
 export function subscribeCustomImages(
-  onChange: (map: Record<string, string>) => void
+  onChange: (map: Record<string, string>) => void,
+  onCloudSettled?: () => void
 ): () => void {
   // Cached custom image slots first (portrait, banner, offloaded project
   // photos): data URIs overflow localStorage, so IndexedDB is the durable
@@ -142,6 +143,7 @@ export function subscribeCustomImages(
       onSnapshot(
         colRef,
         (snap) => {
+          if (!snap.metadata.fromCache) onCloudSettled?.();
           const next: Record<string, string> = {};
           snap.forEach((d) => {
             const data = d.data() as Partial<CustomImageRecord>;

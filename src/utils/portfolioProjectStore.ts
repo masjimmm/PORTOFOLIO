@@ -419,7 +419,8 @@ function sanitizePerfMetrics(raw: unknown): PerformanceMetricItem[] | undefined 
 }
 
 export function subscribePublicPortfolioProjects(
-  onRecords: (records: PortfolioProjectRecord[]) => void
+  onRecords: (records: PortfolioProjectRecord[]) => void,
+  onCloudSettled?: () => void
 ): () => void {
   // Show Jimmy's real uploaded photos from the on-device cache first, so a
   // Firestore quota wall never swaps them for dummy seed photos.
@@ -442,6 +443,7 @@ export function subscribePublicPortfolioProjects(
       onSnapshot(
         q,
         (snap) => {
+          if (!snap.metadata.fromCache) onCloudSettled?.();
           const rows: PortfolioProjectRecord[] = snap.docs.map((d) => {
             const data = d.data();
             const updatedAtMs =

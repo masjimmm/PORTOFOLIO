@@ -204,7 +204,8 @@ export function toProjectGalleryPhoto(
 }
 
 export function subscribePublicPortfolioMedia(
-  onRecords: (records: CustomPortfolioMediaRecord[]) => void
+  onRecords: (records: CustomPortfolioMediaRecord[]) => void,
+  onCloudSettled?: () => void
 ): () => void {
   // Cached uploaded gallery photos first, so a Firestore quota wall does
   // not drop Jimmy's real project photos back to dummy seed images.
@@ -221,6 +222,7 @@ export function subscribePublicPortfolioMedia(
       onSnapshot(
         q,
         (snap) => {
+          if (!snap.metadata.fromCache) onCloudSettled?.();
           const rows: CustomPortfolioMediaRecord[] = snap.docs.map((d) => {
             const data = d.data();
             return {

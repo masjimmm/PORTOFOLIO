@@ -1,6 +1,7 @@
 import React from 'react';
 import { formatIdr } from '../data/rabAhspData';
 import type { RabExecutiveReportData, ReportVolumeRow } from '../utils/rabReportBuilder';
+import { LoadingImage } from './LoadingImage';
 
 function formatCompactRp(value: number): string {
   const abs = Math.abs(value);
@@ -868,7 +869,7 @@ export const VolumeSketchPreviewSvg: React.FC<{ row: ReportVolumeRow }> = ({ row
   if (row.sketchImageDataUrl) {
     return (
       <div className="w-24 h-16 max-h-[64px] rounded border border-slate-300 bg-white overflow-hidden flex items-center justify-center p-0.5">
-        <img
+        <LoadingImage
           src={row.sketchImageDataUrl}
           alt={`Sketsa ${row.name}`}
           className="object-contain w-full h-full max-h-[64px] rounded"
