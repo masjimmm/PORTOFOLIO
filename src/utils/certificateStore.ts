@@ -16,6 +16,13 @@ export type CertificateSlotId =
 
 export type CredentialCardKey = 'green_ottv' | 'bnsp' | 'facility';
 
+/**
+ * Status muat per slot. `ready` hanya setelah fetch slot itu selesai
+ * (termasuk hasil kosong dari server); selama `idle`/`loading` UI wajib
+ * menampilkan state memuat, bukan "belum diunggah".
+ */
+export type CertificateLoadStatus = 'idle' | 'loading' | 'ready' | 'error';
+
 export interface CertificateRecord {
   id: CertificateSlotId;
   cardKey: CredentialCardKey;
@@ -212,27 +219,82 @@ function applyCloudCertificate(
 
 /**
  * Ambil hanya 4 dokumen sertifikat (bukan seluruh koleksi customImages yang
- * juga berisi foto proyek). Dipanggil saat idle sebelum kartu diklik, jadi
- * modal tinggal menampilkan dokumen tanpa menunggu jaringan.
+ * juga berisi foto proyek). Setiap dokumen diteruskan ke UI begitu fetch-nya
+ * selesai sendiri-sendiri — klik dingin tidak lagi menunggu dokumen paling
+ * lambat dari keempatnya (dulu Promise.all menahan semuanya, sehingga modal
+ * sempat menampilkan "belum diunggah" padahal data masih dalam perjalanan).
+ *
+ * Fetch per slot di-dedupe: preload latar dan klik kartu yang bersamaan
+ * memakai promise yang sama, bukan dua unduhan data-URI yang sama.
  */
-export async function fetchCertificateRecords(): Promise<
-  Record<CertificateSlotId, CertificateRecord>
-> {
-  const merged = await loadCachedCertificates();
-  const snaps = await Promise.all(
-    CERTIFICATE_DEFINITIONS.map((def) => getDoc(doc(db, 'customImages', def.id)))
-  );
-  snaps.forEach((snap, idx) => {
+const certificateFetchInFlight = new Map<CertificateSlotId, Promise<CertificateRecord>>();
+
+/** Peta terakhir yang diketahui, agar simpan cache per slot tidak saling timpa. */
+let latestCertificates: Record<CertificateSlotId, CertificateRecord> | null = null;
+
+function rememberCertificates(
+  map: Record<CertificateSlotId, CertificateRecord>
+): Record<CertificateSlotId, CertificateRecord> {
+  latestCertificates = map;
+  return map;
+}
+
+export function fetchCertificateRecord(
+  slotId: CertificateSlotId
+): Promise<CertificateRecord> {
+  const existing = certificateFetchInFlight.get(slotId);
+  if (existing) return existing;
+  const promise = (async (): Promise<CertificateRecord> => {
+    const base = latestCertificates ?? (await loadCachedCertificates());
+    rememberCertificates(base);
+    const snap = await getDoc(doc(db, 'customImages', slotId));
+    const merged: Record<CertificateSlotId, CertificateRecord> = {
+      ...(latestCertificates ?? base),
+    };
     if (snap.exists()) {
-      applyCloudCertificate(
-        merged,
-        CERTIFICATE_DEFINITIONS[idx].id,
-        snap.data() as Partial<CustomImageRecord>
-      );
+      applyCloudCertificate(merged, slotId, snap.data() as Partial<CustomImageRecord>);
+    } else {
+      // Slot memang kosong di server: kosongkan juga salinan lokal agar UI
+      // berani menampilkan "belum diunggah" hanya pada keadaan ini.
+      merged[slotId] = { ...merged[slotId], imageUrl: '' };
+    }
+    rememberCertificates(merged);
+    saveLocalCertificates(merged);
+    return merged[slotId];
+  })();
+  certificateFetchInFlight.set(slotId, promise);
+  const clear = () => {
+    if (certificateFetchInFlight.get(slotId) === promise) {
+      certificateFetchInFlight.delete(slotId);
+    }
+  };
+  promise.then(clear, clear);
+  return promise;
+}
+
+export async function fetchCertificateRecords(
+  onEach?: (record: CertificateRecord) => void,
+  onError?: (slotId: CertificateSlotId, error: unknown) => void
+): Promise<Record<CertificateSlotId, CertificateRecord>> {
+  const cached = await loadCachedCertificates();
+  rememberCertificates(mergeSlimCertificates(cached, latestCertificates ?? undefined));
+  const results = await Promise.allSettled(
+    CERTIFICATE_DEFINITIONS.map((def) =>
+      fetchCertificateRecord(def.id).then((record) => {
+        onEach?.(record);
+        return record;
+      })
+    )
+  );
+  results.forEach((result, idx) => {
+    if (result.status === 'rejected') {
+      onError?.(CERTIFICATE_DEFINITIONS[idx].id, result.reason);
     }
   });
-  saveLocalCertificates(merged);
-  return merged;
+  if (results.every((r) => r.status === 'rejected')) {
+    throw (results[0] as PromiseRejectedResult).reason;
+  }
+  return latestCertificates ?? cached;
 }
 
 /** Dekode gambar dokumen di latar agar paint pertama modal tidak menunggu. */
@@ -241,16 +303,18 @@ export async function preloadCertificateImages(
 ): Promise<void> {
   if (typeof window === 'undefined') return;
   const urls = [...new Set(CERTIFICATE_DEFINITIONS.map((d) => map[d.id]?.imageUrl).filter(Boolean))];
-  for (const url of urls) {
-    try {
-      const img = new Image();
-      img.decoding = 'async';
-      img.src = url;
-      await img.decode();
-    } catch {
-      // Gambar tetap dimuat normal oleh <img> di modal bila dekode awal gagal.
-    }
-  }
+  await Promise.all(
+    urls.map(async (url) => {
+      try {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = url;
+        await img.decode();
+      } catch {
+        // Gambar tetap dimuat normal oleh <img> di modal bila dekode awal gagal.
+      }
+    })
+  );
 }
 
 /**
@@ -258,13 +322,20 @@ export async function preloadCertificateImages(
  * modal terbuka agar perubahan admin langsung terlihat.
  */
 export function subscribeCertificateRecords(
-  onChange: (map: Record<CertificateSlotId, CertificateRecord>) => void
+  onChange: (map: Record<CertificateSlotId, CertificateRecord>) => void,
+  baseMap?: Record<CertificateSlotId, CertificateRecord>
 ): () => void {
-  let merged = loadLocalCertificates();
+  // Mulai dari data yang sudah tampil di UI, bukan cache lokal yang bisa
+  // kosong (kuota localStorage) — emit kosong sesaat membuat dokumen yang
+  // sudah terlihat berkedip jadi "belum diunggah".
+  let merged: Record<CertificateSlotId, CertificateRecord> = baseMap
+    ? { ...baseMap }
+    : loadLocalCertificates();
   let cancelled = false;
   void loadCachedCertificates().then((cached) => {
     if (cancelled) return;
-    merged = cached;
+    merged = mergeSlimCertificates(merged, cached);
+    rememberCertificates(merged);
     onChange(merged);
   });
   const unsubs = CERTIFICATE_DEFINITIONS.map((def) =>
@@ -273,6 +344,7 @@ export function subscribeCertificateRecords(
       (snap) => {
         if (snap.exists()) {
           applyCloudCertificate(merged, def.id, snap.data() as Partial<CustomImageRecord>);
+          rememberCertificates(merged);
           saveLocalCertificates(merged);
           onChange({ ...merged });
         }

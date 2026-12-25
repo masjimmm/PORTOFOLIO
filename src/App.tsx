@@ -124,11 +124,13 @@ import {
   type PortfolioProjectRecord,
 } from './utils/portfolioProjectStore';
 import {
-  fetchCertificateRecords,
+  CERTIFICATE_DEFINITIONS,
+  fetchCertificateRecord,
   loadCachedCertificates,
   loadLocalCertificates,
   preloadCertificateImages,
   subscribeCertificateRecords,
+  type CertificateLoadStatus,
   type CertificateRecord,
   type CertificateSlotId,
 } from './utils/certificateStore';
@@ -387,65 +389,157 @@ function MainApp() {
     certId: 'cert_hki_ottv',
   });
 
-  // Dokumen sertifikat dimuat diam-diam sebelum kartu diklik: chunk modal +
-  // 4 dokumen Firestore + dekode gambar saat browser idle, supaya ketukan
-  // membuka dokumen nyaris seketika tanpa memberatkan layar pertama.
+  // Status muat per slot sertifikat. Modal hanya boleh menampilkan
+  // "belum diunggah" untuk slot berstatus ready tanpa gambar; selama
+  // idle/loading tampilkan state memuat, dan error ditampilkan apa adanya.
+  const [certificateStatus, setCertificateStatus] = useState<
+    Record<CertificateSlotId, CertificateLoadStatus>
+  >(() => {
+    const initial = {} as Record<CertificateSlotId, CertificateLoadStatus>;
+    for (const def of CERTIFICATE_DEFINITIONS) {
+      initial[def.id] = certificates[def.id]?.imageUrl ? 'ready' : 'idle';
+    }
+    return initial;
+  });
+  const certificateStatusRef = useRef(certificateStatus);
+  certificateStatusRef.current = certificateStatus;
+  const certificatesRef = useRef(certificates);
+  certificatesRef.current = certificates;
+
+  // Dokumen sertifikat dimuat diam-diam segera setelah menu Tentang tampil
+  // (bukan menunggu idle sampai 1,8 detik — klik dingin sebelumnya keburu
+  // membuka modal kosong). Chunk modal + 4 dokumen Firestore diambil
+  // paralel, tetapi tiap dokumen diteruskan ke UI begitu selesai sendiri,
+  // jadi dokumen yang diklik tidak menunggu tiga dokumen lainnya.
   const certificatePreloadStartedRef = useRef(false);
-  const preloadCertificates = useCallback(() => {
+  const preloadCertificates = useCallback((priorityId?: CertificateSlotId) => {
     preloadCertificateGalleryModal();
+    const applyRecord = (record: CertificateRecord) => {
+      setCertificates((prev) =>
+        prev[record.id]?.imageUrl === record.imageUrl &&
+        prev[record.id]?.title === record.title &&
+        prev[record.id]?.registrationNumber === record.registrationNumber
+          ? prev
+          : { ...prev, [record.id]: record }
+      );
+      setCertificateStatus((prev) =>
+        prev[record.id] === 'ready' ? prev : { ...prev, [record.id]: 'ready' }
+      );
+      if (record.imageUrl) {
+        void preloadCertificateImages({ [record.id]: record } as Record<
+          CertificateSlotId,
+          CertificateRecord
+        >);
+      }
+    };
+    const markLoading = (ids: CertificateSlotId[]) => {
+      setCertificateStatus((prev) => {
+        let changed = false;
+        const next = { ...prev };
+        for (const id of ids) {
+          if (next[id] === 'idle' || next[id] === 'error') {
+            next[id] = 'loading';
+            changed = true;
+          }
+        }
+        return changed ? next : prev;
+      });
+    };
+    const markError = (id: CertificateSlotId) => {
+      // Slot yang sudah punya gambar cache tetap ready; error hanya untuk
+      // slot yang benar-benar belum punya dokumen untuk ditampilkan.
+      if (certificatesRef.current[id]?.imageUrl) return;
+      setCertificateStatus((status) =>
+        status[id] === 'ready' ? status : { ...status, [id]: 'error' }
+      );
+    };
+
+    // Slot yang diketuk diprioritaskan dan fetch-nya di-dedupe dengan
+    // preload latar, jadi klik tidak memulai unduhan kedua.
+    if (priorityId && certificateStatusRef.current[priorityId] !== 'ready') {
+      markLoading([priorityId]);
+      void fetchCertificateRecord(priorityId).then(applyRecord, () =>
+        markError(priorityId)
+      );
+    }
     if (certificatePreloadStartedRef.current) return;
     certificatePreloadStartedRef.current = true;
+    markLoading(CERTIFICATE_DEFINITIONS.map((d) => d.id));
     void loadCachedCertificates()
       .then((cached) => {
-        setCertificates((prev) => {
-          const hasCachedImage = Object.values(cached).some((c) => c.imageUrl);
-          return hasCachedImage ? cached : prev;
-        });
-        return preloadCertificateImages(cached);
+        for (const def of CERTIFICATE_DEFINITIONS) {
+          if (cached[def.id]?.imageUrl) applyRecord(cached[def.id]);
+        }
       })
       .catch(() => undefined);
-    void fetchCertificateRecords()
-      .then((next) => {
-        setCertificates(next);
-        return preloadCertificateImages(next);
-      })
-      .catch(() => {
-        // Gagal preload (mis. kuota/offline): izinkan coba lagi saat diketuk,
-        // modal tetap terbuka seketika dengan salinan cache yang ada.
+    // Antrean berurutan, bukan 4 unduhan paralel: dokumen data-URI berbagi
+    // bandwidth yang sama, jadi paralel membuat dokumen pertama ikut lambat.
+    // Berurutan, dokumen kartu pertama siap jauh lebih cepat; ketukan pada
+    // kartu lain menyela antrean lewat jalur prioritas di atas (fetch-nya
+    // di-dedupe, jadi tidak ada unduhan ganda).
+    void (async () => {
+      let failures = 0;
+      for (const def of CERTIFICATE_DEFINITIONS) {
+        if (certificateStatusRef.current[def.id] === 'ready') continue;
+        try {
+          applyRecord(await fetchCertificateRecord(def.id));
+        } catch {
+          failures += 1;
+          markError(def.id);
+        }
+      }
+      if (failures === CERTIFICATE_DEFINITIONS.length) {
+        // Semua fetch gagal (mis. kuota/offline): izinkan coba lagi saat
+        // kartu berikutnya diketuk; cache yang ada tetap ditampilkan.
         certificatePreloadStartedRef.current = false;
-      });
+      }
+    })();
   }, []);
 
   useEffect(() => {
     if (activeTab !== 'home') return;
-    let idleId: number | undefined;
-    let timerId: number | undefined;
-    const start = () => preloadCertificates();
-    if (typeof window.requestIdleCallback === 'function') {
-      idleId = window.requestIdleCallback(start, { timeout: 1800 });
-    } else {
-      timerId = window.setTimeout(start, 900);
-    }
+    // Segera setelah paint pertama menu Tentang, tanpa menunggu idle:
+    // layar pertama sudah terlukis, preload berjalan di latar selagi
+    // pengunjung membaca dan menggulir ke kartu sertifikat.
+    let rafId = 0;
+    let timerId = 0;
+    rafId = window.requestAnimationFrame(() => {
+      timerId = window.setTimeout(() => preloadCertificates(), 60);
+    });
     return () => {
-      if (idleId !== undefined && typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(idleId);
-      }
-      if (timerId !== undefined) window.clearTimeout(timerId);
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
     };
   }, [activeTab, preloadCertificates]);
 
-  // Saat modal terbuka, langganan terarah 4 dokumen menjaga data tetap segar.
+  // Langganan real-time 4 dokumen hanya dimulai setelah fetch awal selesai,
+  // agar tidak berebut jaringan dengan unduhan pertama saat klik dingin.
+  const allCertificatesReady = CERTIFICATE_DEFINITIONS.every(
+    (def) => certificateStatus[def.id] === 'ready'
+  );
   useEffect(() => {
-    if (!certModalState.open) return;
+    if (!certModalState.open || !allCertificatesReady) return;
     const unsub = subscribeCertificateRecords((next) => {
-      setCertificates(next);
-    });
+      setCertificates((prev) => {
+        const merged = { ...prev };
+        for (const def of CERTIFICATE_DEFINITIONS) {
+          // Jangan kosongkan dokumen yang sudah tampil oleh emit cache lama.
+          if (next[def.id]?.imageUrl || !prev[def.id]?.imageUrl) {
+            merged[def.id] = next[def.id];
+          }
+        }
+        return merged;
+      });
+    }, certificates);
     return () => unsub();
-  }, [certModalState.open]);
+    // certificates sengaja tidak jadi dependensi: langganan memakai basis
+    // saat dimulai dan emit berikutnya membawa data cloud terbaru.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [certModalState.open, allCertificatesReady]);
 
   const openCertificate = useCallback(
     (certId: CertificateSlotId, mode: 'preview' | 'manage' = 'preview') => {
-      preloadCertificates();
+      preloadCertificates(certId);
       setCertModalState({ open: true, mode, certId });
     },
     [preloadCertificates]
@@ -1740,9 +1834,9 @@ function MainApp() {
                               whileTap={{ scale: 0.98 }}
                               transition={{ type: 'spring', stiffness: 320, damping: 22, mass: 0.7 }}
                               onMouseMove={handleGlassSpecularMove}
-                              onPointerDown={preloadCertificates}
-                              onMouseEnter={preloadCertificates}
-                              onFocus={preloadCertificates}
+                              onPointerDown={() => preloadCertificates(certId)}
+                              onMouseEnter={() => preloadCertificates(certId)}
+                              onFocus={() => preloadCertificates(certId)}
                               onClick={() => openCertificate(certId)}
                               className="group ios-glass-card glass-specular-sweep relative overflow-hidden w-full h-full min-h-0 rounded-xl p-3.5 sm:p-4 pl-4 sm:pl-5 text-left flex flex-col gap-3 cursor-pointer border-2 border-[#10B981]/50 dark:border-[#34D399]/45 bg-gradient-to-br from-[#ECFDF5]/95 via-white/90 to-[#D1FAE5]/70 dark:from-[#0B2A1F]/95 dark:via-[#0F1C16]/90 dark:to-[#064E3B]/55 shadow-[0_10px_26px_-12px_rgba(16,185,129,0.45)] hover:border-[#059669] dark:hover:border-[#34D399] hover:shadow-[0_16px_34px_-10px_rgba(16,185,129,0.5)] active:border-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2 transition-[border-color,box-shadow,background-color] before:absolute before:inset-y-0 before:left-0 before:w-1.5 before:bg-gradient-to-b before:from-[#34D399] before:to-[#064E3B]"
                             >
@@ -2291,6 +2385,8 @@ function MainApp() {
             initialMode={certModalState.mode}
             initialCertId={certModalState.certId}
             certificates={certificates}
+            certificateStatus={certificateStatus}
+            onRetryCertificate={(certId) => preloadCertificates(certId)}
             isAdmin={Boolean(authReady && isVerifiedAdmin)}
             adminEmail={authReady && isVerifiedAdmin ? user?.email || null : null}
             onUpdateCertificates={setCertificates}

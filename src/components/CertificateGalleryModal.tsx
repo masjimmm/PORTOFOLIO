@@ -22,6 +22,7 @@ import {
   compressCertificateImage,
   persistCertificateRecord,
   removeCertificateEvidence,
+  type CertificateLoadStatus,
   type CertificateRecord,
   type CertificateSlotId,
 } from '../utils/certificateStore';
@@ -31,6 +32,8 @@ export interface CertificateGalleryModalProps {
   initialMode: 'preview' | 'manage';
   initialCertId: CertificateSlotId;
   certificates: Record<CertificateSlotId, CertificateRecord>;
+  certificateStatus?: Record<CertificateSlotId, CertificateLoadStatus>;
+  onRetryCertificate?: (certId: CertificateSlotId) => void;
   isAdmin: boolean;
   adminEmail: string | null;
   onUpdateCertificates: (next: Record<CertificateSlotId, CertificateRecord>) => void;
@@ -49,6 +52,8 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
   initialMode,
   initialCertId,
   certificates,
+  certificateStatus,
+  onRetryCertificate,
   isAdmin,
   adminEmail,
   onUpdateCertificates,
@@ -77,7 +82,11 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
   const [busySlot, setBusySlot] = useState<CertificateSlotId | null>(null);
   const [slotErrors, setSlotErrors] = useState<Partial<Record<CertificateSlotId, string>>>({});
 
-  // Sync initial props when opened
+  // Sync initial props when opened. `certificates` sengaja bukan dependensi:
+  // dokumen yang masuk satu per satu saat preload tidak boleh me-reset draf
+  // admin yang sedang diketik.
+  const certificatesRef = React.useRef(certificates);
+  certificatesRef.current = certificates;
   useEffect(() => {
     if (!open) return;
     setMode(initialMode === 'manage' && isAdmin ? 'manage' : 'preview');
@@ -85,7 +94,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
     setZoomed(false);
     const nextDrafts = {} as Record<CertificateSlotId, SlotDraft>;
     for (const def of CERTIFICATE_DEFINITIONS) {
-      const c = certificates[def.id];
+      const c = certificatesRef.current[def.id];
       nextDrafts[def.id] = {
         title: c.title,
         registrationNumber: c.registrationNumber,
@@ -94,7 +103,28 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
     }
     setDrafts(nextDrafts);
     setSlotErrors({});
-  }, [open, initialMode, initialCertId, isAdmin, certificates]);
+  }, [open, initialMode, initialCertId, isAdmin]);
+
+  // Dokumen yang baru selesai dimuat mengisi draf kosongnya saja.
+  useEffect(() => {
+    if (!open) return;
+    setDrafts((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const def of CERTIFICATE_DEFINITIONS) {
+        const c = certificates[def.id];
+        if (c.imageUrl && !prev[def.id].imageUrl) {
+          next[def.id] = {
+            title: prev[def.id].title || c.title,
+            registrationNumber: prev[def.id].registrationNumber || c.registrationNumber,
+            imageUrl: c.imageUrl,
+          };
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [open, certificates]);
 
   // Keyboard navigation (Escape, Left, Right)
   useEffect(() => {
@@ -123,7 +153,16 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
 
   if (!open || typeof document === 'undefined') return null;
 
+  const selectCertificate = (id: CertificateSlotId) => {
+    setActiveId(id);
+    setZoomed(false);
+    // Dokumen yang dipilih menyela antrean preload agar tampil duluan.
+    if (!certificates[id]?.imageUrl) onRetryCertificate?.(id);
+  };
+
   const activeCert = certificates[activeId];
+  const activeStatus: CertificateLoadStatus =
+    certificateStatus?.[activeId] ?? (activeCert.imageUrl ? 'ready' : 'loading');
   const activeIndex = CERTIFICATE_DEFINITIONS.findIndex((d) => d.id === activeId);
   const uploadedCount = CERTIFICATE_DEFINITIONS.filter(
     (d) => Boolean(certificates[d.id]?.imageUrl)
@@ -297,10 +336,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                   <button
                     key={def.id}
                     type="button"
-                    onClick={() => {
-                      setActiveId(def.id);
-                      setZoomed(false);
-                    }}
+                    onClick={() => selectCertificate(def.id)}
                     className={`px-3 py-1.5 rounded-xl border text-left text-xs font-semibold transition-colors shrink-0 inline-flex items-center gap-2 cursor-pointer ${
                       isSelected
                         ? 'bg-[#064E3B] text-white border-[#064E3B] shadow-xs'
@@ -311,9 +347,12 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                       className={`w-2 h-2 rounded-full shrink-0 ${
                         hasImg
                           ? 'bg-[#34D399]'
-                          : isSelected
-                          ? 'bg-white/40'
-                          : 'bg-slate-300 dark:bg-slate-600'
+                          : certificateStatus?.[def.id] === 'loading' ||
+                              certificateStatus?.[def.id] === 'idle'
+                            ? 'bg-amber-400 animate-pulse'
+                            : isSelected
+                              ? 'bg-white/40'
+                              : 'bg-slate-300 dark:bg-slate-600'
                       }`}
                     />
                     <span>
@@ -408,6 +447,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                       src={activeCert.imageUrl}
                       alt={activeCert.title}
                       decoding="async"
+                      fetchPriority="high"
                       referrerPolicy="no-referrer"
                       className={`rounded-xl shadow-lg border border-white/80 dark:border-white/15 bg-white transition-transform duration-200 ${
                         zoomed
@@ -415,6 +455,49 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                           : 'max-h-[460px] w-auto max-w-full object-contain'
                       }`}
                     />
+                  ) : activeStatus === 'loading' || activeStatus === 'idle' ? (
+                    <div
+                      role="status"
+                      aria-label="Memuat dokumen sertifikat"
+                      className="w-full max-w-md text-center space-y-4 py-10 px-4"
+                    >
+                      <Loader2 className="w-9 h-9 mx-auto text-[#059669] dark:text-[#34D399] animate-spin" />
+                      <div className="space-y-1">
+                        <p className="text-sm font-bold text-[#171B18] dark:text-[#EEF1EF]">
+                          Memuat dokumen sertifikat...
+                        </p>
+                        <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
+                          Dokumen asli sedang diambil, mohon tunggu sebentar.
+                        </p>
+                      </div>
+                      <div className="space-y-2" aria-hidden="true">
+                        <div className="h-3 rounded-full bg-[#10B981]/15 animate-pulse" />
+                        <div className="h-3 w-2/3 mx-auto rounded-full bg-[#10B981]/15 animate-pulse" />
+                        <div className="h-3 w-1/2 mx-auto rounded-full bg-[#10B981]/15 animate-pulse" />
+                      </div>
+                    </div>
+                  ) : activeStatus === 'error' ? (
+                    <div className="max-w-md text-center space-y-3 py-8 px-4">
+                      <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300/60 flex items-center justify-center text-amber-600 dark:text-amber-300">
+                        <ShieldCheck className="w-7 h-7" />
+                      </div>
+                      <p className="text-sm font-bold text-[#171B18] dark:text-[#EEF1EF]">
+                        Dokumen belum dapat dimuat
+                      </p>
+                      <p className="text-xs text-[#647068] dark:text-[#8E9B93] leading-relaxed">
+                        Koneksi atau layanan data sedang bermasalah. Dokumennya
+                        tidak hilang — coba muat lagi.
+                      </p>
+                      {onRetryCertificate && (
+                        <button
+                          type="button"
+                          onClick={() => onRetryCertificate(activeId)}
+                          className="px-4 py-2 rounded-xl bg-[#064E3B] hover:bg-[#047857] text-white text-xs font-semibold cursor-pointer"
+                        >
+                          Coba lagi
+                        </button>
+                      )}
+                    </div>
                   ) : (
                     <div className="max-w-md text-center space-y-3 py-8 px-4">
                       <div className="w-14 h-14 mx-auto rounded-2xl bg-[#ECFDF5] dark:bg-[#064E3B]/45 border border-[#10B981]/30 flex items-center justify-center text-[#064E3B] dark:text-[#34D399]">
@@ -464,10 +547,7 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                     <button
                       key={def.id}
                       type="button"
-                      onClick={() => {
-                        setActiveId(def.id);
-                        setZoomed(false);
-                      }}
+                      onClick={() => selectCertificate(def.id)}
                       className={`text-left rounded-xl p-3 border transition-colors cursor-pointer space-y-1.5 ${
                         isSelected
                           ? 'bg-[#ECFDF5] dark:bg-[#064E3B]/35 border-[#10B981] dark:border-[#34D399]'
@@ -480,6 +560,9 @@ export const CertificateGalleryModal: React.FC<CertificateGalleryModalProps> = (
                         </span>
                         {rec.imageUrl ? (
                           <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981] shrink-0" />
+                        ) : certificateStatus?.[def.id] === 'loading' ||
+                          certificateStatus?.[def.id] === 'idle' ? (
+                          <Loader2 className="w-3.5 h-3.5 text-amber-500 animate-spin shrink-0" />
                         ) : null}
                       </div>
                       <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] whitespace-normal break-words leading-snug">
