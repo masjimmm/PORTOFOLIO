@@ -24,11 +24,14 @@ import {
   ChevronDown,
   ChevronRight,
   ChevronUp,
+  Download,
+  Eye,
   FileBadge2,
   Home,
   Layers,
   LayoutGrid,
   Leaf,
+  Lock,
   MapPin,
   Moon,
   Settings2,
@@ -741,6 +744,58 @@ function MainApp() {
     }
     toastTimerRef.current = window.setTimeout(() => setToast(null), 4200);
   }, []);
+
+  // CV hanya untuk pengguna yang sudah masuk akun. PDF tidak pernah jadi
+  // aset publik: server memeriksa ID token Firebase sebelum menyajikannya.
+  const [cvLoading, setCvLoading] = useState<'view' | 'download' | null>(null);
+  const handleCvAccess = useCallback(
+    async (mode: 'view' | 'download') => {
+      if (!user) {
+        setAuthModalTab('login');
+        setAuthModalOpen(true);
+        showToast(
+          'CV untuk yang sudah masuk akun',
+          'Masuk atau daftar dulu, lalu klik Lihat CV lagi.'
+        );
+        return;
+      }
+      if (cvLoading) return;
+      setCvLoading(mode);
+      // Buka tab kosong lebih dulu agar tidak diblokir popup blocker;
+      // isinya diganti blob PDF setelah server memverifikasi token.
+      const viewWindow = mode === 'view' ? window.open('', '_blank') : null;
+      try {
+        const idToken = await user.getIdToken();
+        const res = await fetch(`/api/cv${mode === 'download' ? '?download=1' : ''}`, {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        if (!res.ok) throw new Error(`cv-${res.status}`);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        if (mode === 'view') {
+          if (viewWindow) {
+            viewWindow.location.href = blobUrl;
+          } else {
+            window.location.href = blobUrl;
+          }
+        } else {
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = 'Jimmy-Juan-CV.pdf';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        }
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
+      } catch {
+        viewWindow?.close();
+        showToast('CV belum bisa dimuat', 'Coba lagi sebentar, atau masuk ulang ke akunmu.');
+      } finally {
+        setCvLoading(null);
+      }
+    },
+    [user, cvLoading, showToast]
+  );
 
   useEffect(() => {
     return () => {
@@ -1890,6 +1945,36 @@ function MainApp() {
                           </button>
                         )}
                       </div>
+                    </div>
+
+                    {/* CV — hanya bisa dibuka setelah masuk akun */}
+                    <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                      <button
+                        type="button"
+                        onClick={() => void handleCvAccess('view')}
+                        disabled={cvLoading !== null}
+                        aria-label="Lihat CV Jimmy Juan"
+                        className="glass-specular-sweep px-5 sm:px-6 py-3 rounded-xl bg-gradient-to-r from-[#064E3B] via-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#34D399] dark:from-[#10B981] dark:to-[#34D399] text-white dark:text-[#041A12] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all whitespace-nowrap cursor-pointer shadow-[0_8px_22px_-6px_rgba(16,185,129,0.55)] disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2"
+                      >
+                        <Eye className="w-4 h-4 shrink-0" />
+                        <span>{cvLoading === 'view' ? 'Memuat CV…' : 'Lihat CV'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleCvAccess('download')}
+                        disabled={cvLoading !== null}
+                        aria-label="Unduh CV Jimmy Juan"
+                        className="glass-specular-sweep px-5 py-3 rounded-xl border border-[#10B981]/40 dark:border-[#34D399]/40 bg-white/85 dark:bg-[#0F1C16]/85 hover:border-[#34D399] text-xs sm:text-sm font-semibold text-[#064E3B] dark:text-[#D1FAE5] hover:text-[#047857] dark:hover:text-[#34D399] transition-colors whitespace-nowrap inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-wait focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#10B981] focus-visible:ring-offset-2"
+                      >
+                        <Download className="w-4 h-4 shrink-0" />
+                        <span>{cvLoading === 'download' ? 'Mengunduh…' : 'Unduh CV'}</span>
+                      </button>
+                      {!user && (
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#515C55] dark:text-[#96A39B]">
+                          <Lock className="w-3.5 h-3.5 text-[#10B981] dark:text-[#34D399] shrink-0" />
+                          <span>Masuk akun dulu untuk melihat CV</span>
+                        </span>
+                      )}
                     </div>
 
                     {/* Interactive 3-Column Credentials & Certification Bar (Flexible Height, Non-Clipped, Click to Preview) */}
