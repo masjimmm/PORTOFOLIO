@@ -107,6 +107,46 @@ export function normalizePortfolioLocation(title: unknown, val: unknown): string
 // image ("Tampak Udara Sisi dan Atap"). Older Firestore/cache records can
 // still contain that slide, so filter it on every read/write path; the
 // first and third images remain and counts renumber from the filtered list.
+function normalizeSlideIdentity(value: unknown): string {
+  return String(value || '')
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function isDeletedGrabaganSlide(slide: {
+  id?: unknown;
+  stageLabel?: unknown;
+  stageLabelEn?: unknown;
+  caption?: unknown;
+  captionEn?: unknown;
+  url?: unknown;
+  imageUrl?: unknown;
+  fileName?: unknown;
+}): boolean {
+  const id = normalizeSlideIdentity(slide.id);
+  const label = normalizeSlideIdentity(
+    `${slide.stageLabel || ''} ${slide.stageLabelEn || ''}`
+  );
+  const caption = normalizeSlideIdentity(
+    `${slide.caption || ''} ${slide.captionEn || ''}`
+  );
+  const source = normalizeSlideIdentity(
+    `${slide.url || ''} ${slide.imageUrl || ''} ${slide.fileName || ''}`
+  );
+  const labelTokens = new Set(label.split(' ').filter(Boolean));
+  return (
+    id === 'p14 udara 2' ||
+    label.includes('tampak udara sisi dan atap') ||
+    label.includes('aerial side and roof') ||
+    (labelTokens.has('udara') && labelTokens.has('sisi') && labelTokens.has('atap')) ||
+    caption.startsWith('tampak udara sisi dan atap') ||
+    source.includes('pabrik kayu grabagan tampak udara sisi') ||
+    source.includes('grabagan tampak udara sisi atap')
+  );
+}
+
 export function removeDeletedPortfolioSlides(
   projectId: number,
   title: unknown,
@@ -114,17 +154,9 @@ export function removeDeletedPortfolioSlides(
 ): ProjectGalleryPhoto[] | undefined {
   if (!gallery) return gallery;
   const isGrabagan =
-    projectId === 14 ||
-    (typeof title === 'string' && title.toLowerCase().includes('grabag'));
+    projectId === 14 || normalizeSlideIdentity(title).includes('grabag');
   if (!isGrabagan) return gallery;
-  return gallery.filter((slide) => {
-    const label = `${slide.stageLabel || ''} ${slide.stageLabelEn || ''}`.toLowerCase();
-    return !(
-      slide.id === 'p14-udara-2' ||
-      label.includes('tampak udara sisi dan atap') ||
-      label.includes('aerial side and roof view')
-    );
-  });
+  return gallery.filter((slide) => !isDeletedGrabaganSlide(slide));
 }
 
 export interface PortfolioProjectRecord {

@@ -37,6 +37,7 @@ import {
   normalizePortfolioStatus,
   PORTFOLIO_CATEGORY_SUGGESTIONS,
   PORTFOLIO_STATUSES,
+  removeDeletedPortfolioSlides,
 } from '../utils/portfolioProjectStore';
 import { AdminImageEditTrigger, useCustomImages } from './AdminEditableImage';
 import { ImageLoadingSkeleton, LoadingImage } from './LoadingImage';
@@ -252,9 +253,14 @@ function deriveDefaultPerformanceEvaluation(project: PortfolioProject): {
 
 function buildEditableDraft(project: PortfolioProject): PortfolioProject {
   const defaultPerf = deriveDefaultPerformanceEvaluation(project);
+  const keptGallery = removeDeletedPortfolioSlides(
+    project.id,
+    project.title,
+    project.gallery
+  );
   const initialGallery: ProjectGalleryPhoto[] =
-    project.gallery && project.gallery.length > 0
-      ? project.gallery.map((g) => ({
+    keptGallery && keptGallery.length > 0
+      ? keptGallery.map((g) => ({
           ...g,
           url: sanitizePhotoUrl(g.url),
           categoryLabel:
@@ -430,7 +436,12 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
 
   const allPhotos = useMemo(() => {
     if (!activeData) return [];
-    if (activeData.gallery && activeData.gallery.length > 0) return activeData.gallery;
+    const keptGallery = removeDeletedPortfolioSlides(
+      activeData.id,
+      activeData.title,
+      activeData.gallery
+    );
+    if (keptGallery && keptGallery.length > 0) return keptGallery;
     if (sanitizePhotoUrl(activeData.image)) {
       return [
         {

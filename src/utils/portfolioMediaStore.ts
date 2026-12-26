@@ -12,6 +12,7 @@ import {
 import type { ProjectGalleryPhoto, ProjectPhotoPhase } from '../data/sniData';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { idbCacheGet, idbCacheSet, subscribeWithRetry } from './idbCache';
+import { isDeletedGrabaganSlide } from './portfolioProjectStore';
 
 const MEDIA_CACHE_KEY = 'jj_portfolio_media_cache_v1';
 
@@ -26,6 +27,14 @@ export interface CustomPortfolioMediaRecord {
   fileName: string;
   takenDate: string;
   createdAtIso?: string;
+}
+
+function removeDeletedMediaRecords(
+  records: CustomPortfolioMediaRecord[]
+): CustomPortfolioMediaRecord[] {
+  return records.filter(
+    (rec) => !(String(rec.projectId) === '14' && isDeletedGrabaganSlide(rec))
+  );
 }
 
 const PREVIEW_CACHE_KEY = 'jj_portfolio_media_previews_v1';
@@ -152,7 +161,9 @@ export function loadGuestPortfolioMedia(): CustomPortfolioMediaRecord[] {
     const raw = localStorage.getItem(GUEST_RECORDS_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as CustomPortfolioMediaRecord[]) : [];
+    return Array.isArray(parsed)
+      ? removeDeletedMediaRecords(parsed as CustomPortfolioMediaRecord[])
+      : [];
   } catch {
     return [];
   }
@@ -160,7 +171,10 @@ export function loadGuestPortfolioMedia(): CustomPortfolioMediaRecord[] {
 
 export function saveGuestPortfolioMedia(records: CustomPortfolioMediaRecord[]): void {
   try {
-    localStorage.setItem(GUEST_RECORDS_KEY, JSON.stringify(records));
+    localStorage.setItem(
+      GUEST_RECORDS_KEY,
+      JSON.stringify(removeDeletedMediaRecords(records))
+    );
   } catch {
     // ignore
   }
@@ -213,7 +227,7 @@ export function subscribePublicPortfolioMedia(
   void idbCacheGet<CustomPortfolioMediaRecord[]>(MEDIA_CACHE_KEY).then((cached) => {
     if (Array.isArray(cached) && cached.length > 0) {
       emittedCache = true;
-      onRecords(cached);
+      onRecords(removeDeletedMediaRecords(cached));
     }
   });
   const q = query(collection(db, 'portfolioMedia'), orderBy('createdAt', 'desc'), limit(150));
@@ -242,9 +256,10 @@ export function subscribePublicPortfolioMedia(
               takenDate: String(data.takenDate || ''),
             };
           });
-          if (rows.length > 0) void idbCacheSet(MEDIA_CACHE_KEY, rows);
+          const keptRows = removeDeletedMediaRecords(rows);
+          if (keptRows.length > 0) void idbCacheSet(MEDIA_CACHE_KEY, keptRows);
           // Never let an empty snapshot wipe cached real photos.
-          if (rows.length > 0 || !emittedCache) onRecords(rows);
+          if (keptRows.length > 0 || !emittedCache) onRecords(keptRows);
         },
         onError
       ),
