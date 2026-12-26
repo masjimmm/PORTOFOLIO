@@ -1068,7 +1068,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
               />
             </div>
           ) : (
-            <div className="space-y-0.5 min-w-0 flex-1">
+            <div className="w-full min-w-0 space-y-0.5 sm:w-auto sm:flex-1">
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#647068] dark:text-[#8E9B93]">
                 <span className="font-mono-data uppercase tracking-wider text-[#1E5643] dark:text-[#34D399] font-semibold">
                   {activeData.category}
@@ -1083,7 +1083,7 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
               </div>
               <h2
                 id="proj-gallery-title"
-                className="font-serif-display text-2xl sm:text-3xl font-semibold text-[#171B18] dark:text-[#EEF1EF] tracking-tight leading-tight truncate"
+                className="break-words font-serif-display text-2xl sm:text-3xl font-semibold text-[#171B18] dark:text-[#EEF1EF] tracking-tight leading-tight"
               >
                 {activeData.title}
               </h2>
@@ -1524,18 +1524,18 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                   ) : (
                     <div className="rounded-2xl bg-white dark:bg-[#141A17] border border-[#E4DFD5] dark:border-[#242D28] p-4 space-y-1.5 shadow-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                           <span className={`font-semibold ${phaseToneClass(currentPhoto.phase)}`}>
                             {slideCategoryText(currentPhoto)}
                           </span>
                           <span aria-hidden="true" className="text-[#8E9B93]">
                             ·
                           </span>
-                          <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                          <span className="min-w-0 break-words font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                             {isEn ? currentPhoto.stageLabelEn : currentPhoto.stageLabel}
                           </span>
                         </div>
-                        <span className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
+                        <span className="shrink-0 whitespace-nowrap font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
                           {currentPhoto.takenDate}
                         </span>
                       </div>
@@ -1579,10 +1579,10 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                                 />
                               </div>
                               <div className="px-2.5 py-1.5 space-y-0.5">
-                                <p className="text-[10.5px] font-medium text-[#171B18] dark:text-[#EEF1EF] truncate">
+                                <p className="break-words text-[10.5px] font-medium leading-snug text-[#171B18] dark:text-[#EEF1EF]">
                                   {isEn ? photo.stageLabelEn : photo.stageLabel}
                                 </p>
-                                <p className="font-mono-data text-[9.5px] text-[#647068] dark:text-[#8E9B93] truncate">
+                                <p className="break-words font-mono-data text-[9.5px] leading-snug text-[#647068] dark:text-[#8E9B93]">
                                   {String(idx + 1).padStart(2, '0')} ·{' '}
                                   {photo.categoryLabel ||
                                     (photo.phase === 'construction' ? 'Konstruksi' : 'Render')}
@@ -1624,14 +1624,14 @@ export const ProjectPhotoGalleryModal: React.FC<ProjectPhotoGalleryModalProps> =
                 <div className="space-y-6">
                   {visiblePhotos.map((photo, idx) => (
                     <figure key={photo.id} className="space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                      <div className="flex items-start justify-between gap-3 text-xs">
+                        <span className="min-w-0 flex-1 break-words font-semibold leading-relaxed text-[#171B18] dark:text-[#EEF1EF]">
                           <span className="font-mono-data text-[#1E5643] dark:text-[#34D399] mr-1.5">
                             {String(idx + 1).padStart(2, '0')}.
                           </span>
                           {isEn ? photo.stageLabelEn : photo.stageLabel}
                         </span>
-                        <span className="font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
+                        <span className="shrink-0 whitespace-nowrap pt-0.5 text-right font-mono-data text-[11px] text-[#647068] dark:text-[#8E9B93]">
                           {photo.takenDate}
                         </span>
                       </div>

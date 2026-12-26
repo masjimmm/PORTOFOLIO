@@ -78,8 +78,16 @@ export function normalizePortfolioLocation(title: unknown, val: unknown): string
     return 'Kab. Demak, Jawa Tengah';
   if (hay.includes('ruko platinum') || hay.includes('arifin ahmad') || hay.includes('pekanbaru'))
     return 'Kota Pekanbaru, Riau';
-  if (hay.includes('grabagan') || hay.includes('purworejo'))
-    return 'Kab. Purworejo, Jawa Tengah';
+  // Jimmy correction 2026-12-26: Pabrik Kayu Grabagan is in Grabag,
+  // Kabupaten Magelang. This also repairs older cloud/cache records that
+  // still carry the wrong Purworejo location for this project.
+  if (
+    hay.includes('grabag') ||
+    hay.includes('magelang') ||
+    (hay.includes('pabrik kayu') && hay.includes('purworejo'))
+  )
+    return 'Kab. Magelang, Jawa Tengah';
+  if (hay.includes('purworejo')) return 'Kab. Purworejo, Jawa Tengah';
   if (hay.includes('purwokerto') || hay.includes('banyumas'))
     return 'Kab. Banyumas, Jawa Tengah';
   if (hay.includes('pekalongan')) return 'Kota Pekalongan, Jawa Tengah';
@@ -93,6 +101,30 @@ export function normalizePortfolioLocation(title: unknown, val: unknown): string
   if (hay.includes('jakarta')) return 'DKI Jakarta';
   if (/^(kota|kab\.)\s+.+,\s*.+$/i.test(raw)) return raw.slice(0, 120);
   return (raw || 'Indonesia').slice(0, 120);
+}
+
+// Jimmy asked on 2026-12-26 to delete the second Pabrik Kayu Grabagan
+// image ("Tampak Udara Sisi dan Atap"). Older Firestore/cache records can
+// still contain that slide, so filter it on every read/write path; the
+// first and third images remain and counts renumber from the filtered list.
+export function removeDeletedPortfolioSlides(
+  projectId: number,
+  title: unknown,
+  gallery: ProjectGalleryPhoto[] | undefined
+): ProjectGalleryPhoto[] | undefined {
+  if (!gallery) return gallery;
+  const isGrabagan =
+    projectId === 14 ||
+    (typeof title === 'string' && title.toLowerCase().includes('grabag'));
+  if (!isGrabagan) return gallery;
+  return gallery.filter((slide) => {
+    const label = `${slide.stageLabel || ''} ${slide.stageLabelEn || ''}`.toLowerCase();
+    return !(
+      slide.id === 'p14-udara-2' ||
+      label.includes('tampak udara sisi dan atap') ||
+      label.includes('aerial side and roof view')
+    );
+  });
 }
 
 export interface PortfolioProjectRecord {
@@ -223,6 +255,7 @@ export function loadLocalPortfolioProjects(): PortfolioProjectRecord[] {
       ...rec,
       category: resolvePortfolioCategory(rec.title || '', rec.category),
       location: normalizePortfolioLocation(rec.title || '', rec.location),
+      gallery: removeDeletedPortfolioSlides(rec.projectId, rec.title, rec.gallery),
     }));
   } catch {
     return [];
@@ -433,6 +466,7 @@ export function subscribePublicPortfolioProjects(
             ...rec,
             category: resolvePortfolioCategory(rec.title || '', rec.category),
             location: normalizePortfolioLocation(rec.title || '', rec.location),
+            gallery: removeDeletedPortfolioSlides(rec.projectId, rec.title, rec.gallery),
           }))
       );
     }
@@ -455,7 +489,11 @@ export function subscribePublicPortfolioProjects(
               data.updatedAt && typeof data.updatedAt.toMillis === 'function'
                 ? data.updatedAt.toMillis()
                 : Date.now();
-            const parsedGallery = sanitizeGallerySlides(data.gallery, 950000);
+            const parsedGallery = removeDeletedPortfolioSlides(
+              Number(data.projectId) || 0,
+              String(data.title || ''),
+              sanitizeGallerySlides(data.gallery, 950000)
+            );
             const parsedGreenSpecs = sanitizeGreenSpecs(data.greenSpecs);
             const parsedMetrics = sanitizePerfMetrics(data.performanceMetrics);
             return {
@@ -523,7 +561,11 @@ export async function saveCloudPortfolioProject(
   const docId = makeProjectDocId(record.projectId);
   const path = `portfolioProjects/${docId}`;
   const offloadSlides: Array<{ id: string; url: string; stageLabel: string }> = [];
-  const cloudGallery = sanitizeGallerySlides(record.gallery, 640000, offloadSlides);
+  const cloudGallery = removeDeletedPortfolioSlides(
+    record.projectId,
+    record.title,
+    sanitizeGallerySlides(record.gallery, 640000, offloadSlides)
+  );
 
   // Offload any overflow slide images into /customImages/portfolio-photo-${id}
   if (offloadSlides.length > 0 && adminEmail) {
@@ -646,11 +688,16 @@ export async function restoreCloudBuiltInProject(projectId: number): Promise<voi
 export function buildPortfolioProjectFromRecord(
   record: PortfolioProjectRecord
 ): PortfolioProject {
-  const firstSlideUrl = sanitizePhotoUrl(record.gallery?.[0]?.url);
+  const keptGallery = removeDeletedPortfolioSlides(
+    record.projectId,
+    record.title,
+    record.gallery
+  );
+  const firstSlideUrl = sanitizePhotoUrl(keptGallery?.[0]?.url);
   const coverUrl = firstSlideUrl || sanitizePhotoUrl(record.coverImageUrl);
   const gallery: ProjectGalleryPhoto[] =
-    record.gallery && record.gallery.length > 0
-      ? record.gallery.map((g) => ({ ...g, url: sanitizePhotoUrl(g.url) }))
+    keptGallery && keptGallery.length > 0
+      ? keptGallery.map((g) => ({ ...g, url: sanitizePhotoUrl(g.url) }))
       : coverUrl
         ? [
           {

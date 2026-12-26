@@ -50,6 +50,7 @@ import {
   normalizePortfolioLocation,
   normalizePortfolioStatus,
   PORTFOLIO_CATEGORY_SUGGESTIONS,
+  removeDeletedPortfolioSlides,
   PORTFOLIO_STATUSES,
   saveCloudPortfolioProject,
   saveLocalHiddenProjectIds,
@@ -433,7 +434,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     // visible only when Jimmy has input a photo into that exact slot
     // (portfolio-photo-* override); otherwise the photo area is hidden.
     const keepRealPhotos = (proj: PortfolioProject): PortfolioProject => {
-      const gallery = (proj.gallery || [])
+      const gallery = (removeDeletedPortfolioSlides(proj.id, proj.title, proj.gallery) || [])
         .map((g) => ({ ...g, url: sanitizePhotoUrl(g.url) }))
         .filter((g) => g.url || hasOverride(`portfolio-photo-${g.id}`));
       return {
@@ -2096,7 +2097,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
                 </div>
 
                 <div className="px-6 py-3.5 border-t border-[#ECE7DD] dark:border-[#202924] flex items-center justify-between gap-2 text-xs text-[#647068] dark:text-[#8E9B93]">
-                  <span className="truncate pr-1">{project.location}</span>
+                  <span className="min-w-0 break-words pr-1">{project.location}</span>
 
                   <div
                     className="flex items-center gap-1.5 shrink-0"

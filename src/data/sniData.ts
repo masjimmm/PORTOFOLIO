@@ -1,6 +1,5 @@
 import architectPortraitImg from '../assets/images/jimmy-portrait-ungu.svg';
 import grabaganUtamaImg from '../assets/images/pabrik-kayu-grabagan-tampak-utama.svg';
-import grabaganUdaraImg from '../assets/images/pabrik-kayu-grabagan-tampak-udara-sisi-atap.svg';
 import grabaganDepanImg from '../assets/images/pabrik-kayu-grabagan-tampak-depan-jalan-utama.svg';
 import tlogosariPlazaImg from '../assets/images/rumah-pintar-tlogosari-plaza-gazebo.svg';
 import tlogosariUdaraImg from '../assets/images/rumah-pintar-tlogosari-tampak-udara-kawasan.svg';
@@ -698,7 +697,7 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
     id: 14,
     title: 'Pabrik Kayu Grabagan',
     category: 'Industri',
-    location: 'Kab. Purworejo, Jawa Tengah',
+    location: 'Kab. Magelang, Jawa Tengah',
     year: '2025',
     status: 'Terbangun Sebagian',
     tools: 'SketchUp · DED · BoQ · RAB · Visualisasi 3D',
@@ -714,16 +713,6 @@ export const PORTFOLIO_PROJECTS: PortfolioProject[] = [
         stageLabelEn: 'Pabrik Kayu Grabagan — Main View',
         caption: 'Tampak udara depan pabrik dari jalan utama, memperlihatkan massa gudang bentang lebar dan bangunan pendukung.',
         captionEn: 'Aerial front view of the factory from the main road, showing the wide-span warehouse mass and support building.',
-        takenDate: 'Visualisasi · 2025',
-      },
-      {
-        id: 'p14-udara-2',
-        url: grabaganUdaraImg,
-        phase: 'render',
-        stageLabel: 'Tampak Udara Sisi dan Atap',
-        stageLabelEn: 'Aerial Side and Roof View',
-        caption: 'Tampak udara sisi bangunan dan atap metal bentang lebar dengan jalur pencahayaan alami.',
-        captionEn: 'Aerial view of the building side and wide-span metal roof with daylighting strips.',
         takenDate: 'Visualisasi · 2025',
       },
       {
