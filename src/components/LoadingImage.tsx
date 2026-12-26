@@ -17,12 +17,22 @@ export const ImageLoadingSkeleton: React.FC<{
   label?: string;
   showLabel?: boolean;
   className?: string;
-}> = ({ label = 'Memuat gambar...', showLabel = false, className = '' }) => (
+  /**
+   * 'dark' untuk area gambar di atas latar gelap (banner hero, potret):
+   * skeleton terang di sana menutupi latar gelapnya dan membuat teks
+   * putih di atasnya tidak terbaca selama gambar belum settle.
+   */
+  tone?: 'light' | 'dark';
+}> = ({ label = 'Memuat gambar...', showLabel = false, className = '', tone = 'light' }) => (
   <span
     role="status"
     aria-label={label}
     data-image-loading="true"
-    className={`image-loading-skeleton absolute inset-0 z-[1] flex flex-col items-center justify-center gap-2 overflow-hidden bg-[#E7EFEA] text-[#1E5643] dark:bg-[#13231B] dark:text-[#6EE7B7] ${className}`}
+    className={`image-loading-skeleton absolute inset-0 z-[1] flex flex-col items-center justify-center gap-2 overflow-hidden ${
+      tone === 'dark'
+        ? 'image-loading-skeleton-dark bg-[linear-gradient(120deg,#081510_0%,#0D2B1E_52%,#123B2A_100%)] text-[#6EE7B7]'
+        : 'bg-[#E7EFEA] text-[#1E5643] dark:bg-[#13231B] dark:text-[#6EE7B7]'
+    } ${className}`}
   >
     <span className="image-loading-shimmer" aria-hidden="true" />
     <span className="relative flex items-center justify-center" aria-hidden="true">
@@ -75,6 +85,8 @@ export interface LoadingImageProps
   wrapperClassName?: string;
   /** Gambar cadangan bila src utama gagal (tetap di balik animasi). */
   fallbackSrc?: string;
+  /** Nada skeleton: 'dark' bila area gambar berada di atas latar gelap. */
+  skeletonTone?: 'light' | 'dark';
 }
 
 export const LoadingImage: React.FC<LoadingImageProps> = ({
@@ -84,6 +96,7 @@ export const LoadingImage: React.FC<LoadingImageProps> = ({
   showLoadingLabel = false,
   wrapperClassName,
   fallbackSrc,
+  skeletonTone = 'light',
   className = '',
   alt = '',
   loading = 'lazy',
@@ -143,7 +156,7 @@ export const LoadingImage: React.FC<LoadingImageProps> = ({
   return (
     <span className={wrapperClassFor(className, wrapperClassName)}>
       {showSkeleton && (
-        <ImageLoadingSkeleton label={loadingLabel} showLabel={showLoadingLabel} />
+        <ImageLoadingSkeleton label={loadingLabel} showLabel={showLoadingLabel} tone={skeletonTone} />
       )}
       {activeSrc && (
         <img

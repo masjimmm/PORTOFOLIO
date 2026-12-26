@@ -262,7 +262,9 @@ const ManagedSlotImg: React.FC<{
   priority?: boolean;
   /** Sumber gambar lain (mis. profil cloud) masih dalam perjalanan. */
   pending?: boolean;
-}> = ({ slotId, defaultUrl, alt, className = '', priority = false, pending = false }) => {
+  /** Nada skeleton loading: 'dark' untuk slot di atas latar gelap. */
+  skeletonTone?: 'light' | 'dark';
+}> = ({ slotId, defaultUrl, alt, className = '', priority = false, pending = false, skeletonTone = 'light' }) => {
   const { resolveImage, imagesSettled } = useCustomImages();
   const safeDefault = sanitizeLegacyAssetUrl(defaultUrl, defaultUrl);
   const resolved = resolveImage(slotId, safeDefault);
@@ -272,7 +274,7 @@ const ManagedSlotImg: React.FC<{
     // Sudah pasti kosong (cloud settle): tidak ada area gambar sama sekali.
     return stillPending ? (
       <span className="absolute inset-0 block overflow-hidden" aria-hidden="true">
-        <ImageLoadingSkeleton label="Memuat gambar..." />
+        <ImageLoadingSkeleton label="Memuat gambar..." tone={skeletonTone} />
       </span>
     ) : null;
   }
@@ -285,6 +287,7 @@ const ManagedSlotImg: React.FC<{
       decoding="async"
       fetchPriority={priority ? 'high' : undefined}
       referrerPolicy="no-referrer"
+      skeletonTone={skeletonTone}
       className={className}
     />
   );
@@ -690,7 +693,7 @@ function MainApp() {
     };
     // Geolokasi bukan konten utama: jalankan saat browser idle agar
     // layar pertama muncul dulu di HP.
-    if ('requestIdleCallback' in window) {
+    if (typeof window.requestIdleCallback === 'function') {
       idleId = window.requestIdleCallback(start, { timeout: 2500 });
     } else {
       timerId = window.setTimeout(start, 1200);
@@ -1685,6 +1688,7 @@ function MainApp() {
                   alt="Latar belakang arsitektur tropis berkelanjutan"
                   priority
                   pending={!profileSettled}
+                  skeletonTone="dark"
                   className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                 />
                 <div aria-hidden="true" className="absolute -right-24 -top-32 h-72 w-72 rounded-full bg-[#34D399]/18 blur-3xl" />
@@ -1756,10 +1760,11 @@ function MainApp() {
                   alt="Arsitektur tropis berkelanjutan"
                   priority
                   pending={!profileSettled}
+                  skeletonTone="dark"
                   className="absolute inset-0 w-full h-full object-cover opacity-45"
                 />
                 <div aria-hidden="true" className="absolute -right-16 -top-20 h-44 w-44 rounded-full bg-[#34D399]/20 blur-3xl" />
-                <div className="relative p-4 bg-gradient-to-r from-[#0E1512]/88 via-[#0E1512]/62 to-[#0E1512]/28 text-white">
+                <div className="relative z-10 p-4 bg-gradient-to-r from-[#0E1512]/88 via-[#0E1512]/62 to-[#0E1512]/28 text-white">
                   <div className="flex items-center gap-3">
                     <div className="relative w-14 h-[4.5rem] rounded-2xl overflow-hidden border border-white/25 shrink-0 bg-[#1B2520] shadow-sm">
                       <ManagedSlotImg
@@ -1768,6 +1773,7 @@ function MainApp() {
                         alt={`Potret ${profile.brand}`}
                         priority
                         pending={!profileSettled}
+                        skeletonTone="dark"
                         className="w-full h-full object-cover object-[38%_top]"
                       />
                     </div>
@@ -1993,6 +1999,7 @@ function MainApp() {
                         alt={`Potret ${profile.brand}`}
                         priority
                         pending={!profileSettled}
+                        skeletonTone="dark"
                         className="absolute inset-0 w-full h-full object-cover object-[38%_50%] transition-transform duration-500 ease-out group-hover:scale-105"
                       />
                       {authReady && isVerifiedAdmin && (
@@ -2003,7 +2010,7 @@ function MainApp() {
                           position="top-right"
                         />
                       )}
-                      <figcaption className="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-[#0D1411]/85 via-[#0D1411]/40 to-transparent text-white">
+                      <figcaption className="absolute inset-x-0 bottom-0 z-10 p-5 bg-gradient-to-t from-[#0D1411]/85 via-[#0D1411]/40 to-transparent text-white">
                         <p className="font-serif-display text-[clamp(16px,1.6vw,20px)] font-semibold leading-tight whitespace-nowrap">
                           {profile.brand}
                         </p>

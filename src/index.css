@@ -379,7 +379,8 @@
   pointer-events: none;
 }
 
-.dark .image-loading-shimmer {
+.dark .image-loading-shimmer,
+.image-loading-skeleton-dark .image-loading-shimmer {
   background: linear-gradient(
     100deg,
     transparent 20%,
