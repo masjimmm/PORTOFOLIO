@@ -83,7 +83,7 @@ export const DEFAULT_PROFILE: SiteProfileData = {
   educationLine:
     'Teknik Infrastruktur Sipil dan Perancangan Arsitektur · S.Tr.T. · Universitas Diponegoro',
   bioText:
-    'Berfokus pada perancangan arsitektur hijau yang hemat energi dan evaluasi termal selubung bangunan secara menyeluruh mengacu pada SNI 6389:2020, serta pengelolaan operasional harian, keandalan utilitas gedung, dan pemeliharaan infrastruktur bangunan secara terencana sesuai standar ISO 41001:2018.',
+    'Berfokus pada perancangan arsitektur hijau yang hemat energi dan evaluasi termal selubung bangunan secara menyeluruh mengacu pada SNI 6389:2020, serta pengelolaan operasional harian, keandalan utilitas gedung, dan pemeliharaan infrastruktur bangunan secara terencana.',
   portraitUrl: DEFAULT_PORTRAIT_URL,
   heroBgUrl: DEFAULT_HERO_BG_URL,
 };

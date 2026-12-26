@@ -19,7 +19,6 @@ import {
   ArrowRight,
   Award,
   Briefcase,
-  Building2,
   Calculator,
   Check,
   ChevronDown,
@@ -162,7 +161,11 @@ function loadCachedSiteProfile(): SiteProfileData {
       brand: text(data.brand, DEFAULT_PROFILE.brand),
       heroTitle: text(data.heroTitle, DEFAULT_PROFILE.heroTitle),
       educationLine: text(data.educationLine, DEFAULT_PROFILE.educationLine),
-      bioText: text(data.bioText, DEFAULT_PROFILE.bioText),
+      // Bio cache lama bisa memuat klaim ISO 41001 yang sudah dikoreksi
+      // Jimmy (ia tidak punya sertifikat ISO Facility Management).
+      bioText: /ISO\s*41001/i.test(text(data.bioText, ''))
+        ? DEFAULT_PROFILE.bioText
+        : text(data.bioText, DEFAULT_PROFILE.bioText),
       portraitUrl: sanitizeLegacyAssetUrl(data.portraitUrl, DEFAULT_PORTRAIT_URL),
       heroBgUrl: sanitizeLegacyAssetUrl(data.heroBgUrl, ''),
     };
@@ -786,8 +789,7 @@ function MainApp() {
           const rawBio = data.bioText?.trim() || '';
           const hasLegacyBio =
             !rawBio ||
-            rawBio ===
-              'Berfokus pada perancangan arsitektur hijau dan evaluasi termal selubung bangunan mengacu SNI 6389:2020, serta pengelolaan operasional, keandalan utilitas, dan pemeliharaan infrastruktur gedung sesuai standar ISO 41001:2018.' ||
+            /ISO\s*41001/i.test(rawBio) ||
             /K3RS|MFK|Spesialis|rumah sakit|klinis kritis/i.test(rawBio);
           const hasLegacyTitle =
             !rawTitle ||
@@ -1482,12 +1484,6 @@ function MainApp() {
         'Ahli Muda K3 Konstruksi Jenjang 7, Pelaksana Lapangan Gedung Jenjang 6 & Licensed Videographer',
       Icon: ShieldCheck,
     },
-    {
-      certId: 'cert_bnsp_gedung_lv6',
-      title: 'Facility Management',
-      subtitle: 'Operasional & Pemeliharaan Gedung · ISO 41001:2018',
-      Icon: Building2,
-    },
   ];
 
   return (
@@ -1916,7 +1912,7 @@ function MainApp() {
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
                         {certificateCards.map(({ certId, title, subtitle, Icon }, idx) => (
                           <CurtainReveal
                             key={certId}
