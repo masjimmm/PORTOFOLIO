@@ -241,7 +241,7 @@ const CertificateModalLoading: React.FC = () => (
     className="no-print fixed inset-0 z-[115] bg-slate-900/45 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5"
   >
     <div className="w-full max-w-5xl min-h-[320px] rounded-[28px] bg-white/90 dark:bg-[#0F1C16]/95 border border-white/80 dark:border-emerald-400/20 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.18)] flex flex-col items-center justify-center gap-3 p-8 text-center">
-      <div className="w-9 h-9 rounded-full border-2 border-[#10B981]/30 border-t-[#10B981] animate-spin" />
+      <div className="w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 rounded-full border-2 border-[#10B981]/30 border-t-[#10B981] animate-spin" />
       <p className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
         Memuat dokumen sertifikat...
       </p>
@@ -1659,7 +1659,7 @@ function MainApp() {
           TOP NAVIGATION BAR — FROSTED GLASS + LIQUID NOTCH PILL TABS
          ===================================================================== */}
       <header className="ios-glass-header sticky top-0 z-40 w-full">
-        <div className="app-fluid-container px-4 sm:px-6 lg:px-8 xl:px-10 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-5">
+        <div className="app-fluid-container px-2.5 min-[400px]:px-4 sm:px-6 lg:px-8 xl:px-10 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-5">
           {/* Zone 1: Architectural Studio Monogram & Stacked Typography */}
           <button
             type="button"
@@ -1669,15 +1669,15 @@ function MainApp() {
           >
             <span
               aria-hidden="true"
-              className="w-9 h-9 rounded-[15px] bg-white flex items-center justify-center shrink-0 border border-slate-200 shadow-[0_4px_12px_-3px_rgba(0,0,0,0.25)] overflow-hidden group-hover:scale-[1.03] transition-transform"
+              className="w-8 h-8 min-[400px]:w-9 min-[400px]:h-9 rounded-[15px] bg-white flex items-center justify-center shrink-0 border border-slate-200 shadow-[0_4px_12px_-3px_rgba(0,0,0,0.25)] overflow-hidden group-hover:scale-[1.03] transition-transform"
             >
               <LoadingImage src="/logo-7-architect.svg" alt="" className="w-full h-full object-contain p-[3px]" />
             </span>
             <span className="flex flex-col min-w-0">
-              <span className="text-xs sm:text-[13px] font-semibold tracking-wider text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#10B981] dark:group-hover:text-[#34D399] transition-colors leading-none whitespace-nowrap">
+              <span className="text-[11px] min-[400px]:text-xs sm:text-[13px] font-semibold tracking-wider text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#10B981] dark:group-hover:text-[#34D399] transition-colors leading-none whitespace-nowrap">
                 GREEN BUILDING LAB
               </span>
-              <span className="text-[7.5px] min-[400px]:text-[8.5px] sm:text-[10px] uppercase tracking-[0.02em] sm:tracking-widest text-slate-500 dark:text-[#94A89E] leading-tight mt-1 whitespace-nowrap">
+              <span className="text-[7px] min-[400px]:text-[8.5px] sm:text-[10px] uppercase tracking-[0.02em] sm:tracking-widest text-slate-500 dark:text-[#94A89E] leading-tight mt-1 whitespace-nowrap">
                 JIMMY JUAN RUBINO LAMIA, S.Tr.T., IAI
               </span>
             </span>
@@ -1705,7 +1705,7 @@ function MainApp() {
           </div>
 
           {/* Zone 3: Admin Monitor Badge + Theme Toggle + Compact Auth Action */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 min-[400px]:gap-2 shrink-0">
             {isVerifiedAdmin && (
               <button
                 type="button"
@@ -1715,12 +1715,12 @@ function MainApp() {
                 }}
                 onMouseMove={handleGlassSpecularMove}
                 title="Buka Monitor Pengunjung & Kendali Sesi Admin"
-                className="glass-specular-sweep px-2.5 sm:px-3 py-2 rounded-full border border-[#10B981]/30 dark:border-[#34D399]/35 bg-white/85 dark:bg-[#0F1C16]/85 hover:border-[#10B981] dark:hover:border-[#34D399] text-[#064E3B] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+                className="glass-specular-sweep px-2 min-[400px]:px-2.5 sm:px-3 py-2 rounded-full border border-[#10B981]/30 dark:border-[#34D399]/35 bg-white/85 dark:bg-[#0F1C16]/85 hover:border-[#10B981] dark:hover:border-[#34D399] text-[#064E3B] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
               >
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0" />
-                <Activity className="w-3.5 h-3.5 shrink-0" />
+                <Activity className="hidden min-[400px]:block w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">Monitor</span>
-                <span className="font-mono-data text-[11px] px-1.5 py-0.5 rounded-full bg-[#10B981]/15 dark:bg-[#34D399]/20">
+                <span className="hidden min-[400px]:inline-block font-mono-data text-[11px] px-1.5 py-0.5 rounded-full bg-[#10B981]/15 dark:bg-[#34D399]/20">
                   {liveOnlineSessionsCount}
                 </span>
               </button>
@@ -1738,6 +1738,7 @@ function MainApp() {
             <button
               type="button"
               onMouseMove={handleGlassSpecularMove}
+              aria-label={user ? `Akun ${userFirstName}` : isEn ? 'Sign In' : 'Masuk'}
               onClick={() => {
                 if (user) {
                   setAccountModalOpen(true);
@@ -1745,10 +1746,10 @@ function MainApp() {
                   openAuthModal('login');
                 }
               }}
-              className="glass-specular-sweep px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#064E3B] via-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#34D399] dark:from-[#10B981] dark:to-[#34D399] text-white dark:text-[#041A12] text-xs font-semibold inline-flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-[0_6px_18px_-4px_rgba(16,185,129,0.5)]"
+              className="glass-specular-sweep px-2.5 min-[400px]:px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#064E3B] via-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#34D399] dark:from-[#10B981] dark:to-[#34D399] text-white dark:text-[#041A12] text-xs font-semibold inline-flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-[0_6px_18px_-4px_rgba(16,185,129,0.5)]"
             >
               <UserRound className="w-3.5 h-3.5" />
-              <span className="max-w-[90px] sm:max-w-[120px] truncate">
+              <span className="hidden min-[400px]:inline max-w-[90px] sm:max-w-[120px] truncate">
                 {user ? userFirstName : isEn ? 'Sign In' : 'Masuk'}
               </span>
             </button>
