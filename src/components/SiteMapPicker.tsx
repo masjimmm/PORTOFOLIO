@@ -201,7 +201,7 @@ const SitePlaceSearchControl: React.FC<{
   }, [map, placesLibrary]);
 
   return (
-    <div className="m-2 sm:m-2.5 w-[148px] min-[420px]:w-[180px] sm:w-[300px] rounded-xl bg-white/95 shadow-md border border-[#E4DFD5] p-1 [color-scheme:light]">
+    <div className="m-2 sm:m-2.5 w-[118px] min-[420px]:w-[150px] sm:w-[300px] rounded-xl bg-white/95 shadow-md border border-[#E4DFD5] p-1 [color-scheme:light]">
       <div ref={containerRef} className="w-full" />
     </div>
   );
@@ -532,7 +532,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
 
           {/* Compact Map Layer Switcher, Fit Both Pins, & User-Initiated Geolocation */}
           <MapControl position={ControlPosition.TOP_RIGHT}>
-            <div className="m-2 sm:m-2.5 flex flex-col sm:flex-row flex-wrap items-end sm:items-center justify-end gap-1.5 max-w-[152px] sm:max-w-none">
+            <div className="m-2 sm:m-2.5 flex flex-col sm:flex-row flex-wrap items-end sm:items-center justify-end gap-1.5 max-w-[136px] sm:max-w-none">
               <div className="inline-flex items-center rounded-lg bg-white/95 border border-[#DFDDD6] shadow-md p-0.5 text-[10.5px] sm:text-[11px] font-medium">
                 <Layers className="hidden sm:block w-3.5 h-3.5 text-[#515C55] ml-1.5 mr-1 shrink-0" />
                 {(
@@ -567,7 +567,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                   });
                 }}
                 aria-pressed={heatmapEnabled}
-                title="Aktifkan lapisan heatmap suhu historis bulanan"
+                title="Lapisan Heat Island"
                 className={`px-2.5 py-1.5 rounded-lg border shadow-md text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap ${
                   heatmapEnabled
                     ? 'bg-[#EA580C] border-[#C2410C] text-white'
@@ -650,17 +650,17 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
               onCloseClick={() => setOpenInfoSlot(null)}
               maxWidth={224}
             >
-              <div className="p-2.5 space-y-1.5 text-left text-[#171B18] w-[196px] max-w-[68vw] bg-white/95 rounded-2xl">
+              <div className="p-2 space-y-1 text-left text-[#171B18] w-[168px] max-w-[62vw] bg-white/95 rounded-xl">
                 <div className="flex items-start gap-2 pr-5">
                   <span className="w-6 h-6 rounded-lg bg-[#1E5643]/12 text-[#1E5643] flex items-center justify-center shrink-0 mt-0.5">
                     <Navigation className="w-3.5 h-3.5" />
                   </span>
                   <div className="min-w-0">
                     <p className="text-[10px] font-mono-data uppercase tracking-wide text-left leading-snug text-[#1E5643] font-semibold">
-                      {compareMode ? 'Tapak A · Proyek Terpilih' : 'Tapak Proyek Terpilih'}
+                      {compareMode ? 'Tapak A' : 'Tapak'}
                     </p>
                     <p className="text-xs font-semibold leading-snug text-left text-[#171B18]">
-                      {popupMetrics?.locationTitle || 'Tapak Proyek Terpilih'}
+                      {popupMetrics?.locationTitle || 'Tapak'}
                     </p>
                     <p className="text-[10.5px] font-mono-data text-left whitespace-nowrap text-[#515C55] mt-0.5">
                       {pinPosition.lat.toFixed(4)}°, {pinPosition.lng.toFixed(4)}°
@@ -671,7 +671,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                 {loadingClimate ? (
                   <div className="flex items-center gap-1.5 text-[11px] text-[#515C55] pt-2 border-t border-[#E4DFD5]">
                     <Loader2 className="w-3 h-3 animate-spin text-[#1E5643]" />
-                    <span>Mengambil suhu &amp; kelembapan...</span>
+                    <span>Memuat iklim...</span>
                   </div>
                 ) : (
                   <div className="pt-2 border-t border-[#E4DFD5] space-y-1.5 text-[11px]">
@@ -710,7 +710,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
                     onClick={() => onApplyToLab()}
                     className="w-full mt-0.5 px-3 py-1.5 rounded-xl bg-[#1E5643] hover:bg-[#164233] text-white text-[11px] font-medium inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
-                    <span>Terapkan ke OTTV &amp; RTTV</span>
+                    <span>Terapkan</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -800,7 +800,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
         {compareMode ? (
           <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-lg bg-[#171B18]/92 text-white shadow-md">
             <span className="px-2 text-[10.5px] text-[#C5D0C9] whitespace-nowrap">
-              Klik peta untuk memindahkan:
+              Pindah pin:
             </span>
             <button
               type="button"
@@ -815,7 +815,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
               }`}
             >
               <span className="font-mono-data font-bold">A</span>
-              <span>Tapak Utama</span>
+              <span>Utama</span>
             </button>
             <button
               type="button"
@@ -835,7 +835,7 @@ const InnerMapCanvas: React.FC<SiteMapPickerProps> = ({
           </div>
         ) : (
           <div className="px-3 py-2 rounded-lg bg-[#171B18]/90 text-white text-[11px] font-medium leading-snug text-left">
-            Klik peta atau seret pin hijau untuk mengisi otomatis kota, suhu &amp; kelembapan OTTV/RTTV
+            Klik peta / seret pin untuk isi kota, suhu &amp; kelembapan.
           </div>
         )}
       {heatmapEnabled && (

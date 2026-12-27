@@ -509,15 +509,15 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
       )}
 
       {/* Interactive Google Maps Historical Monthly Temperature Heatmap (Urban Heat Island) */}
-      <div className="rounded-2xl border border-[#E4DFD5] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-6 sm:p-7 shadow-sm space-y-4">
+      <div className="rounded-2xl border border-[#E4DFD5] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-4 sm:p-7 shadow-sm space-y-3 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
               <Flame className="w-4 h-4 text-[#B85D38] dark:text-[#F09A79] shrink-0" />
-              <span>Peta Simulator Heat Island — Suhu Rata-Rata Historis Bulanan</span>
+              <span>Peta Heat Island</span>
             </div>
             <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
-              Overlay gradasi suhu radial lembut berbasis data historis bulanan sekitar tapak untuk mendeteksi kantong Urban Heat Island sebelum finalisasi strategi selubung.
+              Suhu bulanan di sekitar tapak.
             </p>
           </div>
           <button
@@ -525,7 +525,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
             onClick={() => setUhiMapOpen((v) => !v)}
             className="px-3.5 py-2 rounded-xl border border-[#E4DFD5] dark:border-[#2A352F] bg-[#F7F5F0] dark:bg-[#0D110F] hover:border-[#1E5643] dark:hover:border-[#34D399] text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors"
           >
-            <span>{uhiMapOpen ? 'Sembunyikan Peta UHI' : 'Tampilkan Peta UHI'}</span>
+            <span>{uhiMapOpen ? 'Sembunyikan' : 'Tampilkan'}</span>
             {uhiMapOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>
@@ -809,7 +809,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 text-[#171B18] dark:text-[#EEF1EF] font-medium">
             <SlidersHorizontal className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Visualisasi Fasad &amp; Peneduh — Arahkan kursor atau klik zona fasad untuk inspeksi reduksi SHGC</span>
+            <span>Fasad &amp; Peneduh</span>
           </div>
           <span className="font-mono-data tabular-nums text-[11px] text-[#647068] dark:text-[#8E9B93]">
             Overstek {overhangMetersLabel} m · P/H {overhangRatio.toFixed(2)} · Sirip Pf/W {finRatio.toFixed(2)} · SHGC dasar {baseGlassShgc.toFixed(2)}

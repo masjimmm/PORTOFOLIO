@@ -152,13 +152,13 @@ export const OpeningVentilationSimulator: React.FC = () => {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 text-[11px] font-mono-data uppercase tracking-[0.14em] text-[#1E5643] dark:text-[#34D399]">
             <Wind className="w-3.5 h-3.5" />
-            <span>Simulasi Bukaan Berbasis Kinerja · Ventilasi &amp; Kenyamanan Termal</span>
+            <span>Bukaan &amp; Ventilasi</span>
           </div>
           <h3 className="text-lg sm:text-xl font-serif-editorial font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-            Perbandingan Konfigurasi Bukaan: Basic vs Performance Design
+            Basic vs Performance
           </h3>
           <p className="text-xs text-[#647068] dark:text-[#96A39B] max-w-3xl leading-relaxed">
-            <strong>{activeSpec.humanBenefit}</strong> Bandingkan kecepatan angin dalam ruang pada ketinggian 0–3.000 mm serta durasi kenyamanan termal harian.
+            <strong>{activeSpec.humanBenefit}</strong> Bandingkan angin ruang dan kenyamanan harian.
           </p>
         </div>
 

@@ -243,12 +243,12 @@ export const TemperatureHeatmapLegendBar: React.FC<TemperatureHeatmapLegendBarPr
           </span>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate">
-              Lapisan Peta Suhu Historis &amp; Urban Heat Island
+              Lapisan Suhu
             </p>
             <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
               {slice
-                ? `${slice.monthLabel} · Grid observasi ERA5 ±13 km dengan gradasi radial Gaussian lembut`
-                : 'Memuat rata-rata suhu historis bulanan sekitar tapak...'}
+                ? `${slice.monthLabel} · ERA5 ±13 km`
+                : 'Memuat suhu tapak...'}
             </p>
           </div>
         </div>
@@ -264,7 +264,7 @@ export const TemperatureHeatmapLegendBar: React.FC<TemperatureHeatmapLegendBarPr
               value={opacity}
               onChange={(e) => onChangeOpacity(Number(e.target.value))}
               aria-label="Opasitas lapisan heatmap suhu"
-              className="w-20 cursor-pointer"
+              className="w-16 min-[420px]:w-20 cursor-pointer"
             />
             <span className="font-mono-data w-8 text-right">{Math.round(opacity * 100)}%</span>
           </label>
@@ -280,7 +280,7 @@ export const TemperatureHeatmapLegendBar: React.FC<TemperatureHeatmapLegendBarPr
             }`}
           >
             {isPlaying ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-            <span>{isPlaying ? 'Jeda' : 'Putar 12 Bln'}</span>
+            <span>{isPlaying ? 'Jeda' : 'Putar 12 Bulan'}</span>
           </button>
         </div>
       </div>
@@ -317,7 +317,7 @@ export const TemperatureHeatmapLegendBar: React.FC<TemperatureHeatmapLegendBarPr
       {loading && (
         <div className="flex items-center gap-2 text-xs text-[#515C55] dark:text-[#A4B0A9] py-1">
           <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1E5643] dark:text-[#34D399]" />
-          <span>Mengambil suhu rata-rata historis 12 bulan untuk 25 titik sekitar tapak...</span>
+          <span>Memuat suhu 12 bulan...</span>
         </div>
       )}
 
