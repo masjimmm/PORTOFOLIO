@@ -4,6 +4,7 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   updateProfile,
 } from 'firebase/auth';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
@@ -19,6 +20,14 @@ import {
   X,
 } from 'lucide-react';
 import { auth, googleProvider } from '../firebase';
+import {
+  consumeAuthRedirectError,
+  detectInAppBrowser,
+  loadAuthIntent,
+  mapFirebaseAuthError,
+  REDIRECT_FALLBACK_CODES,
+  saveAuthIntent,
+} from '../authFlow';
 
 export type AuthTab = 'login' | 'register' | 'forgot';
 
@@ -32,48 +41,6 @@ interface AuthModalProps {
 
 const PULL_TRIGGER_PX = 28;
 const PULL_MAX_PX = 56;
-
-function mapFirebaseAuthError(code: string, lang: 'id' | 'en'): string {
-  const isEn = lang === 'en';
-  switch (code) {
-    case 'auth/popup-closed-by-user':
-      return isEn
-        ? 'Google sign-in popup was closed before completing.'
-        : 'Jendela masuk Google ditutup sebelum selesai.';
-    case 'auth/popup-blocked':
-      return isEn
-        ? 'Popup was blocked by your browser. Please allow popups and try again.'
-        : 'Popup diblokir oleh browser Anda. Izinkan popup lalu coba kembali.';
-    case 'auth/invalid-credential':
-    case 'auth/wrong-password':
-    case 'auth/user-not-found':
-      return isEn
-        ? 'Invalid email or password. Please verify your credentials or continue with Google.'
-        : 'Email atau kata sandi tidak cocok. Periksa kembali atau lanjutkan dengan Akun Google.';
-    case 'auth/invalid-email':
-      return isEn ? 'Please enter a valid email address.' : 'Format alamat email tidak valid.';
-    case 'auth/email-already-in-use':
-      return isEn
-        ? 'This email is already registered. Please switch to Sign In.'
-        : 'Email ini sudah terdaftar. Silakan beralih ke tab Masuk.';
-    case 'auth/weak-password':
-      return isEn
-        ? 'Password must be at least 6 characters long.'
-        : 'Kata sandi minimal terdiri dari 6 karakter.';
-    case 'auth/operation-not-allowed':
-      return isEn
-        ? 'Email/Password sign-in is not enabled on this project yet. Please use the Google button below.'
-        : 'Login Email/Kata Sandi belum diaktifkan di konsol Firebase. Silakan gunakan tombol Akun Google di bawah.';
-    case 'auth/too-many-requests':
-      return isEn
-        ? 'Too many attempts. Please wait a moment and try again.'
-        : 'Terlalu banyak percobaan. Silakan tunggu sebentar lalu coba lagi.';
-    default:
-      return isEn
-        ? 'Authentication could not be completed. Please try again.'
-        : 'Proses autentikasi belum dapat diselesaikan. Silakan coba kembali.';
-  }
-}
 
 export const AuthModal: React.FC<AuthModalProps> = ({
   open,
@@ -101,6 +68,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const fobY = useTransform(pullY, (v) => 176 + v);
   const pullProgress = useTransform(pullY, [0, PULL_TRIGGER_PX], [0, 1]);
 
+  const preferRedirectRef = useRef(false);
   const dragStartYRef = useRef<number | null>(null);
   const maxPullReachedRef = useRef<number>(0);
   const triggeredDuringDragRef = useRef<boolean>(false);
@@ -108,12 +76,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   useEffect(() => {
     if (open) {
       setMode(initialTab);
-      setErrorMsg('');
+      const redirectError = consumeAuthRedirectError();
+      setErrorMsg(redirectError ? mapFirebaseAuthError(redirectError, lang) : '');
       setStatusMsg('');
       setLampOn(false);
       pullY.set(0);
     }
-  }, [open, initialTab, pullY]);
+  }, [open, initialTab, pullY, lang]);
 
   // Escape key closes modal safely
   useEffect(() => {
@@ -206,7 +175,28 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setBusy(true);
     setErrorMsg('');
     setStatusMsg('');
+    // Simpan konteks (halaman + aksi CV/admin) agar tidak hilang saat
+    // browser mengalihkan halaman untuk login Google.
+    const intent = loadAuthIntent();
+    saveAuthIntent({ page: intent?.page, action: intent?.action ?? 'auth' });
+    const inApp = detectInAppBrowser();
+    const startRedirect = async (notice: string) => {
+      setStatusMsg(notice);
+      await signInWithRedirect(auth, googleProvider);
+    };
     try {
+      if (inApp || preferRedirectRef.current) {
+        await startRedirect(
+          inApp
+            ? isEn
+              ? `You are in the ${inApp} in-app browser, which can restrict Google sign-in. Redirecting to Google… if it fails, open jimmyjuan.com in Safari or Chrome and sign in there.`
+              : `Kamu membuka dari browser dalam aplikasi ${inApp} yang dapat membatasi login Google. Mengalihkan ke Google… bila gagal, buka jimmyjuan.com di Safari atau Chrome lalu masuk di sana.`
+            : isEn
+              ? 'Redirecting to Google…'
+              : 'Mengalihkan ke Google…'
+        );
+        return;
+      }
       const cred = await signInWithPopup(auth, googleProvider);
       const name = cred.user.displayName || cred.user.email || 'Pengguna';
       onSuccess(
@@ -218,7 +208,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       onClose();
     } catch (err: unknown) {
       const code = (err as { code?: string })?.code || '';
-      setErrorMsg(mapFirebaseAuthError(code, lang));
+      if (REDIRECT_FALLBACK_CODES.has(code)) {
+        try {
+          await startRedirect(mapFirebaseAuthError(code, lang));
+          return;
+        } catch (redirectErr: unknown) {
+          const redirectCode = (redirectErr as { code?: string })?.code || code;
+          setErrorMsg(mapFirebaseAuthError(redirectCode, lang));
+        }
+      } else {
+        if (code === 'auth/popup-closed-by-user') preferRedirectRef.current = true;
+        setErrorMsg(mapFirebaseAuthError(code, lang));
+      }
     } finally {
       setBusy(false);
     }

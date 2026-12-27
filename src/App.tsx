@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
+import { getRedirectResult, onAuthStateChanged, signOut, type User } from 'firebase/auth';
 import {
   addDoc,
   collection,
@@ -46,6 +46,13 @@ import {
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import type { SavedSnapshot } from './components/AccountModal';
 import type { AuthTab } from './components/AuthModal';
+import {
+  clearAuthIntent,
+  loadAuthIntent,
+  saveAuthIntent,
+  saveAuthRedirectError,
+  type AuthIntent,
+} from './authFlow';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import type { ActiveSummaries, LabModule } from './components/GreenBuildingLab';
 import type { OwnerModalTab } from './components/OwnerModal';
@@ -639,6 +646,17 @@ function MainApp() {
   const [snapshots, setSnapshots] = useState<SavedSnapshot[]>([]);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalTab, setAuthModalTab] = useState<AuthTab>('login');
+  const pendingCvActionRef = useRef<'view' | 'download' | null>(null);
+  // Satu pintu masuk login untuk semua titik (CV, ekspor, admin, header):
+  // konteks halaman/aksi disimpan agar selamat dari redirect Google.
+  const openAuthModal = useCallback(
+    (tab: AuthTab = 'login', action?: AuthIntent['action']) => {
+      saveAuthIntent({ page: activeTabRef.current, action });
+      setAuthModalTab(tab);
+      setAuthModalOpen(true);
+    },
+    []
+  );
   const [accountModalOpen, setAccountModalOpen] = useState(false);
 
   // Admin Real-Time Presence, Visitor Analytics, Audit Logs & Moderation State
@@ -751,8 +769,7 @@ function MainApp() {
   const handleCvAccess = useCallback(
     async (mode: 'view' | 'download') => {
       if (!user) {
-        setAuthModalTab('login');
-        setAuthModalOpen(true);
+        openAuthModal('login', mode === 'view' ? 'cv-view' : 'cv-download');
         showToast(
           'CV untuk yang sudah masuk akun',
           'Masuk atau daftar dulu, lalu klik Lihat CV lagi.'
@@ -794,7 +811,7 @@ function MainApp() {
         setCvLoading(null);
       }
     },
-    [user, cvLoading, showToast]
+    [user, cvLoading, showToast, openAuthModal]
   );
 
   useEffect(() => {
@@ -949,6 +966,51 @@ function MainApp() {
     });
     return () => unsub();
   }, [ensureUserProfileDoc]);
+
+  // Selesaikan login Google jalur redirect (popup diblokir / in-app browser):
+  // pulihkan halaman asal dan lanjutkan aksi CV yang tertunda.
+  useEffect(() => {
+    let active = true;
+    void getRedirectResult(auth)
+      .then((result) => {
+        if (!active) return;
+        const intent = loadAuthIntent();
+        if (result?.user) {
+          const pages: PageKey[] = ['home','portfolio','rab','ottv','rttv','ike','comfort','solar','carbon','daylight'];
+          if (intent?.page && pages.includes(intent.page as PageKey)) {
+            setActiveTab(intent.page as PageKey);
+          }
+          if (intent?.action === 'cv-view') pendingCvActionRef.current = 'view';
+          if (intent?.action === 'cv-download') pendingCvActionRef.current = 'download';
+          clearAuthIntent();
+          const name = result.user.displayName || result.user.email || 'Pengguna';
+          showToast('Berhasil Masuk dengan Google', `Selamat datang, ${name}.`);
+        } else if (intent && intent.action && intent.action !== 'auth') {
+          // Kembali tanpa hasil (mis. dibatalkan di Google): konteks tetap
+          // disimpan, modal dibuka lagi agar pengguna bisa mencoba ulang.
+          setAuthModalTab('login');
+          setAuthModalOpen(true);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        const code = (err as { code?: string })?.code || '';
+        if (code) saveAuthRedirectError(code);
+        setAuthModalTab('login');
+        setAuthModalOpen(true);
+      });
+    return () => { active = false; };
+    // showToast stabil (useCallback tanpa dependensi berubah)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Jalankan aksi CV tertunda begitu sesi hasil redirect siap.
+  useEffect(() => {
+    if (!authReady || !user || !pendingCvActionRef.current) return;
+    const action = pendingCvActionRef.current;
+    pendingCvActionRef.current = null;
+    void handleCvAccess(action);
+  }, [authReady, user, handleCvAccess]);
 
   // Firestore real-time snapshots listener (only when authenticated)
   useEffect(() => {
@@ -1208,8 +1270,7 @@ function MainApp() {
   const requireAuthForExport = useCallback(
     (exportLabel: string): boolean => {
       if (!user) {
-        setAuthModalTab('login');
-        setAuthModalOpen(true);
+        openAuthModal('login');
         showToast(
           'Masuk Diperlukan untuk Ekspor',
           `Kalkulator dapat digunakan umum. Silakan masuk terlebih dahulu untuk mengekspor ${exportLabel}.`
@@ -1293,8 +1354,7 @@ function MainApp() {
 
   const handleSaveSnapshot = async (type: 'OTTV' | 'RTTV' | 'IKE', projectName?: string) => {
     if (!user) {
-      setAuthModalTab('login');
-      setAuthModalOpen(true);
+      openAuthModal('login');
       showToast('Masuk Diperlukan', 'Silakan masuk atau buat akun untuk menyimpan hasil kalkulasi ke cloud.');
       return;
     }
@@ -1682,8 +1742,7 @@ function MainApp() {
                 if (user) {
                   setAccountModalOpen(true);
                 } else {
-                  setAuthModalTab('login');
-                  setAuthModalOpen(true);
+                  openAuthModal('login');
                 }
               }}
               className="glass-specular-sweep px-3.5 sm:px-4 py-2 rounded-full bg-gradient-to-r from-[#064E3B] via-[#059669] to-[#10B981] hover:from-[#047857] hover:to-[#34D399] dark:from-[#10B981] dark:to-[#34D399] text-white dark:text-[#041A12] text-xs font-semibold inline-flex items-center gap-1.5 sm:gap-2 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-[0_6px_18px_-4px_rgba(16,185,129,0.5)]"
@@ -2228,8 +2287,7 @@ function MainApp() {
                   user={user}
                   isAdmin={isVerifiedAdmin}
                   onOpenAuth={() => {
-                    setAuthModalTab('login');
-                    setAuthModalOpen(true);
+                    openAuthModal('login');
                   }}
                   onNotify={showToast}
                 />
@@ -2260,8 +2318,7 @@ function MainApp() {
                     if (user) {
                       setAccountModalOpen(true);
                     } else {
-                      setAuthModalTab('login');
-                      setAuthModalOpen(true);
+                      openAuthModal('login');
                     }
                   }}
                   userName={user?.displayName || profile.brand}
@@ -2311,8 +2368,7 @@ function MainApp() {
                   onClearPreferredSubTab={() => setPreferredRabSubTab(null)}
                   onNavigateToLab={(mod) => handleNavigate(mod, 'center')}
                   onOpenAuth={() => {
-                    setAuthModalTab('login');
-                    setAuthModalOpen(true);
+                    openAuthModal('login');
                   }}
                   onRequireAuthForExport={requireAuthForExport}
                   onBlockUser={handleAdminBlockUser}
