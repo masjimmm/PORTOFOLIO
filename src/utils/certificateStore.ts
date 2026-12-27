@@ -54,6 +54,14 @@ export const CERTIFICATE_STATIC_PREVIEW_CUTOFF_MS = Date.parse(
   '2026-12-25T05:35:00.000Z'
 );
 
+/**
+ * Privasi HKI (permintaan Jimmy 27 Des 2026): hanya teks CA-18 pada kedua
+ * blok alamat dan bagian tengah QR yang diblur permanen di aset v2.
+ * Gambar cloud/cache slot ini tidak boleh menimpa aset terblur, agar versi
+ * asli tidak muncul lagi lewat Firestore/customImages atau cache perangkat.
+ */
+const PRIVACY_BLURRED_CERT_ID: CertificateSlotId = 'cert_hki_ottv';
+
 export const CERTIFICATE_DEFINITIONS: Omit<
   CertificateRecord,
   'title' | 'registrationNumber' | 'imageUrl' | 'cloudUpdatedAtMs'
@@ -64,8 +72,8 @@ export const CERTIFICATE_DEFINITIONS: Omit<
     issuer: 'Direktorat Jenderal Kekayaan Intelektual · DJKI',
     badge: 'HKI · SNI 6389:2020',
     defaultTitle: 'Sertifikat HKI Kalkulator OTTV · DJKI',
-    previewUrl: '/certificates/v1/cert_hki_ottv-preview.svg',
-    fullUrl: '/certificates/v1/cert_hki_ottv-full.svg',
+    previewUrl: '/certificates/v2/cert_hki_ottv-preview.svg',
+    fullUrl: '/certificates/v2/cert_hki_ottv-full.svg',
   },
   {
     id: 'cert_bnsp_k3_lv7',
@@ -171,6 +179,7 @@ export function loadLocalCertificates(): Record<CertificateSlotId, CertificateRe
       const savedUpdatedAt =
         typeof saved.cloudUpdatedAtMs === 'number' ? saved.cloudUpdatedAtMs : undefined;
       const savedIsNewerThanStatic =
+        def.id !== PRIVACY_BLURRED_CERT_ID &&
         savedUpdatedAt !== undefined &&
         savedUpdatedAt > CERTIFICATE_STATIC_PREVIEW_CUTOFF_MS;
       defaults[def.id] = {
@@ -178,7 +187,7 @@ export function loadLocalCertificates(): Record<CertificateSlotId, CertificateRe
         title: typeof saved.title === 'string' && saved.title.trim() ? saved.title.trim() : def.defaultTitle,
         registrationNumber:
           typeof saved.registrationNumber === 'string' ? saved.registrationNumber.trim() : '',
-        imageUrl: savedImage,
+        imageUrl: def.id === PRIVACY_BLURRED_CERT_ID ? '' : savedImage,
         previewUrl: savedIsNewerThanStatic ? savedImage : def.previewUrl,
         fullUrl: savedIsNewerThanStatic ? savedImage : def.fullUrl,
         cloudUpdatedAtMs: savedUpdatedAt,
@@ -250,6 +259,7 @@ function mergeSlimCertificates(
         ? saved.cloudUpdatedAtMs
         : merged[def.id].cloudUpdatedAtMs;
     const savedIsNewerThanStatic =
+      def.id !== PRIVACY_BLURRED_CERT_ID &&
       savedUpdatedAt !== undefined &&
       savedUpdatedAt > CERTIFICATE_STATIC_PREVIEW_CUTOFF_MS;
     merged[def.id] = {
@@ -259,9 +269,9 @@ function mergeSlimCertificates(
         typeof saved.registrationNumber === 'string'
           ? saved.registrationNumber.trim()
           : merged[def.id].registrationNumber,
-      imageUrl: savedImage,
-      previewUrl: savedIsNewerThanStatic ? savedImage : merged[def.id].previewUrl,
-      fullUrl: savedIsNewerThanStatic ? savedImage : merged[def.id].fullUrl,
+      imageUrl: def.id === PRIVACY_BLURRED_CERT_ID ? '' : savedImage,
+      previewUrl: savedIsNewerThanStatic ? savedImage : def.previewUrl,
+      fullUrl: savedIsNewerThanStatic ? savedImage : def.fullUrl,
       cloudUpdatedAtMs: savedUpdatedAt,
     };
   }
@@ -300,13 +310,14 @@ function applyCloudCertificate(
       ? data.updatedAt.toMillis()
       : undefined;
   const cloudIsNewerThanStatic =
+    slotId !== PRIVACY_BLURRED_CERT_ID &&
     cloudUpdatedAtMs !== undefined &&
     cloudUpdatedAtMs > CERTIFICATE_STATIC_PREVIEW_CUTOFF_MS;
   merged[slotId] = {
     ...merged[slotId],
     title: decoded.title,
     registrationNumber: decoded.registrationNumber,
-    imageUrl: cloudImage,
+    imageUrl: slotId === PRIVACY_BLURRED_CERT_ID ? '' : cloudImage,
     // Dokumen admin yang lebih baru dari preview statis selalu menang;
     // dokumen lama yang sama memakai preview/full CDN agar klik <1 detik
     // dan tidak bergantung kuota Firestore.
@@ -515,12 +526,19 @@ export async function persistCertificateRecord(params: {
       ...current,
       title: cleanTitle,
       registrationNumber: cleanReg,
-      imageUrl: cleanUrl || current.imageUrl,
+      imageUrl:
+        params.slotId === PRIVACY_BLURRED_CERT_ID ? '' : cleanUrl || current.imageUrl,
       // Simpan gambar baru langsung menggantikan preview statis. Bila hanya
       // judul/nomor yang diubah tanpa gambar cloud ter-load, preview lama
       // dipertahankan agar tidak kosong.
-      previewUrl: cleanUrl || current.previewUrl,
-      fullUrl: cleanUrl || current.fullUrl,
+      previewUrl:
+        params.slotId === PRIVACY_BLURRED_CERT_ID
+          ? def.previewUrl
+          : cleanUrl || current.previewUrl,
+      fullUrl:
+        params.slotId === PRIVACY_BLURRED_CERT_ID
+          ? def.fullUrl
+          : cleanUrl || current.fullUrl,
       cloudUpdatedAtMs: cleanUrl ? Date.now() : current.cloudUpdatedAtMs,
     },
   };
