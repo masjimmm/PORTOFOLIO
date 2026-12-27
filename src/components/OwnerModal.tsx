@@ -508,10 +508,10 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
                   }`}
                 >
-                  <Activity className="w-3.5 h-3.5" />
+                  <Activity className="hidden sm:block w-3.5 h-3.5" />
                   <span>Pengunjung</span>
                   <span className="font-mono-data px-1.5 py-0.5 rounded-full text-[10px] bg-[#1E5643]/12 dark:bg-[#34D399]/18 text-[#1E5643] dark:text-[#34D399]">
-                    {onlineSessions.length} aktif
+                    {onlineSessions.length}<span className="hidden sm:inline"> aktif</span>
                   </span>
                 </button>
                 <button
@@ -523,7 +523,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
                   }`}
                 >
-                  <Database className="w-3.5 h-3.5" />
+                  <Database className="hidden sm:block w-3.5 h-3.5" />
                   <span>Arsip</span>
                   <span className="font-mono-data px-1.5 py-0.5 rounded-full text-[10px] bg-[#1E5643]/12 dark:bg-[#34D399]/18 text-[#1E5643] dark:text-[#34D399]">
                     {activityAuditLogs.length + calculatorSubmissions.length}
@@ -538,7 +538,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
                   }`}
                 >
-                  <ImagePlus className="w-3.5 h-3.5" />
+                  <ImagePlus className="hidden sm:block w-3.5 h-3.5" />
                   <span>Profil</span>
                 </button>
               </div>
