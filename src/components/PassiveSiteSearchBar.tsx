@@ -23,6 +23,7 @@ import { SNI_CITIES } from '../data/sniData';
 import { exportSiteClimateToCsv } from '../utils/exportClimateCsv';
 import {
   fetchOpenMeteoClimate,
+  shortClimateGuidance,
   type SiteClimateSummary,
 } from '../utils/siteClimateFetcher';
 
@@ -459,7 +460,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
           type="button"
           onClick={handleUseMyLocation}
           disabled={locatingGps || fetchingSite}
-          className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] hover:border-[#1F5C46] dark:hover:border-[#34D399] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
+          className="px-2 sm:px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] hover:border-[#1F5C46] dark:hover:border-[#34D399] inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-60"
         >
           {locatingGps ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1F5C46] dark:text-[#34D399]" />
@@ -559,12 +560,12 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
             {fetchingSite ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Mengambil Iklim...</span>
+                <span>Mengambil...</span>
               </>
             ) : (
               <>
                 <Search className="w-3.5 h-3.5" />
-                <span>Geocode &amp; Ambil Iklim</span>
+                <span>Ambil Iklim</span>
               </>
             )}
           </button>
@@ -583,17 +584,17 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
               <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF] break-words text-left">
                 {activeClimate.locationName}
               </p>
-              <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <p className="text-[11px] text-left text-[#647068] dark:text-[#8E9B93] flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 {activeClimate.formattedAddress && (
                   <span className="break-words">{activeClimate.formattedAddress}</span>
                 )}
                 <span aria-hidden="true">·</span>
-                <span className="font-mono-data tabular-nums">
+                <span className="font-mono-data tabular-nums whitespace-nowrap">
                   {activeClimate.latitude.toFixed(4)}°, {activeClimate.longitude.toFixed(4)}°
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>
-                  Acuan SNI 6389:2020:{' '}
+                  SNI 6389:{' '}
                   <strong className="text-[#1F5C46] dark:text-[#34D399]">
                     {activeClimate.matchedSniCity}
                   </strong>
@@ -601,17 +602,17 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <div className="grid grid-cols-2 min-[390px]:grid-cols-3 items-center gap-2 w-full sm:flex sm:w-auto">
               <button
                 type="button"
                 disabled={exportingCsv}
                 onClick={() => void handleExportCsv()}
-                className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-[#171B18] dark:text-[#EEF1EF] text-xs font-medium inline-flex flex-1 sm:flex-none justify-center items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
+                className="px-2 sm:px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white dark:bg-[#141A17] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-[#171B18] dark:text-[#EEF1EF] text-[11px] sm:text-xs font-medium inline-flex sm:flex-none justify-center items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
               >
                 {exportingCsv ? (
                   <>
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1F5C46] dark:text-[#34D399]" />
-                    <span>Menyiapkan CSV...</span>
+                    <span>Menyiapkan...</span>
                   </>
                 ) : (
                   <>
@@ -626,17 +627,17 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
                   <button
                     type="button"
                     onClick={() => onOpenLabWithClimate('ottv', activeClimate)}
-                    className="px-3 py-1.5 rounded-lg bg-[#1F5C46] hover:bg-[#174836] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-medium inline-flex flex-1 sm:flex-none justify-center items-center gap-1 whitespace-nowrap cursor-pointer"
+                    className="px-2 sm:px-3 py-1.5 rounded-lg bg-[#1F5C46] hover:bg-[#174836] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-[11px] sm:text-xs font-medium inline-flex sm:flex-none justify-center items-center gap-1 whitespace-nowrap cursor-pointer"
                   >
-                    <span>Gunakan di OTTV</span>
+                    <span>Pakai di OTTV</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenLabWithClimate('rttv', activeClimate)}
-                    className="px-3 py-1.5 rounded-lg border border-[#1F5C46] dark:border-[#34D399] text-[#1F5C46] dark:text-[#34D399] hover:bg-[#EDF6F2] dark:hover:bg-[#152821] text-xs font-medium inline-flex flex-1 sm:flex-none justify-center items-center gap-1 whitespace-nowrap cursor-pointer"
+                    className="col-span-2 min-[390px]:col-span-1 px-2 sm:px-3 py-1.5 rounded-lg border border-[#1F5C46] dark:border-[#34D399] text-[#1F5C46] dark:text-[#34D399] hover:bg-[#EDF6F2] dark:hover:bg-[#152821] text-[11px] sm:text-xs font-medium inline-flex sm:flex-none justify-center items-center gap-1 whitespace-nowrap cursor-pointer"
                   >
-                    <span>Gunakan di RTTV</span>
+                    <span>Pakai di RTTV</span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
                 </>
@@ -652,16 +653,16 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
           )}
 
           {/* 4-Column Climate Metadata Telemetry (Tabular Numerals) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 text-left">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 text-left">
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 <Thermometer className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                <span>Suhu Rata-Rata / Puncak</span>
+                <span>Suhu</span>
               </div>
-              <p className="font-mono-data tabular-nums text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                {activeClimate.avgTempC.toFixed(1)} °C{' '}
-                <span className="text-[11px] font-normal text-[#647068] dark:text-[#8E9B93]">
-                  maks {activeClimate.maxTempC.toFixed(1)} °C · ΔT {activeClimate.deltaTFrom25.toFixed(1)} K
+              <p className="font-mono-data tabular-nums text-left text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                <span className="whitespace-nowrap">{activeClimate.avgTempC.toFixed(1)} °C</span>
+                <span className="block text-[11px] font-normal text-[#647068] dark:text-[#8E9B93]">
+                  <span className="whitespace-nowrap">maks {activeClimate.maxTempC.toFixed(1)} °C</span> · <span className="whitespace-nowrap">ΔT {activeClimate.deltaTFrom25.toFixed(1)} K</span>
                 </span>
               </p>
             </div>
@@ -669,7 +670,7 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 <Droplets className="w-3.5 h-3.5 text-[#0284C7] dark:text-[#38BDF8]" />
-                <span>Kelembapan Relatif</span>
+                <span>Kelembapan</span>
               </div>
               <p className="font-mono-data tabular-nums text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                 {Math.round(activeClimate.avgHumidityPct)}%
@@ -679,12 +680,12 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 <Sun className="w-3.5 h-3.5 text-[#C98A2C] dark:text-[#FBBF24]" />
-                <span>Radiasi &amp; Faktor Surya SNI</span>
+                <span>Radiasi Surya</span>
               </div>
-              <p className="font-mono-data tabular-nums text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                {activeClimate.avgSolarMj.toFixed(1)} MJ/m²{' '}
-                <span className="text-[11px] font-normal text-[#647068] dark:text-[#8E9B93]">
-                  · SF B {matchedSniMeta.W} · Atap {matchedSniMeta.roof} W/m²
+              <p className="font-mono-data tabular-nums text-left text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                <span className="whitespace-nowrap">{activeClimate.avgSolarMj.toFixed(1)} MJ/m²</span>
+                <span className="block text-[11px] font-normal text-[#647068] dark:text-[#8E9B93]">
+                  <span className="whitespace-nowrap">SF B {matchedSniMeta.W}</span> · <span className="whitespace-nowrap">Atap {matchedSniMeta.roof} W/m²</span>
                 </span>
               </p>
             </div>
@@ -692,20 +693,24 @@ const InnerPlacesSearchBar: React.FC<PassiveSiteSearchBarProps> = ({
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 <Mountain className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                <span>Elevasi &amp; Zona Topografi</span>
+                <span>Elevasi</span>
               </div>
-              <p className="font-mono-data tabular-nums text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                {formatElevationZone(activeClimate.elevationM)}
+              <p className="font-mono-data tabular-nums text-left text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+                {formatElevationZone(activeClimate.elevationM).split(' · ').map((part, idx) => (
+                  <span key={part} className={idx === 0 ? 'whitespace-nowrap' : 'block text-[11px] font-normal text-[#647068] dark:text-[#8E9B93]'}>
+                    {part}
+                  </span>
+                ))}
               </p>
             </div>
           </div>
 
-          <p className="text-[11.5px] leading-relaxed text-[#424D46] dark:text-[#B4C0B9] pt-2 border-t border-[#E6E4DD] dark:border-[#202924]">
-            {activeClimate.guidance}
+          <p className="text-[11.5px] text-left leading-relaxed text-[#424D46] dark:text-[#B4C0B9] pt-2 border-t border-[#E6E4DD] dark:border-[#202924]">
+            {shortClimateGuidance(activeClimate)}
             {Math.abs(activeClimate.latitude) > 10 && (
               <span className="text-[#647068] dark:text-[#8E9B93]">
                 {' '}
- · Lintang tapak {Math.abs(activeClimate.latitude).toFixed(1)}° berada di luar rentang tropis 0°–10°; diagram lintasan matahari di bawah disesuaikan ke batas 10,0°.
+ · Diagram surya dibatasi 10,0°.
               </span>
             )}
           </p>

@@ -311,11 +311,11 @@ export function computeAnnualFacadeShading(
 
   let guidance: string;
   if (isEastWest) {
-    guidance = `Fasad Timur/Barat di lintang tropis ${absLat.toFixed(1)}° menerima sudut matahari rendah (< 35°) pada pagi/sore sepanjang tahun. Kombinasikan sirip vertikal (P/W ≥ 0,6) atau kisi eksternal (egg-crate) dengan overstek horizontal.`;
+    guidance = 'Fasad Timur/Barat: kombinasikan sirip vertikal (P/W ≥ 0,6) dan overstek.';
   } else if (isNorthSide) {
-    guidance = `Di lintang ${absLat.toFixed(1)}° ${signedLatDeg < 0 ? 'LS' : 'LU'}, matahari berada di sisi Utara dari Maret hingga September (puncak 21 Jun). Overstek horizontal dengan rasio P/H ≥ ${recommendedOverhangRatio.toFixed(2)} efektif menahan panas siang hari tanpa menghalangi cahaya alami.`;
+    guidance = `Matahari di Utara Mar–Sep: pakai overstek P/H ≥ ${recommendedOverhangRatio.toFixed(2)}.`;
   } else {
-    guidance = `Fasad Selatan menerima radiasi langsung antara September–Maret (puncak Solstis 21 Des). Overstek horizontal terukur (P/H ≥ ${recommendedOverhangRatio.toFixed(2)}) sudah cukup melindungi bukaan selama jam kerja utama (09:00–15:00).`;
+    guidance = `Fasad Selatan Sep–Mar: overstek P/H ≥ ${recommendedOverhangRatio.toFixed(2)} cukup.`;
   }
 
   return {

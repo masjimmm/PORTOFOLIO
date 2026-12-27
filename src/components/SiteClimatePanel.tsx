@@ -18,6 +18,7 @@ import { getSniCityCoords } from '../data/sniCityCoords';
 import { exportSiteClimateToCsv } from '../utils/exportClimateCsv';
 import {
   fetchOpenMeteoClimate,
+  shortClimateGuidance,
   type SiteClimateSummary,
 } from '../utils/siteClimateFetcher';
 import {
@@ -488,7 +489,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
               {exportingCsvSlot === 'single' ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1F5C46] dark:text-[#34D399]" />
-                  <span>Menyiapkan CSV...</span>
+                  <span>Menyiapkan...</span>
                 </>
               ) : (
                 <>
@@ -582,7 +583,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
 
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-[11px] font-medium text-[#1F5C46] dark:text-[#6EE7B7]">
-                  Acuan SNI aktif: {climate.matchedSniCity}
+                  SNI: {climate.matchedSniCity}
                   {climate.nearestDistanceKm > 0 ? ` (~${climate.nearestDistanceKm} km)` : ''}
                 </span>
 
@@ -592,7 +593,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
                     onClick={() => onApplySniCity(climate.matchedSniCity, climate)}
                     className="px-3 py-1 rounded-md border border-[#1F5C46] dark:border-[#34D399] text-[11px] font-medium text-[#1F5C46] dark:text-[#34D399] hover:bg-[#EDF6F2] dark:hover:bg-[#152821] transition-colors whitespace-nowrap cursor-pointer"
                   >
-                    Sinkronkan ke {climate.matchedSniCity}
+                    Pakai {climate.matchedSniCity}
                   </button>
                 )}
 
@@ -605,12 +606,12 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
                   {exportingCsvSlot === 'single' ? (
                     <>
                       <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1F5C46] dark:text-[#34D399]" />
-                      <span>Menyiapkan CSV...</span>
+                      <span>Menyiapkan...</span>
                     </>
                   ) : (
                     <>
                       <Download className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                      <span>Ekspor CSV Iklim</span>
+                      <span>Ekspor CSV</span>
                     </>
                   )}
                 </button>
@@ -621,7 +622,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                   <Thermometer className="w-3.5 h-3.5" />
-                  <span>Suhu rata-rata</span>
+                  <span>Suhu</span>
                 </div>
                 <p className="font-mono-data tabular-nums text-xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                   {toDisplayTemp(climate.avgTempC, unitSystem).toFixed(1)} {labels.temp}
@@ -635,7 +636,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                   <Droplets className="w-3.5 h-3.5" />
-                  <span>Kelembapan relatif rata-rata</span>
+                  <span>Kelembapan</span>
                 </div>
                 <p className="font-mono-data tabular-nums text-xl font-semibold text-[#0E7490] dark:text-[#38BDF8]">
                   {Math.round(climate.avgHumidityPct)}%
@@ -648,7 +649,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1.5 text-[11px] text-[#647068] dark:text-[#8E9B93]">
                   <Sun className="w-3.5 h-3.5" />
-                  <span>Radiasi surya harian</span>
+                  <span>Radiasi Surya</span>
                 </div>
                 <p className="font-mono-data tabular-nums text-xl font-semibold text-[#9E4A2A] dark:text-[#F09A79]">
                   {unitSystem === 'metric'
@@ -662,19 +663,19 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
 
               <div className="space-y-0.5">
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                  Selisih suhu puncak · vs {refIndoorLabel}
+                  Selisih Suhu · vs {refIndoorLabel}
                 </p>
                 <p className="font-mono-data tabular-nums text-xl font-semibold text-[#1F5C46] dark:text-[#34D399]">
                   ΔT {toDisplayDeltaT(climate.deltaTFrom25, unitSystem).toFixed(1)} {labels.deltaT}
                 </p>
                 <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                  Acuan ΔT standar SNI: {refSniDelta}
+                  ΔT SNI: {refSniDelta}
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-[#424D46] dark:text-[#B9C4BD] leading-relaxed">
-              Rekomendasi selubung: {climate.guidance}
+            <p className="text-xs text-left text-[#424D46] dark:text-[#B9C4BD] leading-relaxed">
+              {shortClimateGuidance(climate)}
             </p>
           </div>
         )

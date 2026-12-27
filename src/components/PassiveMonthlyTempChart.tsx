@@ -259,7 +259,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
             <ThermometerSun className="w-4 h-4 text-[#B85D38] dark:text-[#F09A79] shrink-0" />
-            <span>Profil Suhu Historis 12 Bulan &amp; Zona Kenyamanan Tropis</span>
+            <span>Suhu 12 Bulan</span>
             {archive && (
               <span className="font-mono-data text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#242D28] text-[#515C55] dark:text-[#A4B0A9]">
                 {usingFallback ? 'Model Tropis Lokal' : `Arsip ERA5 ${archive.year}`}
@@ -271,7 +271,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
             <strong className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
               {locationName}
             </strong>{' '}
- · Acuan SNI: {sniCity}. Klik titik bulan untuk menyinkronkan potongan pasif.
+ · SNI: {sniCity}. Ketuk bulan untuk sinkron.
           </p>
         </div>
 
@@ -284,7 +284,7 @@ export const PassiveMonthlyTempChart: React.FC<PassiveMonthlyTempChartProps> = (
           {exportingCsv ? (
             <>
               <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1E5643] dark:text-[#34D399]" />
-              <span>Menyiapkan CSV...</span>
+              <span>Menyiapkan...</span>
             </>
           ) : (
             <>

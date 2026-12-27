@@ -471,12 +471,12 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
             {exportingCsv ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1F5C46] dark:text-[#34D399]" />
-                <span>Menyiapkan CSV...</span>
+                <span>Menyiapkan...</span>
               </>
             ) : (
               <>
                 <Download className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                <span>Ekspor CSV Iklim</span>
+                <span>Ekspor CSV</span>
                 {!isSignedIn && (
                   <Lock className="w-3 h-3 text-[#647068] dark:text-[#8E9B93]" aria-hidden="true" />
                 )}
@@ -1427,7 +1427,7 @@ export const PassiveSimulator: React.FC<PassiveSimulatorProps> = ({
               }`}
             >
               <Sun className="w-3.5 h-3.5" />
-              <span>Radiasi Matahari</span>
+              <span>Radiasi Surya</span>
             </button>
             <button
               type="button"

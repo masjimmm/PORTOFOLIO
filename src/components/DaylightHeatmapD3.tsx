@@ -342,7 +342,7 @@ export const DaylightHeatmapD3: React.FC<DaylightHeatmapD3Props> = ({
             </span>
           ) : (
             <span className="text-[#647068] dark:text-[#8E9B93]">
-              Arahkan kursor ke sel sensor untuk melihat nilai lux, sDA &amp; jam silau
+              Ketuk sel untuk lihat lux, sDA &amp; silau.
             </span>
           )}
         </div>

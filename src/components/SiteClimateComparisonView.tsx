@@ -11,6 +11,7 @@ import {
   Thermometer,
 } from 'lucide-react';
 import { SNI_CITIES } from '../data/sniData';
+import { shortClimateGuidance } from '../utils/siteClimateFetcher';
 import {
   getUnitLabels,
   toDisplayDeltaT,
@@ -56,7 +57,7 @@ interface SiteClimateComparisonViewProps {
 
 function getElevationZoneLabel(elevationM?: number): string {
   if (typeof elevationM !== 'number' || !Number.isFinite(elevationM)) {
-    return 'Elevasi tidak tersedia';
+    return 'Elevasi —';
   }
   if (elevationM >= 600) return `${Math.round(elevationM)} m dpl · Dataran Tinggi / Pegunungan`;
   if (elevationM >= 200) return `${Math.round(elevationM)} m dpl · Perbukitan`;
@@ -127,18 +128,18 @@ const SiteCompareCard: React.FC<{
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 text-[11px]">
               <span className={`font-semibold ${accentTextClass}`}>
-                {isSlotA ? 'Tapak A · Utama' : 'Tapak B · Pembanding'}
+                {isSlotA ? 'Tapak A' : 'Tapak B'}
               </span>
               {isSelectedSlot && (
-                <span className="text-[#647068] dark:text-[#8E9B93]">· Target Pin Aktif</span>
+                <span className="text-[#647068] dark:text-[#8E9B93]">· Pin aktif</span>
               )}
             </div>
             <p className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF] truncate">
-              {loading ? 'Mengambil data iklim...' : climate?.locationName || 'Pilih titik di peta'}
+              {loading ? 'Mengambil iklim...' : climate?.locationName || 'Pilih titik peta'}
             </p>
             {climate && (
               <p className="text-[11px] font-mono-data tabular-nums text-[#647068] dark:text-[#8E9B93] truncate">
-                {climate.latitude.toFixed(3)}°, {climate.longitude.toFixed(3)}° · Acuan SNI:{' '}
+                {climate.latitude.toFixed(3)}°, {climate.longitude.toFixed(3)}° · SNI:{' '}
                 <span className="font-sans font-medium text-[#171B18] dark:text-[#EEF1EF]">
                   {climate.matchedSniCity}
                 </span>
@@ -170,12 +171,12 @@ const SiteCompareCard: React.FC<{
       {loading ? (
         <div className="py-8 flex items-center justify-center gap-2 text-xs text-[#647068] dark:text-[#8E9B93]">
           <Loader2 className="w-4 h-4 animate-spin" />
-          <span>Memuat suhu, kelembapan, elevasi &amp; radiasi...</span>
+          <span>Memuat iklim...</span>
         </div>
       ) : !climate ? (
         <div className="py-8 text-center text-xs text-[#647068] dark:text-[#8E9B93] space-y-1">
           <MapPin className="w-4 h-4 mx-auto opacity-70" />
-          <p>Klik pada peta atau pilih kota SNI di atas untuk mengisi Tapak {slot}.</p>
+          <p className="text-center">Ketuk peta atau pilih kota SNI.</p>
         </div>
       ) : (
         <>
@@ -233,7 +234,7 @@ const SiteCompareCard: React.FC<{
           {impact && (
             <div className="space-y-2">
               <p className="text-[11px] font-medium text-[#515C55] dark:text-[#96A39B]">
-                Dampak Parameter Dasar OTTV &amp; RTTV
+                Dampak OTTV &amp; RTTV
               </p>
 
               <div className="grid grid-cols-2 gap-2.5 text-xs">
@@ -290,8 +291,8 @@ const SiteCompareCard: React.FC<{
           )}
 
           {/* Concise Envelope Guidance */}
-          <p className="text-[11px] text-[#515C55] dark:text-[#A4B0A9] leading-relaxed">
-            {climate.guidance}
+          <p className="text-[11px] text-left text-[#515C55] dark:text-[#A4B0A9] leading-relaxed">
+            {shortClimateGuidance(climate)}
           </p>
 
           {/* Finalize & Apply + CSV Export Buttons */}
@@ -460,7 +461,7 @@ export const SiteClimateComparisonView: React.FC<SiteClimateComparisonViewProps>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
             <div className="space-y-0.5">
-              <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Selisih Suhu Rata-rata</p>
+              <p className="text-[10.5px] text-left text-[#647068] dark:text-[#8E9B93]">Selisih Suhu</p>
               <p
                 className={`font-mono-data tabular-nums text-base font-semibold ${
                   tempDiffDisp < -0.2
@@ -482,7 +483,7 @@ export const SiteClimateComparisonView: React.FC<SiteClimateComparisonViewProps>
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">Selisih Kelembapan</p>
+              <p className="text-[10.5px] text-left text-[#647068] dark:text-[#8E9B93]">Selisih Kelembapan</p>
               <p className="font-mono-data tabular-nums text-base font-semibold text-[#0E7490] dark:text-[#38BDF8]">
                 {rhDiff > 0 ? `+${rhDiff}%` : `${rhDiff}%`}
               </p>

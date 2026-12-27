@@ -59,9 +59,9 @@ function getStatusText(
   if (status === 'shaded') {
     if (shadedByOverhang && shadedByFin) return 'Ternaungi Overstek + Sirip';
     if (shadedByOverhang) return 'Ternaungi Overstek';
-    return 'Ternaungi Sirip Vertikal';
+    return 'Ternaungi Sirip';
   }
-  return 'Terpapar Radiasi Langsung';
+  return 'Terpapar Langsung';
 }
 
 export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
@@ -1013,13 +1013,13 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-xs font-medium text-[#1F5C46] dark:text-[#34D399]">
             <Compass className="w-4 h-4 shrink-0" />
-            <span>Diagram Lintasan Matahari Tahunan</span>
+            <span>Diagram Surya Tahunan</span>
           </div>
           <h3 className="font-serif-display text-2xl font-semibold text-[#171B18] dark:text-[#EEF1EF] tracking-tight">
-            Analisis Sudut Surya &amp; Kebutuhan Peneduh Fasad
+            Analisis Peneduh Fasad
           </h3>
-          <p className="text-xs text-[#647068] dark:text-[#8E9B93] max-w-2xl">
-            Visualisasi proyeksi stereografis lintasan matahari tahunan serta masker bayangan overstek dan sirip vertikal untuk menentukan kebutuhan peneduh di wilayah tropis khatulistiwa.
+          <p className="text-xs text-left text-[#647068] dark:text-[#8E9B93] max-w-2xl">
+            Lintasan surya tahunan dan bayangan peneduh fasad.
           </p>
         </div>
 
@@ -1036,7 +1036,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Masker Peneduh</span>
+            <span>Peneduh</span>
           </button>
           <button
             type="button"
@@ -1063,7 +1063,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
               htmlFor="tropical-lat-range"
               className="text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]"
             >
-              Lintang Tropis
+              Lintang
             </label>
             <div className="flex items-center gap-1.5">
               <span className="font-mono-data tabular-nums text-xs font-semibold text-[#1F5C46] dark:text-[#34D399]">
@@ -1137,7 +1137,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
         <div className="lg:col-span-4 space-y-3">
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">Orientasi Fasad</span>
+              <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">Fasad</span>
               <span className="font-mono-data tabular-nums text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 {activeFacade.label} · {activeFacade.azimuthDeg}°
               </span>
@@ -1166,7 +1166,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
                 htmlFor="solar-month-select"
                 className="font-medium text-[#171B18] dark:text-[#EEF1EF]"
               >
-                Bulan / Posisi Tahunan
+                Bulan
               </label>
               <span className="font-mono-data tabular-nums text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 δ {activeSolarPos.declinationDeg >= 0 ? '+' : ''}
@@ -1279,32 +1279,33 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
       </div>
 
       {/* Live Calibrated Sun-Angle Telemetry Row (Zero-Pill, Tabular Monospace) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 py-3 border-y border-[#ECEAE3] dark:border-[#202924]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3 py-3 border-y border-[#ECEAE3] dark:border-[#202924] text-left">
         <div>
-          <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            {hoveredSample ? 'Inspeksi Titik' : 'Posisi Surya Aktif'} · {readout.monthDateLabel} · {formatHourLabel(readout.hour)}
+          <p className="text-[11px] text-left text-[#647068] dark:text-[#8E9B93]">
+            {hoveredSample ? 'Titik Dipilih' : 'Posisi Surya'}
+            <span className="block">{readout.monthDateLabel} · {formatHourLabel(readout.hour)}</span>
           </p>
-          <p className="font-mono-data tabular-nums text-base font-semibold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
-            α {Math.max(0, readout.altitudeDeg).toFixed(1)}° · γ {readout.azimuthDeg.toFixed(0)}°
+          <p className="font-mono-data tabular-nums text-left text-[15px] sm:text-base font-semibold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
+            <span className="whitespace-nowrap">α {Math.max(0, readout.altitudeDeg).toFixed(1)}°</span> · <span className="whitespace-nowrap">γ {readout.azimuthDeg.toFixed(0)}°</span>
           </p>
         </div>
 
         <div>
-          <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Sudut Bayangan Fasad · {activeFacade.label}
+          <p className="text-[11px] text-left text-[#647068] dark:text-[#8E9B93]">
+            Bayangan Fasad · {activeFacade.label}
           </p>
-          <p className="font-mono-data tabular-nums text-base font-semibold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
+          <p className="font-mono-data tabular-nums text-left text-[15px] sm:text-base font-semibold text-[#171B18] dark:text-[#EEF1EF] mt-0.5">
             {readout.vsaDeg !== null && readout.hsaDeg !== null
               ? `VSA ${readout.vsaDeg.toFixed(1)}° · HSA ${readout.hsaDeg >= 0 ? '+' : ''}${readout.hsaDeg.toFixed(0)}°`
-              : '— (Tidak Terkena)'}
+              : '— Tidak terkena'}
           </p>
         </div>
 
         <div>
-          <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Status Peneduh Saat Ini
+          <p className="text-[11px] text-left text-[#647068] dark:text-[#8E9B93]">
+            Status Peneduh
           </p>
-          <p className={`text-sm font-semibold mt-1 ${statusToneClass}`}>
+          <p className={`text-sm text-left font-semibold mt-1 ${statusToneClass}`}>
             {getStatusText(
               readout.status,
               readout.shadedByOverhang,
@@ -1314,12 +1315,12 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
         </div>
 
         <div>
-          <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Efektivitas Peneduh Tahunan · {activeFacade.short}
+          <p className="text-[11px] text-left text-[#647068] dark:text-[#8E9B93]">
+            Efektivitas Tahunan · {activeFacade.short}
           </p>
-          <p className="font-mono-data tabular-nums text-base font-semibold text-[#1F5C46] dark:text-[#34D399] mt-0.5">
-            {annualSummary.shadingEffectivenessPct}%{' '}
-            <span className="text-[11px] font-normal text-[#647068] dark:text-[#8E9B93]">
+          <p className="font-mono-data tabular-nums text-left text-base font-semibold text-[#1F5C46] dark:text-[#34D399] mt-0.5">
+            <span className="whitespace-nowrap">{annualSummary.shadingEffectivenessPct}%</span>
+            <span className="block text-[11px] font-normal text-[#647068] dark:text-[#8E9B93] whitespace-nowrap">
               {annualSummary.annualShadedHours}/{annualSummary.annualFacadeSunHours} jam/thn
             </span>
           </p>
@@ -1332,10 +1333,10 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
         <div className="lg:col-span-6 space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-              Diagram Lintasan Surya Stereografis
+              Diagram Surya
             </span>
             <span className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-              Arahkan kursor / klik titik untuk inspeksi sudut
+              Ketuk titik untuk lihat sudut.
             </span>
           </div>
 
@@ -1375,10 +1376,10 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                Profil Elevasi Matahari &amp; Sudut VSA Fasad {activeFacade.label}
+                Profil Surya · {activeFacade.label}
               </span>
               <span className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                Klik grafik untuk ubah jam
+                Ketuk grafik untuk ubah jam.
               </span>
             </div>
 
@@ -1403,7 +1404,7 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="w-4 h-0.5 border-t-2 border-dashed border-[#1F5C46] dark:border-[#34D399]" />
-                <span>Batas Cut-Off Overstek</span>
+                <span>Batas Overstek</span>
               </span>
             </div>
           </div>
@@ -1412,14 +1413,14 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
           <div className="rounded-lg border border-[#E6E4DD] dark:border-[#222B26] bg-[#F7F6F3] dark:bg-[#0D110F] p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                Ringkasan Kebutuhan Peneduh Tropis · {latAbs.toFixed(1)}° {hemisphere === 'S' ? 'LS' : 'LU'}
+                Ringkasan Peneduh · {latAbs.toFixed(1)}° {hemisphere === 'S' ? 'LS' : 'LU'}
               </span>
               <span className="font-mono-data tabular-nums text-[11px] text-[#1F5C46] dark:text-[#34D399]">
-                Kulminasi Zenit: {annualSummary.zenithDatesLabel}
+                Zenit: {annualSummary.zenithDatesLabel}
               </span>
             </div>
 
-            <p className="text-xs leading-relaxed text-[#424D46] dark:text-[#B4C0B9]">
+            <p className="text-xs text-left leading-relaxed text-[#424D46] dark:text-[#B4C0B9]">
               {annualSummary.guidance}
             </p>
 
@@ -1433,13 +1434,13 @@ export const TropicalSolarPathD3: React.FC<TropicalSolarPathD3Props> = ({
                 </span>
               </div>
               <div>
-                <span className="block text-[#647068] dark:text-[#8E9B93]">Saran Rasio Overstek</span>
+                <span className="block text-[#647068] dark:text-[#8E9B93]">Rasio Overstek</span>
                 <span className="font-mono-data tabular-nums font-semibold text-[#1F5C46] dark:text-[#34D399]">
                   P/H ≥ {annualSummary.recommendedOverhangRatio.toFixed(2)}
                 </span>
               </div>
               <div>
-                <span className="block text-[#647068] dark:text-[#8E9B93]">Jam Terpapar Sisa</span>
+                <span className="block text-[#647068] dark:text-[#8E9B93]">Jam Terpapar</span>
                 <span className="font-mono-data tabular-nums font-semibold text-[#B45309] dark:text-[#FBBF24]">
                   {annualSummary.annualExposedHours} jam/thn
                 </span>

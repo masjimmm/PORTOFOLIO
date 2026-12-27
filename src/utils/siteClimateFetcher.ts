@@ -56,6 +56,19 @@ export function buildClimateGuidance(
   return 'Iklim tropis lembap moderat: pertahankan WWR ≤ 35% dan gunakan kaca kontrol surya (SC ≤ 0,45) agar OTTV aman di bawah batas SNI.';
 }
 
+export function shortClimateGuidance(climate: SiteClimateSummary): string {
+  if (climate.maxTempC >= 32.5 || climate.avgSolarMj >= 20) {
+    return 'Radiasi tinggi: pakai kaca Low-E, peneduh luar, dan atap reflektif.';
+  }
+  if (climate.avgTempC <= 24.5) {
+    return 'Sejuk: optimalkan ventilasi silang dan cahaya alami.';
+  }
+  if (climate.avgHumidityPct >= 82) {
+    return 'Kelembapan tinggi: selubung kedap udara + insulasi dinding.';
+  }
+  return 'Jaga WWR ≤ 35% dan pakai kaca kontrol surya.';
+}
+
 export async function fetchOpenMeteoClimate(opts: {
   lat: number;
   lng: number;

@@ -879,7 +879,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
 
               <div className="space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#424D46] dark:text-[#B9C4BD]">Suhu Radiasi Rata-rata</span>
+                  <span className="text-[#424D46] dark:text-[#B9C4BD]">Suhu Radiasi</span>
                   <span className="font-mono-data font-semibold text-[#171B18] dark:text-[#EEF1EF]">
                     {mrtC.toFixed(1)} °C
                   </span>
@@ -1212,7 +1212,7 @@ export const ThermalComfortModule: React.FC<ThermalComfortModuleProps> = ({
               <div className="flex items-center gap-2">
                 <ClipboardCheck className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
                 <h3 className="font-serif-display text-lg font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                  Komparasi Persepsi Penghuni &amp; Rekomendasi Desain Pasif
+                  Persepsi &amp; Rekomendasi
                 </h3>
               </div>
               <span className="inline-flex items-center gap-1.5 text-xs font-mono-data text-[#515C55] dark:text-[#96A39B]">
