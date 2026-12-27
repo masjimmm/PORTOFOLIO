@@ -1714,7 +1714,7 @@ function MainApp() {
                   setOwnerModalOpen(true);
                 }}
                 onMouseMove={handleGlassSpecularMove}
-                title="Buka Monitor Pengunjung & Kendali Sesi Admin"
+                title="Buka Pengaturan"
                 className="glass-specular-sweep px-2 min-[400px]:px-2.5 sm:px-3 py-2 rounded-full border border-[#10B981]/30 dark:border-[#34D399]/35 bg-white/85 dark:bg-[#0F1C16]/85 hover:border-[#10B981] dark:hover:border-[#34D399] text-[#064E3B] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
               >
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0" />

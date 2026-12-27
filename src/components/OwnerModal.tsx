@@ -398,14 +398,14 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
         await setCustomImageDirect(
           'home-architect-portrait',
           cleanPortrait,
-          'Foto Profil Beranda'
+          'Foto Profil'
         );
       }
       if (cleanHeroBg.startsWith('https://')) {
         await setCustomImageDirect(
           'home-hero-banner',
           cleanHeroBg,
-          'Foto Latar Belakang Beranda'
+          'Foto Latar'
         );
       }
 
@@ -460,22 +460,22 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
         className="ios-glass-modal w-[96vw] sm:w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden rounded-t-[28px] sm:rounded-[28px]"
       >
         {/* Header */}
-        <div className="px-6 py-5 border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-4 shrink-0">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-black/8 dark:border-white/10 flex flex-wrap items-center justify-between gap-4 shrink-0">
           <div>
             <p className="text-[11px] font-mono-data uppercase tracking-wider text-[#1E5643] dark:text-[#34D399]">
-              Panel Kendali Administrator
+              Admin
             </p>
             <h2
               id="owner-modal-title"
               className="font-serif-display text-2xl sm:text-3xl font-semibold text-[#171B18] dark:text-[#EEF1EF] leading-tight"
             >
-              Monitor Pengunjung &amp; Pengaturan Portofolio
+              Pengaturan
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup panel administrator"
+            aria-label="Tutup pengaturan"
             className="w-9 h-9 rounded-full bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 flex items-center justify-center text-[#515C55] dark:text-[#C5D0C9] cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
@@ -488,28 +488,28 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
               <Lock className="w-5 h-5" />
             </span>
             <h3 className="font-serif-display text-2xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-              Akses Khusus Administrator
+              Khusus Admin
             </h3>
             <p className="text-sm text-[#515C55] dark:text-[#A4B0A9] max-w-md mx-auto leading-relaxed">
-              Hanya akun pemilik terverifikasi · <span className="font-mono-data">jimmyjuan0305@gmail.com</span> yang dapat mengubah isi portofolio, memantau sesi pengguna aktif, atau mengelola pemblokiran akses.
+              Hanya akun pemilik · <span className="font-mono-data">jimmyjuan0305@gmail.com</span> yang bisa membuka panel ini.
             </p>
           </div>
         ) : (
           <>
             {/* Segmented Tab Switcher */}
-            <div className="px-6 pt-4 pb-2 shrink-0 overflow-x-auto">
-              <div className="inline-flex p-1 rounded-2xl bg-black/5 dark:bg-white/8 border border-black/5 dark:border-white/10">
+            <div className="px-4 sm:px-6 pt-4 pb-2 shrink-0">
+              <div className="flex w-full p-1 rounded-2xl bg-black/5 dark:bg-white/8 border border-black/5 dark:border-white/10">
                 <button
                   type="button"
                   onClick={() => setTab('monitor')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 px-2 sm:px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer whitespace-nowrap ${
                     tab === 'monitor'
                       ? 'bg-white dark:bg-[#1E2924] text-[#1E5643] dark:text-[#34D399] shadow-sm'
                       : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
                   }`}
                 >
                   <Activity className="w-3.5 h-3.5" />
-                  <span>Monitor Pengunjung &amp; Login</span>
+                  <span>Pengunjung</span>
                   <span className="font-mono-data px-1.5 py-0.5 rounded-full text-[10px] bg-[#1E5643]/12 dark:bg-[#34D399]/18 text-[#1E5643] dark:text-[#34D399]">
                     {onlineSessions.length} aktif
                   </span>
@@ -517,14 +517,14 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setTab('database')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 px-2 sm:px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer whitespace-nowrap ${
                     tab === 'database'
                       ? 'bg-white dark:bg-[#1E2924] text-[#1E5643] dark:text-[#34D399] shadow-sm'
                       : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
                   }`}
                 >
                   <Database className="w-3.5 h-3.5" />
-                  <span>Arsip &amp; Log Aktivitas</span>
+                  <span>Arsip</span>
                   <span className="font-mono-data px-1.5 py-0.5 rounded-full text-[10px] bg-[#1E5643]/12 dark:bg-[#34D399]/18 text-[#1E5643] dark:text-[#34D399]">
                     {activityAuditLogs.length + calculatorSubmissions.length}
                   </span>
@@ -532,27 +532,27 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setTab('profile')}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-2 transition-all cursor-pointer whitespace-nowrap ${
+                  className={`flex-1 px-2 sm:px-3.5 py-2 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer whitespace-nowrap ${
                     tab === 'profile'
                       ? 'bg-white dark:bg-[#1E2924] text-[#1E5643] dark:text-[#34D399] shadow-sm'
                       : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
                   }`}
                 >
                   <ImagePlus className="w-3.5 h-3.5" />
-                  <span>Edit Profil &amp; Beranda</span>
+                  <span>Profil</span>
                 </button>
               </div>
             </div>
 
             {/* Scrollable Body */}
-            <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6">
+            <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-6">
               {tab === 'monitor' ? (
                 <>
                   {/* 4 Live KPI Cards */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div className="rounded-2xl p-4 bg-white/70 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
                       <div className="flex items-center justify-between text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                        <span>Total Pengunjung</span>
+                        <span>Pengunjung</span>
                         <Users className="w-3.5 h-3.5 text-[#1E5643] dark:text-[#34D399]" />
                       </div>
                       <p className="font-mono-data text-2xl font-bold text-[#171B18] dark:text-[#EEF1EF]">
@@ -565,20 +565,20 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
 
                     <div className="rounded-2xl p-4 bg-white/70 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
                       <div className="flex items-center justify-between text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                        <span>Aktif Sekarang</span>
+                        <span>Online</span>
                         <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
                       </div>
                       <p className="font-mono-data text-2xl font-bold text-[#1E5643] dark:text-[#34D399]">
                         {visitorAnalytics.activeVisitorsNow}
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Pengunjung online
+                        Saat ini
                       </p>
                     </div>
 
                     <div className="rounded-2xl p-4 bg-white/70 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
                       <div className="flex items-center justify-between text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                        <span>Sedang Login</span>
+                        <span>Login</span>
                         <Laptop className="w-3.5 h-3.5 text-[#0E7490] dark:text-[#38BDF8]" />
                       </div>
                       <p className="font-mono-data text-2xl font-bold text-[#171B18] dark:text-[#EEF1EF]">
@@ -588,20 +588,20 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         </span>
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Akun terautentikasi aktif
+                        Akun aktif
                       </p>
                     </div>
 
                     <div className="rounded-2xl p-4 bg-white/70 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
                       <div className="flex items-center justify-between text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                        <span>Akun Diblokir</span>
+                        <span>Diblokir</span>
                         <ShieldAlert className="w-3.5 h-3.5 text-[#B85D38] dark:text-[#F09A79]" />
                       </div>
                       <p className="font-mono-data text-2xl font-bold text-[#B85D38] dark:text-[#F09A79]">
                         {blockedUsers.length}
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Ditolak otomatis oleh sistem
+                        Ditolak sistem
                       </p>
                     </div>
                   </div>
@@ -612,14 +612,14 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       <div>
                         <h3 className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF] flex items-center gap-2">
                           <ImagePlus className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
-                          <span>Foto Profil &amp; Latar Belakang Beranda</span>
+                          <span>Foto &amp; Latar</span>
                         </h3>
                         <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                          Unggah langsung di sini atau dari halaman Beranda — tersimpan permanen ke Cloud Firestore dan otomatis tampil di seluruh perangkat.
+                          Unggah di sini, tersimpan di cloud.
                         </p>
                       </div>
                       <span className="text-[10.5px] font-mono-data text-[#1E5643] dark:text-[#34D399]">
-                        Sinkron Real-Time · Cloud Publik
+                        Sinkron cloud
                       </span>
                     </div>
 
@@ -639,12 +639,12 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         <div className="min-w-0 flex-1 space-y-2">
                           <div>
                             <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                              Foto Profil Arsitek
+                              Foto Profil
                             </p>
                             <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
                               {hasOverride('home-architect-portrait')
-                                ? 'Foto kustom tersimpan di Cloud'
-                                : 'Menggunakan foto bawaan studio'}
+                                ? 'Foto kustom'
+                                : 'Foto bawaan'}
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -664,7 +664,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                   void handleDirectSlotUpload(
                                     e,
                                     'home-architect-portrait',
-                                    'Foto Profil Beranda'
+                                    'Foto Profil'
                                   )
                                 }
                               />
@@ -676,7 +676,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                 onClick={() =>
                                   void resetImageSlot(
                                     'home-architect-portrait',
-                                    'Foto Profil Beranda'
+                                    'Foto Profil'
                                   )
                                 }
                                 className="px-2 py-1.5 rounded-lg border border-[#B85D38]/35 text-[#B85D38] dark:text-[#F09A79] hover:bg-[#B85D38]/10 text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
@@ -705,12 +705,12 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         <div className="min-w-0 flex-1 space-y-2">
                           <div>
                             <p className="text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                              Foto Latar Belakang Beranda
+                              Foto Latar
                             </p>
                             <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
                               {hasOverride('home-hero-banner')
-                                ? 'Latar kustom tersimpan di Cloud'
-                                : 'Menggunakan latar tropis bawaan'}
+                                ? 'Latar kustom'
+                                : 'Latar bawaan'}
                             </p>
                           </div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -730,7 +730,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                   void handleDirectSlotUpload(
                                     e,
                                     'home-hero-banner',
-                                    'Foto Latar Belakang Beranda'
+                                    'Foto Latar'
                                   )
                                 }
                               />
@@ -742,7 +742,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                 onClick={() =>
                                   void resetImageSlot(
                                     'home-hero-banner',
-                                    'Foto Latar Belakang Beranda'
+                                    'Foto Latar'
                                   )
                                 }
                                 className="px-2 py-1.5 rounded-lg border border-[#B85D38]/35 text-[#B85D38] dark:text-[#F09A79] hover:bg-[#B85D38]/10 text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
@@ -763,10 +763,10 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <p className="text-xs font-semibold text-[#9E4A2A] dark:text-[#F09A79]">
-                            Konfirmasi Blokir Pengguna: {blockingSession.displayName} · {blockingSession.email}
+                            Blokir: {blockingSession.displayName} · {blockingSession.email}
                           </p>
                           <p className="text-[11px] text-[#515C55] dark:text-[#C5D0C9] mt-0.5">
-                            Pengguna akan langsung dikeluarkan dari seluruh perangkatnya dan tidak dapat masuk atau mengekspor laporan hingga Anda membuka blokir.
+                            Pengguna dikeluarkan dari semua perangkat dan tidak bisa masuk/ekspor sampai blokir dibuka.
                           </p>
                         </div>
                         <button
@@ -783,7 +783,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                           value={blockReason}
                           maxLength={200}
                           onChange={(e) => setBlockReason(e.target.value)}
-                          placeholder="Alasan pemblokiran"
+                          placeholder="Alasan blokir"
                           className="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white/90 dark:bg-[#0D110F] border border-[#B85D38]/35 text-xs text-[#171B18] dark:text-[#EEF1EF]"
                         />
                         <button
@@ -798,7 +798,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                           className="px-4 py-2 rounded-xl bg-[#B85D38] hover:bg-[#9E4A2A] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                         >
                           <Ban className="w-3.5 h-3.5" />
-                          <span>Konfirmasi Blokir &amp; Keluarkan</span>
+                          <span>Blokir &amp; Keluarkan</span>
                         </button>
                       </div>
                     </div>
@@ -808,16 +808,16 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <h3 className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                        Pengguna Login &amp; Deteksi Perangkat · {activeSessions.length} sesi tercatat
+                        Sesi Login · {activeSessions.length}
                       </h3>
                       <span className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                        Diperbarui real-time · Klik Keluarkan untuk mengakhiri sesi seketika
+                        Real-time. Keluarkan untuk mengakhiri sesi.
                       </span>
                     </div>
 
                     {activeSessions.length === 0 ? (
                       <div className="rounded-2xl p-6 text-center bg-white/60 dark:bg-white/5 border border-black/8 dark:border-white/10 text-xs text-[#647068] dark:text-[#8E9B93]">
-                        Belum ada sesi login aktif lainnya saat ini.
+                        Belum ada sesi login lain.
                       </div>
                     ) : (
                       <div className="space-y-2.5">
@@ -868,7 +868,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                         ? 'Dikeluarkan'
                                         : isOnline
                                         ? 'Online'
-                                        : 'Tidak Aktif'}
+                                        : 'Offline'}
                                     </span>
                                     {isSelf && (
                                       <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#1E5643] text-white dark:bg-[#34D399] dark:text-[#0B1411]">
@@ -931,7 +931,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                     type="button"
                                     onClick={() => {
                                       setBlockingSession(ses);
-                                      setBlockReason('Akses dibatasi oleh administrator.');
+                                      setBlockReason('Diblokir admin.');
                                     }}
                                     className="px-3 py-1.5 rounded-xl bg-[#B85D38]/12 hover:bg-[#B85D38] text-[#9E4A2A] dark:text-[#F09A79] hover:text-white text-[11px] font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                                   >
@@ -949,7 +949,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                         onRemoveStaleSession(ses.sessionId)
                                       )
                                     }
-                                    title="Hapus catatan sesi lama"
+                                    title="Hapus sesi lama"
                                     className="p-1.5 rounded-lg text-[#647068] hover:text-[#B85D38] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
@@ -1004,12 +1004,12 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                   {/* Blocked Users List */}
                   <div className="space-y-2.5">
                     <h3 className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                      Daftar Akun Diblokir · {blockedUsers.length}
+                      Akun Diblokir · {blockedUsers.length}
                     </h3>
                     {blockedUsers.length === 0 ? (
                       <div className="rounded-2xl p-4 bg-white/60 dark:bg-white/5 border border-black/8 dark:border-white/10 text-xs text-[#647068] dark:text-[#8E9B93] flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
-                        <span>Tidak ada pengguna yang diblokir saat ini.</span>
+                        <span>Tidak ada akun diblokir.</span>
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -1050,27 +1050,27 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                 /* Centralized Visitor Activity Audit Log, Project Archive & Google Apps Script Bridge */
                 <div className="space-y-5">
                   {/* Top KPI Summary */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                     <div className="rounded-2xl p-4 bg-white/75 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
-                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Log Aktivitas Pengunjung</p>
+                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Log Aktivitas</p>
                       <p className="font-mono-data text-2xl font-bold text-[#1E5643] dark:text-[#34D399]">
                         {activityAuditLogs.length}
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Audit senyap publik &amp; login · 8 modul
+                        Publik &amp; login · 8 modul
                       </p>
                     </div>
                     <div className="rounded-2xl p-4 bg-white/75 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
-                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Arsip Proyek Tersimpan</p>
+                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Arsip Proyek</p>
                       <p className="font-mono-data text-2xl font-bold text-[#171B18] dark:text-[#EEF1EF]">
                         {calculatorSubmissions.length}
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Proyek tersimpan oleh {uniqueSubmittersCount} akun unik
+                        Dari {uniqueSubmittersCount} akun
                       </p>
                     </div>
                     <div className="rounded-2xl p-4 bg-white/75 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
-                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Aktivitas Ekspor</p>
+                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Ekspor</p>
                       <p className="font-mono-data text-2xl font-bold text-[#171B18] dark:text-[#EEF1EF]">
                         {
                           activityAuditLogs.filter(
@@ -1082,11 +1082,11 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         }
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Total ekspor PDF, Excel &amp; CSV
+                        PDF · Excel · CSV
                       </p>
                     </div>
                     <div className="rounded-2xl p-4 bg-white/75 dark:bg-white/5 border border-black/8 dark:border-white/10 space-y-1">
-                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Auto-Sync Google Sheets</p>
+                      <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">Sinkron Sheets</p>
                       <p
                         className={`font-mono-data text-lg font-bold mt-1 ${
                           autoMirror && masterSheetUrl
@@ -1097,7 +1097,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         {autoMirror && masterSheetUrl ? 'AKTIF' : 'BELUM AKTIF'}
                       </p>
                       <p className="text-[10.5px] text-[#647068] dark:text-[#8E9B93]">
-                        Cermin otomatis khusus sesi Admin
+                        Otomatis · sesi Admin
                       </p>
                     </div>
                   </div>
@@ -1108,7 +1108,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       <div className="space-y-1 max-w-xl">
                         <h3 className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF] flex items-center gap-2">
                           <FileSpreadsheet className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
-                          <span>Arsip Master Excel &amp; Jembatan Google Apps Script</span>
+                          <span>Excel &amp; Apps Script</span>
                         </h3>
                         <p className="text-xs text-[#424D46] dark:text-[#B4C0B9] leading-relaxed">
                           Terkonsolidasi khusus di Panel Admin. Unduh Excel Master atau hubungkan <code className="font-mono-data">Code.gs</code> Web App untuk menyinkronkan arsip desain dan tab <strong>Log_Aktivitas_Pengunjung</strong> langsung ke Google Sheets Anda.
@@ -1119,14 +1119,14 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         onClick={async () => {
                           const fileName = await exportAdminMasterExcelXlsx(calculatorSubmissions, null);
                           onNotify?.(
-                            'File Excel Master Diunduh',
-                            `${fileName} siap dibuka di Microsoft Excel atau diunggah ke Google Sheets + Apps Script.`
+                            'Excel Diunduh',
+                            `${fileName} siap dibuka.`
                           );
                         }}
                         className="px-4 py-2.5 rounded-xl bg-[#1E5643] hover:bg-[#164233] text-white text-xs font-semibold inline-flex items-center gap-2 shadow-sm cursor-pointer whitespace-nowrap"
                       >
                         <FileSpreadsheet className="w-4 h-4" />
-                        <span>Unduh File Excel Master</span>
+                        <span>Unduh Excel</span>
                       </button>
                     </div>
 
@@ -1138,7 +1138,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             htmlFor="admin-master-apps-script-url"
                             className="block text-[11px] font-medium text-[#424D46] dark:text-[#A4B0A9] mb-1"
                           >
-                            URL Web App Google Apps Script Master Anda
+                            URL Apps Script
                           </label>
                           <div className="flex items-start gap-2">
                             <textarea
@@ -1215,15 +1215,15 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                 setSavedMasterSheetUrl(saved.appsScriptUrl);
                                 setMasterSheetUrl(saved.appsScriptUrl);
                                 setAutoMirror(saved.autoMirrorEnabled);
-                                setSyncFeedback('Pengaturan Google Apps Script Master tersimpan khusus Admin.');
+                                setSyncFeedback('Tersimpan.');
                                 onNotify?.(
-                                  'Pengaturan Sync Disimpan',
+                                  'Tersimpan',
                                   saved.autoMirrorEnabled
-                                    ? 'Sinkronisasi otomatis ke Google Sheets Anda kini aktif.'
-                                    : 'Pengaturan URL tersimpan.'
+                                    ? 'Sinkron otomatis aktif.'
+                                    : 'URL tersimpan.'
                                 );
                               } catch (err) {
-                                const msg = err instanceof Error ? err.message : 'Gagal menyimpan pengaturan.';
+                                const msg = err instanceof Error ? err.message : 'Gagal menyimpan.';
                                 setSyncFeedback(msg);
                                 onNotify?.('Gagal Menyimpan', msg);
                               } finally {
@@ -1232,7 +1232,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             }}
                             className="flex-1 px-3.5 py-2 rounded-xl bg-[#171B18] hover:bg-[#2A332E] dark:bg-[#EEF1EF] dark:text-[#0D110F] text-white text-xs font-semibold cursor-pointer disabled:opacity-60 whitespace-nowrap"
                           >
-                            {savingSyncCfg ? 'Menyimpan...' : 'Simpan Pengaturan'}
+                            {savingSyncCfg ? 'Menyimpan...' : 'Simpan'}
                           </button>
                           <button
                             type="button"
@@ -1261,9 +1261,9 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                   extra += ` ${sesRes.message}`;
                                 }
                                 setSyncFeedback(res.message + extra);
-                                onNotify?.('Sinkronisasi Sheets Berhasil', res.message + extra);
+                                onNotify?.('Terkirim ke Sheets', res.message + extra);
                               } catch (err) {
-                                const msg = err instanceof Error ? err.message : 'Gagal sinkronisasi ke Sheets.';
+                                const msg = err instanceof Error ? err.message : 'Gagal sinkron.';
                                 setSyncFeedback(msg);
                                 onNotify?.('Gagal Sinkron', msg);
                               } finally {
@@ -1273,7 +1273,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             className="flex-1 px-3.5 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 whitespace-nowrap"
                           >
                             <CloudUpload className="w-3.5 h-3.5" />
-                            <span>{pushingMaster ? 'Mengirim...' : 'Kirim Arsip ke Sheets'}</span>
+                            <span>{pushingMaster ? 'Mengirim...' : 'Kirim ke Sheets'}</span>
                           </button>
                         </div>
                       </div>
@@ -1286,7 +1286,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             onChange={(e) => setAutoMirror(e.target.checked)}
                             className="rounded border-[#1E5643] text-[#1E5643] focus:ring-[#1E5643]"
                           />
-                          <span>Sinkron otomatis log aktivitas &amp; arsip desain ke Google Sheets</span>
+                          <span>Sinkron otomatis ke Sheets</span>
                         </label>
 
                         <div className="flex flex-wrap items-center gap-2">
@@ -1296,7 +1296,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                               try {
                                 await navigator.clipboard.writeText(masterScriptCode);
                                 setCopiedMasterCode(true);
-                                onNotify?.('Code.gs Disalin', 'Kode Master Apps Script siap ditempel ke Google Sheets.');
+                                onNotify?.('Code.gs Disalin', 'Siap ditempel ke Sheets.');
                                 setTimeout(() => setCopiedMasterCode(false), 2200);
                               } catch {
                                 setShowMasterCode(true);
@@ -1305,7 +1305,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             className="px-3 py-1.5 rounded-lg border border-[#1E5643]/30 dark:border-[#34D399]/30 bg-white dark:bg-[#141A17] text-[11px] font-medium text-[#1E5643] dark:text-[#6EE7B7] inline-flex items-center gap-1.5 cursor-pointer"
                           >
                             {copiedMasterCode ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                            <span>{copiedMasterCode ? 'Tersalin!' : 'Salin Code.gs Master'}</span>
+                            <span>{copiedMasterCode ? 'Tersalin!' : 'Salin Code.gs'}</span>
                           </button>
                           <button
                             type="button"
@@ -1364,7 +1364,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
                         }`}
                       >
-                        Log Aktivitas Real-Time · {activityAuditLogs.length}
+                        Log · {activityAuditLogs.length}
                       </button>
                       <button
                         type="button"
@@ -1375,7 +1375,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             : 'text-[#515C55] dark:text-[#96A39B] hover:text-[#171B18] dark:hover:text-white'
                         }`}
                       >
-                        Arsip Desain Tersimpan · {calculatorSubmissions.length}
+                        Arsip · {calculatorSubmissions.length}
                       </button>
                     </div>
 
@@ -1417,12 +1417,12 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                   filteredAuditLogs
                                 );
                                 setSyncFeedback(res.message);
-                                onNotify?.('Log Terkirim ke Sheets', res.message);
+                                onNotify?.('Log Terkirim', res.message);
                               } catch (err) {
                                 const msg =
                                   err instanceof Error ? err.message : 'Gagal mengirim log ke Sheets.';
                                 setSyncFeedback(msg);
-                                onNotify?.('Gagal Sinkron Log', msg);
+                                onNotify?.('Gagal Sinkron', msg);
                               } finally {
                                 setPushingAuditLogs(false);
                               }
@@ -1430,7 +1430,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             className="px-3 py-1.5 rounded-lg bg-[#1E5643] hover:bg-[#164233] text-white text-[11px] font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                           >
                             <CloudUpload className="w-3.5 h-3.5" />
-                            <span>{pushingAuditLogs ? 'Mengirim...' : 'Kirim Log ke Sheets'}</span>
+                            <span>{pushingAuditLogs ? 'Mengirim...' : 'Kirim Log'}</span>
                           </button>
                         )}
                       </div>
@@ -1474,7 +1474,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             type="search"
                             value={auditSearch}
                             onChange={(e) => setAuditSearch(e.target.value)}
-                            placeholder="Cari pengunjung, kota, aksi..."
+                            placeholder="Cari log..."
                             className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-black/10 dark:border-white/12 bg-white/85 dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
                           />
                         </div>
@@ -1482,7 +1482,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
 
                       {filteredAuditLogs.length === 0 ? (
                         <div className="rounded-2xl p-6 text-center bg-white/60 dark:bg-white/5 border border-dashed border-black/12 dark:border-white/12 text-xs text-[#647068] dark:text-[#8E9B93]">
-                          Belum ada aktivitas terekam pada filter ini. Setiap simulasi perhitungan, perbandingan Desain A/B, atau ekspor PDF/Excel pengunjung akan masuk otomatis di sini secara senyap.
+                          Belum ada aktivitas pada filter ini.
                         </div>
                       ) : (
                         <div className="overflow-x-auto rounded-2xl border border-black/8 dark:border-white/10">
@@ -1524,7 +1524,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                             ? 'Admin'
                                             : log.sessionStatus === 'authenticated'
                                             ? 'Login'
-                                            : 'Tamu Publik'}
+                                            : 'Tamu'}
                                         </span>
                                       </div>
                                       {log.userEmail && (
@@ -1578,11 +1578,11 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                           <button
                                             type="button"
                                             onClick={() => onLoadAuditConfig?.(log)}
-                                            title="Muat konfigurasi pengunjung ini langsung ke kalkulator"
+                                            title="Muat ke kalkulator"
                                             className="px-2.5 py-1.5 rounded-lg border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-[#EDF6F2] dark:bg-[#152821] hover:bg-[#1E5643] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0B1411] text-[#1E5643] dark:text-[#6EE7B7] text-[10.5px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                                           >
                                             <FolderOpen className="w-3 h-3" />
-                                            <span>Muat Audit</span>
+                                            <span>Muat</span>
                                           </button>
                                         )}
                                         {onDeleteAuditLog && (
@@ -1615,7 +1615,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
-                          Arsip Desain Tersimpan · {filteredSubmissions.length}
+                          Arsip · {filteredSubmissions.length}
                         </h3>
                         <div className="relative w-full sm:w-64">
                           <Search className="w-3.5 h-3.5 text-[#647068] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -1623,7 +1623,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             type="search"
                             value={subSearch}
                             onChange={(e) => setSubSearch(e.target.value)}
-                            placeholder="Cari nama, email, proyek, kota..."
+                            placeholder="Cari arsip..."
                             className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-black/10 dark:border-white/12 bg-white/85 dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
                           />
                         </div>
@@ -1631,7 +1631,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
 
                       {filteredSubmissions.length === 0 ? (
                         <div className="rounded-2xl p-6 text-center bg-white/60 dark:bg-white/5 border border-dashed border-black/12 dark:border-white/12 text-xs text-[#647068] dark:text-[#8E9B93]">
-                          Belum ada arsip proyek yang tersimpan. Setiap pengguna login yang menyimpan OTTV, RTTV, IKE, Termal, atau RAB akan tercatat otomatis di sini.
+                          Belum ada arsip tersimpan.
                         </div>
                       ) : (
                         <div className="overflow-x-auto rounded-2xl border border-black/8 dark:border-white/10">
@@ -1728,11 +1728,11 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                                 createdAtIso: sub.createdAtIso,
                                               })
                                             }
-                                            title="Muat arsip proyek ini langsung ke kalkulator"
+                                            title="Muat ke kalkulator"
                                             className="px-2.5 py-1.5 rounded-lg border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-[#EDF6F2] dark:bg-[#152821] hover:bg-[#1E5643] hover:text-white dark:hover:bg-[#34D399] dark:hover:text-[#0B1411] text-[#1E5643] dark:text-[#6EE7B7] text-[10.5px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap"
                                           >
                                             <FolderOpen className="w-3 h-3" />
-                                            <span>Muat Audit</span>
+                                            <span>Muat</span>
                                           </button>
                                         )}
                                         {onDeleteSubmission && (
@@ -1771,7 +1771,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         htmlFor="own-brand"
                         className="block text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1"
                       >
-                        Nama header
+                        Nama
                       </label>
                       <input
                         id="own-brand"
@@ -1787,7 +1787,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         htmlFor="own-edu"
                         className="block text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1"
                       >
-                        Latar pendidikan
+                        Pendidikan
                       </label>
                       <input
                         id="own-edu"
@@ -1805,7 +1805,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       htmlFor="own-title"
                       className="block text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1"
                     >
-                      Tajuk utama beranda
+                      Tajuk
                     </label>
                     <input
                       id="own-title"
@@ -1822,7 +1822,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       htmlFor="own-bio"
                       className="block text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] mb-1"
                     >
-                      Latar belakang profesional
+                      Bio
                     </label>
                     <textarea
                       id="own-bio"
@@ -1852,7 +1852,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             htmlFor="own-portrait-url"
                             className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]"
                           >
-                            Foto Profil Beranda
+                            Foto Profil
                           </label>
                           <div className="flex flex-wrap items-center gap-2">
                             <label className="px-2.5 py-1.5 rounded-lg bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
@@ -1871,7 +1871,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                   void handleDirectSlotUpload(
                                     e,
                                     'home-architect-portrait',
-                                    'Foto Profil Beranda'
+                                    'Foto Profil'
                                   )
                                 }
                               />
@@ -1882,7 +1882,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                 onClick={() =>
                                   void resetImageSlot(
                                     'home-architect-portrait',
-                                    'Foto Profil Beranda'
+                                    'Foto Profil'
                                   )
                                 }
                                 className="px-2 py-1.5 rounded-lg border border-[#B85D38]/35 text-[#B85D38] dark:text-[#F09A79] text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
@@ -1899,7 +1899,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         type="url"
                         value={portraitUrl.startsWith('https://') ? portraitUrl : ''}
                         onChange={(e) => setPortraitUrl(e.target.value)}
-                        placeholder="Atau tempel URL HTTPS foto..."
+                        placeholder="URL foto (HTTPS)"
                         className="w-full px-3 py-2 rounded-xl bg-white/80 dark:bg-[#0D110F]/80 border border-black/10 dark:border-white/12 text-xs text-[#171B18] dark:text-[#EEF1EF]"
                       />
                     </div>
@@ -1922,7 +1922,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                             htmlFor="own-bg-url"
                             className="block text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]"
                           >
-                            Foto Latar Belakang Beranda
+                            Foto Latar
                           </label>
                           <div className="flex flex-wrap items-center gap-2">
                             <label className="px-2.5 py-1.5 rounded-lg bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer">
@@ -1941,7 +1941,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                   void handleDirectSlotUpload(
                                     e,
                                     'home-hero-banner',
-                                    'Foto Latar Belakang Beranda'
+                                    'Foto Latar'
                                   )
                                 }
                               />
@@ -1952,7 +1952,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                                 onClick={() =>
                                   void resetImageSlot(
                                     'home-hero-banner',
-                                    'Foto Latar Belakang Beranda'
+                                    'Foto Latar'
                                   )
                                 }
                                 className="px-2 py-1.5 rounded-lg border border-[#B85D38]/35 text-[#B85D38] dark:text-[#F09A79] text-[11px] font-medium inline-flex items-center gap-1 cursor-pointer"
@@ -1969,7 +1969,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                         type="url"
                         value={heroBgUrl.startsWith('https://') ? heroBgUrl : ''}
                         onChange={(e) => setHeroBgUrl(e.target.value)}
-                        placeholder="Atau tempel URL HTTPS latar belakang..."
+                        placeholder="URL latar (HTTPS)"
                         className="w-full px-3 py-2 rounded-xl bg-white/80 dark:bg-[#0D110F]/80 border border-black/10 dark:border-white/12 text-xs text-[#171B18] dark:text-[#EEF1EF]"
                       />
                     </div>
@@ -1988,7 +1988,7 @@ export const OwnerModal: React.FC<OwnerModalProps> = ({
                       disabled={saving}
                       className="px-5 py-2.5 rounded-full bg-emerald-800 hover:bg-emerald-900 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-[#041A12] text-xs font-medium shadow-sm cursor-pointer disabled:opacity-60 transition-colors"
                     >
-                      {saving ? 'Menyimpan...' : 'Simpan Permanen ke Cloud'}
+                      {saving ? 'Menyimpan...' : 'Simpan'}
                     </button>
                   </div>
                 </form>
