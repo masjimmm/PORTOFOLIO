@@ -175,16 +175,16 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
   const savingsOpportunityRp = excessKwhYear * Math.max(1, tariffRpPerKwh);
 
   return (
-    <div className="rounded-2xl border border-[#E4DFD5] dark:border-[#242D28] bg-white dark:bg-[#141A17] shadow-sm overflow-hidden">
+    <div className="w-full min-w-0 rounded-2xl border border-[#E4DFD5] dark:border-[#242D28] bg-white dark:bg-[#141A17] shadow-sm overflow-hidden">
       {/* Header + View Mode & Monthly/Annual Period Controls */}
-      <div className="px-6 py-4 border-b border-[#E4DFD5] dark:border-[#222B26] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 sm:px-6 py-4 border-b border-[#E4DFD5] dark:border-[#222B26] flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 text-xs font-semibold text-[#171B18] dark:text-[#EEF1EF]">
             <Columns3 className="w-4 h-4 text-[#1E5643] dark:text-[#34D399]" />
-            <span>Matriks Perbandingan Interaktif 6 Tipologi — Permen ESDM 13/2012</span>
+            <span>Perbandingan IKE</span>
           </div>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Satuan aktif: <span className="font-mono-data">{unitLabel}</span> · Pilih tipologi di bawah untuk perbandingan berdampingan atau klik baris untuk mengubah acuan kalkulator.
+            6 jenis bangunan · Permen ESDM 13/2012 · <span className="font-mono-data">{unitLabel}</span>. Klik baris untuk memilih.
           </p>
         </div>
 
@@ -192,7 +192,7 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
           {/* Table vs Side-by-Side Cards Switcher */}
           <div
             role="group"
-            aria-label="Mode tampilan matriks IKE"
+            aria-label="Mode tampilan perbandingan IKE"
             className="flex items-center gap-1 p-1 rounded-xl bg-[#F7F5F0] dark:bg-[#0D110F] border border-[#E4DFD5] dark:border-[#242D28]"
           >
             <button
@@ -251,10 +251,10 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
       </div>
 
       {/* Interactive 6-Typology Toggle Strip */}
-      <div className="px-6 py-3.5 bg-[#FAF8F4] dark:bg-[#101613] border-b border-[#E4DFD5] dark:border-[#222B26] space-y-2.5">
+      <div className="px-4 sm:px-6 py-3.5 bg-[#FAF8F4] dark:bg-[#101613] border-b border-[#E4DFD5] dark:border-[#222B26] space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <span className="font-medium text-[#515C55] dark:text-[#A4B0A9]">
-            Bandingkan Tipologi Permen ESDM 13/2012 · {comparedKeys.length}/6 tampil
+            Jenis bangunan · {comparedKeys.length}/6 tampil
           </span>
           <div className="flex items-center gap-2">
             <button
@@ -262,7 +262,7 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
               onClick={selectAllTypologies}
               className="text-[11px] font-medium text-[#1E5643] dark:text-[#34D399] hover:underline cursor-pointer"
             >
-              Semua 6 Tipologi
+              Semua
             </button>
             <span className="text-[#C8C0B2]" aria-hidden="true">
               ·
@@ -272,7 +272,7 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
               onClick={focusActiveAndPeers}
               className="text-[11px] font-medium text-[#647068] dark:text-[#8E9B93] hover:text-[#171B18] dark:hover:text-white cursor-pointer"
             >
-              Top 3 Pembanding
+              3 Teratas
             </button>
           </div>
         </div>
@@ -308,10 +308,10 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
       </div>
 
       {/* Active Typology Live Performance vs Regulated Target Summary Strip */}
-      <div className="px-6 py-4 bg-[#F7F5F0] dark:bg-[#0D110F] border-b border-[#E4DFD5] dark:border-[#222B26] grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="px-4 sm:px-6 py-4 bg-[#F7F5F0] dark:bg-[#0D110F] border-b border-[#E4DFD5] dark:border-[#222B26] grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="space-y-0.5">
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Kinerja aktual vs target Efisien · {activeEval.crit.name.replace(' (Ber-AC)', '')}
+            Nilai Anda vs target · {activeEval.crit.name.replace(' (Ber-AC)', '')}
           </p>
           <p className="font-mono-data tabular-nums text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
             {currentDisp.toFixed(currentDec)}{' '}
@@ -320,13 +320,13 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
             </span>
           </p>
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Target Sangat Efisien: ≤ {activeSeDisp.toFixed(dec)} {unitLabel}
+            Sangat Efisien: ≤ {activeSeDisp.toFixed(dec)} {unitLabel}
           </p>
         </div>
 
         <div className="space-y-0.5">
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            Selisih terhadap ambang Efisien
+            Selisih dari target
           </p>
           <p
             className={`font-mono-data tabular-nums text-sm font-semibold ${
@@ -342,15 +342,15 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
             {activeEval.deltaPct.toFixed(1)}%
           </p>
           <p className={`text-[11px] font-medium ${getToneTextClass(activeEval.tone)}`}>
-            Klasifikasi: {activeEval.status}
+            Kategori: {activeEval.status}
           </p>
         </div>
 
         <div className="space-y-0.5">
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
             {excessKwhYear > 0
-              ? 'Potensi penghematan ke target Efisien'
-              : 'Status kepatuhan target regulasi'}
+              ? 'Potensi hemat'
+              : 'Status'}
           </p>
           {excessKwhYear > 0 ? (
             <>
@@ -364,12 +364,12 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
           ) : (
             <>
               <p className="font-mono-data tabular-nums text-sm font-semibold text-[#1E5643] dark:text-[#34D399]">
-                Memenuhi target Efisien
+                Sudah efisien
               </p>
               <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
                 {activeEval.tone === 'good'
-                  ? 'Berada pada pita terbaik (Sangat Efisien)'
-                  : `Margin ${Math.abs(activeDeltaDisp).toFixed(currentDec)} ${unitLabel} di bawah batas`}
+                  ? 'Kategori terbaik'
+                  : `${Math.abs(activeDeltaDisp).toFixed(currentDec)} ${unitLabel} di bawah batas`}
               </p>
             </>
           )}
@@ -411,7 +411,7 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
                       {crit.name}
                     </p>
                     <p className="text-[10.5px] font-mono-data text-[#647068] dark:text-[#8E9B93]">
-                      {isActive ? 'Tipologi Aktif Kalkulator' : 'Klik untuk jadikan acuan'}
+                      {isActive ? 'Dipilih' : 'Klik untuk memilih'}
                     </p>
                   </div>
                   <span
@@ -549,11 +549,11 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
               );
             })}
           </div>
-          <div className="hidden md:block overflow-x-auto">
+          <div className="hidden md:block overflow-x-auto max-w-full">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-[#E4DFD5] dark:border-[#222B26] text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                <th className="py-3 px-5 font-medium whitespace-nowrap">Tipologi Bangunan</th>
+                <th className="py-3 px-4 font-medium">Jenis Bangunan</th>
                 <th className="py-3 px-2.5 text-right font-medium font-mono-data whitespace-nowrap">
                   Sangat Efisien
                 </th>
@@ -567,11 +567,9 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
                   Boros
                 </th>
                 <th className="py-3 px-3 text-right font-medium font-mono-data whitespace-nowrap">
-                  Δ vs Efisien
+                  Selisih
                 </th>
-                <th className="py-3 px-5 font-medium whitespace-nowrap min-w-[155px]">
-                  Posisi Kinerja Saat Ini
-                </th>
+                <th className="py-3 px-4 font-medium whitespace-nowrap min-w-[140px]">Posisi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#ECE7DD] dark:divide-[#202924]">
@@ -602,8 +600,8 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
                         : 'hover:bg-[#F7F5F0] dark:hover:bg-[#111714]'
                     }`}
                   >
-                    <td className="py-3.5 px-5 align-middle">
-                      <div className="flex items-center gap-2 whitespace-nowrap">
+                    <td className="py-3.5 px-4 align-middle">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                         <span
                           className={`text-xs ${
                             isActive
@@ -655,7 +653,7 @@ export const IkeBenchmarkTable: React.FC<IkeBenchmarkTableProps> = ({
                       </div>
                     </td>
 
-                    <td className="py-3.5 px-5 align-middle">
+                    <td className="py-3.5 px-4 align-middle">
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-2 text-[10.5px]">
                           <span className={`font-medium whitespace-nowrap ${getToneTextClass(tone)}`}>

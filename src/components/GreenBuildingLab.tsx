@@ -2842,7 +2842,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
 
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
               {/* OTTV Controls Column */}
-              <div className="xl:col-span-5 space-y-5">
+              <div className="xl:col-span-5 space-y-5 min-w-0">
                 {/* Poin 1: Tipologi Bangunan & Lokasi Kota (Global Tapak) */}
                 <div
                   data-tour="ottv-directions"
@@ -3586,7 +3586,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               </div>
 
               {/* OTTV Results Column */}
-              <div data-tour="ottv-results" className="xl:col-span-7 space-y-6">
+              <div data-tour="ottv-results" className="xl:col-span-7 space-y-6 min-w-0">
                 {/* KPI Strip with Interactive SNI 6389:2020 Formula & Optimization Tooltips */}
                 {(() => {
                   const safeAvg = Math.max(0.01, ottvCalc.avg);
@@ -3853,7 +3853,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   </div>
 
                   {/* Full 8-Direction Table (md+) */}
-                  <div className="hidden md:block overflow-x-auto">
+                  <div className="hidden md:block overflow-x-auto max-w-full">
                     <table className="w-full text-left text-xs font-mono-data border-collapse">
                       <thead>
                         <tr className="border-b border-[#ECEAE3] dark:border-[#222B26] text-[#647068] dark:text-[#8E9B93]">
@@ -4460,7 +4460,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 </div>
               </div>
 
-              <div className="xl:col-span-7 xl:sticky xl:top-20 space-y-6">
+              <div className="xl:col-span-7 xl:sticky xl:top-20 space-y-6 min-w-0">
                 {(() => {
                   const safeRttv = Math.max(0.01, rttvCalc.total);
                   const opaqueShare = (rttvCalc.termOpaque / safeRttv) * 100;
@@ -4837,7 +4837,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             </div>
 
             <div data-tour="ike-module" className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-              <div className="xl:col-span-5 space-y-6">
+              <div className="xl:col-span-5 space-y-6 min-w-0">
                 {/* Primary IKE Inputs */}
                 <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-6 space-y-4">
                   <div>
@@ -5237,7 +5237,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               </div>
 
               {/* IKE Results & Charts */}
-              <div className="xl:col-span-7 space-y-6">
+              <div className="xl:col-span-7 space-y-6 min-w-0">
                 {(() => {
                   const safeArea = Math.max(1, ikeArea);
                   const acSharePct = (ikeAc / sumParts) * 100;
@@ -5468,19 +5468,22 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   }))}
                 />
 
-                {/* Permen ESDM 13/2012 Interactive Reference Benchmark Matrix */}
-                <IkeBenchmarkTable
-                  activeType={ikeType}
-                  currentIkeMonthSi={ikeCalc.ikeMonth}
-                  areaM2={ikeArea}
-                  tariffRpPerKwh={ikeTariff}
-                  unitSystem={unitSystem}
-                  onSelectTypology={handleSelectIkeType}
-                  period={ikeBenchPeriod}
-                  onPeriodChange={setIkeBenchPeriod}
-                />
                 </div>
               </div>
+            </div>
+
+            {/* Perbandingan IKE selebar container agar tabel tidak terpotong */}
+            <div data-tech className="w-full min-w-0">
+              <IkeBenchmarkTable
+                activeType={ikeType}
+                currentIkeMonthSi={ikeCalc.ikeMonth}
+                areaM2={ikeArea}
+                tariffRpPerKwh={ikeTariff}
+                unitSystem={unitSystem}
+                onSelectTypology={handleSelectIkeType}
+                period={ikeBenchPeriod}
+                onPeriodChange={setIkeBenchPeriod}
+              />
             </div>
 
             {/* Full-Width Interactive What-If Energy Retrofit Simulator (Eliminates Left-Column Empty Space) */}
