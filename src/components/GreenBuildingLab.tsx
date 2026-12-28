@@ -369,8 +369,9 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
   const slideDir: CurtainDirection = labCurtainDir;
 
   // ===== UNIT SYSTEM (METRIC SI <-> IMPERIAL IP) =====
-  const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
+  const unitSystem: UnitSystem = 'metric'; // Satuan metrik (SI) saja
   const [tourOpen, setTourOpen] = useState(false);
+  const [showTech, setShowTech] = useState(false);
   // Panduan otomatis tampil sekali saat pertama masuk Lab. Setelah
   // selesai/dilewati tidak mengganggu reload berikutnya; tombol Panduan
   // tetap bisa membukanya lagi kapan pun.
@@ -2438,7 +2439,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               };
 
   return (
-    <section className="w-full flex-1 flex flex-col space-y-5">
+    <section className={`w-full flex-1 flex flex-col space-y-5 ${showTech ? '' : 'lab-simple'}`}>
       {/* Lab Header, Segmented Module Switcher & Metric/Imperial Unit Toggle */}
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#DFDDD6] dark:border-[#242D28] pb-6">
         <div className="space-y-1.5">
@@ -2494,29 +2495,6 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
           />
           </div>
 
-          {/* Metric (SI) / Imperial (IP) Frosted Glass Unit Toggle */}
-          <div
-            data-tour="lab-units"
-            role="group"
-            aria-label="Pilih sistem satuan"
-            className="glassy-pill-capsule flex items-center gap-1 p-1 rounded-full"
-          >
-            <Ruler className="w-3.5 h-3.5 text-[#10B981] dark:text-[#34D399] ml-2 mr-0.5" />
-            {(['metric', 'imperial'] as const).map((sys) => (
-              <button
-                key={sys}
-                type="button"
-                onClick={() => setUnitSystem(sys)}
-                className={`no-tactile px-2.5 py-1 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                  unitSystem === sys
-                    ? 'bg-[#10B981]/20 dark:bg-[#34D399]/22 text-[#064E3B] dark:text-[#ECFDF5] font-semibold ring-1 ring-[#10B981]/40'
-                    : 'text-[#4B6358] dark:text-[#98B4A7] hover:text-[#064E3B] dark:hover:text-white'
-                }`}
-              >
-                {sys === 'metric' ? 'Metrik' : 'Imperial'}
-              </button>
-            ))}
-          </div>
 
           <button
             type="button"
@@ -2527,17 +2505,6 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             <span>Panduan</span>
           </button>
 
-          {(activeModule === 'ottv' || activeModule === 'rttv') && onOpenGreenRab && (
-            <button
-              type="button"
-              data-tour="lab-rab"
-              onClick={onOpenGreenRab}
-              className="px-4 py-2 rounded-full border border-[#B85D38]/35 bg-[#FDF0EB]/90 dark:bg-[#2A1913]/90 hover:bg-[#B85D38] hover:text-white text-[#9E4A2A] dark:text-[#F09A79] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
-            >
-              <Calculator className="w-3.5 h-3.5" />
-              <span>RAB</span>
-            </button>
-          )}
 
           {activeModule === 'ottv' && (
             <>
@@ -2628,7 +2595,61 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
         </div>
       </div>
 
+
+      {/* Mode sederhana untuk orang awam: langkah jelas, detail teknis terlipat */}
+      <div className="rounded-2xl border border-emerald-700/20 dark:border-emerald-400/25 bg-emerald-50/70 dark:bg-emerald-950/30 px-4 py-4 sm:px-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+              {activeModule === 'ottv'
+                ? `OTTV = panas yang masuk lewat dinding & kaca. Makin kecil makin baik. Batas SNI ${ottvTargetSi} W/m².`
+                : activeModule === 'rttv'
+                ? `RTTV = panas yang masuk lewat atap. Makin kecil makin baik. Batas SNI ${rttvTargetSi} W/m².`
+                : activeModule === 'ike'
+                ? 'IKE = pemakaian listrik per m². Makin kecil makin hemat.'
+                : activeModule === 'comfort'
+                ? 'Cek ruangan terasa nyaman atau terlalu panas.'
+                : activeModule === 'solar'
+                ? 'Perkiraan listrik dari panel surya di atap.'
+                : activeModule === 'carbon'
+                ? 'Perkiraan emisi karbon bangunan dan penghematannya.'
+                : 'Cek cahaya alami di dalam ruangan.'}
+            </p>
+            <ol className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[#39433D] dark:text-[#C5D0C9]">
+              {(activeModule === 'ottv' || activeModule === 'rttv'
+                ? ['1 · Lokasi', '2 · Bangunan', activeModule === 'ottv' ? '3 · Dinding & Kaca' : '3 · Atap', '4 · Hasil']
+                : ['1 · Isi data', '2 · Lihat hasil', '3 · Simpan / Ekspor']
+              ).map((step) => (
+                <li key={step} className="font-medium whitespace-nowrap">{step}</li>
+              ))}
+            </ol>
+            {(activeModule === 'ottv' || activeModule === 'rttv') && (
+              <p className="mt-2.5 text-sm text-[#171B18] dark:text-[#EEF1EF]">
+                Hasil:{' '}
+                <strong className="font-mono-data text-xl">
+                  {(activeModule === 'ottv' ? ottvCalc.avg : rttvCalc.total).toFixed(1)} W/m²
+                </strong>{' '}
+                ·{' '}
+                <strong className={(activeModule === 'ottv' ? ottvCalc.avg <= ottvTargetSi : rttvCalc.total <= rttvTargetSi) ? 'text-emerald-700 dark:text-emerald-300' : 'text-[#9E4A2A] dark:text-[#F09A79]'}>
+                  {(activeModule === 'ottv' ? ottvCalc.avg <= ottvTargetSi : rttvCalc.total <= rttvTargetSi) ? 'Lulus SNI' : 'Tidak Lulus'}
+                </strong>
+                {activeModule === 'ottv' && <> · Sisi terpanas: {ottvCalc.maxR.name}</>}
+              </p>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowTech((v) => !v)}
+            aria-expanded={showTech}
+            className="px-3.5 py-2 rounded-full border border-emerald-700/30 dark:border-emerald-400/35 bg-white/80 dark:bg-white/10 text-xs font-medium text-emerald-900 dark:text-emerald-200 whitespace-nowrap cursor-pointer"
+          >
+            {showTech ? 'Sembunyikan detail teknis' : 'Detail teknis'}
+          </button>
+        </div>
+      </div>
+
       {/* Portfolio-Wide Aggregated OTTV & RTTV Summary Stats from Saved Snapshots */}
+      <div data-tech>
       <PortfolioStatsPanel
         snapshots={snapshots}
         unitSystem={unitSystem}
@@ -2640,6 +2661,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             : () => onRequestSave('OTTV')
         }
       />
+      </div>
 
       {/* Local Site Climate Fetcher & Searchable Thermal Material Database (OTTV & RTTV) */}
       {(activeModule === 'ottv' || activeModule === 'rttv') && (
@@ -2657,6 +2679,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             </Suspense>
           </div>
 
+          <div data-tech>
           <Suspense fallback={<LabSubmoduleFallback label="Memuat material..." />}>
             <MaterialDatabasePanel
               activeModule={activeModule}
@@ -2675,6 +2698,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               onNotify={onNotify}
             />
           </Suspense>
+          </div>
         </div>
       )}
 
@@ -2694,7 +2718,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-6"
           >
-            <div className="flex flex-wrap items-center justify-between gap-4 py-3 px-4 rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17]">
+            <div data-tech className="flex flex-wrap items-center justify-between gap-4 py-3 px-4 rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17]">
               <div className="space-y-1 text-xs font-mono-data text-[#39433D] dark:text-[#C5D0C9]">
                 <div>
                   OTTV<sub>i</sub> = α [U<sub>w</sub> (1 − WWR) TD<sub>Ek</sub>] + (U<sub>f</sub> × WWR × ΔT) + (SC × WWR × SF) · OTTV<sub>tot</sub> = Σ(A<sub>i</sub>·OTTV<sub>i</sub>) / ΣA<sub>i</sub>
@@ -2715,7 +2739,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             </div>
 
             {/* Climate Scenario Toggle Bar for OTTV Calculations */}
-            <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] px-4 py-3.5 space-y-2.5">
+            <div data-tech className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] px-4 py-3.5 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="space-y-0.5">
                   <p className="text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
@@ -3833,13 +3857,13 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     <table className="w-full text-left text-xs font-mono-data border-collapse">
                       <thead>
                         <tr className="border-b border-[#ECEAE3] dark:border-[#222B26] text-[#647068] dark:text-[#8E9B93]">
-                          <th className="py-2.5 px-3.5 font-medium">Tampak</th>
+                          <th className="py-2.5 px-3.5 font-medium">Sisi</th>
                           <th className="py-2.5 px-2 text-right font-medium">Luas</th>
-                          <th className="py-2.5 px-2 text-right font-medium">WWR</th>
-                          <th className="py-2.5 px-2 font-medium">Kusen</th>
-                          <th className="py-2.5 px-2 text-right font-medium">Dinding</th>
-                          <th className="py-2.5 px-2 text-right font-medium">Kaca</th>
-                          <th className="py-2.5 px-2 text-right font-medium">OTTVi</th>
+                          <th data-tech className="py-2.5 px-2 text-right font-medium">WWR</th>
+                          <th data-tech className="py-2.5 px-2 font-medium">Kusen</th>
+                          <th data-tech className="py-2.5 px-2 text-right font-medium">Dinding</th>
+                          <th data-tech className="py-2.5 px-2 text-right font-medium">Kaca</th>
+                          <th className="py-2.5 px-2 text-right font-medium">Nilai</th>
                           <th className="py-2.5 px-3.5 text-right font-medium">Status</th>
                         </tr>
                       </thead>
@@ -3863,16 +3887,16 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                               <td className="py-2.5 px-2 text-right text-[#647068] dark:text-[#8E9B93]">
                                 {toDisplayArea(r.cfg.areaM2, unitSystem)}
                               </td>
-                              <td className="py-2.5 px-2 text-right text-[#647068] dark:text-[#8E9B93]">
+                              <td data-tech className="py-2.5 px-2 text-right text-[#647068] dark:text-[#8E9B93]">
                                 {r.cfg.wwrPct}%
                               </td>
-                              <td className="py-2.5 px-2 text-[#515C55] dark:text-[#A4B0A9] whitespace-nowrap">
+                              <td data-tech className="py-2.5 px-2 text-[#515C55] dark:text-[#A4B0A9] whitespace-nowrap">
                                 {r.frameShort}
                               </td>
-                              <td className="py-2.5 px-2 text-right text-[#1F5C46] dark:text-[#6EE7B7]">
+                              <td data-tech className="py-2.5 px-2 text-right text-[#1F5C46] dark:text-[#6EE7B7]">
                                 {toDisplayFlux(r.cw, unitSystem).toFixed(fluxDec)}
                               </td>
-                              <td className="py-2.5 px-2 text-right text-[#9E4A2A] dark:text-[#F09A79]">
+                              <td data-tech className="py-2.5 px-2 text-right text-[#9E4A2A] dark:text-[#F09A79]">
                                 {toDisplayFlux(r.cg + r.rg, unitSystem).toFixed(fluxDec)}
                               </td>
                               <td
@@ -3906,7 +3930,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 </div>
 
                 {/* 8-Direction Stacked Bar Chart (Recharts) */}
-                <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-5 space-y-3">
+                <div data-tech className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">
                       Grafik dekomposisi OTTV {ottvCalc.rows.length} tampak aktif terhadap target {ottvTargetDisp} {lbl.flux} · {activeTypology.shortName}
@@ -5414,6 +5438,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   );
                 })()}
 
+                <div data-tech className="space-y-6">
                 {/* Interactive 12-Month Seasonal Energy Consumption Projection Line Chart */}
                 <IkeSeasonalProjectionChart
                   criteria={ikeCalc.crit}
@@ -5454,10 +5479,12 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   period={ikeBenchPeriod}
                   onPeriodChange={setIkeBenchPeriod}
                 />
+                </div>
               </div>
             </div>
 
             {/* Full-Width Interactive What-If Energy Retrofit Simulator (Eliminates Left-Column Empty Space) */}
+            <div data-tech>
             <IkeRetrofitSimulator
               criteria={ikeCalc.crit}
               areaM2={ikeArea}
@@ -5483,6 +5510,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                 );
               }}
             />
+            </div>
           </motion.div>
         )}
 
@@ -5646,7 +5674,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
 
       {/* Visual Design Comparison (Desain A vs Desain B with Recharts BarCharts) */}
       {(activeModule === 'ottv' || activeModule === 'rttv' || activeModule === 'ike') && (
-        <div data-tour="lab-compare">
+        <div data-tech data-tour="lab-compare">
           <DesignComparisonPanel
             activeModule={activeModule}
             unitSystem={unitSystem}

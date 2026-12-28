@@ -828,7 +828,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
       setGbAutoSync(false);
       setGbBoqItems((prev) => [...prev, nextItem]);
       onNotify(
-        'Ditambahkan ke RAB Green Building',
+        'Ditambahkan ke Estimasi Biaya Selubung',
         `${hspk.code} (${cleanVol} ${hspk.unit} · ${assignedFloor}) masuk ke BoQ.`
       );
     } else {
@@ -1191,7 +1191,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
     const floors = isGreen ? gbFloorCount : blankFloorCount;
     const pName =
       (isGreen ? gbProjectName : blankProjectName).trim() ||
-      (isGreen ? 'RAB Green Building (OTTV/RTTV)' : 'RAB Kosongan Manual');
+      (isGreen ? 'Estimasi Biaya Selubung' : 'RAB Kosongan Manual');
 
     if (items.length === 0) {
       onNotify(
@@ -1289,7 +1289,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
       });
 
       onNotify(
-        isGreen ? 'RAB Green Building Tersimpan' : 'RAB Konstruksi Tersimpan',
+        isGreen ? 'Estimasi Biaya Selubung Tersimpan' : 'RAB Konstruksi Tersimpan',
         isSignedIn
           ? 'Proyek RAB berhasil disimpan ke arsip akun Anda.'
           : 'Tersimpan di arsip lokal sesi ini. Masuk akun untuk sinkronisasi permanen.'
@@ -1316,7 +1316,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
     }
     const pName =
       (isGreen ? gbProjectName : blankProjectName).trim() ||
-      (isGreen ? `RAB Green Building — ${activeCityProfile.city}` : `RAB Konstruksi Gedung — ${activeCityProfile.city}`);
+      (isGreen ? `Estimasi Biaya Selubung — ${activeCityProfile.city}` : `RAB Konstruksi Gedung — ${activeCityProfile.city}`);
 
     const fileName = await exportOfficial9SheetRabExcel({
       master: {
@@ -1397,7 +1397,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
       const pName =
         (isGreen ? gbProjectName : blankProjectName).trim() ||
         (isGreen
-          ? `RAB Green Building — ${activeCityProfile.city}`
+          ? `Estimasi Biaya Selubung — ${activeCityProfile.city}`
           : `RAB Proyek Gedung — ${activeCityProfile.city}`);
 
       const fileName = await exportProject13DivisionsExcel({
@@ -1480,7 +1480,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
     }
     const pName =
       (isGreen ? gbProjectName : blankProjectName).trim() ||
-      (isGreen ? 'RAB Green Building (OTTV-RTTV)' : 'RAB Kosongan Manual');
+      (isGreen ? 'Estimasi Biaya Selubung' : 'RAB Kosongan Manual');
     const fileName = await exportRabAuditExcelXlsx({
       projectName: pName,
       region,
@@ -1812,7 +1812,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                 { id: 'rab_blank', label: '1. Rencana Anggaran Biaya', icon: FilePlus2 },
                 { id: 'kurva_s', label: '2. Kurva S', icon: TrendingUp },
                 { id: 'daily_report', label: '3. Laporan Harian', icon: ClipboardList },
-                { id: 'rab_green', label: '4. RAB Green Building', icon: Leaf },
+                { id: 'rab_green', label: '4. Estimasi Biaya Selubung', icon: Leaf },
                 { id: 'hspk', label: '5. Daftar AHSP', icon: Hammer },
                 { id: 'hsd', label: '6. Harga Upah, Bahan & Alat', icon: Package },
                 { id: 'hsb', label: '7. Acuan HSB / m²', icon: Building2 },
@@ -2163,7 +2163,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                             <button
                               type="button"
                               onClick={() => handleAddHspkToBoq(item, 50, 'green')}
-                              title="Tambahkan ke RAB Green Building"
+                              title="Tambahkan ke Estimasi Biaya Selubung"
                               className="px-2 py-1.5 rounded-lg border border-[#1E5643]/35 dark:border-[#34D399]/35 bg-[#EDF5F1] dark:bg-[#152821] hover:bg-[#1E5643] hover:text-white text-[#1E5643] dark:text-[#34D399] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
                             >
                               <Leaf className="w-3 h-3" />
@@ -2457,7 +2457,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-end pt-3 border-t border-[#E4DFD5]/80 dark:border-white/10">
                 <div className="lg:col-span-5">
                   <label className="block text-xs font-semibold text-[#424D46] dark:text-[#B9C4BD] mb-1.5">
-                    Nama Paket RAB Green Building
+                    Nama Paket Estimasi Biaya Selubung
                   </label>
                   <input
                     type="text"
@@ -5032,7 +5032,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         : 'text-[#515C55] dark:text-[#96A39B]'
                     }`}
                   >
-                    RAB Green Building · {gbBoqItems.length} item
+                    Estimasi Biaya Selubung · {gbBoqItems.length} item
                   </button>
                 </div>
               </div>
@@ -5049,7 +5049,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   cityLabel={`${activeCityProfile.city}, ${activeCityProfile.province}`}
                   items={activeItems}
                   sourceLabel={
-                    fieldOpsSource === 'green' ? 'RAB Green Building' : 'RAB Utama Pekerjaan'
+                    fieldOpsSource === 'green' ? 'Estimasi Biaya Selubung' : 'RAB Utama Pekerjaan'
                   }
                   totalWeeks={kurvaTotalWeeks}
                   onChangeTotalWeeks={handleChangeKurvaWeeks}
@@ -5107,7 +5107,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                         : 'text-[#515C55] dark:text-[#96A39B]'
                     }`}
                   >
-                    RAB Green Building · {gbBoqItems.length} item
+                    Estimasi Biaya Selubung · {gbBoqItems.length} item
                   </button>
                 </div>
               </div>
@@ -5483,18 +5483,18 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                   setGbPrototypeId(selectedHsb.id);
                   setGbBuildingArea(hsbModalArea);
                   setGbFloorCount(hsbModalFloors);
-                  setGbProjectName(`RAB Green Building — ${selectedHsb.name} · ${hsbModalArea} m²`);
+                  setGbProjectName(`Estimasi Biaya Selubung — ${selectedHsb.name} · ${hsbModalArea} m²`);
                   setSelectedHsb(null);
                   setSubTab('rab_green');
                   onNotify(
-                    'Plafon HSBGN Diterapkan ke RAB Green Building',
-                    `Acuan ${selectedHsb.code} · ${hsbModalArea} m² · ${hsbModalFloors} Lantai aktif di RAB Green Building.`
+                    'Plafon HSBGN Diterapkan ke Estimasi Biaya',
+                    `Acuan ${selectedHsb.code} · ${hsbModalArea} m² · ${hsbModalFloors} Lantai aktif di Estimasi Biaya Selubung.`
                   );
                 }}
                 className="px-4 py-2 rounded-xl bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:text-[#0B1411] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Leaf className="w-3.5 h-3.5" />
-                <span>Acuan RAB Green Building</span>
+                <span>Acuan Estimasi Biaya</span>
               </button>
             </div>
           </div>
@@ -5760,7 +5760,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
                     className="px-3.5 py-2 rounded-xl border border-[#1E5643]/40 bg-[#EDF5F1] dark:bg-[#152821] text-[#1E5643] dark:text-[#34D399] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <Leaf className="w-3.5 h-3.5" />
-                    <span>+ RAB Green Building</span>
+                    <span>+ Estimasi Biaya Selubung</span>
                   </button>
                   <button
                     type="button"
@@ -5905,7 +5905,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
               namaPekerjaan:
                 (pdfStudioMode === 'green' ? gbProjectName : blankProjectName).trim() ||
                 (pdfStudioMode === 'green'
-                  ? `RAB Green Building — ${activeCityProfile.city}`
+                  ? `Estimasi Biaya Selubung — ${activeCityProfile.city}`
                   : `RAB Konstruksi Gedung — ${activeCityProfile.city}`),
               kabupaten: activeCityProfile.city,
               provinsi: activeCityProfile.province,
@@ -5919,7 +5919,7 @@ export const RabSimAhspModule: React.FC<RabSimAhspModuleProps> = ({
             buildingAreaM2={pdfStudioMode === 'green' ? gbBuildingArea : blankBuildingArea}
             workspaceLabel={
               pdfStudioMode === 'green'
-                ? 'RAB Green Building'
+                ? 'Estimasi Biaya Selubung'
                 : 'RAB Konstruksi Gedung'
             }
             onNotify={onNotify}

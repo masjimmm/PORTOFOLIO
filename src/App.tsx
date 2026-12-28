@@ -360,14 +360,16 @@ function MainApp() {
       'sikendi sistem kendali dokumen terintegrasi',
       'senja di kemacetan',
       'mixue telaga bodas f s project',
+      'interior godean kitchen set pilahan',
     ]);
 
     const recordById = new Map(liveProjectRecords.map((rec) => [rec.projectId, rec]));
     const visibleBuiltinTitles = new Set(
       PORTFOLIO_PROJECTS.filter((p) => !hidden.has(p.id)).map((p) =>
         normalizeTitle(
-          normalizeTitle(recordById.get(p.id)?.title || '') ===
-            'mixue telaga bodas f s project'
+          ['mixue telaga bodas f s project', 'interior godean kitchen set pilahan'].includes(
+            normalizeTitle(recordById.get(p.id)?.title || '')
+          )
             ? p.title
             : recordById.get(p.id)?.title || p.title
         )

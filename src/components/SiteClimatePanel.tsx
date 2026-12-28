@@ -512,6 +512,30 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
         </div>
       </div>
 
+      {/* Cek tata ruang resmi BHUMI ATR/BPN (tanpa API publik: koordinat disalin) */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg bg-[#F7F6F3] dark:bg-[#0D110F] border border-[#ECEAE3] dark:border-[#222B26] px-3 py-2.5">
+        <p className="text-xs text-[#39433D] dark:text-[#C5D0C9]">
+          <span className="font-medium text-[#171B18] dark:text-[#EEF1EF]">Boleh dibangun?</span>{' '}
+          Cek peruntukan lahan di BHUMI ATR/BPN. Pin:{' '}
+          <span className="font-mono-data">{pinPos.lat.toFixed(6)}, {pinPos.lng.toFixed(6)}</span>
+        </p>
+        <button
+          type="button"
+          onClick={() => {
+            const coords = `${pinPos.lat.toFixed(6)}, ${pinPos.lng.toFixed(6)}`;
+            void navigator.clipboard?.writeText(coords).catch(() => undefined);
+            onNotify?.('Koordinat disalin', `${coords} — tempel di pencarian koordinat BHUMI, aktifkan layer tata ruang/pola ruang.`);
+            window.open('https://bhumi.atrbpn.go.id/', '_blank', 'noopener,noreferrer');
+          }}
+          className="no-print px-3 py-1.5 rounded-lg bg-[#1F5C46] hover:bg-[#174836] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-medium whitespace-nowrap cursor-pointer"
+        >
+          Cek Tata Ruang di BHUMI
+        </button>
+        <p className="w-full text-[11px] text-[#647068] dark:text-[#8E9B93]">
+          Hasil BHUMI gambaran awal, bukan izin membangun. Kepastian tetap lewat KRK/PKKPR dan instansi setempat.
+        </p>
+      </div>
+
       {/* Interactive Google Maps Pin Picker (Single or Dual A/B Comparison Pins) */}
       {mapOpen && (
         <div className="no-print">

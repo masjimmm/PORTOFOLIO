@@ -364,6 +364,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       'sikendi sistem kendali dokumen terintegrasi',
       'senja di kemacetan',
       'mixue telaga bodas f s project',
+      'interior godean kitchen set pilahan',
     ]);
 
     const visibleBuiltinTitles = new Set(
@@ -394,8 +395,10 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       // record on id 12. Jimmy confirmed they are different projects, so
       // the built-in split identity wins and cannot be re-merged by sync.
       const isCombinedMixueRecord =
-        (proj.id === 12 || proj.id === 21) &&
-        normalizeTitle(rawOverride.title) === 'mixue telaga bodas f s project';
+        ((proj.id === 12 || proj.id === 21) &&
+          normalizeTitle(rawOverride.title) === 'mixue telaga bodas f s project') ||
+        ((proj.id === 13 || proj.id === 22) &&
+          normalizeTitle(rawOverride.title) === 'interior godean kitchen set pilahan');
       const override = isCombinedMixueRecord
         ? {
             ...rawOverride,
