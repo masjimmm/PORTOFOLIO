@@ -1,5 +1,39 @@
-import React from 'react';
-import { Check, FileSpreadsheet, Lock, MessageCircle, ShieldCheck } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import {
+  Armchair,
+  Box,
+  Building2,
+  Calculator,
+  Check,
+  Clapperboard,
+  BookOpenCheck,
+  ClipboardCheck,
+  Droplets,
+  FileCheck2,
+  FileSpreadsheet,
+  FileText,
+  Hammer,
+  Image,
+  Layers,
+  LayoutGrid,
+  Leaf,
+  Lightbulb,
+  Lock,
+  MessageCircle,
+  Microscope,
+  PackageCheck,
+  PencilRuler,
+  ScanLine,
+  Search,
+  ShieldCheck,
+  ShoppingBag,
+  Sigma,
+  Sofa,
+  Wind,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react';
 
 interface TemplateRabPageProps {
   isSignedIn: boolean;
@@ -7,62 +41,316 @@ interface TemplateRabPageProps {
   onRequireAuth: () => void;
 }
 
+type Category =
+  | 'Semua'
+  | 'Produk Digital'
+  | 'Arsitektur'
+  | 'DED & Dokumen'
+  | '3D & Render'
+  | 'Struktur & Sipil'
+  | 'MEP & Energi'
+  | 'Penelitian & Jurnal';
+
+interface Service {
+  name: string;
+  category: Exclude<Category, 'Semua'>;
+  description: string;
+  deliverables: string[];
+  icon: LucideIcon;
+  featured?: boolean;
+}
+
 const WHATSAPP_NUMBER = '6288989999677';
+
+const CATEGORIES: Category[] = [
+  'Semua',
+  'Produk Digital',
+  'Arsitektur',
+  'DED & Dokumen',
+  '3D & Render',
+  'Struktur & Sipil',
+  'MEP & Energi',
+  'Penelitian & Jurnal',
+];
+
+const SERVICES: Service[] = [
+  {
+    name: 'Template RAB',
+    category: 'Produk Digital',
+    description: 'Format RAB rapi untuk menyusun volume, harga satuan, dan rekap biaya proyek.',
+    deliverables: ['Struktur RAB siap isi', 'Rekap biaya mudah dicek', 'Untuk rumah & bangunan kecil'],
+    icon: FileSpreadsheet,
+    featured: true,
+  },
+  {
+    name: 'Konsep & Desain Bangunan',
+    category: 'Arsitektur',
+    description: 'Konsep awal bangunan sesuai kebutuhan, lahan, dan arah gaya yang diinginkan.',
+    deliverables: ['Konsep desain', 'Sketsa massa & ruang', 'Arah material dan fasad'],
+    icon: PencilRuler,
+  },
+  {
+    name: 'Denah & Tata Ruang',
+    category: 'Arsitektur',
+    description: 'Penataan ruang yang nyaman, efisien, dan sesuai aktivitas penghuni atau pengguna.',
+    deliverables: ['Denah lantai', 'Zonasi ruang', 'Sirkulasi dan bukaan'],
+    icon: LayoutGrid,
+  },
+  {
+    name: 'Desain Fasad',
+    category: 'Arsitektur',
+    description: 'Tampilan depan bangunan yang proporsional, bersih, dan sesuai karakter proyek.',
+    deliverables: ['Konsep fasad', 'Komposisi material', 'Detail elemen tampak'],
+    icon: Building2,
+  },
+  {
+    name: 'Desain Interior',
+    category: 'Arsitektur',
+    description: 'Rancangan interior untuk rumah, kantor, ruko, dan ruang komersial.',
+    deliverables: ['Layout interior', 'Konsep material & warna', 'Detail furnitur tetap'],
+    icon: Sofa,
+  },
+  {
+    name: 'Desain Renovasi',
+    category: 'Arsitektur',
+    description: 'Pengembangan bangunan lama agar fungsi, tampilan, dan kenyamanannya meningkat.',
+    deliverables: ['Analisis kondisi awal', 'Usulan perubahan ruang', 'Gambar renovasi'],
+    icon: Hammer,
+  },
+  {
+    name: 'DED / Gambar Kerja',
+    category: 'DED & Dokumen',
+    description: 'Gambar teknis lengkap sebagai acuan pelaksanaan pembangunan di lapangan.',
+    deliverables: ['Denah, tampak & potongan', 'Detail arsitektur', 'Gambar siap pelaksanaan'],
+    icon: FileCheck2,
+  },
+  {
+    name: 'Penyusunan RAB',
+    category: 'DED & Dokumen',
+    description: 'Perhitungan volume dan estimasi biaya berdasarkan gambar serta lingkup pekerjaan.',
+    deliverables: ['Volume pekerjaan', 'Analisa harga satuan', 'Rekap anggaran biaya'],
+    icon: Calculator,
+  },
+  {
+    name: 'Penyusunan RKS',
+    category: 'DED & Dokumen',
+    description: 'Dokumen syarat teknis dan spesifikasi pekerjaan untuk pelaksanaan proyek.',
+    deliverables: ['Syarat umum & teknis', 'Spesifikasi material', 'Ketentuan pelaksanaan'],
+    icon: FileText,
+  },
+  {
+    name: 'Paket DED + RAB + RKS',
+    category: 'DED & Dokumen',
+    description: 'Paket dokumen proyek terpadu dari gambar kerja sampai biaya dan spesifikasi.',
+    deliverables: ['DED / gambar kerja', 'RAB proyek', 'RKS dan spesifikasi'],
+    icon: PackageCheck,
+  },
+  {
+    name: '3D Modeling',
+    category: '3D & Render',
+    description: 'Model tiga dimensi bangunan atau interior untuk pengembangan desain.',
+    deliverables: ['Model 3D eksterior/interior', 'Penyesuaian desain', 'File model sesuai kesepakatan'],
+    icon: Box,
+  },
+  {
+    name: 'Render Eksterior',
+    category: '3D & Render',
+    description: 'Visualisasi tampak luar bangunan dengan material, cahaya, dan lingkungan.',
+    deliverables: ['Render sudut utama', 'Material dan pencahayaan', 'Gambar presentasi'],
+    icon: Image,
+  },
+  {
+    name: 'Render Interior',
+    category: '3D & Render',
+    description: 'Visualisasi ruang dalam untuk melihat suasana, material, dan furnitur.',
+    deliverables: ['Render ruang terpilih', 'Material dan dekorasi', 'Gambar presentasi'],
+    icon: Armchair,
+  },
+  {
+    name: 'Animasi & Walkthrough',
+    category: '3D & Render',
+    description: 'Video pergerakan kamera untuk presentasi desain bangunan atau interior.',
+    deliverables: ['Video walkthrough', 'Urutan ruang/bangunan', 'Format siap presentasi'],
+    icon: Clapperboard,
+  },
+  {
+    name: 'Perhitungan Struktur',
+    category: 'Struktur & Sipil',
+    description: 'Analisis dan perencanaan struktur bangunan sesuai fungsi dan bentang proyek.',
+    deliverables: ['Model & analisis struktur', 'Dimensi elemen utama', 'Rekomendasi penulangan'],
+    icon: Sigma,
+  },
+  {
+    name: 'Pondasi & Sloof',
+    category: 'Struktur & Sipil',
+    description: 'Perencanaan pondasi dan sloof berdasarkan beban bangunan dan kondisi tanah.',
+    deliverables: ['Jenis & dimensi pondasi', 'Detail sloof', 'Gambar penulangan'],
+    icon: Layers,
+  },
+  {
+    name: 'Kolom, Balok, Pelat & Tangga',
+    category: 'Struktur & Sipil',
+    description: 'Perhitungan dan detail elemen struktur beton bertulang untuk gambar kerja.',
+    deliverables: ['Dimensi elemen struktur', 'Detail tulangan', 'Gambar struktur'],
+    icon: Building2,
+  },
+  {
+    name: 'Drainase & Pekerjaan Sipil',
+    category: 'Struktur & Sipil',
+    description: 'Perencanaan saluran, kemiringan, dan elemen sipil pendukung kawasan/bangunan.',
+    deliverables: ['Jalur drainase', 'Dimensi saluran', 'Detail pekerjaan sipil'],
+    icon: Droplets,
+  },
+  {
+    name: 'Plumbing & Sanitasi',
+    category: 'MEP & Energi',
+    description: 'Perencanaan air bersih, air kotor, vent, dan titik sanitasi bangunan.',
+    deliverables: ['Denah plumbing', 'Diagram pipa', 'Detail titik sanitasi'],
+    icon: Wrench,
+  },
+  {
+    name: 'Elektrikal & Lighting',
+    category: 'MEP & Energi',
+    description: 'Titik lampu, sakelar, stop kontak, dan jalur instalasi listrik bangunan.',
+    deliverables: ['Denah titik lampu', 'Sakelar & stop kontak', 'Jalur dan grup beban'],
+    icon: Zap,
+  },
+  {
+    name: 'AC & HVAC',
+    category: 'MEP & Energi',
+    description: 'Penempatan AC, kebutuhan kapasitas, dan perencanaan kenyamanan termal ruang.',
+    deliverables: ['Titik indoor/outdoor', 'Estimasi kapasitas', 'Jalur pipa dan drainase'],
+    icon: Wind,
+  },
+  {
+    name: 'OTTV, RTTV & IKE',
+    category: 'MEP & Energi',
+    description: 'Perhitungan selubung bangunan dan intensitas konsumsi energi untuk desain hemat energi.',
+    deliverables: ['Nilai OTTV/RTTV', 'Analisis IKE', 'Rekomendasi perbaikan'],
+    icon: Leaf,
+  },
+  {
+    name: 'As-Built Drawing',
+    category: 'Arsitektur',
+    description: 'Penggambaran kondisi bangunan terbangun sebagai dokumen acuan pemilik.',
+    deliverables: ['Denah kondisi terbangun', 'Tampak dan potongan', 'Dokumen gambar akhir'],
+    icon: ScanLine,
+  },
+  {
+    name: 'Pendampingan Teknis',
+    category: 'Arsitektur',
+    description: 'Konsultasi dan pendampingan teknis selama perencanaan atau pelaksanaan proyek.',
+    deliverables: ['Review gambar/dokumen', 'Masukan teknis', 'Koordinasi kebutuhan proyek'],
+    icon: ClipboardCheck,
+  },
+  {
+    name: 'Pendampingan Penelitian',
+    category: 'Penelitian & Jurnal',
+    description: 'Pendampingan menyusun arah penelitian agar topik, rumusan masalah, dan tujuan selaras.',
+    deliverables: ['Pemetaan topik & masalah', 'Kerangka penelitian', 'Rencana tahapan kerja'],
+    icon: Microscope,
+  },
+  {
+    name: 'Proposal & Metodologi',
+    category: 'Penelitian & Jurnal',
+    description: 'Penyusunan dan penyuntingan proposal serta metode penelitian yang runtut dan terukur.',
+    deliverables: ['Latar belakang & tujuan', 'Metode dan variabel', 'Instrumen dan tahapan analisis'],
+    icon: FileText,
+  },
+  {
+    name: 'Pengolahan & Analisis Data',
+    category: 'Penelitian & Jurnal',
+    description: 'Pengolahan data penelitian dan penyajian hasil analisis sesuai kebutuhan naskah.',
+    deliverables: ['Tabulasi dan grafik', 'Analisis hasil', 'Interpretasi temuan'],
+    icon: Calculator,
+  },
+  {
+    name: 'Pembuatan Naskah Jurnal / Paper',
+    category: 'Penelitian & Jurnal',
+    description: 'Pendampingan menyusun naskah jurnal atau paper dari hasil penelitian yang tersedia.',
+    deliverables: ['Struktur artikel ilmiah', 'Abstrak dan pembahasan', 'Kesimpulan dan rekomendasi'],
+    icon: BookOpenCheck,
+  },
+  {
+    name: 'Penyuntingan Jurnal / Paper',
+    category: 'Penelitian & Jurnal',
+    description: 'Perbaikan bahasa, alur, format, tabel, gambar, dan sitasi agar naskah lebih rapi.',
+    deliverables: ['Editing bahasa & struktur', 'Format tabel dan gambar', 'Kerapian sitasi'],
+    icon: PencilRuler,
+  },
+  {
+    name: 'Persiapan Submit Jurnal',
+    category: 'Penelitian & Jurnal',
+    description: 'Penyesuaian naskah dengan template dan ketentuan jurnal tujuan sebelum pengiriman.',
+    deliverables: ['Cek template jurnal', 'Kelengkapan berkas submit', 'Penyesuaian format akhir'],
+    icon: ClipboardCheck,
+  },
+];
+
+const whatsappUrl = (text: string) =>
+  `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
 export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
   isSignedIn,
   userEmail,
   onRequireAuth,
 }) => {
-  const orderText = [
-    'Halo Seven Architect, saya ingin memesan Template RAB (Rp30.000/bulan).',
-    userEmail ? `Email akun saya: ${userEmail}` : '',
-    'Mohon info pembayaran dan aksesnya. Terima kasih.',
-  ]
-    .filter(Boolean)
-    .join('\n');
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(orderText)}`;
+  const [category, setCategory] = useState<Category>('Semua');
+  const [query, setQuery] = useState('');
+
+  const visibleServices = useMemo(() => {
+    const keyword = query.trim().toLowerCase();
+    return SERVICES.filter((service) => {
+      const categoryMatches = category === 'Semua' || service.category === category;
+      const keywordMatches =
+        !keyword ||
+        [service.name, service.category, service.description, ...service.deliverables]
+          .join(' ')
+          .toLowerCase()
+          .includes(keyword);
+      return categoryMatches && keywordMatches;
+    });
+  }, [category, query]);
+
+  const templateOrderUrl = whatsappUrl(
+    [
+      'Halo Seven Architect, saya ingin memesan Template RAB (Rp30.000/bulan).',
+      userEmail ? `Email akun saya: ${userEmail}` : '',
+      'Mohon info pembayaran dan aksesnya. Terima kasih.',
+    ]
+      .filter(Boolean)
+      .join('\n'),
+  );
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 pb-24 pt-6 sm:px-6 sm:pt-10">
+    <section className="mx-auto w-full max-w-7xl px-4 pb-24 pt-6 sm:px-6 sm:pt-10">
       <div className="overflow-hidden rounded-[28px] border border-emerald-900/10 bg-white/90 shadow-[0_24px_70px_-30px_rgba(6,78,59,0.35)] dark:border-emerald-300/15 dark:bg-[#0F1C16]/92">
-        <div className="grid gap-0 md:grid-cols-[1.25fr_0.75fr]">
+        <div className="grid gap-0 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="p-6 sm:p-10">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">
-              Seven Architect
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-300">
+              <ShoppingBag className="h-4 w-4" />
+              Seven Architect Store
             </p>
             <h1 className="font-serif-display mt-3 text-4xl font-semibold leading-tight text-[#171B18] dark:text-[#EEF1EF] sm:text-5xl">
-              Template RAB
+              Jasa Arsitektur & Sipil
             </h1>
-            <p className="mt-4 max-w-xl text-left text-sm leading-7 text-[#515C55] dark:text-[#B8C4BC] sm:text-base">
-              Format RAB yang rapi untuk membantu menyusun volume, harga satuan,
-              dan rekap biaya proyek. Tinggal sesuaikan isi proyekmu.
+            <p className="mt-4 max-w-2xl text-left text-sm leading-7 text-[#515C55] dark:text-[#B8C4BC] sm:text-base">
+              Desain, DED, RAB, RKS, 3D, render, struktur, MEP, energi, penelitian,
+              dan jurnal dalam satu tempat. Pilih layanan, konsultasikan kebutuhan,
+              lalu terima penawaran sesuai lingkup pekerjaan.
             </p>
 
-            <ul className="mt-7 space-y-3 text-sm text-[#334139] dark:text-[#D7E2DA]">
-              {[
-                'Struktur RAB siap isi',
-                'Rekap biaya lebih mudah dicek',
-                'Cocok untuk proyek rumah dan bangunan kecil',
-              ].map((item) => (
-                <li key={item} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-400/15 dark:text-emerald-200">
-                    <Check className="h-3.5 w-3.5" />
+            <div className="mt-7 flex flex-wrap gap-2 text-xs font-semibold text-emerald-900 dark:text-emerald-100">
+              {['Arsitektur', 'DED · RAB · RKS', '3D & Render', 'Struktur', 'MEP & Energi', 'Penelitian & Jurnal'].map(
+                (item) => (
+                  <span
+                    key={item}
+                    className="rounded-full bg-emerald-50 px-3 py-1.5 dark:bg-emerald-400/10"
+                  >
+                    {item}
                   </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-8 rounded-2xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-950 dark:bg-emerald-400/10 dark:text-emerald-50">
-              <div className="flex gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />
-                <p className="text-left">
-                  Checkout otomatis sedang disiapkan di layanan terpisah.
-                  Untuk saat ini pemesanan dibantu manual lewat WhatsApp.
-                  Akses template diberikan setelah pembayaran terverifikasi.
-                </p>
-              </div>
+                ),
+              )}
             </div>
           </div>
 
@@ -71,26 +359,27 @@ export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/12">
                 <FileSpreadsheet className="h-6 w-6" />
               </div>
-              <p className="mt-8 text-sm text-emerald-100/80">Harga</p>
-              <p className="mt-1 text-4xl font-bold tracking-tight">
+              <p className="mt-8 text-sm text-emerald-100/80">Produk digital unggulan</p>
+              <h2 className="mt-1 text-2xl font-bold">Template RAB</h2>
+              <p className="mt-3 text-4xl font-bold tracking-tight">
                 Rp30.000
                 <span className="text-base font-medium text-emerald-100/80">/bulan</span>
               </p>
               <p className="mt-3 text-left text-sm leading-6 text-emerald-50/85">
-                Perpanjangan manual. Tidak ada pemotongan otomatis.
+                Perpanjangan manual. Akses diberikan setelah pembayaran terverifikasi.
               </p>
             </div>
 
             <div className="space-y-3">
               {isSignedIn ? (
                 <a
-                  href={whatsappUrl}
+                  href={templateOrderUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-[#064E3B] transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#064E3B]"
                 >
                   <MessageCircle className="h-4 w-4" />
-                  Pesan via WhatsApp
+                  Pesan Template RAB
                 </a>
               ) : (
                 <button
@@ -103,27 +392,170 @@ export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
                 </button>
               )}
               <p className="text-center text-xs leading-5 text-emerald-50/75">
-                File template tidak dibuka untuk publik.
+                Checkout otomatis sedang disiapkan. Pemesanan sementara lewat WhatsApp.
               </p>
             </div>
           </aside>
         </div>
       </div>
 
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
+      <div className="mt-8 rounded-[24px] border border-emerald-900/10 bg-white/80 p-4 dark:border-emerald-300/15 dark:bg-[#0F1C16]/85 sm:p-5">
+        <label className="relative block">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#647068] dark:text-[#A9BBB1]" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Cari jasa: DED, render, struktur..."
+            className="w-full rounded-2xl border border-emerald-900/10 bg-white py-3.5 pl-11 pr-4 text-sm text-[#171B18] outline-none transition placeholder:text-[#8A968E] focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15 dark:border-emerald-300/15 dark:bg-[#13231B] dark:text-[#EEF1EF]"
+          />
+        </label>
+
+        <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          {CATEGORIES.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setCategory(item)}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
+                category === item
+                  ? 'bg-[#064E3B] text-white dark:bg-emerald-400 dark:text-[#041A12]'
+                  : 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100 dark:bg-emerald-400/10 dark:text-emerald-100 dark:hover:bg-emerald-400/20'
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-6 flex items-end justify-between gap-4">
+        <div>
+          <h2 className="font-serif-display text-3xl font-semibold text-[#171B18] dark:text-[#EEF1EF]">
+            Katalog Layanan
+          </h2>
+          <p className="mt-1 text-left text-sm text-[#647068] dark:text-[#A9BBB1]">
+            {visibleServices.length} layanan tersedia
+          </p>
+        </div>
+        <p className="hidden max-w-xs text-right text-xs leading-5 text-[#647068] dark:text-[#A9BBB1] sm:block">
+          Harga jasa mengikuti luas, kompleksitas, dan target waktu pengerjaan.
+        </p>
+      </div>
+
+      {visibleServices.length > 0 ? (
+        <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleServices.map((service) => {
+            const Icon = service.icon;
+            const isTemplate = service.featured;
+            const consultUrl = whatsappUrl(
+              `Halo Seven Architect, saya ingin konsultasi dan meminta penawaran untuk jasa ${service.name}. Mohon info kebutuhan data, estimasi biaya, dan waktu pengerjaannya. Terima kasih.`,
+            );
+
+            return (
+              <article
+                key={service.name}
+                className="flex min-w-0 flex-col rounded-[24px] border border-emerald-900/10 bg-white/90 p-5 shadow-[0_18px_45px_-32px_rgba(6,78,59,0.45)] dark:border-emerald-300/15 dark:bg-[#0F1C16]/90"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-200">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-400/10 dark:text-emerald-200">
+                    {service.category}
+                  </span>
+                </div>
+
+                <h3 className="mt-4 text-lg font-bold leading-snug text-[#171B18] dark:text-[#EEF1EF]">
+                  {service.name}
+                </h3>
+                <p className="mt-2 text-left text-sm leading-6 text-[#515C55] dark:text-[#B8C4BC]">
+                  {service.description}
+                </p>
+
+                <ul className="mt-4 space-y-2 text-sm text-[#334139] dark:text-[#D7E2DA]">
+                  {service.deliverables.map((item) => (
+                    <li key={item} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-300" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="mt-auto pt-6">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-[#647068] dark:text-[#A9BBB1]">
+                    {isTemplate ? 'Harga' : 'Biaya'}
+                  </p>
+                  <p className="mt-1 text-xl font-bold text-[#064E3B] dark:text-emerald-300">
+                    {isTemplate ? (
+                      <>
+                        Rp30.000
+                        <span className="text-sm font-medium text-[#647068] dark:text-[#A9BBB1]">
+                          /bulan
+                        </span>
+                      </>
+                    ) : (
+                      'Minta penawaran'
+                    )}
+                  </p>
+
+                  {isTemplate && !isSignedIn ? (
+                    <button
+                      type="button"
+                      onClick={onRequireAuth}
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:bg-emerald-400 dark:text-[#041A12] dark:hover:bg-emerald-300"
+                    >
+                      <Lock className="h-4 w-4" />
+                      Masuk untuk Memesan
+                    </button>
+                  ) : (
+                    <a
+                      href={isTemplate ? templateOrderUrl : consultUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:bg-emerald-400 dark:text-[#041A12] dark:hover:bg-emerald-300"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      {isTemplate ? 'Pesan Sekarang' : 'Konsultasi & Penawaran'}
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mt-5 rounded-[24px] border border-dashed border-emerald-900/20 bg-white/70 p-8 text-center dark:border-emerald-300/20 dark:bg-[#0F1C16]/70">
+          <p className="font-bold text-[#171B18] dark:text-[#EEF1EF]">Layanan tidak ditemukan</p>
+          <p className="mt-2 text-sm text-[#647068] dark:text-[#A9BBB1]">
+            Coba kata kunci lain atau pilih kategori Semua.
+          </p>
+        </div>
+      )}
+
+      <div className="mt-8 grid gap-3 md:grid-cols-3">
         {[
-          ['1. Masuk akun', 'Gunakan akun Google atau email.'],
-          ['2. Pesan', 'Konfirmasi pemesanan lewat WhatsApp.'],
-          ['3. Terima akses', 'Akses dibuka setelah pembayaran terverifikasi.'],
+          ['1. Pilih layanan', 'Cari jasa yang sesuai kebutuhan proyek.'],
+          ['2. Konsultasi', 'Kirim lokasi, luas, gambar, dan target waktu.'],
+          ['3. Terima penawaran', 'Biaya dan hasil kerja disepakati sebelum mulai.'],
         ].map(([title, text]) => (
           <div
             key={title}
             className="rounded-2xl border border-emerald-900/10 bg-white/75 p-5 dark:border-emerald-300/15 dark:bg-[#0F1C16]/80"
           >
             <h2 className="text-sm font-bold text-[#171B18] dark:text-[#EEF1EF]">{title}</h2>
-            <p className="mt-2 text-left text-sm leading-6 text-[#647068] dark:text-[#A9BBB1]">{text}</p>
+            <p className="mt-2 text-left text-sm leading-6 text-[#647068] dark:text-[#A9BBB1]">
+              {text}
+            </p>
           </div>
         ))}
+      </div>
+
+      <div className="mt-6 flex gap-3 rounded-2xl bg-emerald-50 p-5 text-sm leading-6 text-emerald-950 dark:bg-emerald-400/10 dark:text-emerald-50">
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0" />
+        <p className="text-left">
+          Setiap proyek memiliki kebutuhan berbeda. Penawaran diberikan setelah lingkup
+          pekerjaan, data awal, hasil yang diminta, dan jadwal pengerjaan jelas.
+        </p>
       </div>
     </section>
   );

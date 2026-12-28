@@ -311,7 +311,7 @@ const ManagedSlotImg: React.FC<{
 
 function MainApp() {
   const [activeTab, setActiveTab] = useState<PageKey>(() =>
-    window.location.pathname.replace(/\/+$/, '') === '/template-rab' ? 'template-rab' : 'home'
+    ['/template-rab', '/layanan', '/jasa', '/toko'].includes(window.location.pathname.replace(/\/+$/, '')) ? 'template-rab' : 'home'
   );
 
   // Live portfolio count: built-in projects + admin/cloud projects, minus hidden ones.
@@ -1315,7 +1315,7 @@ function MainApp() {
     const titleMap: Record<PageKey, string> = {
       home: `${profile.brand} — Green Building Lab & Portofolio Arsitektur`,
       portfolio: `Portofolio Karya — ${profile.brand}`,
-      'template-rab': 'Template RAB — Seven Architect',
+      'template-rab': 'Jasa Arsitektur & Sipil — Seven Architect',
       rab: `SIM-AHSP & Audit Gedung RAB — ${profile.brand}`,
       ottv: `Kalkulator OTTV · SNI 6389:2020 — Green Building Lab`,
       rttv: `Kalkulator RTTV · SNI 6389:2020 — Green Building Lab`,
@@ -2149,7 +2149,7 @@ function MainApp() {
                         onClick={(e) => handleNavigate('template-rab', detectCurtainDirectionFromEvent(e))}
                         className="glass-specular-sweep col-span-2 sm:col-span-1 px-3.5 sm:px-5 py-3 rounded-xl border border-[#10B981]/30 dark:border-[#34D399]/30 bg-white/85 dark:bg-[#0F1C16]/85 hover:border-[#34D399] text-xs sm:text-sm font-medium text-[#064E3B] dark:text-[#D1FAE5] hover:text-[#047857] dark:hover:text-[#34D399] transition-colors whitespace-nowrap text-center cursor-pointer"
                       >
-                        Template RAB
+                        Layanan
                       </button>
                     </div>
                   </div>
@@ -2306,8 +2306,8 @@ function MainApp() {
 
         {activeTab === 'template-rab' && (
           <CurtainReveal key="template-rab" direction={curtainDir}>
-            <ErrorBoundary compact sectionName="Template RAB" resetKey={activeTab}>
-              <Suspense fallback={<ModuleLoadingFallback label="Memuat Template RAB..." />}>
+            <ErrorBoundary compact sectionName="Layanan Seven Architect" resetKey={activeTab}>
+              <Suspense fallback={<ModuleLoadingFallback label="Memuat layanan..." />}>
                 <TemplateRabPage
                   isSignedIn={Boolean(user)}
                   userEmail={user?.email || null}
@@ -2552,7 +2552,7 @@ function MainApp() {
                     : 'hover:text-[#10B981] dark:hover:text-[#34D399]'
                 }`}
               >
-                Template RAB
+                Layanan
               </button>
             </div>
           </div>

@@ -36,6 +36,30 @@
     {
       "source": "/template-rab/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/layanan",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/layanan/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/jasa",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/jasa/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/toko",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/toko/",
+      "destination": "/index.html"
     }
   ]
 }
