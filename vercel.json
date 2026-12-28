@@ -27,5 +27,15 @@
       ],
       "source": "/api/cv"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/template-rab",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/template-rab/",
+      "destination": "/index.html"
+    }
   ]
 }

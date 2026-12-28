@@ -1,0 +1,19 @@
+name = "seven-architect-template-rab"
+main = "src/index.ts"
+compatibility_date = "2026-12-28"
+
+# Isi ID setelah Jimmy menyetujui Cloudflare. Jangan commit kredensial.
+[[d1_databases]]
+binding = "DB"
+database_name = "seven-architect-template-rab"
+database_id = "REPLACE_AFTER_APPROVAL"
+
+[[r2_buckets]]
+binding = "TEMPLATE_BUCKET"
+bucket_name = "seven-architect-template-rab-private"
+
+[vars]
+PRODUCT_PRICE_IDR = "30000"
+ACCESS_DAYS = "30"
+TEMPLATE_OBJECT_KEY = "template-rab/template-rab.xlsx"
+MIDTRANS_IS_PRODUCTION = "false"

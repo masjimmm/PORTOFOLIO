@@ -199,6 +199,9 @@ const PortfolioView = lazy(() =>
 const GreenBuildingLab = lazy(() =>
   import('./components/GreenBuildingLab').then((m) => ({ default: m.GreenBuildingLab }))
 );
+const TemplateRabPage = lazy(() =>
+  import('./components/TemplateRabPage').then((m) => ({ default: m.TemplateRabPage }))
+);
 const RabSimAhspModule = lazy(() =>
   import('./components/RabSimAhspModule').then((m) => ({ default: m.RabSimAhspModule }))
 );
@@ -253,7 +256,7 @@ const CertificateModalLoading: React.FC = () => (
   </div>
 );
 
-type PageKey = 'home' | 'portfolio' | 'rab' | 'ottv' | 'rttv' | 'ike' | 'comfort' | 'solar' | 'carbon' | 'daylight';
+type PageKey = 'home' | 'portfolio' | 'template-rab' | 'rab' | 'ottv' | 'rttv' | 'ike' | 'comfort' | 'solar' | 'carbon' | 'daylight';
 
 const LAB_MODULE_KEYS: LabModule[] = ['ottv', 'rttv', 'ike', 'comfort', 'solar', 'carbon', 'daylight'];
 
@@ -307,7 +310,9 @@ const ManagedSlotImg: React.FC<{
 };
 
 function MainApp() {
-  const [activeTab, setActiveTab] = useState<PageKey>('home');
+  const [activeTab, setActiveTab] = useState<PageKey>(() =>
+    window.location.pathname.replace(/\/+$/, '') === '/template-rab' ? 'template-rab' : 'home'
+  );
 
   // Live portfolio count: built-in projects + admin/cloud projects, minus hidden ones.
   // Mirrors the merge logic in PortfolioView so the home CTA matches the gallery total.
@@ -984,7 +989,7 @@ function MainApp() {
         if (!active) return;
         const intent = loadAuthIntent();
         if (result?.user) {
-          const pages: PageKey[] = ['home','portfolio','rab','ottv','rttv','ike','comfort','solar','carbon','daylight'];
+          const pages: PageKey[] = ['home','portfolio','template-rab','rab','ottv','rttv','ike','comfort','solar','carbon','daylight'];
           if (intent?.page && pages.includes(intent.page as PageKey)) {
             setActiveTab(intent.page as PageKey);
           }
@@ -1297,6 +1302,10 @@ function MainApp() {
       setCurtainDir(dir);
     }
     setActiveTab(target);
+    const nextPath = target === 'template-rab' ? '/template-rab' : '/';
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState(null, '', nextPath);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -1306,6 +1315,7 @@ function MainApp() {
     const titleMap: Record<PageKey, string> = {
       home: `${profile.brand} — Green Building Lab & Portofolio Arsitektur`,
       portfolio: `Portofolio Karya — ${profile.brand}`,
+      'template-rab': 'Template RAB — Seven Architect',
       rab: `SIM-AHSP & Audit Gedung RAB — ${profile.brand}`,
       ottv: `Kalkulator OTTV · SNI 6389:2020 — Green Building Lab`,
       rttv: `Kalkulator RTTV · SNI 6389:2020 — Green Building Lab`,
@@ -2133,6 +2143,14 @@ function MainApp() {
                       >
                         Green Building Lab
                       </button>
+                      <button
+                        type="button"
+                        onMouseMove={handleGlassSpecularMove}
+                        onClick={(e) => handleNavigate('template-rab', detectCurtainDirectionFromEvent(e))}
+                        className="glass-specular-sweep col-span-2 sm:col-span-1 px-3.5 sm:px-5 py-3 rounded-xl border border-[#10B981]/30 dark:border-[#34D399]/30 bg-white/85 dark:bg-[#0F1C16]/85 hover:border-[#34D399] text-xs sm:text-sm font-medium text-[#064E3B] dark:text-[#D1FAE5] hover:text-[#047857] dark:hover:text-[#34D399] transition-colors whitespace-nowrap text-center cursor-pointer"
+                      >
+                        Template RAB
+                      </button>
                     </div>
                   </div>
 
@@ -2283,6 +2301,20 @@ function MainApp() {
                 </ViewportDeferred>
               </ErrorBoundary>
             </div>
+          </CurtainReveal>
+        )}
+
+        {activeTab === 'template-rab' && (
+          <CurtainReveal key="template-rab" direction={curtainDir}>
+            <ErrorBoundary compact sectionName="Template RAB" resetKey={activeTab}>
+              <Suspense fallback={<ModuleLoadingFallback label="Memuat Template RAB..." />}>
+                <TemplateRabPage
+                  isSignedIn={Boolean(user)}
+                  userEmail={user?.email || null}
+                  onRequireAuth={() => openAuthModal('login')}
+                />
+              </Suspense>
+            </ErrorBoundary>
           </CurtainReveal>
         )}
 
@@ -2511,6 +2543,17 @@ function MainApp() {
                   {item.label}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={(e) => handleNavigate('template-rab', detectCurtainDirectionFromEvent(e))}
+                className={`transition-colors cursor-pointer ${
+                  activeTab === 'template-rab'
+                    ? 'text-[#10B981] dark:text-[#34D399] font-semibold'
+                    : 'hover:text-[#10B981] dark:hover:text-[#34D399]'
+                }`}
+              >
+                Template RAB
+              </button>
             </div>
           </div>
         </div>
