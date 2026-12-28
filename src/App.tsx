@@ -37,6 +37,7 @@ import {
   Settings2,
   ShieldCheck,
   Shirt,
+  Store,
   Sun,
   Thermometer,
   UploadCloud,
@@ -1582,10 +1583,11 @@ function MainApp() {
   );
 
   const isEn = lang === 'en';
-  const primaryPages: { key: 'home' | 'portfolio' | 'ottv'; label: string }[] = [
+  const primaryPages: { key: 'home' | 'portfolio' | 'ottv' | 'template-rab'; label: string }[] = [
     { key: 'home', label: isEn ? 'About' : 'Tentang' },
     { key: 'portfolio', label: isEn ? 'Works' : 'Karya' },
     { key: 'ottv', label: 'Lab' },
+    { key: 'template-rab', label: isEn ? 'Services' : 'Layanan' },
   ];
 
   const isLabActive = (LAB_MODULE_KEYS as string[]).includes(activeTab);
@@ -1695,7 +1697,7 @@ function MainApp() {
               <span className="text-[11px] min-[400px]:text-xs sm:text-[13px] font-semibold tracking-wider text-[#064E3B] dark:text-[#ECFDF5] group-hover:text-[#10B981] dark:group-hover:text-[#34D399] transition-colors leading-none whitespace-nowrap">
                 GREEN BUILDING LAB
               </span>
-              <span className="text-[7px] min-[400px]:text-[8.5px] sm:text-[10px] uppercase tracking-[0.02em] sm:tracking-widest text-slate-500 dark:text-[#94A89E] leading-tight mt-1 whitespace-nowrap">
+              <span className="text-[7px] min-[400px]:text-[8.5px] sm:text-[10px] md:max-lg:hidden uppercase tracking-[0.02em] sm:tracking-widest text-slate-500 dark:text-[#94A89E] leading-tight mt-1 whitespace-nowrap">
                 JIMMY JUAN RUBINO LAMIA, S.Tr.T., IAI
               </span>
             </span>
@@ -1708,6 +1710,7 @@ function MainApp() {
                 { id: 'home', label: isEn ? 'About' : 'Tentang', icon: Home },
                 { id: 'portfolio', label: isEn ? 'Works' : 'Karya', icon: Briefcase },
                 { id: 'ottv', label: 'Lab', icon: LayoutGrid },
+                { id: 'template-rab', label: isEn ? 'Services' : 'Layanan', icon: Store },
               ];
               return (
                 <GlassyLiquidTabs
@@ -1737,8 +1740,8 @@ function MainApp() {
               >
                 <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0" />
                 <Activity className="hidden min-[400px]:block w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">Monitor</span>
-                <span className="hidden min-[400px]:inline-block font-mono-data text-[11px] px-1.5 py-0.5 rounded-full bg-[#10B981]/15 dark:bg-[#34D399]/20">
+                <span className="hidden sm:inline md:max-lg:hidden">Monitor</span>
+                <span className="hidden lg:inline-block font-mono-data text-[11px] px-1.5 py-0.5 rounded-full bg-[#10B981]/15 dark:bg-[#34D399]/20">
                   {liveOnlineSessionsCount}
                 </span>
               </button>
@@ -1786,6 +1789,7 @@ function MainApp() {
                 { id: 'home', label: isEn ? 'About' : 'Tentang', icon: Home },
                 { id: 'portfolio', label: isEn ? 'Works' : 'Karya', icon: Briefcase },
                 { id: 'ottv', label: 'Lab', icon: LayoutGrid },
+                { id: 'template-rab', label: isEn ? 'Services' : 'Layanan', icon: Store },
             ];
             return (
               <GlassyLiquidTabs
@@ -2543,30 +2547,20 @@ function MainApp() {
                   {item.label}
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={(e) => handleNavigate('template-rab', detectCurtainDirectionFromEvent(e))}
-                className={`transition-colors cursor-pointer ${
-                  activeTab === 'template-rab'
-                    ? 'text-[#10B981] dark:text-[#34D399] font-semibold'
-                    : 'hover:text-[#10B981] dark:hover:text-[#34D399]'
-                }`}
-              >
-                Layanan
-              </button>
             </div>
           </div>
         </div>
       </footer>
 
-      {/* Navigasi bawah seluler: hanya Tentang, Karya, Lab */}
+      {/* Navigasi bawah seluler: Tentang, Karya, Lab, Layanan */}
       <nav aria-label="Navigasi bawah seluler" className="ios-glass-dock fixed bottom-0 inset-x-0 z-40 md:hidden">
-        <div className="grid grid-cols-3 h-16 px-0.5">
+        <div className="grid grid-cols-4 h-16 px-0.5">
           {(
             [
               { key: 'home' as const, label: isEn ? 'About' : 'Tentang', icon: Home },
               { key: 'portfolio' as const, label: isEn ? 'Works' : 'Karya', icon: Briefcase },
               { key: 'ottv' as const, label: 'Lab', icon: LayoutGrid },
+              { key: 'template-rab' as const, label: isEn ? 'Services' : 'Layanan', icon: Store },
             ]
           ).map((tab) => {
             const Icon = tab.icon;
