@@ -363,6 +363,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
       'risk register fms ga',
       'sikendi sistem kendali dokumen terintegrasi',
       'senja di kemacetan',
+      'mixue telaga bodas f s project',
     ]);
 
     const visibleBuiltinTitles = new Set(
@@ -387,8 +388,23 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
     const visibleBuiltIns: PortfolioProject[] = PORTFOLIO_PROJECTS.filter(
       (p) => !hiddenIdSet.has(p.id)
     ).map((proj) => {
-      const override = combinedProjectRecords.get(proj.id);
-      if (!override) return proj;
+      const rawOverride = combinedProjectRecords.get(proj.id);
+      if (!rawOverride) return proj;
+      // Old cloud/cache copies may still carry the combined Mixue + F***S
+      // record on id 12. Jimmy confirmed they are different projects, so
+      // the built-in split identity wins and cannot be re-merged by sync.
+      const isCombinedMixueRecord =
+        (proj.id === 12 || proj.id === 21) &&
+        normalizeTitle(rawOverride.title) === 'mixue telaga bodas f s project';
+      const override = isCombinedMixueRecord
+        ? {
+            ...rawOverride,
+            title: proj.title,
+            location: proj.location,
+            desc: proj.desc,
+            rev: proj.rev,
+          }
+        : rawOverride;
       const overrideCover = override.coverImageUrl.trim();
       const updatedGallery =
         override.gallery && override.gallery.length > 0

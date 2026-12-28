@@ -91,8 +91,13 @@ export function normalizePortfolioLocation(title: unknown, val: unknown): string
   if (hay.includes('purwokerto') || hay.includes('banyumas'))
     return 'Kab. Banyumas, Jawa Tengah';
   if (hay.includes('pekalongan')) return 'Kota Pekalongan, Jawa Tengah';
-  if (hay.includes('semarang') && hay.includes('jakarta'))
-    return 'Kota Semarang, Jawa Tengah & DKI Jakarta';
+  // Jimmy correction 2026-12-28: Mixue Telaga Bodas (Semarang) and
+  // F***S Project (DKI Jakarta) are separate projects, never combined.
+  // An old combined record resolves to Mixue's Semarang location here;
+  // the F***S card is its own built-in project.
+  if (hay.includes('mixue') || hay.includes('telaga bodas'))
+    return 'Kota Semarang, Jawa Tengah';
+  if (hay.includes('f***s')) return 'DKI Jakarta';
   if (hay.includes('semarang') || hay.includes('tembalang') || hay.includes('k-house'))
     return 'Kota Semarang, Jawa Tengah';
   if (hay.includes('bandung')) return 'Kota Bandung, Jawa Barat';

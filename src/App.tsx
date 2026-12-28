@@ -359,12 +359,18 @@ function MainApp() {
       'risk register fms ga',
       'sikendi sistem kendali dokumen terintegrasi',
       'senja di kemacetan',
+      'mixue telaga bodas f s project',
     ]);
 
     const recordById = new Map(liveProjectRecords.map((rec) => [rec.projectId, rec]));
     const visibleBuiltinTitles = new Set(
       PORTFOLIO_PROJECTS.filter((p) => !hidden.has(p.id)).map((p) =>
-        normalizeTitle(recordById.get(p.id)?.title || p.title)
+        normalizeTitle(
+          normalizeTitle(recordById.get(p.id)?.title || '') ===
+            'mixue telaga bodas f s project'
+            ? p.title
+            : recordById.get(p.id)?.title || p.title
+        )
       )
     );
     const customIds = new Set<number>();

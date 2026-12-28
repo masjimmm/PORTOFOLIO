@@ -15,83 +15,76 @@ export interface TourStep {
 
 export const LAB_TOUR_STEPS: TourStep[] = [
   {
-    id: 'toolbar',
-    target: 'lab-toolbar',
+    id: 'module',
+    target: 'lab-modules',
     module: 'ottv',
-    badge: 'Pengenalan Lab',
-    title: 'Pilih Modul, Satuan & Ekspor Laporan',
-    description:
-      'Gunakan bilah kontrol ini untuk berpindah antara tiga kalkulator utama: OTTV (dinding & kaca), RTTV (atap & skylight), dan IKE (konsumsi listrik). Anda juga dapat mengganti satuan Metrik (SI) ke Imperial (IP), mengunduh laporan PDF, atau menyimpan hasil ke akun cloud.',
-    tip: 'Mulailah evaluasi bangunan tropis dari selubung fasad (OTTV), lanjutkan ke atap (RTTV), lalu ukur dampaknya pada konsumsi listrik (IKE).',
+    badge: 'Modul',
+    title: 'Pilih modul',
+    description: 'OTTV, RTTV, IKE, Thermal, PLTS, Karbon, atau Daylight.',
+    tip: '',
+  },
+  {
+    id: 'units',
+    target: 'lab-units',
+    module: 'ottv',
+    badge: 'Satuan',
+    title: 'Pilih satuan',
+    description: 'Metrik untuk m² dan W/m², atau Imperial bila perlu.',
+    tip: '',
   },
   {
     id: 'climate',
     target: 'lab-climate',
     module: 'ottv',
-    badge: 'Langkah Awal · Iklim',
-    title: 'Ambil Data Iklim Tapak Lokal',
-    description:
-      'Masukkan nama kota lokasi proyek untuk menarik data rata-rata suhu, kelembapan relatif, dan radiasi surya harian secara langsung. Jika kota cocok dengan daftar SNI, klik tombol sinkronisasi agar faktor radiasi matahari (SF) terisi otomatis.',
-    tip: 'Suhu puncak tinggi dan radiasi kuat menandakan perlunya kaca Low-E (SC rendah) serta peneduh luar yang lebih dalam.',
+    badge: 'Lokasi',
+    title: 'Tentukan lokasi & iklim',
+    description: 'Klik peta atau cari kota, lalu ambil iklimnya.',
+    tip: '',
   },
   {
-    id: 'directions',
-    target: 'ottv-directions',
-    module: 'ottv',
-    badge: 'OTTV · Poin 1 & 8 Arah',
-    title: 'Atur Lokasi Kota & Pilih 8 Tampak Mata Angin',
-    description:
-      'Tetapkan lokasi kota pada poin 1 sebagai acuan faktor radiasi surya (Tabel 8 SNI 6389:2020). Selanjutnya, klik salah satu dari 8 arah tampak (Utara, Timur, Selatan, Barat, dst.) untuk mengatur spesifikasi fasad masing-masing secara terpisah.',
-    tip: 'Titik hijau menandakan tampak lulus batas SNI (≤ 35 W/m²), sedangkan titik terakota menandakan fasad kritis yang perlu dioptimalkan.',
-  },
-  {
-    id: 'facade-card',
+    id: 'input',
     target: 'ottv-facade-card',
     module: 'ottv',
-    badge: 'OTTV · Poin 2–6',
-    title: 'Sesuaikan Bukaan, Kaca, Kusen & Dinding Per Tampak',
-    description:
-      'Setiap arah tampak memiliki luas fasad (Ai), rasio jendela (WWR), spesifikasi kaca, material kusen (aluminium, kayu, vinil, atau frameless), peneduh luar, warna cat (α), dan susunan lapisan dinding tersendiri. Gunakan tombol "Salin ke 8 tampak" bila ingin menyamakan konfigurasi awal.',
-    tip: 'Jika bangunan berbentuk persegi empat tanpa fasad diagonal, cukup isi luas tampak = 0 pada arah yang tidak digunakan agar bobot OTTV tetap akurat.',
+    badge: 'Data bangunan',
+    title: 'Isi data bangunan',
+    description: 'Lengkapi selubung: arah, luas, kaca, dinding, dan peneduh.',
+    tip: '',
   },
   {
-    id: 'ottv-results',
+    id: 'results',
     target: 'ottv-results',
     module: 'ottv',
-    badge: 'OTTV · Analisis Hasil',
-    title: 'Baca Rekapitulasi OTTV & Grafik Dekomposisi',
-    description:
-      'Panel kanan menampilkan OTTV total terbobot terhadap batas SNI 35 W/m², tabel 8 tampak (klik baris mana saja untuk langsung mengedit tampak tersebut), serta grafik batang bertumpuk yang memisahkan panas dari dinding, konduksi kaca, dan radiasi kaca.',
-    tip: 'Bila batang radiasi kaca (warna terakota) paling dominan, menurunkan SC kaca atau menambah sirip peneduh jauh lebih efektif daripada menebalkan dinding.',
+    badge: 'Hasil',
+    title: 'Lihat hasil & SNI',
+    description: 'Cek nilai hasil dan apakah sudah lulus batas SNI.',
+    tip: '',
   },
   {
-    id: 'rttv-module',
-    target: 'rttv-module',
-    module: 'rttv',
-    badge: 'Modul RTTV · Atap',
-    title: 'Evaluasi Perpindahan Panas Atap & Skylight',
-    description:
-      'Kalkulator RTTV (Pasal 4.4 SNI 6389:2020) menghitung beban panas melalui bidang atap masif (Ar) dan bukaan skylight (As). Kurva sensitivitas di kanan memperlihatkan batas aman persentase skylight agar tetap di bawah 35 W/m² (atau 10 W/m² tanpa skylight).',
-    tip: 'Penambahan insulasi atap untuk menurunkan nilai Ur serta pemilihan warna atap cerah (α rendah) sangat membantu menekan panas ruang lantai teratas.',
+    id: 'rab',
+    target: 'lab-rab',
+    module: 'ottv',
+    badge: 'RAB',
+    title: 'Hitung RAB bila perlu',
+    description: 'Buka RAB untuk estimasi biaya selubung.',
+    tip: '',
   },
   {
-    id: 'ike-module',
-    target: 'ike-module',
-    module: 'ike',
-    badge: 'Modul IKE · Energi',
-    title: 'Hitung Intensitas Konsumsi Energi & Emisi Karbon',
-    description:
-      'Pilih tipologi bangunan sesuai Permen ESDM No. 13 Tahun 2012, masukkan luas lantai bruto dan konsumsi listrik bulanan (AC, pencahayaan, peralatan, utilitas), atau susun daftar beban otomatis dari basis data peralatan untuk melihat status efisiensi, estimasi biaya listrik, dan emisi CO₂e.',
-    tip: 'Pada gedung perkantoran dan rumah sakit tropis, beban tata udara (AC) lazimnya menyumbang 50–65% konsumsi listrik—desain OTTV yang baik langsung menurunkan IKE.',
+    id: 'save',
+    target: 'lab-save',
+    module: 'ottv',
+    badge: 'Simpan',
+    title: 'Simpan & sinkron',
+    description: 'Masuk akun, lalu Simpan agar data tersinkron antarperangkat.',
+    tip: '',
   },
   {
-    id: 'compare',
-    target: 'lab-compare',
-    badge: 'Perbandingan Visual',
-    title: 'Bandingkan Desain Lama (A) vs Desain Baru (B)',
-    description:
-      'Rekam konfigurasi awal Anda sebagai "Desain A", ubah kaca, kusen, peneduh, atau beban listrik, lalu rekam sebagai "Desain B". Grafik batang interaktif Recharts akan memvisualisasikan penurunan beban termal, persentase efisiensi, dan penghematan biaya secara langsung.',
-    tip: 'Klik "Muat Contoh" kapan saja untuk langsung melihat simulasi perbandingan antara desain baseline boros dan desain optimasi Anda.',
+    id: 'export',
+    target: 'lab-export',
+    module: 'ottv',
+    badge: 'Ekspor',
+    title: 'Ekspor hasil',
+    description: 'Unduh hasil sebagai Cetak, CSV, Excel, atau PDF.',
+    tip: '',
   },
 ];
 
@@ -214,11 +207,12 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
   const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
   const cardWidth = Math.min(410, vw - 24);
-  const estimatedCardHeight = 290;
+  const estimatedCardHeight = 210;
 
+  const dockBottom = vw < 768 ? 96 : 20;
   let popoverStyle: React.CSSProperties = {
-    bottom: 20,
-    right: 20,
+    bottom: dockBottom,
+    right: vw < 768 ? 12 : 20,
     width: cardWidth,
   };
 
@@ -245,8 +239,8 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
     } else {
       // Spotlight fills most of viewport height -> dock cleanly at bottom-right
       popoverStyle = {
-        bottom: 20,
-        right: 20,
+        bottom: dockBottom,
+        right: vw < 768 ? 12 : 20,
         width: cardWidth,
       };
     }
@@ -258,7 +252,7 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
         className="fixed inset-0 z-[90] pointer-events-none"
         role="dialog"
         aria-modal="true"
-        aria-label="Tur Panduan Interaktif Green Building Lab"
+        aria-label="Panduan Lab"
       >
         {/* 4-Panel Spotlight Backdrop (leaves highlighted area bright & crisp) */}
         {rect ? (
@@ -317,7 +311,7 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
           exit={{ opacity: 0, y: 6, scale: 0.98 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           style={popoverStyle}
-          className="fixed z-[95] pointer-events-auto rounded-2xl border border-[#DFDDD6] dark:border-[#2A352F] bg-white dark:bg-[#141A17] shadow-2xl overflow-hidden"
+          className="fixed z-[95] pointer-events-auto max-h-[calc(100dvh-120px)] overflow-y-auto rounded-2xl border border-[#DFDDD6] dark:border-[#2A352F] bg-white dark:bg-[#141A17] shadow-2xl overflow-hidden"
         >
           {/* Thin top progress bar */}
           <div className="h-1 w-full bg-[#ECEAE3] dark:bg-[#1E2722]">
@@ -327,7 +321,7 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
             />
           </div>
 
-          <div className="p-5 space-y-3.5">
+          <div className="p-4 space-y-3">
             {/* Header row */}
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1">
@@ -345,7 +339,7 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Tutup tur panduan"
+                aria-label="Lewati panduan"
                 className="p-1.5 rounded-lg text-[#647068] hover:text-[#171B18] dark:hover:text-[#EEF1EF] hover:bg-[#F7F6F3] dark:hover:bg-[#1E2722] transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
@@ -356,14 +350,6 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
             <p className="text-xs sm:text-[13px] text-[#424D46] dark:text-[#B9C4BD] leading-relaxed">
               {step.description}
             </p>
-
-            {/* Practical Architect Tip */}
-            <div className="p-3 rounded-lg bg-[#EDF6F2] dark:bg-[#152821] border border-[#C6E1D5] dark:border-[#245340] flex items-start gap-2.5">
-              <Lightbulb className="w-4 h-4 text-[#1F5C46] dark:text-[#34D399] shrink-0 mt-0.5" />
-              <p className="text-[11.5px] text-[#284539] dark:text-[#CBE6D9] leading-relaxed">
-                Tips arsitek: {step.tip}
-              </p>
-            </div>
 
             {/* Step Dots & Controls */}
             <div className="pt-2 border-t border-[#ECEAE3] dark:border-[#222B26] flex items-center justify-between gap-3">
@@ -384,20 +370,20 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
               </div>
 
               <div className="flex items-center gap-2">
-                {!isFirst ? (
-                  <button
-                    type="button"
-                    onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
-                    className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] hover:text-[#171B18] dark:hover:text-[#EEF1EF] inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Kembali</span>
-                  </button>
-                ) : (
+                <button
+                  type="button"
+                  disabled={isFirst}
+                  onClick={() => setStepIndex((i) => Math.max(0, i - 1))}
+                  className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] text-xs font-medium text-[#515C55] dark:text-[#A4B0A9] inline-flex items-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Kembali</span>
+                </button>
+                {!isLast && (
                   <button
                     type="button"
                     onClick={onClose}
-                    className="px-2.5 py-1.5 text-xs text-[#647068] dark:text-[#8E9B93] hover:text-[#171B18] dark:hover:text-[#EEF1EF] cursor-pointer"
+                    className="px-2 py-1.5 text-xs text-[#647068] dark:text-[#8E9B93] cursor-pointer"
                   >
                     Lewati
                   </button>
@@ -418,7 +404,7 @@ export const LabTourOverlay: React.FC<LabTourOverlayProps> = ({
                     </>
                   ) : (
                     <>
-                      <span>Lanjut</span>
+                      <span>Berikutnya</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </>
                   )}

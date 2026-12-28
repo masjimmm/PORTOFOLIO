@@ -371,6 +371,28 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
   // ===== UNIT SYSTEM (METRIC SI <-> IMPERIAL IP) =====
   const [unitSystem, setUnitSystem] = useState<UnitSystem>('metric');
   const [tourOpen, setTourOpen] = useState(false);
+  // Panduan otomatis tampil sekali saat pertama masuk Lab. Setelah
+  // selesai/dilewati tidak mengganggu reload berikutnya; tombol Panduan
+  // tetap bisa membukanya lagi kapan pun.
+  React.useEffect(() => {
+    let seen = false;
+    try {
+      seen = window.localStorage.getItem('jj_lab_guide_seen_v1') === '1';
+    } catch {
+      seen = false;
+    }
+    if (seen) return;
+    const t = window.setTimeout(() => setTourOpen(true), 650);
+    return () => window.clearTimeout(t);
+  }, []);
+  const closeLabGuide = React.useCallback(() => {
+    try {
+      window.localStorage.setItem('jj_lab_guide_seen_v1', '1');
+    } catch {
+      // Penyimpanan tidak tersedia: panduan tetap bisa ditutup.
+    }
+    setTourOpen(false);
+  }, []);
   const [pdfModalOpen, setPdfModalOpen] = useState(false);
   const [ikeRetrofitSelectedIds, setIkeRetrofitSelectedIds] = useState<string[]>([
     'led-lighting',
@@ -2450,6 +2472,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
 
         <div data-tour="lab-toolbar" className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
           {/* Glassy Pill Module Switcher with Liquid Notch */}
+          <div data-tour="lab-modules">
           <GlassyLiquidTabs
             items={[
               { id: 'ottv', label: 'OTTV', icon: Thermometer },
@@ -2469,9 +2492,11 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               onChangeModule(mod, dir);
             }}
           />
+          </div>
 
           {/* Metric (SI) / Imperial (IP) Frosted Glass Unit Toggle */}
           <div
+            data-tour="lab-units"
             role="group"
             aria-label="Pilih sistem satuan"
             className="glassy-pill-capsule flex items-center gap-1 p-1 rounded-full"
@@ -2505,6 +2530,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
           {(activeModule === 'ottv' || activeModule === 'rttv') && onOpenGreenRab && (
             <button
               type="button"
+              data-tour="lab-rab"
               onClick={onOpenGreenRab}
               className="px-4 py-2 rounded-full border border-[#B85D38]/35 bg-[#FDF0EB]/90 dark:bg-[#2A1913]/90 hover:bg-[#B85D38] hover:text-white text-[#9E4A2A] dark:text-[#F09A79] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
             >
@@ -2552,6 +2578,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             </>
           )}
 
+          <div data-tour="lab-export">
           <ExportMenu
             locked={!isSignedIn}
             options={[
@@ -2585,10 +2612,12 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               },
             ]}
           />
+          </div>
 
           {(activeModule === 'ottv' || activeModule === 'rttv' || activeModule === 'ike') && (
             <button
               type="button"
+              data-tour="lab-save"
               onClick={() => onRequestSave(activeModule.toUpperCase() as 'OTTV' | 'RTTV' | 'IKE')}
               className="px-4 py-2 rounded-full border border-emerald-700/25 dark:border-emerald-400/30 bg-white/80 dark:bg-white/10 backdrop-blur-md hover:border-emerald-700 dark:hover:border-emerald-400 text-emerald-900 dark:text-emerald-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
             >
@@ -5643,7 +5672,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             open={tourOpen}
             activeModule={activeModule}
             onChangeModule={onChangeModule}
-            onClose={() => setTourOpen(false)}
+            onClose={closeLabGuide}
           />
         </Suspense>
       )}
