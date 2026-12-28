@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Armchair,
   Box,
@@ -8,6 +8,8 @@ import {
   Clapperboard,
   BookOpenCheck,
   ClipboardCheck,
+  CreditCard,
+  Download,
   Droplets,
   FileCheck2,
   FileSpreadsheet,
@@ -39,6 +41,7 @@ interface TemplateRabPageProps {
   isSignedIn: boolean;
   userEmail?: string | null;
   onRequireAuth: () => void;
+  getIdToken?: () => Promise<string>;
 }
 
 type Category =
@@ -290,13 +293,156 @@ const SERVICES: Service[] = [
 const whatsappUrl = (text: string) =>
   `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
 
+const CHECKOUT_API_URL =
+  'https://seven-architect-template-rab.seven-architect.workers.dev';
+
+interface CheckoutState {
+  ready: boolean;
+  checking: boolean;
+  accessActive: boolean;
+  downloadUrl: string | null;
+  accessUntil: string | null;
+  message: string;
+}
+
 export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
   isSignedIn,
   userEmail,
   onRequireAuth,
+  getIdToken,
 }) => {
   const [category, setCategory] = useState<Category>('Semua');
   const [query, setQuery] = useState('');
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
+  const [checkout, setCheckout] = useState<CheckoutState>({
+    ready: false,
+    checking: true,
+    accessActive: false,
+    downloadUrl: null,
+    accessUntil: null,
+    message: 'Memeriksa checkout otomatis...',
+  });
+
+  const refreshCheckout = useCallback(async () => {
+    try {
+      const healthResponse = await fetch(`${CHECKOUT_API_URL}/health`, {
+        headers: { accept: 'application/json' },
+      });
+      const health = (await healthResponse.json().catch(() => null)) as {
+        checkout_enabled?: boolean;
+      } | null;
+      const ready = Boolean(healthResponse.ok && health?.checkout_enabled);
+
+      if (!isSignedIn || !getIdToken) {
+        setCheckout({
+          ready,
+          checking: false,
+          accessActive: false,
+          downloadUrl: null,
+          accessUntil: null,
+          message: ready
+            ? 'Bayar otomatis via Midtrans (DANA). Akses aktif setelah pembayaran terverifikasi.'
+            : 'Checkout otomatis menunggu aktivasi Midtrans. Pemesanan sementara lewat WhatsApp.',
+        });
+        return;
+      }
+
+      const token = await getIdToken();
+      const params = new URLSearchParams(window.location.search);
+      const returnedOrderId = params.get('order_id');
+      const endpoint = returnedOrderId
+        ? `${CHECKOUT_API_URL}/orders/${encodeURIComponent(returnedOrderId)}`
+        : `${CHECKOUT_API_URL}/access`;
+      const accessResponse = await fetch(endpoint, {
+        headers: { accept: 'application/json', authorization: `Bearer ${token}` },
+      });
+      const access = (await accessResponse.json().catch(() => null)) as {
+        access_active?: boolean;
+        download_url?: string | null;
+        access_until?: string | null;
+        status?: string;
+      } | null;
+      const accessActive = Boolean(accessResponse.ok && access?.access_active);
+      setCheckout({
+        ready,
+        checking: false,
+        accessActive,
+        downloadUrl: accessActive ? access?.download_url || null : null,
+        accessUntil: access?.access_until || null,
+        message: accessActive
+          ? 'Pembayaran terverifikasi. Template siap diunduh.'
+          : returnedOrderId && access?.status === 'pending'
+            ? 'Pembayaran masih menunggu verifikasi Midtrans. Muat ulang halaman ini sebentar lagi.'
+            : ready
+              ? 'Bayar otomatis via Midtrans (DANA). Akses aktif setelah pembayaran terverifikasi.'
+              : 'Checkout otomatis menunggu aktivasi Midtrans. Pemesanan sementara lewat WhatsApp.',
+      });
+    } catch {
+      setCheckout({
+        ready: false,
+        checking: false,
+        accessActive: false,
+        downloadUrl: null,
+        accessUntil: null,
+        message: 'Checkout otomatis belum bisa diperiksa. Pemesanan sementara lewat WhatsApp.',
+      });
+    }
+  }, [getIdToken, isSignedIn]);
+
+  useEffect(() => {
+    void refreshCheckout();
+  }, [refreshCheckout]);
+
+  const startCheckout = useCallback(async () => {
+    if (!isSignedIn || !getIdToken) {
+      onRequireAuth();
+      return;
+    }
+    if (checkout.accessActive && checkout.downloadUrl) {
+      window.location.href = checkout.downloadUrl;
+      return;
+    }
+    if (!checkout.ready || checkoutLoading) return;
+    setCheckoutLoading(true);
+    try {
+      const token = await getIdToken();
+      const response = await fetch(`${CHECKOUT_API_URL}/checkout`, {
+        method: 'POST',
+        headers: {
+          accept: 'application/json',
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+        },
+        body: JSON.stringify({ product: 'template-rab' }),
+      });
+      const result = (await response.json().catch(() => null)) as {
+        redirect_url?: string;
+        download_url?: string;
+        error?: string;
+      } | null;
+      if (response.ok && result?.redirect_url) {
+        window.location.href = result.redirect_url;
+        return;
+      }
+      if (response.ok && result?.download_url) {
+        window.location.href = result.download_url;
+        return;
+      }
+      setCheckout((current) => ({
+        ...current,
+        message:
+          result?.error ||
+          'Checkout Midtrans belum berhasil dibuat. Coba lagi atau pesan lewat WhatsApp.',
+      }));
+    } catch {
+      setCheckout((current) => ({
+        ...current,
+        message: 'Checkout Midtrans belum bisa dihubungi. Coba lagi atau pesan lewat WhatsApp.',
+      }));
+    } finally {
+      setCheckoutLoading(false);
+    }
+  }, [checkout.accessActive, checkout.downloadUrl, checkout.ready, checkoutLoading, getIdToken, isSignedIn, onRequireAuth]);
 
   const visibleServices = useMemo(() => {
     const keyword = query.trim().toLowerCase();
@@ -371,7 +517,34 @@ export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
             </div>
 
             <div className="space-y-3">
-              {isSignedIn ? (
+              {!isSignedIn ? (
+                <button
+                  type="button"
+                  onClick={onRequireAuth}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-[#064E3B] transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#064E3B]"
+                >
+                  <Lock className="h-4 w-4" />
+                  Masuk untuk Memesan
+                </button>
+              ) : checkout.accessActive && checkout.downloadUrl ? (
+                <a
+                  href={checkout.downloadUrl}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-[#064E3B] transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#064E3B]"
+                >
+                  <Download className="h-4 w-4" />
+                  Unduh Template RAB
+                </a>
+              ) : checkout.ready ? (
+                <button
+                  type="button"
+                  onClick={() => void startCheckout()}
+                  disabled={checkoutLoading}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-[#064E3B] transition hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#064E3B]"
+                >
+                  <CreditCard className="h-4 w-4" />
+                  {checkoutLoading ? 'Membuka Midtrans...' : 'Bayar via Midtrans'}
+                </button>
+              ) : (
                 <a
                   href={templateOrderUrl}
                   target="_blank"
@@ -381,18 +554,9 @@ export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
                   <MessageCircle className="h-4 w-4" />
                   Pesan Template RAB
                 </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={onRequireAuth}
-                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-white px-5 py-3.5 text-sm font-bold text-[#064E3B] transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#064E3B]"
-                >
-                  <Lock className="h-4 w-4" />
-                  Masuk untuk Memesan
-                </button>
               )}
               <p className="text-center text-xs leading-5 text-emerald-50/75">
-                Checkout otomatis sedang disiapkan. Pemesanan sementara lewat WhatsApp.
+                {checkout.checking ? 'Memeriksa checkout otomatis...' : checkout.message}
               </p>
             </div>
           </aside>
@@ -506,6 +670,24 @@ export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
                     >
                       <Lock className="h-4 w-4" />
                       Masuk untuk Memesan
+                    </button>
+                  ) : isTemplate && checkout.accessActive && checkout.downloadUrl ? (
+                    <a
+                      href={checkout.downloadUrl}
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#047857] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:bg-emerald-400 dark:text-[#041A12] dark:hover:bg-emerald-300"
+                    >
+                      <Download className="h-4 w-4" />
+                      Unduh Template
+                    </a>
+                  ) : isTemplate && checkout.ready ? (
+                    <button
+                      type="button"
+                      onClick={() => void startCheckout()}
+                      disabled={checkoutLoading}
+                      className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#064E3B] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#047857] disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-2 dark:bg-emerald-400 dark:text-[#041A12] dark:hover:bg-emerald-300"
+                    >
+                      <CreditCard className="h-4 w-4" />
+                      {checkoutLoading ? 'Membuka Midtrans...' : 'Bayar via Midtrans'}
                     </button>
                   ) : (
                     <a

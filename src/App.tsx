@@ -2316,6 +2316,7 @@ function MainApp() {
                   isSignedIn={Boolean(user)}
                   userEmail={user?.email || null}
                   onRequireAuth={() => openAuthModal('login')}
+                  getIdToken={user ? () => user.getIdToken() : undefined}
                 />
               </Suspense>
             </ErrorBoundary>

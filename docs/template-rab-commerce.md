@@ -4,8 +4,13 @@
 
 - `https://jimmyjuan.com/template-rab` adalah etalase produk Seven Architect.
 - Harga: **Rp30.000/bulan**, perpanjangan manual.
-- Checkout otomatis **belum dibuka**. Pemesanan sementara dibantu manual lewat WhatsApp setelah pembeli masuk akun.
-- File template final **menunggu Jimmy** dan tidak disimpan sebagai aset publik.
+- Jimmy memilih checkout **Cloudflare Workers + D1 + R2 privat + Midtrans**.
+- Worker dan D1 sudah dibuat di Cloudflare. Checkout tetap nonaktif sampai
+  R2, file final, secret production, dan aktivasi Midtrans lengkap.
+- Selama checkout belum aktif, etalase tetap memakai pemesanan WhatsApp.
+  Setelah `/health` menyatakan siap, tombol etalase otomatis berubah menjadi
+  **Bayar via Midtrans**; pembeli aktif melihat tombol unduh.
+- File template final menunggu Jimmy dan tidak disimpan sebagai aset publik.
 - Instagram `@seven_architect` diarahkan ke `https://jimmyjuan.com/template-rab`.
 - Shopify tidak dilanjutkan untuk jalur ini.
 
@@ -14,61 +19,70 @@
 Vercel Hobby hanya untuk penggunaan personal/non-komersial. Karena itu checkout
 dan unduhan berbayar tidak dipaksakan di deployment portofolio saat ini.
 
-### Pilihan yang direkomendasikan: Cloudflare
+### Cloudflare
 
-- Subdomain terpisah, misalnya `template.jimmyjuan.com`.
-- Cloudflare Workers untuk checkout, webhook, dan otorisasi unduhan.
-- Cloudflare D1 untuk pesanan dan masa akses.
-- Cloudflare R2 privat untuk file template; unduhan hanya lewat token bertanda
-  tangan berumur pendek setelah pembayaran terverifikasi.
-- Midtrans Snap dengan **DANA sebagai jalur pertama** (dashboard production Jimmy menunjukkan DANA Active; QRIS/GoPay/VA masih Pending Approval) dan webhook terverifikasi tanda tangan.
-- Workers Paid mulai sekitar **US$5/bulan** bila batas gratis tidak cukup.
-  Cloudflare mengizinkan penggunaan komersial.
+- Worker: `seven-architect-template-rab`
+- URL awal: `https://seven-architect-template-rab.seven-architect.workers.dev`
+- D1 untuk pesanan dan masa akses.
+- R2 privat untuk file template; unduhan hanya lewat token bertanda tangan
+  berumur 15 menit setelah pembayaran terverifikasi.
+- Midtrans Snap dengan **DANA sebagai jalur pertama**. Dashboard production
+  pada 28 Desember 2026 menunjukkan DANA Active, sedangkan QRIS/GoPay/VA
+  masih Pending Approval dan Business review masih In progress.
+- Alamat `workers.dev` dapat dipakai tanpa mengubah DNS domain utama.
+  Subdomain `template.jimmyjuan.com` menunggu persetujuan delegasi DNS Jimmy.
 
-### Pilihan lain: Vercel Pro
+## Alur checkout
 
-- Tetap di Vercel dengan paket Pro sekitar **US$20/bulan**.
-- Checkout dan file privat tetap harus memakai penyimpanan privat dan webhook
-  terverifikasi; jangan menaruh file template di `public/`.
-
-Belum ada migrasi domain/DNS dan belum ada paket yang dibeli. Pilihan platform
-menunggu keputusan Jimmy.
-
-## Alur checkout yang disiapkan
-
-1. Pembeli masuk akun di etalase.
-2. Worker membuat pesanan `pending` di D1 dengan harga dari server
-   (`30000`), bukan dari browser.
-3. Worker membuat transaksi Midtrans memakai server key dari secret store.
-4. Token Snap dibuat server-side dengan `enabled_payments: ["dana"]` dan
-   `dana.callback_url` ke subdomain checkout. Callback hanya untuk kembali
-   ke web, bukan bukti pembayaran.
-5. Webhook Midtrans diverifikasi dengan SHA-512
+1. Pembeli masuk akun Firebase di etalase.
+2. Etalase memeriksa `GET /health`; tombol Midtrans hanya tampil bila Worker
+   menyatakan checkout siap.
+3. Worker memverifikasi Firebase ID token, lalu membuat pesanan `pending`
+   di D1 dengan harga server Rp30.000.
+4. Worker memastikan file ada di R2 privat, lalu membuat transaksi Snap
+   server-side dengan `enabled_payments: ["dana"]`.
+5. Callback DANA hanya mengembalikan pembeli ke etalase, bukan bukti bayar.
+6. Webhook Midtrans diverifikasi dengan SHA-512
    `order_id + status_code + gross_amount + Signature Secret Key`.
    Sejak 28 Oktober 2026 Midtrans memakai Signature Secret Key terpisah,
    bukan Server Key, untuk `signature_key` notifikasi.
-6. Hanya status `settlement` (DANA) atau `capture` yang diterima yang mengaktifkan
-   akses 30 hari.
-7. Unduhan memeriksa masa akses lalu mengambil objek dari R2 privat.
-   URL unduhan tidak permanen dan tidak dapat ditebak.
+7. Hanya `settlement` atau `capture` yang diterima dan nominal tepat yang
+   mengaktifkan akses 30 hari. Webhook berulang tidak memperpanjang akses.
+8. Refund/chargeback mencabut akses.
+9. Unduhan memeriksa token HMAC dan masa akses di D1, lalu mengambil objek
+   dari R2 privat.
 
-Kerangka Worker ada di `commerce/template-rab-worker/`. Kerangka ini belum
-dideploy dan belum mempunyai kredensial.
+Payment Notification URL production:
 
-## Secret yang diperlukan nanti
+`https://seven-architect-template-rab.seven-architect.workers.dev/midtrans/webhook`
 
-Masukkan hanya lewat secret store platform, jangan lewat chat atau repo:
+## Secret
 
-- `MIDTRANS_SERVER_KEY` (membuat transaksi Snap)
-- `MIDTRANS_SIGNATURE_SECRET_KEY` (verifikasi webhook)
-- `MIDTRANS_CLIENT_KEY` (publik untuk Snap, tetap dikelola sebagai konfigurasi)
+Masukkan hanya lewat secret store Cloudflare, jangan lewat chat atau repo:
+
+- `MIDTRANS_SERVER_KEY`
+- `MIDTRANS_SIGNATURE_SECRET_KEY`
 - `DOWNLOAD_SIGNING_SECRET`
-- binding D1 `DB`
-- binding R2 `TEMPLATE_BUCKET`
 
-## Yang masih menunggu
+Binding:
 
-1. Keputusan Jimmy: Cloudflare Workers atau Vercel Pro.
-2. Business review Midtrans selesai dan satu transaksi uji DANA production disetujui Jimmy. DANA Active di dashboard adalah sinyal siap, tetapi belum bukti transaksi production berhasil selama business review masih In progress.
-3. File template RAB final dari Jimmy untuk diunggah ke R2 privat.
-4. Persetujuan perubahan DNS untuk subdomain checkout bila memilih Cloudflare.
+- D1 `DB`
+- R2 `TEMPLATE_BUCKET`
+
+Client Key Midtrans tidak diperlukan karena etalase memakai redirect URL Snap
+yang dibuat server-side, bukan Snap.js popup.
+
+## Yang masih menunggu Jimmy
+
+1. Aktifkan R2 di Dashboard Cloudflare dan buat bucket privat
+   `seven-architect-template-rab-private`.
+2. Berikan file template RAB final untuk diunggah ke R2 privat.
+3. Masukkan Server Key dan Signature Secret Key production lewat secure
+   entry/secret store, bukan chat.
+4. Isi Payment Notification URL Midtrans production dengan URL webhook di atas.
+5. Setujui perubahan `CHECKOUT_ENABLED=true` dan
+   `MIDTRANS_IS_PRODUCTION=true` setelah langkah 1–4 selesai.
+6. Setujui satu transaksi uji DANA production untuk membuktikan jalur bayar,
+   webhook, akses, dan unduhan.
+7. Opsional: setujui delegasi DNS subdomain `template` bila ingin memakai
+   `template.jimmyjuan.com`; tidak wajib untuk checkout awal.

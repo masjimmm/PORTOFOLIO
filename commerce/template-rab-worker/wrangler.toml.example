@@ -1,13 +1,16 @@
 name = "seven-architect-template-rab"
 main = "src/index.ts"
 compatibility_date = "2026-12-28"
+workers_dev = true
 
-# Isi ID setelah Jimmy menyetujui Cloudflare. Jangan commit kredensial.
+# Salin menjadi wrangler.toml lokal. Jangan commit kredensial.
 [[d1_databases]]
 binding = "DB"
 database_name = "seven-architect-template-rab"
-database_id = "REPLACE_AFTER_APPROVAL"
+database_id = "3e37db44-b571-43a0-b5f1-5c6bc8d18d12"
 
+# Aktifkan R2 di Dashboard Cloudflare, buat bucket privat ini, lalu
+# pasang binding. Tanpa binding ini checkout tetap nonaktif.
 [[r2_buckets]]
 binding = "TEMPLATE_BUCKET"
 bucket_name = "seven-architect-template-rab-private"
@@ -16,4 +19,15 @@ bucket_name = "seven-architect-template-rab-private"
 PRODUCT_PRICE_IDR = "30000"
 ACCESS_DAYS = "30"
 TEMPLATE_OBJECT_KEY = "template-rab/template-rab.xlsx"
+FIREBASE_PROJECT_ID = "bright-talon-9drm3"
+STOREFRONT_URL = "https://jimmyjuan.com/template-rab"
+PUBLIC_BASE_URL = "https://seven-architect-template-rab.seven-architect.workers.dev"
+ALLOWED_ORIGINS = "https://jimmyjuan.com,https://www.jimmyjuan.com,https://greenbuildinglab.vercel.app"
+# Ubah keduanya hanya setelah secret production, R2, dan file final siap.
+CHECKOUT_ENABLED = "false"
 MIDTRANS_IS_PRODUCTION = "false"
+
+# Secret wajib lewat `wrangler secret put` / Dashboard, bukan file ini:
+# MIDTRANS_SERVER_KEY
+# MIDTRANS_SIGNATURE_SECRET_KEY
+# DOWNLOAD_SIGNING_SECRET
