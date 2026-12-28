@@ -110,7 +110,7 @@ export const OttvMaterialQuickPicker: React.FC<OttvMaterialQuickPickerProps> = (
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Cari bata merah, Hebel AAC, batako, Rockwool, GRC, ACP, Stopray, kaca riben..."
+          placeholder="Cari material (bata, Hebel...)"
           aria-label="Cari material bangunan Indonesia untuk OTTV"
           className="w-full pl-8 pr-8 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF] focus:outline-none focus:border-[#1F5C46] dark:focus:border-[#34D399]"
         />

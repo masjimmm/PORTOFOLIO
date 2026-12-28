@@ -547,7 +547,7 @@ export const OttvDatabasePanel: React.FC<OttvDatabasePanelProps> = ({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari proyek, kota SNI, atau tipologi..."
+              placeholder="Cari proyek/kota SNI..."
               className="w-full pl-8 pr-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-white/80 dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF]"
             />
           </div>

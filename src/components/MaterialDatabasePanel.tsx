@@ -1083,7 +1083,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Cari Hebel AAC, bata merah, batako, Rockwool, GRC, ACP, Stopray, kaca riben, SHGC..."
+                placeholder="Cari material (Hebel, kaca...)"
                 aria-label="Cari material termal"
                 className="w-full pl-8 pr-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF] focus:outline-none focus:border-[#1F5C46] dark:focus:border-[#34D399]"
               />

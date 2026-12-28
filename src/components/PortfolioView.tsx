@@ -1088,7 +1088,7 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={
-                isEn ? 'Search project, city, tools...' : 'Cari proyek, kota, perangkat lunak...'
+                isEn ? 'Search project/city...' : 'Cari proyek/kota...'
               }
               className="w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-white dark:bg-[#141A17] border border-[#E4DFD5] dark:border-[#2A352F] text-sm text-[#171B18] dark:text-[#EEF1EF] shadow-xs focus:border-[#1E5643] dark:focus:border-[#34D399]"
             />
