@@ -171,7 +171,7 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
     const improved = deltaWm2 <= 0;
     return {
       improved,
-      text: `${deltaWm2 > 0 ? '+' : '−'}${disp} ${lbl.flux} vs sebelumnya`,
+      text: `${deltaWm2 > 0 ? '+' : '−'}${disp} ${lbl.flux}`,
     };
   };
 
@@ -180,16 +180,16 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
 
   return (
     <section
-      aria-label="Ringkasan efisiensi portofolio dari snapshot tersimpan"
+      aria-label="Ringkasan snapshot"
       className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] overflow-hidden"
     >
       {/* Subtle Top Strip */}
-      <div className="px-5 py-3 border-b border-[#ECEAE3] dark:border-[#222B26] flex flex-wrap items-center justify-between gap-3">
+      <div className="px-4 py-2.5 border-b border-[#ECEAE3] dark:border-[#222B26] flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
           <Activity className="w-4 h-4 text-[#1F5C46] dark:text-[#34D399] shrink-0" />
-          <span>Ringkasan Tren Efisiensi Portofolio</span>
+          <span>Ringkasan</span>
           <span className="text-[#647068] dark:text-[#8E9B93] font-normal">
-            · Agregasi seluruh snapshot tersimpan · batas SNI ≤ {sniLimitDisp} {lbl.flux}
+            · SNI ≤ {sniLimitDisp} {lbl.flux}
           </span>
         </div>
 
@@ -203,7 +203,7 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
                   className="px-3 py-1.5 rounded-lg bg-[#1F5C46] hover:bg-[#174836] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-[11px] font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <BookmarkPlus className="w-3.5 h-3.5" />
-                  <span>Simpan Snapshot Pertama</span>
+                  <span>Simpan</span>
                 </button>
               )}
               <button
@@ -212,7 +212,7 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
                 className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-[11px] font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
               >
                 <FolderKanban className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                <span>Riwayat Snapshot · {stats.totalSnapshots}</span>
+                <span>Riwayat · {stats.totalSnapshots}</span>
               </button>
             </>
           ) : (
@@ -222,18 +222,18 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
               className="px-3 py-1.5 rounded-lg border border-[#1F5C46]/40 dark:border-[#34D399]/40 bg-[#EDF6F2] dark:bg-[#152821] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-[11px] font-medium text-[#1F5C46] dark:text-[#6EE7B7] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>Masuk untuk Lacak Portofolio</span>
+              <span>Masuk</span>
             </button>
           )}
         </div>
       </div>
 
       {/* 4-Column Hairline KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#ECEAE3] dark:divide-[#202924]">
+      <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-[#ECEAE3] dark:divide-[#202924]">
         {/* Metric 1: Portfolio Avg OTTV */}
-        <div className="p-4 sm:px-5 space-y-1.5">
+        <div className="p-3 sm:px-5 space-y-1">
           <div className="flex items-center justify-between gap-2 text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            <span>Rata-rata OTTV Tersimpan</span>
+            <span>Rata-rata OTTV</span>
             <span className="font-mono-data">{stats.ottv.count} data</span>
           </div>
 
@@ -287,17 +287,17 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
             ) : (
               <span>
                 {isSignedIn
-                  ? 'Simpan hasil OTTV untuk melacak rata-rata'
-                  : 'Masuk akun untuk melihat rata-rata OTTV'}
+                  ? 'Belum ada data'
+                  : 'Belum ada data'}
               </span>
             )}
           </div>
         </div>
 
         {/* Metric 2: Portfolio Avg RTTV */}
-        <div className="p-4 sm:px-5 space-y-1.5">
+        <div className="p-3 sm:px-5 space-y-1">
           <div className="flex items-center justify-between gap-2 text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            <span>Rata-rata RTTV Tersimpan</span>
+            <span>Rata-rata RTTV</span>
             <span className="font-mono-data">{stats.rttv.count} data</span>
           </div>
 
@@ -351,17 +351,17 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
             ) : (
               <span>
                 {isSignedIn
-                  ? 'Simpan hasil RTTV untuk melacak rata-rata'
-                  : 'Masuk akun untuk melihat rata-rata RTTV'}
+                  ? 'Belum ada data'
+                  : 'Belum ada data'}
               </span>
             )}
           </div>
         </div>
 
         {/* Metric 3: SNI Compliance Rate */}
-        <div className="p-4 sm:px-5 space-y-1.5">
+        <div className="p-3 sm:px-5 space-y-1">
           <div className="flex items-center justify-between gap-2 text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            <span>Kepatuhan Selubung SNI</span>
+            <span>Kepatuhan SNI</span>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
           </div>
 
@@ -388,17 +388,17 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
                 —
               </p>
               <p className="text-[11px] text-[#647068] dark:text-[#8E9B93]">
-                Persentase proyek lulus batas SNI 6389:2020
+                Belum ada data
               </p>
             </>
           )}
         </div>
 
         {/* Metric 4: Snapshot Inventory & Latest Sync */}
-        <div className="p-4 sm:px-5 space-y-1.5">
+        <div className="p-3 sm:px-5 space-y-1">
           <div className="flex items-center justify-between gap-2 text-[11px] text-[#647068] dark:text-[#8E9B93]">
-            <span>Total Arsip Cloud</span>
-            <span className="font-mono-data">
+            <span className="shrink-0">Arsip Cloud</span>
+            <span className="font-mono-data text-right text-[10px] sm:text-[11px]">
               {stats.ottv.count} OTTV · {stats.rttv.count} RTTV · {stats.ikeCount} IKE
             </span>
           </div>
@@ -412,10 +412,10 @@ export const PortfolioStatsPanel: React.FC<PortfolioStatsPanelProps> = ({
 
           <p className="text-[11px] text-[#647068] dark:text-[#8E9B93] truncate">
             {stats.latestTimestamp
-              ? `Pembaruan terakhir: ${stats.latestTimestamp}`
+              ? stats.latestTimestamp
               : isSignedIn
-              ? 'Belum ada snapshot tersimpan di cloud'
-              : 'Sinkronisasi lintas perangkat via akun cloud'}
+              ? 'Belum ada snapshot'
+              : 'Masuk untuk sinkron'}
           </p>
         </div>
       </div>

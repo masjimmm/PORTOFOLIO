@@ -1302,8 +1302,8 @@ function MainApp() {
       ottv: `Kalkulator OTTV · SNI 6389:2020 — Green Building Lab`,
       rttv: `Kalkulator RTTV · SNI 6389:2020 — Green Building Lab`,
       ike: `Kalkulator IKE · Permen ESDM 13/2012 — Green Building Lab`,
-      comfort: `Thermal Comfort · PMV/PPD — Green Building Lab`,
-      solar: `Potensi PLTS — Green Building Lab`,
+      comfort: `Thermal — Green Building Lab`,
+      solar: `PLTS — Green Building Lab`,
       carbon: `Embodied Carbon — Green Building Lab`,
       daylight: `Daylight Autonomy — Green Building Lab`,
     };

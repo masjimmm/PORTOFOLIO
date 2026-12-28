@@ -2416,35 +2416,35 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               };
 
   return (
-    <section className="w-full flex-1 flex flex-col space-y-8">
+    <section className="w-full flex-1 flex flex-col space-y-5">
       {/* Lab Header, Segmented Module Switcher & Metric/Imperial Unit Toggle */}
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#DFDDD6] dark:border-[#242D28] pb-6">
         <div className="space-y-1.5">
           <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
             {activeModule === 'comfort'
-              ? 'Green Building Lab · ASHRAE Standard 55, ISO 7730 (PMV/PPD) & SNI 03-6572'
+              ? 'ASHRAE 55 · ISO 7730 · SNI 03-6572'
               : activeModule === 'solar'
-              ? 'Green Building Lab · Potensi Energi Surya PLTS Atap & BIPV Tropis'
+              ? 'PLTS atap & BIPV'
               : activeModule === 'carbon'
-              ? 'Green Building Lab · EN 15978 (A1–A3) & Basis Data ICE v3'
+              ? 'EN 15978 · ICE v3'
               : activeModule === 'daylight'
-              ? 'Green Building Lab · SNI 03-2396-2001 & IES LM-83 Daylight Autonomy'
-              : 'Green Building Lab · SNI 6389:2020 & Permen ESDM No. 13 Tahun 2012'}
+              ? 'SNI 03-2396 · IES LM-83'
+              : 'SNI 6389:2020'}
           </p>
           <h1 className="font-serif-display text-3xl sm:text-5xl font-semibold text-[#171B18] dark:text-[#EEF1EF] tracking-tight">
             {activeModule === 'ottv'
-              ? 'Kalkulator OTTV Selubung Bangunan'
+              ? 'Kalkulator OTTV'
               : activeModule === 'rttv'
-              ? 'Kalkulator RTTV Selubung Atap'
+              ? 'Kalkulator RTTV'
               : activeModule === 'ike'
-              ? 'Kalkulator IKE & Beban Energi'
+              ? 'Kalkulator IKE'
               : activeModule === 'comfort'
-              ? 'Kenyamanan Termal (Thermal Comfort · PMV/PPD)'
+              ? 'Thermal'
               : activeModule === 'solar'
-              ? 'Potensi Energi Terbarukan (PLTS)'
+              ? 'PLTS'
               : activeModule === 'carbon'
-              ? 'Kalkulator Embodied Carbon (A1–A3)'
-              : 'Estimator Daylight Autonomy (sDA)'}
+              ? 'Karbon'
+              : 'Daylight'}
           </h1>
         </div>
 
@@ -2455,8 +2455,8 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               { id: 'ottv', label: 'OTTV', icon: Thermometer },
               { id: 'rttv', label: 'RTTV', icon: Layers },
               { id: 'ike', label: 'IKE', icon: Zap },
-              { id: 'comfort', label: 'Thermal Comfort', icon: Shirt },
-              { id: 'solar', label: 'Potensi PLTS', icon: Sun },
+              { id: 'comfort', label: 'Thermal', icon: Shirt },
+              { id: 'solar', label: 'PLTS', icon: Sun },
               { id: 'carbon', label: 'Karbon', icon: Leaf },
               { id: 'daylight', label: 'Daylight', icon: Aperture },
             ]}
@@ -2488,7 +2488,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     : 'text-[#4B6358] dark:text-[#98B4A7] hover:text-[#064E3B] dark:hover:text-white'
                 }`}
               >
-                {sys === 'metric' ? 'Metrik · SI' : 'Imperial · IP'}
+                {sys === 'metric' ? 'Metrik' : 'Imperial'}
               </button>
             ))}
           </div>
@@ -2499,7 +2499,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             className="px-4 py-2 rounded-full border border-emerald-700/25 dark:border-emerald-400/30 bg-white/75 dark:bg-white/10 backdrop-blur-md hover:border-emerald-700 dark:hover:border-emerald-400 text-emerald-900 dark:text-emerald-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
           >
             <HelpCircle className="w-3.5 h-3.5" />
-            <span>Tur Panduan</span>
+            <span>Panduan</span>
           </button>
 
           {(activeModule === 'ottv' || activeModule === 'rttv') && onOpenGreenRab && (
@@ -2509,7 +2509,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               className="px-4 py-2 rounded-full border border-[#B85D38]/35 bg-[#FDF0EB]/90 dark:bg-[#2A1913]/90 hover:bg-[#B85D38] hover:text-white text-[#9E4A2A] dark:text-[#F09A79] text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
             >
               <Calculator className="w-3.5 h-3.5" />
-              <span>Hitung RAB Selubung</span>
+              <span>RAB</span>
             </button>
           )}
 
@@ -2546,7 +2546,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                   className="px-3.5 py-2 rounded-xl border border-[#1E5643] dark:border-[#34D399] bg-[#1E5643] hover:bg-[#164233] dark:bg-[#34D399] dark:hover:bg-[#10B981] text-white dark:text-[#0B1411] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer disabled:opacity-60"
                 >
                   <CloudUpload className="w-3.5 h-3.5" />
-                  <span>{syncingOttvDb ? 'Menyinkronkan...' : 'Sync ke Database Admin'}</span>
+                  <span>{syncingOttvDb ? 'Sync...' : 'Sync Database'}</span>
                 </button>
               )}
             </>
@@ -2560,21 +2560,21 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     {
                       label:
                         activeModule === 'ottv'
-                          ? 'Cetak OTTV'
+                          ? 'Cetak'
                           : activeModule === 'rttv'
-                          ? 'Cetak RTTV'
-                          : 'Cetak IKE',
+                          ? 'Cetak'
+                          : 'Cetak',
                       icon: Printer,
                       onClick: handlePrintLabReport,
                     },
                   ]
                 : []),
               ...(activeModule === 'ottv'
-                ? [{ label: 'Ekspor CSV', icon: FileText, onClick: handleExportCsv }]
+                ? [{ label: 'CSV', icon: FileText, onClick: handleExportCsv }]
                 : []),
-              { label: 'Ekspor Excel', icon: FileSpreadsheet, onClick: handleExportExcel },
+              { label: 'Excel', icon: FileSpreadsheet, onClick: handleExportExcel },
               {
-                label: 'Ekspor PDF',
+                label: 'PDF',
                 icon: FileDown,
                 onClick: () => {
                   if (onRequireAuthForExport && !onRequireAuthForExport('Laporan Teknis PDF')) {
@@ -2593,7 +2593,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
               className="px-4 py-2 rounded-full border border-emerald-700/25 dark:border-emerald-400/30 bg-white/80 dark:bg-white/10 backdrop-blur-md hover:border-emerald-700 dark:hover:border-emerald-400 text-emerald-900 dark:text-emerald-200 text-xs font-medium inline-flex items-center gap-1.5 transition-colors whitespace-nowrap cursor-pointer shadow-xs"
             >
               <BookmarkPlus className="w-3.5 h-3.5" />
-              <span>Simpan ke Cloud</span>
+              <span>Simpan</span>
             </button>
           )}
         </div>
@@ -2616,7 +2616,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
       {(activeModule === 'ottv' || activeModule === 'rttv') && (
         <div className="space-y-4">
           <div data-tour="lab-climate">
-            <Suspense fallback={<LabSubmoduleFallback label="Memuat panel iklim tapak..." />}>
+            <Suspense fallback={<LabSubmoduleFallback label="Memuat peta..." />}>
               <SiteClimatePanel
                 currentCity={activeModule === 'ottv' ? ottvCity : rttvCity}
                 unitSystem={unitSystem}
@@ -2628,7 +2628,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
             </Suspense>
           </div>
 
-          <Suspense fallback={<LabSubmoduleFallback label="Memuat database material termal..." />}>
+          <Suspense fallback={<LabSubmoduleFallback label="Memuat material..." />}>
             <MaterialDatabasePanel
               activeModule={activeModule}
               unitSystem={unitSystem}
@@ -3549,7 +3549,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           <span>OTTV total terbobot</span>
                           <FormulaInsightTooltip
                             align="left"
-                            title="OTTV Total Terbobot Luas Tampak"
+                            title="OTTV Total"
                             standardRef="SNI 6389:2020 Pasal 4.3"
                             formula="OTTV = Σ(Aᵢ × OTTVᵢ) / ΣAᵢ · OTTVᵢ = α·Uw·(1−WWR)·TDEk + Uf·WWR·ΔT + SC·WWR·SF"
                             summary="Rata-rata perpindahan panas menyeluruh selubung vertikal yang dibobotkan terhadap luas tiap orientasi tampak aktif."
@@ -3889,7 +3889,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       <FormulaInsightTooltip
                         align="right"
                         triggerLabel="Panduan komponen"
-                        title="Dekomposisi 3 Suku Rumus OTTV"
+                        title="Rumus OTTV"
                         standardRef="SNI 6389:2020 Tabel 1–8"
                         formula="OTTVᵢ = [α·Uw·(1−WWR)·TDEk] + [Uf·WWR·ΔT] + [SCk·SCeff·WWR·SF]"
                         summary="Setiap batang menunjukkan kontribusi 3 mekanisme perpindahan panas pada selubung vertikal agar optimasi tepat sasaran."
@@ -4421,7 +4421,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           <span>RTTV total</span>
                           <FormulaInsightTooltip
                             align="left"
-                            title="Komponen Rumus RTTV Selubung Atap"
+                            title="Rumus RTTV"
                             standardRef="SNI 6389:2020 Pasal 4.4"
                             formula="RTTV = [α(Ar·Ur·TDEQ) + (As·Us·ΔT) + (As·SC·SF)] / (Ar + As)"
                             summary="Perpindahan panas termal menyeluruh bidang atap yang menggabungkan konduksi atap masif, konduksi skylight, dan radiasi surya horizontal."
@@ -4602,7 +4602,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                     <FormulaInsightTooltip
                       align="right"
                       triggerLabel="Panduan kurva"
-                      title="Membaca Kurva Sensitivitas SRR"
+                      title="Kurva SRR"
                       standardRef="SNI 6389:2020 Pasal 4.4"
                       formula="Kemiringan garis ∝ (Us·ΔT + SC·SF) − (α·Ur·TDEQ)"
                       summary="Garis menunjukkan kenaikan RTTV ketika rasio skylight ditingkatkan dari 0% hingga 30% dengan material atap & kaca saat ini."
@@ -5097,7 +5097,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                       <FormulaInsightTooltip
                         align="right"
                         triggerLabel="Kaitan SNI 6389"
-                        title="Sinergi Selubung SNI 6389:2020 & IKE"
+                        title="Selubung & IKE"
                         standardRef="SNI 6389:2020 × Permen ESDM 13/2012"
                         formula="ΔE_AC ≈ f(ΔOTTV, ΔRTTV, COP_HVAC)"
                         summary="Selubung bangunan dengan OTTV dan RTTV rendah mengurangi beban pendinginan puncak yang harus ditangani sistem tata udara."
@@ -5202,7 +5202,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           <span>IKE bulanan</span>
                           <FormulaInsightTooltip
                             align="left"
-                            title="Intensitas Konsumsi Energi Bulanan"
+                            title="IKE Bulanan"
                             standardRef="Permen ESDM 13/2012 · Integrasi SNI 6389:2020"
                             formula="IKE_bln = (E_AC + E_Lampu + E_Alat + E_Util) / A_bruto"
                             summary="Mengukur rata-rata konsumsi energi listrik per satuan luas lantai bruto tiap bulan untuk mengevaluasi efisiensi operasional bangunan."
@@ -5300,7 +5300,7 @@ export const GreenBuildingLab: React.FC<GreenBuildingLabProps> = ({
                           <span>Estimasi biaya / thn</span>
                           <FormulaInsightTooltip
                             align="center"
-                            title="Biaya Listrik & Jejak Karbon Operasional"
+                            title="Biaya & Karbon"
                             standardRef="Tarif PLN & Faktor Emisi Grid Nasional"
                             formula="Biaya = E_bln × 12 × Tarif · CO₂ = (E_bln × 12 × EF) / 1000"
                             summary="Estimasi pengeluaran listrik operasional dan emisi karbon tahunan berdasarkan tarif listrik serta faktor emisi grid PLN yang dipilih."

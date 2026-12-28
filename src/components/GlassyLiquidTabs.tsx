@@ -68,7 +68,7 @@ export function GlassyLiquidTabs<T extends string = string>({
   }, [activeId, prefersReducedMotion, wrap]);
 
   const paddingClass =
-    size === 'sm' ? 'px-3 py-1.5 text-[11.5px] gap-1.5' : 'px-3.5 py-2 text-xs sm:text-[13px] gap-1.5';
+    size === 'sm' ? 'px-2 sm:px-3 py-1.5 text-[11px] sm:text-[11.5px] gap-1 sm:gap-1.5' : 'px-3.5 py-2 text-xs sm:text-[13px] gap-1.5';
 
   return (
     <div
@@ -128,7 +128,7 @@ export function GlassyLiquidTabs<T extends string = string>({
               <span className="relative z-10 inline-flex items-center gap-1.5">
                 {Icon && (
                   <Icon
-                    className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
+                    className={`hidden sm:block w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
                       active
                         ? 'text-white dark:text-[#041A12]'
                         : 'text-slate-500 dark:text-slate-400'

@@ -96,7 +96,7 @@ const PAGE_LABEL_MAP: Record<string, string> = {
   ottv: 'OTTV',
   rttv: 'RTTV',
   ike: 'IKE',
-  comfort: 'Thermal Comfort',
+  comfort: 'Thermal',
   solar: 'PLTS',
   carbon: 'Karbon',
   daylight: 'Daylight',

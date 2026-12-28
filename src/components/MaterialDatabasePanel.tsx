@@ -543,16 +543,16 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
       />
 
       {/* Header Bar */}
-      <div className="px-5 py-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEAE3] dark:border-[#222B26]">
+      <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#ECEAE3] dark:border-[#222B26]">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
             <Database className="w-4 h-4 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Basis Data Material Termal</span>
+            <span>Material</span>
           </div>
           <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
             {activeModule === 'ottv'
-              ? `Cari, tambah, atau impor material JSON, lalu seret ke Kaca (poin 3) atau Lapisan Dinding (poin 6) tampak ${activeFacadeName}.`
-              : 'Cari, tambah, atau impor rakitan atap / skylight JSON, lalu seret langsung ke panel parameter RTTV.'}
+              ? `Seret material ke Kaca atau Dinding tampak ${activeFacadeName}.`
+              : 'Seret material ke panel RTTV.'}
           </p>
         </div>
 
@@ -607,7 +607,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
             }`}
           >
             <Plus className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Material Kustom</span>
+            <span>Tambah</span>
           </button>
 
           <button
@@ -619,7 +619,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
             className="px-3 py-1.5 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] hover:border-[#1F5C46] dark:hover:border-[#34D399] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Impor JSON</span>
+            <span>Impor</span>
           </button>
 
           <button
@@ -636,7 +636,7 @@ export const MaterialDatabasePanel: React.FC<MaterialDatabasePanelProps> = ({
             }`}
           >
             <Download className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Ekspor JSON</span>
+            <span>Ekspor</span>
           </button>
 
           <button

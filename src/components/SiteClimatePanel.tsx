@@ -417,18 +417,18 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
   const anyLoading = loading || loadingB;
 
   return (
-    <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-5 space-y-4">
+    <div className="rounded-xl border border-[#DFDDD6] dark:border-[#242D28] bg-white dark:bg-[#141A17] p-4 space-y-3">
       {/* Header & Quick City Search + Compare Toggle + Map Collapse Toggle */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-0.5">
           <div className="flex items-center gap-2 text-xs font-medium text-[#171B18] dark:text-[#EEF1EF]">
             <CloudSun className="w-4 h-4 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>Peta Tapak Proyek &amp; Data Iklim Lokal</span>
+            <span>Peta &amp; Iklim</span>
           </div>
           <p className="text-xs text-[#647068] dark:text-[#8E9B93]">
             {compareMode
-              ? 'Mode perbandingan aktif: letakkan Pin A dan Pin B di peta untuk membandingkan iklim kota vs dataran tinggi serta dampaknya pada OTTV/RTTV.'
-              : `Jatuhkan pin pada peta atau cari lokasi proyek untuk mengisi otomatis kota acuan SNI, suhu (${labels.temp}), kelembapan, dan radiasi surya OTTV/RTTV.`}
+              ? 'Letakkan Pin A dan B untuk membandingkan.'
+              : 'Klik peta atau cari kota.'}
           </p>
         </div>
 
@@ -442,8 +442,8 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
                 onChange={(e) => setQueryCity(e.target.value)}
                 placeholder={
                   compareMode
-                    ? `Cari kota untuk Tapak ${activeSlot}...`
-                    : 'Cari kota: Semarang, Bali...'
+                    ? `Cari kota ${activeSlot}...`
+                    : 'Cari kota...'
                 }
                 aria-label={compareMode ? `Cari lokasi untuk Tapak ${activeSlot}` : 'Kota lokasi tapak'}
                 className="w-full pl-8 pr-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] text-xs text-[#171B18] dark:text-[#EEF1EF] focus:outline-none focus:border-[#1F5C46] dark:focus:border-[#34D399]"
@@ -476,7 +476,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
             }`}
           >
             <GitCompareArrows className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>{compareMode ? 'Tutup Perbandingan' : 'Bandingkan Tapak'}</span>
+            <span>{compareMode ? 'Tutup' : 'Bandingkan'}</span>
           </button>
 
           {!compareMode && (
@@ -494,7 +494,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
               ) : (
                 <>
                   <Download className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                  <span>Ekspor CSV</span>
+                  <span>CSV</span>
                 </>
               )}
             </button>
@@ -506,7 +506,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
             className="no-print px-3 py-2 rounded-lg border border-[#D8D5CD] dark:border-[#2A352F] bg-[#F7F6F3] dark:bg-[#0D110F] hover:border-[#1F5C46] dark:hover:border-[#34D399] text-xs font-medium text-[#171B18] dark:text-[#EEF1EF] inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <MapIcon className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-            <span>{mapOpen ? 'Sembunyikan Peta' : 'Tampilkan Peta'}</span>
+            <span>{mapOpen ? 'Sembunyikan' : 'Tampilkan'}</span>
             {mapOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
         </div>
@@ -611,7 +611,7 @@ export const SiteClimatePanel: React.FC<SiteClimatePanelProps> = ({
                   ) : (
                     <>
                       <Download className="w-3.5 h-3.5 text-[#1F5C46] dark:text-[#34D399]" />
-                      <span>Ekspor CSV</span>
+                      <span>CSV</span>
                     </>
                   )}
                 </button>
