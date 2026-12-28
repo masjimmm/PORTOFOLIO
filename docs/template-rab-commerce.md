@@ -21,7 +21,7 @@ dan unduhan berbayar tidak dipaksakan di deployment portofolio saat ini.
 - Cloudflare D1 untuk pesanan dan masa akses.
 - Cloudflare R2 privat untuk file template; unduhan hanya lewat token bertanda
   tangan berumur pendek setelah pembayaran terverifikasi.
-- Midtrans Snap/QRIS untuk pembayaran dan webhook terverifikasi tanda tangan.
+- Midtrans Snap dengan **DANA sebagai jalur pertama** (dashboard production Jimmy menunjukkan DANA Active; QRIS/GoPay/VA masih Pending Approval) dan webhook terverifikasi tanda tangan.
 - Workers Paid mulai sekitar **US$5/bulan** bila batas gratis tidak cukup.
   Cloudflare mengizinkan penggunaan komersial.
 
@@ -40,11 +40,16 @@ menunggu keputusan Jimmy.
 2. Worker membuat pesanan `pending` di D1 dengan harga dari server
    (`30000`), bukan dari browser.
 3. Worker membuat transaksi Midtrans memakai server key dari secret store.
-4. Webhook Midtrans diverifikasi dengan SHA-512
-   `order_id + status_code + gross_amount + server_key`.
-5. Hanya status `settlement` atau `capture` yang diterima yang mengaktifkan
+4. Token Snap dibuat server-side dengan `enabled_payments: ["dana"]` dan
+   `dana.callback_url` ke subdomain checkout. Callback hanya untuk kembali
+   ke web, bukan bukti pembayaran.
+5. Webhook Midtrans diverifikasi dengan SHA-512
+   `order_id + status_code + gross_amount + Signature Secret Key`.
+   Sejak 28 Oktober 2026 Midtrans memakai Signature Secret Key terpisah,
+   bukan Server Key, untuk `signature_key` notifikasi.
+6. Hanya status `settlement` (DANA) atau `capture` yang diterima yang mengaktifkan
    akses 30 hari.
-6. Unduhan memeriksa masa akses lalu mengambil objek dari R2 privat.
+7. Unduhan memeriksa masa akses lalu mengambil objek dari R2 privat.
    URL unduhan tidak permanen dan tidak dapat ditebak.
 
 Kerangka Worker ada di `commerce/template-rab-worker/`. Kerangka ini belum
@@ -54,7 +59,8 @@ dideploy dan belum mempunyai kredensial.
 
 Masukkan hanya lewat secret store platform, jangan lewat chat atau repo:
 
-- `MIDTRANS_SERVER_KEY`
+- `MIDTRANS_SERVER_KEY` (membuat transaksi Snap)
+- `MIDTRANS_SIGNATURE_SECRET_KEY` (verifikasi webhook)
 - `MIDTRANS_CLIENT_KEY` (publik untuk Snap, tetap dikelola sebagai konfigurasi)
 - `DOWNLOAD_SIGNING_SECRET`
 - binding D1 `DB`
@@ -63,6 +69,6 @@ Masukkan hanya lewat secret store platform, jangan lewat chat atau repo:
 ## Yang masih menunggu
 
 1. Keputusan Jimmy: Cloudflare Workers atau Vercel Pro.
-2. Aktivasi Midtrans Seven Architect terverifikasi.
+2. Business review Midtrans selesai dan satu transaksi uji DANA production disetujui Jimmy. DANA Active di dashboard adalah sinyal siap, tetapi belum bukti transaksi production berhasil selama business review masih In progress.
 3. File template RAB final dari Jimmy untuk diunggah ke R2 privat.
 4. Persetujuan perubahan DNS untuk subdomain checkout bila memilih Cloudflare.

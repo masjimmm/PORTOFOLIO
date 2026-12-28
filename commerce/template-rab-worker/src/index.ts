@@ -6,6 +6,7 @@ export interface Env {
   DB: D1Database;
   TEMPLATE_BUCKET: R2Bucket;
   MIDTRANS_SERVER_KEY: string;
+  MIDTRANS_SIGNATURE_SECRET_KEY: string;
   DOWNLOAD_SIGNING_SECRET: string;
   PRODUCT_PRICE_IDR: string;
   ACCESS_DAYS: string;
@@ -51,7 +52,8 @@ export default {
       return json({ ok: true, checkout: 'not-deployed-skeleton' });
     }
 
-    // Membuat pesanan + token Snap. Autentikasi pembeli harus diverifikasi
+    // Membuat pesanan + token Snap DANA (enabled_payments: ["dana"],
+    // dana.callback_url ke subdomain checkout). Autentikasi pembeli harus diverifikasi
     // di lapisan ini sebelum deploy (mis. Firebase ID token), dan email
     // diambil dari token terverifikasi, bukan dipercaya dari body.
     if (request.method === 'POST' && url.pathname === '/checkout') {
@@ -67,7 +69,7 @@ export default {
         return json({ error: 'Payload tidak lengkap.' }, 400);
       }
       const expected = await sha512Hex(
-        `${body.order_id}${body.status_code}${body.gross_amount}${env.MIDTRANS_SERVER_KEY}`
+        `${body.order_id}${body.status_code}${body.gross_amount}${env.MIDTRANS_SIGNATURE_SECRET_KEY}`
       );
       if (!timingSafeEqual(expected, body.signature_key.toLowerCase())) {
         return json({ error: 'Tanda tangan tidak valid.' }, 403);
