@@ -460,7 +460,7 @@ export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
 
   const templateOrderUrl = whatsappUrl(
     [
-      'Halo Seven Architect, saya ingin memesan Template RAB (Rp30.000/bulan).',
+      'Halo Seven Architect, saya ingin memesan Template RAB.',
       userEmail ? `Email akun saya: ${userEmail}` : '',
       'Mohon info pembayaran dan aksesnya. Terima kasih.',
     ]
@@ -508,8 +508,7 @@ export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
               <p className="mt-8 text-sm text-emerald-100/80">Produk digital unggulan</p>
               <h2 className="mt-1 text-2xl font-bold">Template RAB</h2>
               <p className="mt-3 text-4xl font-bold tracking-tight">
-                Rp30.000
-                <span className="text-base font-medium text-emerald-100/80">/bulan</span>
+                Minta penawaran
               </p>
               <p className="mt-3 text-left text-sm leading-6 text-emerald-50/85">
                 Perpanjangan manual. Akses diberikan setelah pembayaran terverifikasi.
@@ -647,19 +646,10 @@ export const TemplateRabPage: React.FC<TemplateRabPageProps> = ({
 
                 <div className="mt-auto pt-6">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[#647068] dark:text-[#A9BBB1]">
-                    {isTemplate ? 'Harga' : 'Biaya'}
+                    Biaya
                   </p>
                   <p className="mt-1 text-xl font-bold text-[#064E3B] dark:text-emerald-300">
-                    {isTemplate ? (
-                      <>
-                        Rp30.000
-                        <span className="text-sm font-medium text-[#647068] dark:text-[#A9BBB1]">
-                          /bulan
-                        </span>
-                      </>
-                    ) : (
-                      'Minta penawaran'
-                    )}
+                    Minta penawaran
                   </p>
 
                   {isTemplate && !isSignedIn ? (

@@ -2605,7 +2605,10 @@ function MainApp() {
             open={authModalOpen}
             initialTab={authModalTab}
             lang={lang}
-            onClose={() => setAuthModalOpen(false)}
+            onClose={() => {
+              clearAuthIntent();
+              setAuthModalOpen(false);
+            }}
             onSuccess={(title, message, prof) => {
               if (prof) {
                 setPendingProfession(prof);
