@@ -2531,7 +2531,7 @@ function MainApp() {
 
           <div className="pt-5 border-t border-[#ECEAE3] dark:border-[#202924] flex flex-wrap items-center justify-between gap-4 text-xs text-[#647068] dark:text-[#8E9B93]">
             <div>
-              © 2026 <span className="whitespace-nowrap">{profile.brand}</span> · jimmyjuan0305@gmail.com · +62 8898 9999 677
+              © {new Date().getFullYear()} <span className="whitespace-nowrap">{profile.brand}</span> · jimmyjuan0305@gmail.com · +62 8898 9999 677
             </div>
             <div className="flex flex-wrap gap-5">
               {primaryPages.map((item) => (
