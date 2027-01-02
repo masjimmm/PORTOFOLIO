@@ -73,6 +73,7 @@ import {
 import { ProjectPhotoGalleryModal } from './ProjectPhotoGalleryModal';
 import { AdminImageEditTrigger, useCustomImages } from './AdminEditableImage';
 import { GlassyLiquidTabs } from './GlassyLiquidTabs';
+import { PortfolioIsoMap } from './PortfolioIsoMap';
 import { handleGlassSpecularMove } from '../utils/curtainReveal';
 import { ImageLoadingSkeleton, LoadingImage } from './LoadingImage';
 
@@ -1826,9 +1827,25 @@ export const PortfolioView: React.FC<PortfolioViewProps> = ({
         </div>
       )}
 
+      {/* Peta Karya isometrik: pintu masuk visual; grid di bawah tetap ada */}
+      <PortfolioIsoMap
+        projects={filtered}
+        lang={lang}
+        imagesPending={imagesPending}
+        resolvePhoto={(_project, slideId, url) =>
+          slideId.startsWith('cover-')
+            ? resolveImage(`portfolio-cover-${slideId.slice('cover-'.length)}`, url)
+            : resolveImage(`portfolio-photo-${slideId}`, url)
+        }
+        onOpenDetail={(projectId) => {
+          setModalStartInEditMode(false);
+          setSelectedId(projectId);
+        }}
+      />
+
       {/* Glassy Pill Category Filter Bar with Liquid Notch & Project Count Indicators */}
       <LayoutGroup id="portfolio-category-motion-group">
-        <div className="flex items-center">
+        <div id="portfolio-grid-anchor" className="flex scroll-mt-24 items-center">
           <GlassyLiquidTabs
             items={dynamicCategories.map((cat) => ({
               id: cat,
